@@ -4,6 +4,7 @@
 #include <functional>
 #include <optional>
 #include <qindaqt/platform/idle_observation/idle_observation.h>
+#include <qindaqt/platform/recovery_backoff/recovery_backoff.h>
 #include <qindaqt/services/lock_preferences/lock_preferences.h>
 #include <qindaqt/services/native_lock_service/native_lock_request.h>
 #include <qindaqt/services/session_lock_state/native_lock_state_monitor.h>
@@ -59,6 +60,7 @@ private:
   Power::PowerClient *m_power;
   QTimer m_grace;
   QTimer m_suspendDeadline;
+  Platform::Recovery::RecoveryBackoff m_automaticRecovery;
   std::optional<Services::LockPreferences::Preferences> m_values;
   std::function<void()> m_suspendDispatch;
   QString m_status;
@@ -67,5 +69,7 @@ private:
   bool m_resumeLockPending = false;
   bool m_requestPending = false;
   bool m_automaticCycleRequested = false;
+  bool m_automaticRequestPending = false;
+  bool m_automaticRecoveryReadback = false;
 };
 }

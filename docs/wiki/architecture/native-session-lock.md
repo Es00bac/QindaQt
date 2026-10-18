@@ -446,3 +446,12 @@ Lid and idle policy remain separate prerequisites, with no PF2 completion claim.
 
 The distribution-owned policy package is defined by
 [ADR-0349](../adr/0349-package-native-lock-authentication-policy.md).
+
+## Automatic request recovery
+
+[ADR-0398](../adr/0398-reconcile-failed-automatic-locks-before-retry.md) repairs
+the audit A2 idle-cycle latch. Failed admission schedules bounded recovery and
+re-resolves the native authority before using a fresh Unlocked receipt to
+retry. Locking/Locked consumes the cycle; unknown cached state never replays a
+request. Activity and stop cancel recovery, and accepted cycles do not relock
+after authentication without a new idle cycle.

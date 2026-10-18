@@ -8,6 +8,7 @@
 #include <qindaqt/services/native_lock_service/qt_native_lock_request.h>
 #include <qindaqt/services/native_lock_service/resident_lock_service.h>
 #include <qindaqt/services/power_client/power_client.h>
+#include <qindaqt/services/power_client/idle_inhibitor_client.h>
 #include <qindaqt/services/power_client/qt_power_transport.h>
 #include <qindaqt/services/session_lock_state/native_lock_state_monitor.h>
 #include <qindaqt/services/session_lock_state/qt_native_lock_transport.h>
@@ -23,6 +24,7 @@
 #include <QProcessEnvironment>
 #include <QRegularExpression>
 #include <QTimer>
+#include <QUuid>
 #include <optional>
 #include <utility>
 
@@ -76,6 +78,10 @@ public:
   std::unique_ptr<Services::LockPreferences::PreferencesProvider> preferences;
   std::unique_ptr<Power::QtPowerTransport> powerTransport;
   std::unique_ptr<Power::PowerClient> power;
+  QString idleLeaseConnection;
+  std::optional<QDBusConnection> idleLeaseBus;
+  std::unique_ptr<Power::QtPowerTransport> idleLeaseTransport;
+  std::unique_ptr<Power::IdleInhibitorClient> idleLeases;
   std::unique_ptr<Session::NativeLockRuntime::Runtime> runtime;
   std::unique_ptr<NativeSleepComposition> sleep;
   bool active = false;
@@ -87,6 +93,7 @@ public:
   // immediately.
   void attachmentChanged() {
     const bool live = attachment && attachment->live();
+    if (!live && idleLeases) idleLeases->revoke();
     if (monitor) monitor->refresh();
     if (idle) {
       if (live) idle->refresh();
@@ -185,6 +192,16 @@ bool NativeLockComposition::start(QString *error, bool nativePowerExclusive) {
   d->service = std::make_unique<Services::NativeLock::ResidentLockService>(
       d->bus, *d->monitor, *d->request);
   if (!d->service->start(&transportError)) return fail(transportError);
+  // A separate unique bus peer is the lease owner. Disconnecting it on stop
+  // retires even an acquisition whose successful reply was lost in flight.
+  d->idleLeaseConnection = QStringLiteral("qindaqt-idle-leases-%1").arg(
+      QUuid::createUuid().toString(QUuid::WithoutBraces));
+  d->idleLeaseBus.emplace(QDBusConnection::connectToBus(
+      QDBusConnection::SessionBus, d->idleLeaseConnection));
+  d->idleLeaseTransport = std::make_unique<Power::QtPowerTransport>(*d->idleLeaseBus);
+  d->idleLeases = std::make_unique<Power::IdleInhibitorClient>(*d->idleLeaseTransport,
+      [this] { return d->active && d->attachment && d->attachment->live(); });
+  d->service->setIdleInhibitors(d->idleLeases.get());
 
   d->settingsTransport = std::make_unique<Services::SettingsClient::QtSettingsTransport>(d->bus);
   d->settings = std::make_unique<Services::SettingsClient::SettingsClient>(
@@ -240,6 +257,11 @@ void NativeLockComposition::stop() {
   d->runtime.reset();
   if (d->service) d->service->stop();
   d->service.reset();
+  d->idleLeases.reset();
+  d->idleLeaseTransport.reset();
+  d->idleLeaseBus.reset();
+  if (!d->idleLeaseConnection.isEmpty()) QDBusConnection::disconnectFromBus(d->idleLeaseConnection);
+  d->idleLeaseConnection.clear();
   d->request.reset();
   if (d->monitor) d->monitor->stop();
   d->monitor.reset();

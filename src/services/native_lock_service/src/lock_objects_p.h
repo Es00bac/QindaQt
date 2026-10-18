@@ -4,8 +4,11 @@
 #include "qindaqt/services/session_lock_state/native_lock_state_monitor.h"
 #include <QDBusConnection>
 #include <QDBusContext>
+#include <QDBusMessage>
 #include <QHash>
 #include <QVariantMap>
+class QDBusServiceWatcher;
+namespace QindaQt::Power { class IdleInhibitorClient; }
 namespace QindaQt::Services::NativeLock {
 class LockSnapshot final : public QObject {
   Q_OBJECT
@@ -76,6 +79,8 @@ class ScreenSaverObject final : public LockObjectBase {
 public:
   ScreenSaverObject(QDBusConnection bus, ManualLockGateway &gateway,
                     LockSnapshot &snapshot, QObject *parent = nullptr);
+  void setIdleInhibitors(Power::IdleInhibitorClient *client);
+  void clearIdleInhibitors();
 public Q_SLOTS:
   void Lock();
   bool GetActive();
@@ -91,6 +96,16 @@ Q_SIGNALS:
   void ActiveChanged(bool active);
 
 private:
+  struct Inhibition {
+    QString owner;
+    QDBusMessage call;
+    bool pending = true;
+  };
+  void retireInhibitor(uint cookie, bool reply);
   LockSnapshot &m_snapshot;
+  Power::IdleInhibitorClient *m_idle = nullptr;
+  QDBusServiceWatcher *m_inhibitorOwners = nullptr;
+  QHash<uint, Inhibition> m_inhibitors;
+  uint m_nextCookie = 0;
 };
 } // namespace QindaQt::Services::NativeLock

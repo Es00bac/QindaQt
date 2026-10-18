@@ -4,7 +4,10 @@
 #include "qindaqt/services/native_lock_service/resident_lock_service.h"
 #include "qindaqt/services/session_lock_state/native_lock_state_monitor.h"
 #include "qindaqt/services/session_lock_state/native_lock_transport.h"
+#include <qindaqt/services/power_client/idle_inhibitor_client.h>
+#include <qindaqt/services/power_client/power_transport.h>
 #include <QDBusConnectionInterface>
+#include <QTimer>
 #include <QDBusPendingCall>
 #include <QDBusPendingReply>
 using namespace QindaQt::Services::NativeLock;
@@ -44,6 +47,30 @@ public:
   int count = 0;
   bool send = true;
 };
+class IdlePower final : public QindaQt::Power::PowerTransport {
+public:
+  void start() override { QTimer::singleShot(0, this, [this] { Q_EMIT ownerChanged(":1.100"); }); }
+  void stop() override {}
+  void fetchSnapshot(const QString &, quint64) override {}
+  void submitOperation(const QString &, quint64, const QindaQt::Power::PowerClientRequest &) override {}
+  void queryIdleInhibitorState(const QString &owner, quint64 serial) override {
+    QTimer::singleShot(0, this, [this, owner, serial] {
+      Q_EMIT idleInhibitorStateReply(owner, serial, true, supported, 0, {});
+    });
+  }
+  void acquireIdleInhibitor(const QString &owner, quint64 serial, const QString &,
+      const QString &, QindaQt::Power::IdleInhibitorScopes scopes) override {
+    ++acquires; lastOwner = owner; lastSerial = serial; requested = scopes.toInt();
+    if (!hold) QTimer::singleShot(0, this, [this] { grant(); });
+  }
+  void grant() { Q_EMIT idleInhibitorAcquireReply(lastOwner, lastSerial, true, {1, "owned"}, {}); }
+  void releaseIdleInhibitor(const QString &, quint64, const QindaQt::Power::Handle &) override { ++releases; }
+  quint32 supported = 7, requested = 0;
+  int acquires = 0, releases = 0;
+  bool hold = false;
+  QString lastOwner;
+  quint64 lastSerial = 0;
+};
 class Fixture final {
 public:
   Fixture()
@@ -72,11 +99,55 @@ public:
   bool live = true;
   NativeLockStateMonitor monitor;
   Request request;
+  std::unique_ptr<IdlePower> power;
+  std::unique_ptr<QindaQt::Power::IdleInhibitorClient> idle;
   ResidentLockService service;
+  void enableIdle() {
+    power = std::make_unique<IdlePower>();
+    idle = std::make_unique<QindaQt::Power::IdleInhibitorClient>(*power, [] { return true; });
+    service.setIdleInhibitors(idle.get());
+    QTest::qWait(20);
+  }
 };
 class ResidentTests final : public QObject {
   Q_OBJECT
 private Q_SLOTS:
+  void completeInhibitionIsCallerOwnedAndDoesNotLock() {
+    Fixture f; f.enableIdle(); QVERIFY(f.service.start());
+    const QDBusPendingReply<uint> reply(waitReply(f.call("Inhibit", {"Settings", "Preview"})));
+    QVERIFY(!reply.isError()); QVERIFY(reply.value() != 0);
+    QCOMPARE(f.power->requested, 7U); QCOMPARE(f.request.count, 0);
+    auto foreign = f.bus.connect("foreign");
+    auto call = QDBusMessage::createMethodCall("org.freedesktop.ScreenSaver", "/ScreenSaver",
+        "org.freedesktop.ScreenSaver", "UnInhibit");
+    call << reply.value();
+    const auto denied = waitReply(foreign.asyncCall(call));
+    QCOMPARE(denied.errorName(), "org.freedesktop.ScreenSaver.Error.InvalidCookie");
+    QCOMPARE(f.power->releases, 0);
+    QCOMPARE(waitReply(f.call("UnInhibit", {reply.value()})).type(), QDBusMessage::ReplyMessage);
+    QCOMPARE(f.power->releases, 1);
+  }
+  void idleCallerExitReleasesIncludingLateAcquisition() {
+    Fixture f; f.enableIdle(); f.power->hold = true; QVERIFY(f.service.start());
+    auto pending = f.call("Inhibit", {"Settings", "Preview"});
+    QTRY_COMPARE(f.power->acquires, 1);
+    QDBusConnection::disconnectFromBus(f.client.name());
+    QTest::qWait(50);
+    f.power->grant();
+    QTRY_COMPARE(f.power->releases, 1);
+    Q_UNUSED(pending);
+  }
+  void partialIdleConsumptionRefusesPreview() {
+    Fixture f; f.enableIdle(); f.power->supported = 1; QVERIFY(f.service.start());
+    const auto reply = waitReply(f.call("Inhibit", {"Settings", "Preview"}));
+    QCOMPARE(reply.errorName(), "org.qindaqt.Lock1.Error.Unsupported");
+    QCOMPARE(f.power->acquires, 0);
+  }
+  void stopRetiresIdleLeases() {
+    Fixture f; f.enableIdle(); QVERIFY(f.service.start());
+    QVERIFY(!QDBusPendingReply<uint>(waitReply(f.call("Inhibit", {"Settings", "Preview"}))).isError());
+    f.service.stop(); QCOMPARE(f.power->releases, 1);
+  }
   void stateAndProtection() {
     Fixture f;
     QVERIFY(f.service.start());

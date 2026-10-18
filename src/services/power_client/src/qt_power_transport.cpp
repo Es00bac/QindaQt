@@ -369,7 +369,7 @@ void QtPowerTransport::acquireIdleInhibitor(const QString &owner,
             [this, watcher, owner, requestId] {
                 const QDBusPendingReply<Handle> reply = *watcher;
                 watcher->deleteLater();
-                if (!d->running || d->owner != owner) {
+                if (!d->running) {
                     Q_EMIT idleInhibitorAcquireReply(owner, requestId, false, {},
                                                      QStringLiteral("owner-replaced"));
                 } else if (reply.isError()) {
@@ -386,7 +386,10 @@ void QtPowerTransport::releaseIdleInhibitor(const QString &owner,
                                             const quint64 requestId,
                                             const Handle &handle)
 {
-    if (!d->running || owner.isEmpty() || owner != d->owner) {
+    // AGENT-CONTRACT: cleanup may target the original retired unique peer;
+    // acquisition still requires the current owner. An old handle must never
+    // be redirected to the replacement provider (ADR-0399).
+    if (!d->running || !owner.startsWith(QLatin1Char(':'))) {
         Q_EMIT idleInhibitorReleaseReply(owner, requestId, false, false,
                                          QStringLiteral("owner-unavailable"));
         return;
@@ -400,7 +403,7 @@ void QtPowerTransport::releaseIdleInhibitor(const QString &owner,
             [watcher, owner, requestId, this] {
                 const QDBusPendingReply<bool> reply = *watcher;
                 watcher->deleteLater();
-                if (!d->running || d->owner != owner) {
+                if (!d->running) {
                     Q_EMIT idleInhibitorReleaseReply(owner, requestId, false, false,
                                                      QStringLiteral("owner-replaced"));
                 } else if (reply.isError()) {

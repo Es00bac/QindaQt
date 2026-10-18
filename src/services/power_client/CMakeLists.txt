@@ -11,6 +11,7 @@ target_sources(
         src/peripheral_client.cpp
         src/qt_peripheral_transport.cpp
         src/idle_consumer_registrar.cpp
+        src/idle_inhibitor_client.cpp
         src/power_client.cpp
         src/power_client_completion.cpp
         src/power_client_operations.cpp
@@ -23,6 +24,7 @@ target_sources(
             include/qindaqt/services/power_client/peripheral_transport.h
             include/qindaqt/services/power_client/qt_peripheral_transport.h
             include/qindaqt/services/power_client/idle_consumer_registrar.h
+            include/qindaqt/services/power_client/idle_inhibitor_client.h
             include/qindaqt/services/power_client/power_client.h
             include/qindaqt/services/power_client/power_transport.h
             include/qindaqt/services/power_client/qt_power_transport.h

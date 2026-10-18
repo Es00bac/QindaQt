@@ -446,3 +446,5 @@ integration retains every accepted decision in numeric order.
 - [ADR-0395: Destroy the Settings scene before its models and return from main on early exits](0395-destroy-the-settings-scene-before-its-models-and-return-from-main.md) — Accepted `QmlTeardown` ordering guard and a non-exiting launch parser.
 - [ADR-0396: Create per-tile popups on demand and release their windows on close](0396-create-per-tile-popups-on-demand-and-release-their-windows.md) — Accepted Loader-created tile menus and tooltips destroyed after they close, so an idle strip owns no popup window.
 - [ADR-0397: Observe controller consumers off the compositor thread](0397-observe-controller-consumers-off-the-compositor-thread.md) — Accepted one coalesced worker, invalidation fencing and direct FD-link reads without blocking frame delivery.
+- [ADR-0398: Reconcile failed automatic locks before retry](0398-reconcile-failed-automatic-locks-before-retry.md)
+- [ADR-0399: Share owned idle leases with the ScreenSaver facade](0399-share-owned-idle-leases-with-the-screensaver-facade.md)

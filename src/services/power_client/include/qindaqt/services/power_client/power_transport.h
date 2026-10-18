@@ -57,6 +57,9 @@ public:
         Q_EMIT idleInhibitorAcquireReply(owner, requestId, false, {},
                                          QStringLiteral("unsupported"));
     }
+    // Original-owner cleanup is permitted after name replacement. A late
+    // acquisition reply retains its original actor/handle only for this
+    // cleanup; it never establishes a lease on the current provider.
     virtual void releaseIdleInhibitor(const QString &owner, quint64 requestId,
                                       const Handle &handle)
     {
