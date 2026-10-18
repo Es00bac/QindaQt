@@ -13,11 +13,12 @@
       "label": "Animation rate",
       "type": "choice",
       "choices": [
+        "automatic",
         "quiet",
         "balanced",
         "smooth"
       ],
-      "default": "smooth"
+      "default": "automatic"
     },
     {
       "key": "setting",
@@ -63,6 +64,21 @@
         "quiet"
       ],
       "default": "busy"
+    },
+    {
+      "key": "instrumentDesign",
+      "label": "Equipment display",
+      "type": "choice",
+      "choices": [
+        "Scene equipment",
+        "Service CRT",
+        "Trace",
+        "Meters",
+        "Dispatch",
+        "Status board",
+        "Memory banks"
+      ],
+      "default": "Scene equipment"
     },
     {
       "key": "instrumentColor",

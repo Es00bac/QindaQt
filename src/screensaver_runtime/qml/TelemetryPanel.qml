@@ -8,6 +8,7 @@ Rectangle {
     property var display: ({})
     property bool compact: false
     property bool fresh: false
+    property real sampleAgeMilliseconds: -1
     property bool embedded: false
     readonly property bool painted: embedded && parent && "painted" in parent && parent.painted
     property real fontScale: embedded && parent && "fontScale" in parent ? Math.max(1,Math.min(2,parent.fontScale)) : 1
@@ -36,7 +37,7 @@ Rectangle {
             Text { text: root.fresh ? "SYSTEM / LIVE" : Object.keys(root.readings).length ? "SYSTEM / STALE" : "SYSTEM / SAMPLING"
                 color: root.fresh ? "#85f0de" : "#f1c793"; font.family: "monospace"; font.pixelSize: 11 * root.fontScale; font.letterSpacing: 2 }
             Item { Layout.fillWidth: true }
-            Text { text: root.number(root.readings.sampleCostMicroseconds / 1000, " ms sample", 1); color: "#a7bacd"; font.family: "monospace"; font.pixelSize: 10 }
+            Text { text: root.sampleAgeMilliseconds>=0 ? root.number(root.sampleAgeMilliseconds/1000,"s age",1) : root.number(root.readings.sampleCostMicroseconds / 1000, " ms sample", 1); color: "#a7bacd"; font.family: "monospace"; font.pixelSize: 10 }
         }
         GridLayout {
             Layout.fillWidth: true; columns: 4; columnSpacing: 14; rowSpacing: root.embedded ? 4 : 8

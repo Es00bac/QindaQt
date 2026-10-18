@@ -62,6 +62,15 @@ An interrupted multi-file save may require retry or regeneration; it is not a
 transaction across all four files. Score changes are saved before artwork.
 PNG bytes remain unchanged. The tool acts on an explicitly chosen trusted local
 package and supplies no runtime process or new installed dependency.
+Symlinked source directories/files are refused before writing.
+
+**Preview** enters a clean full-screen view and begins after artwork readiness;
+F11 toggles the clean view, Escape returns to editing and Space pauses. Telemetry
+is enabled while guides/onions/reference overlays are removed. For a native
+full-HD QA view use `--preview-only --play`. Held drawings explicitly request
+their next presentation even with no changing editor time label. A timed play
+that never becomes ready fails. See
+[ADR-0412](../adr/0412-review-native-animation-with-a-clean-readiness-gated-preview.md).
 
 Onion skin compares the adjacent two-frame exposures; reference comparison
 superimposes the layout. Use them to find seams, inconsistent volumes, grip
@@ -106,8 +115,10 @@ Its old walk is rejected; do not treat mechanically planted guide points as
 proof of natural locomotion or reuse its exposure timing without visual review.
 Follow the Portage-only installation policy for additional tools.
 
-`--play --quit-after 20000 --report <new-file>` collects native frame-swap
-intervals after 750ms warmup. Do not combine performance qualification with
+`--preview-only --play --quit-after 20000 --report <new-file>` collects native
+frame-swap intervals after750ms of actual ready playback. Collection occurs only
+with a requested report, stops on pause and bounds samples/detailed stalls.
+Overlapping≤60s runs can cover the whole294s edit. Do not combine qualification with
 screenshots, filmstrip export, compilation or unrelated load. Frame swaps are
 not physical scanout latency. A scene must meet both its artistic and pacing
 gates; average FPS alone cannot establish smoothness.
@@ -166,7 +177,12 @@ picture/instrument is ready. The host retains its required fallback otherwise.
 Physical display mode and the actual render buffer are different readings.
 
 The current scene has All scenes/individual-place selection, rain, city activity,
-instrument ink and quality options. Telemetry has no runtime off option.
+instrument design/ink and quality options. Six designs share real host readings;
+long narrow housings reflow into a readable strip. CPU traces are host history,
+needles are real load percentages and unknown needles hide. Age comes from the
+host, not a decorative timer. Physical mode/scale remain distinct from render
+buffer/DPR/rate. Telemetry has no runtime off option. Automatic quality follows
+the current power profile/source; manual quiet/balanced/smooth remain available.
 `tools/build-neon-scene-index.py` validates metadata and derives the QML index and
 manifest. It preserves the existing Studio-directed score; `--check` refuses
 stale derived files without writing. Adding a place requires an original layout,
@@ -177,7 +193,7 @@ choices and visual review. Copying a camera crop does not create a new setting.
 
 ```sh
 ctest --test-dir build/harmony --output-on-failure \
-  -R '^qindaqt\.(animation-.*|saver-runtime|saver-frame-presentation)$'
+  -R '^qindaqt\.(system-telemetry|animation-.*|saver-(runtime|frame-presentation|frame-cadence))$'
 ```
 
 Score fixtures cover malformed replacement retention, exact cuts/looping,

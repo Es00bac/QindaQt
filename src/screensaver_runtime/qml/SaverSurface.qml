@@ -40,6 +40,10 @@ Item {
             if ("reducedMotion" in item) item.reducedMotion = Qt.binding(function() { return !root.config || root.config.reducedMotion })
             if ("telemetryReadings" in item) item.telemetryReadings = Qt.binding(function() { return root.environment ? root.environment.telemetry.readings : ({}) })
             if ("telemetryFresh" in item) item.telemetryFresh = Qt.binding(function() { return root.environment ? root.environment.telemetry.fresh : false })
+            if ("telemetryAgeMilliseconds" in item) item.telemetryAgeMilliseconds = Qt.binding(function() {
+                const value=root.environment ? root.environment.telemetry.sampleAgeMilliseconds : undefined
+                return typeof value==="number" && isFinite(value) ? value : -1
+            })
             if ("displayReadings" in item) item.displayReadings = Qt.binding(function() { return typeof saverDisplay !== "undefined" ? saverDisplay.readings : ({}) })
         }
     }
@@ -50,6 +54,7 @@ Item {
         visible: root.environment && root.environment.telemetryRequired && !root.sceneTelemetry
         readings: root.environment ? root.environment.telemetry.readings : ({})
         fresh: root.environment ? root.environment.telemetry.fresh : false
+        sampleAgeMilliseconds: root.environment && typeof root.environment.telemetry.sampleAgeMilliseconds==="number" ? root.environment.telemetry.sampleAgeMilliseconds : -1
         display: typeof saverDisplay !== "undefined" ? saverDisplay.readings : ({})
         compact: root.config && root.config.values.hudDensity === "compact"
         anchors.left: parent.left

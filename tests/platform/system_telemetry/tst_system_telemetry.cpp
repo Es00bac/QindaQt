@@ -85,10 +85,14 @@ private Q_SLOTS:
   }
   void workerCoalescesAndRetiresAcrossRestart() {
     Fixture f; f.seed(); SystemTelemetry model(f.roots);
+    QCOMPARE(model.sampleAgeMilliseconds(),qint64(-1));
+    QSignalSpy age(&model,&SystemTelemetry::sampleAgeChanged);
     model.start(500);
     for (int i = 0; i < 500; ++i) model.refresh();
     QTRY_VERIFY(model.readings().contains("memoryTotalBytes"));
+    QVERIFY(model.sampleAgeMilliseconds()>=0); QVERIFY(model.fresh()); QVERIFY(!age.isEmpty());
     QVERIFY(model.running()); model.stop(); QVERIFY(!model.running()); QVERIFY(model.readings().isEmpty());
+    QCOMPARE(model.sampleAgeMilliseconds(),qint64(-1)); QVERIFY(!model.fresh());
     model.start(500); QTRY_VERIFY(model.readings().contains("batteryPercent"));
     model.stop(); QTest::qWait(25); QVERIFY(model.readings().isEmpty());
   }

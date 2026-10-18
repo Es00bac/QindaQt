@@ -187,3 +187,24 @@ render succeed. This is an intermediate source/art checkpoint, not a completed
 animation milestone or deployment. Close-shot sharpness, shape stability,
 counter staging, remaining breakdowns and required readable scene-specific
 instruments still need work.
+
+
+### October18 scene instruments, cadence and clean review checkpoint
+
+Six scene-specific displays now share required real system/display readings,
+explicit unknown/stale state and host-owned sample age. Narrow boards use a
+compact strip; source fixtures cover every design, unknown needles and age
+projection/fallback. Automatic cadence reads only current-owner Power1 truth
+(or fresh battery fallback), keeps manual choices and never retimes acting or
+resets sampling. Teardown disconnects reconciliation before retiring models.
+ADR0411 records these boundaries.
+
+Studio has clean full-screen preview with telemetry on and inspection overlays
+off. Play waits for artwork, held drawings have an explicit presentation
+request and never-ready timed play fails. Report collection is opt-in, begins
+at ready playback, stops on pause and is bounded. ADR0412 records its scope.
+The ten-test gate passes27.62s and the subsequent fullscreen/readiness gate
+passes12.78s;598-document links, strict docs18.76s and observed native Vulkan
+1920x1080 swapchain pass. Uncaptured whole-edit pacing is the next gate.
+The four additional full-resolution drawing candidates are preserved but not
+exposed; character consistency/acting and broad artistic acceptance stay open.

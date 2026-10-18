@@ -7,7 +7,8 @@
 class QQuickWindow;
 namespace QindaQt::Screensaver {
 // Process-scoped visual composition, shared by every output. Owns the public
-// Settings1 reader, aggregate telemetry worker and frame clock. The lock host
+// Settings1/Power1 readers, aggregate telemetry worker and frame clock. Power1
+// supplies current profile/source truth only; the saver never mutates it. The lock host
 // supplies only catalog-validated, root-managed scenes. It never delegates
 // authentication/input or allows a preference to become executable code.
 class SaverEnvironment final : public QObject {
@@ -33,6 +34,7 @@ Q_SIGNALS:
   void changed();
 private:
   void reconcile();
+  void updateCadence();
   class Private;
   std::unique_ptr<Private> d;
 };

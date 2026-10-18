@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Window
 import "qrc:/qindaqt/savers" as Saver
 Rectangle {
     id: root
@@ -12,6 +13,15 @@ Rectangle {
     property bool onion: false
     property real referenceOpacity: 0
     property bool production: false
+    property bool chromeVisible: true
+    property bool playWhenReady: false
+    onChromeVisibleChanged: {
+        if (!chromeVisible) { showTelemetry=true; guides=false; onion=false; referenceOpacity=0 }
+    }
+    function startIfReady() {
+        if (playWhenReady && frame.assetsReady) { playWhenReady=false; doc.playing=true }
+    }
+    onPlayWhenReadyChanged: startIfReady()
     Component.onCompleted: studioArtwork.select(doc.score.shot.scene,doc.score.shot.layout || "")
     Connections { target: root.doc.score
         function onFrameChanged() { studioArtwork.select(root.doc.score.shot.scene,root.doc.score.shot.layout || "") }
@@ -20,16 +30,18 @@ Rectangle {
         function onChanged() { if (root.doc.playing) productionPanel.previewSeconds=-1 }
     }
     ColumnLayout {
-        anchors.fill: parent; anchors.margins: 14; spacing: 10
+        anchors.fill: parent; anchors.margins: root.chromeVisible ? 14 : 0; spacing: root.chromeVisible ? 10 : 0
         RowLayout {
+            visible: root.chromeVisible
             Label { text: "SAVER STUDIO"; color: "#7dd8cb"; font.letterSpacing: 3; font.bold: true }
             Label { text: root.doc.score.shot.id + "  /  " + root.doc.score.shot.name; color: "#e5e9e4"; Layout.fillWidth: true }
             CheckBox { text: "Rig guides"; checked: root.guides; onToggled: root.guides = checked }
             CheckBox { text: "Telemetry"; checked: root.showTelemetry; onToggled: root.showTelemetry = checked }
-            CheckBox { text: "Onion skin"; onToggled: { root.doc.playing = false; root.onion = checked } }
-            CheckBox { text: "Reference"; enabled: studioReference.toString().length > 0; onToggled: root.referenceOpacity = checked ? 0.5 : 0 }
+            CheckBox { text: "Onion skin"; checked: root.onion; onToggled: { root.doc.playing = false; root.onion = checked } }
+            CheckBox { text: "Reference"; checked: root.referenceOpacity>0; enabled: studioReference.toString().length > 0; onToggled: root.referenceOpacity = checked ? 0.5 : 0 }
             Button { text: root.doc.modified ? "Save score *" : "Saved"; enabled: root.doc.modified; onClicked: root.doc.save() }
             Button { text: "Drawings"; checkable: true; checked: root.production; visible: studioArtwork.available; onToggled: root.production=checked }
+            Button { text: "Preview"; onClicked: { root.chromeVisible=false; root.playWhenReady=true; root.Window.window.showFullScreen() } }
         }
         RowLayout {
             Layout.fillWidth: true; Layout.fillHeight: true
@@ -41,6 +53,7 @@ Rectangle {
                     && (!("assetsReady" in scene.item) || scene.item.assetsReady)
                 readonly property bool sceneFailed: scene.status === Loader.Error
                 readonly property string assetStatus: scene.item && "assetStatus" in scene.item ? scene.item.assetStatus : "Scene has not declared asset diagnostics"
+                onAssetsReadyChanged: root.startIfReady()
                 objectName: "animationFrame"
                 anchors.centerIn: parent
                 width: Math.min(parent.width, parent.height * 16 / 9); height: width * 9 / 16
@@ -58,6 +71,7 @@ Rectangle {
                         if ("telemetryReadings" in item) item.telemetryReadings = Qt.binding(function() { return studioEnvironment.telemetry.readings })
                         if ("displayReadings" in item) item.displayReadings = Qt.binding(function() { return saverDisplay.readings })
                         if ("telemetryFresh" in item) item.telemetryFresh = Qt.binding(function() { return studioEnvironment.telemetry.fresh })
+                        if ("telemetryAgeMilliseconds" in item) item.telemetryAgeMilliseconds = Qt.binding(function() { return studioEnvironment.telemetry.sampleAgeMilliseconds })
                         if ("telemetryPreviewVisible" in item) item.telemetryPreviewVisible = Qt.binding(function() { return root.showTelemetry })
                     }
                 }
@@ -70,6 +84,7 @@ Rectangle {
                     anchors.top: embedded ? parent.top : undefined; anchors.margins: embedded ? 0 : 20
                     width: embedded ? parent.width : Math.min(460, frame.width * 0.42); compact: false
                     readings: studioEnvironment.telemetry.readings; fresh: studioEnvironment.telemetry.fresh
+                    sampleAgeMilliseconds: studioEnvironment.telemetry.sampleAgeMilliseconds
                     display: saverDisplay.readings
                 }
                 Repeater {
@@ -85,11 +100,11 @@ Rectangle {
                     }
                 }
                 Image { anchors.fill: parent; source: studioReference; fillMode: Image.PreserveAspectFit; opacity: root.referenceOpacity; asynchronous: true }
-                Rectangle { anchors.fill: parent; color: "transparent"; border.width: 1; border.color: "#43525c" }
+                Rectangle { anchors.fill: parent; color: "transparent"; border.width: root.chromeVisible ? 1 : 0; border.color: "#43525c" }
             }
         }
             Rectangle {
-                visible: root.production && studioArtwork.available
+                visible: root.chromeVisible && root.production && studioArtwork.available
                 color: "#18212b"; Layout.preferredWidth: 410; Layout.fillHeight: true
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 10
@@ -106,6 +121,7 @@ Rectangle {
             }
         }
         RowLayout {
+            visible: root.chromeVisible
             Button { text: root.doc.playing ? "Pause" : "Play"; onClicked: root.doc.playing = !root.doc.playing }
             Button { text: "−1 cel"; onClicked: root.doc.step(-1) }
             Button { text: "+1 cel"; onClicked: root.doc.step(1) }
@@ -113,6 +129,7 @@ Rectangle {
             Label { text: root.doc.seconds.toFixed(3) + " s"; color: "#d0ddd8"; Layout.preferredWidth: 90 }
         }
         RowLayout {
+            visible: root.chromeVisible
             ComboBox { id: shots; Layout.preferredWidth: 330; model: root.doc.shots; currentIndex: root.doc.score.shotIndex; onActivated: root.doc.selectShot(currentIndex) }
             ComboBox { id: track; Layout.fillWidth: true; model: root.doc.tracks }
             TextField { id: value; Layout.preferredWidth: 100; text: root.doc.value(track.currentText).toFixed(3); selectByMouse: true }
@@ -121,12 +138,17 @@ Rectangle {
             Button { text: "Delete key"; onClicked: root.doc.removeKey(track.currentText) }
             Button { text: "JSON"; onClicked: { json.text = root.doc.text; editor.open() } }
         }
-        Label { text: root.doc.error || "Space: play/pause · Left/Right: one drawn cel · Drag timeline to inspect contacts. Changes remain in memory until saved."; color: root.doc.error ? "#f2a597" : "#9aafa9"; Layout.fillWidth: true; wrapMode: Text.Wrap }
+        Label { visible: root.chromeVisible; text: root.doc.error || "Space: play/pause · Left/Right: one drawn cel · F11: clean preview · Changes remain in memory until saved."; color: root.doc.error ? "#f2a597" : "#9aafa9"; Layout.fillWidth: true; wrapMode: Text.Wrap }
     }
     Shortcut { sequence: "Space"; onActivated: root.doc.playing = !root.doc.playing }
     Shortcut { sequence: "Left"; onActivated: root.doc.step(-1) }
     Shortcut { sequence: "Right"; onActivated: root.doc.step(1) }
     Shortcut { sequences: [StandardKey.Save]; onActivated: root.doc.save() }
+    Shortcut { sequence: "F11"; onActivated: {
+        root.chromeVisible=!root.chromeVisible
+        if (root.chromeVisible) root.Window.window.showNormal(); else root.Window.window.showFullScreen()
+    } }
+    Shortcut { sequence: "Escape"; enabled: !root.chromeVisible; onActivated: { root.doc.playing=false; root.chromeVisible=true; root.Window.window.showNormal() } }
     Dialog {
         id: editor; title: "Animation score · validated local JSON"; anchors.centerIn: parent
         width: Math.min(1000, root.width - 40); height: root.height - 80; modal: true

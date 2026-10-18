@@ -60,6 +60,11 @@ QStringList StudioDocument::tracks() const {
 }
 void StudioDocument::attach(QQuickWindow &window) {
   connect(&window, &QQuickWindow::frameSwapped, &m_clock, &QindaQt::Screensaver::FrameClock::framePresented);
+  connect(&m_clock,&QindaQt::Screensaver::FrameClock::advanced,&window,[this,&window] {
+    // Clean preview has no changing GUI time label to keep held drawings alive.
+    // The compositor presentation still gates every subsequent clock advance.
+    if (m_playing && window.isVisible()) window.update();
+  });
 }
 void StudioDocument::seek(double seconds) {
   if (!std::isfinite(seconds)) return;

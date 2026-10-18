@@ -51,3 +51,17 @@ with tempfile.TemporaryDirectory(prefix="saver-studio-failure-") as temporary:
         if name == "delayed" and time.monotonic()-start < 1.7:
             raise AssertionError("Export did not wait for declared artwork readiness")
     print("Delayed artwork awaited; interrupted incomplete export correctly failed")
+    for name,delay,expected in [("never-play",None,4),("ready-play",1800,0)]:
+        qml="import QtQuick\nRectangle { property real seconds: 0; property bool reducedMotion: false; property var configuration: ({}); property bool assetsReady: false; color: '#123456'; "
+        if delay is not None:
+            qml+=f"Timer {{ interval: {delay}; running: true; onTriggered: parent.assetsReady = true }}"
+        (package/"Scene.qml").write_text(qml+" }")
+        report=root/(name+".json")
+        result=subprocess.run([sys.argv[1],"--package",str(package),"--preview-only","--play",
+                               "--quit-after","3000","--report",str(report)],
+                              env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=12)
+        if result.returncode!=expected or report.exists()!=(delay is not None):
+            raise AssertionError(f"{name}: playback started without artwork or omitted ready evidence: {result.returncode}\n{result.stdout}")
+        if report.exists() and json.loads(report.read_text())["reviewCaptureEnabled"]:
+            raise AssertionError("Clean playback unexpectedly captured screenshots")
+    print("Clean playback waits for readiness and never-ready playback fails")

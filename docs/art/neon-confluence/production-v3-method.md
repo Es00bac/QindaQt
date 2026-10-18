@@ -7,7 +7,7 @@ claim of meeting that target follows from these drawings or engineering tests.
 
 `production-v3-assets.json` records original generated layout/model/key PNGs and
 their hashes. `production-v3-prompts.json` preserves exact prompts and referenced
-inputs. Some early references used a temporary `production/kitchen` path before
+inputs using portable repository-relative reference names. Some early references used a temporary `production/kitchen` path before
 the unchanged PNGs moved to `city/kitchen`. They are still drawings for local
 native animation, with no video generation or media playback dependency.
 
@@ -39,4 +39,8 @@ The next boundary is a convincing, locally directed performance with readable
 scene-specific required live instruments, then extension to the other nineteen
 settings. The local drawing panel now edits exposures, pins, uniform scale,
 foreground placement and glass corners without hand-editing catalogue JSON.
+Six instrument designs and sample age now exist and have native projection
+captures; sharpness/readability at strongly foreshortened panels still matters.
+Four additional full-resolution Nao drawing candidates are preserved but are
+not exposed yet: several head/arm positions still need sequence curation.
 See the [authoring contract](../../wiki/development/screensaver-authoring.md).

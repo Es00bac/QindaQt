@@ -166,6 +166,24 @@ private Q_SLOTS:
     auto *console=visual(shot,"instrument.readings"); QVERIFY(console);
     QCOMPARE(console->property("phosphor").value<QColor>(),QColor("#d9b77c"));
     root->setProperty("telemetryFresh",false); QVERIFY(!console->property("fresh").toBool());
+    root->setProperty("telemetryAgeMilliseconds",4500.0);
+    for (const auto &style:QList<QPair<QString,QString>>{{"Service CRT","crt"},{"Trace","trace"},{"Meters","meters"},{"Dispatch","dispatch"},{"Status board","matrix"},{"Memory banks","banks"}}) {
+      root->setProperty("configuration",QVariantMap{{"setting","Night kitchen"},{"instrumentDesign",style.first}});
+      QCoreApplication::processEvents(); QTRY_VERIFY(root->property("assetsReady").toBool());
+      auto *current=qobject_cast<QQuickItem *>(object(root->property("activeShot"))); QVERIFY(current);
+      auto *surface=visual(current,"instrument.readings"); QVERIFY(surface);
+      QCOMPARE(surface->property("instrumentStyle").toString(),style.second);
+      QCOMPARE(surface->property("sampleAgeMilliseconds").toDouble(),4500.0);
+    }
+    root->setProperty("telemetryReadings",QVariantMap{});
+    root->setProperty("configuration",QVariantMap{{"setting","Night kitchen"},{"instrumentDesign","Meters"}});
+    QCoreApplication::processEvents(); QTRY_VERIFY(root->property("assetsReady").toBool());
+    auto *current=qobject_cast<QQuickItem *>(object(root->property("activeShot"))); QVERIFY(current);
+    auto *surface=visual(current,"instrument.readings"); QVERIFY(surface);
+    auto *feed=surface->findChild<QObject *>("instrument.values"); QVERIFY(feed);
+    const auto values=feed->property("main").value<QJSValue>().toVariant().toList(); QCOMPARE(values.size(),4);
+    for (const auto &value:values) QCOMPARE(value.toMap().value("value").toString(),QString("—"));
+    auto *needle=visual(surface,"instrument.needle"); QVERIFY(needle); QVERIFY(!needle->isVisible());
     root->setProperty("reducedMotion",true); QCOMPARE(root->property("stageSeconds").toDouble(),0.0);
     root->setProperty("reducedMotion",false); root->setProperty("configuration",QVariantMap{{"setting","All scenes"}});
     root->setProperty("seconds",0.0); QCoreApplication::processEvents();

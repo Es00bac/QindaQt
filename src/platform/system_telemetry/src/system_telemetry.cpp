@@ -32,9 +32,14 @@ SystemTelemetry::~SystemTelemetry() { stop(); }
 QVariantMap SystemTelemetry::readings() const { return d->readings; }
 bool SystemTelemetry::running() const { return d->running; }
 bool SystemTelemetry::fresh() const {
-  if (!d->running || !d->readings.contains("sampleBootMilliseconds")) return false;
-  const auto age = bootMilliseconds() - d->readings.value("sampleBootMilliseconds").toLongLong();
+  if (!d->running) return false;
+  const auto age=sampleAgeMilliseconds();
   return age >= 0 && age <= 3000;
+}
+qint64 SystemTelemetry::sampleAgeMilliseconds() const {
+  if (!d->readings.contains("sampleBootMilliseconds")) return -1;
+  const auto now=bootMilliseconds(),sample=d->readings.value("sampleBootMilliseconds").toLongLong();
+  return now<0 || sample<0 || now<sample ? -1 : now-sample;
 }
 void SystemTelemetry::start(int intervalMilliseconds) {
   d->timer.setInterval(qBound(500, intervalMilliseconds, 5000));
@@ -52,9 +57,11 @@ void SystemTelemetry::stop() {
   d->thread.quit(); d->thread.wait();
   d->worker = nullptr; d->reader.reset(); d->pending = false;
   d->readings.clear(); d->cpuHistory.clear(); Q_EMIT changed();
+  Q_EMIT sampleAgeChanged();
   d->publishedFresh = false;
 }
 void SystemTelemetry::refresh() {
+  Q_EMIT sampleAgeChanged();
   const bool current = fresh();
   if (current != d->publishedFresh) { d->publishedFresh = current; Q_EMIT changed(); }
   if (!d->running || d->pending || !d->worker) return;
@@ -70,7 +77,7 @@ void SystemTelemetry::refresh() {
         while (d->cpuHistory.size() > 60) d->cpuHistory.removeFirst();
       }
       values.insert("cpuHistory", d->cpuHistory);
-      d->readings = std::move(values); d->publishedFresh = fresh(); Q_EMIT changed();
+      d->readings = std::move(values); d->publishedFresh = fresh(); Q_EMIT changed(); Q_EMIT sampleAgeChanged();
     }, Qt::QueuedConnection);
   }, Qt::QueuedConnection);
 }

@@ -33,17 +33,22 @@ class SystemTelemetry final : public QObject {
   Q_PROPERTY(QVariantMap readings READ readings NOTIFY changed)
   Q_PROPERTY(bool running READ running NOTIFY changed)
   Q_PROPERTY(bool fresh READ fresh NOTIFY changed)
+  Q_PROPERTY(qint64 sampleAgeMilliseconds READ sampleAgeMilliseconds NOTIFY sampleAgeChanged)
 public:
   explicit SystemTelemetry(ReaderRoots roots = {}, QObject *parent = nullptr);
   ~SystemTelemetry() override;
   QVariantMap readings() const;
   bool running() const;
   bool fresh() const;
+  // CLOCK_BOOTTIME age, including suspend; -1 before a sample or after stop.
+  // The host sampling tick publishes age even while a worker is pending.
+  qint64 sampleAgeMilliseconds() const;
   void start(int intervalMilliseconds = 1000);
   void stop();
   void refresh();
 Q_SIGNALS:
   void changed();
+  void sampleAgeChanged();
 private:
   class Private;
   std::unique_ptr<Private> d;

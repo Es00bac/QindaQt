@@ -13,11 +13,12 @@
       "label": "Animation rate",
       "type": "choice",
       "choices": [
+        "automatic",
         "quiet",
         "balanced",
         "smooth"
       ],
-      "default": "balanced"
+      "default": "automatic"
     },
     {
       "key": "hudDensity",

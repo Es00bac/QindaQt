@@ -2,6 +2,7 @@
 #include "production_document.h"
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonDocument>
 #include <QSaveFile>
 #include <QTemporaryFile>
@@ -35,7 +36,7 @@ ProductionDocument::ProductionDocument(QString package,QString validator,QObject
     for (const auto &path:paths) if (!bundle.object().value(path).isString()) { finish(false,"Incomplete validator file bundle"); return; }
     for (const auto &path:paths) {
       QFile input(m_package+'/'+path);
-      if (!input.open(QIODevice::ReadOnly) || input.readAll()!=m_inputs.value(path)) {
+      if (QFileInfo(m_package+"/city").isSymLink() || QFileInfo(input.fileName()).isSymLink() || !input.open(QIODevice::ReadOnly) || input.readAll()!=m_inputs.value(path)) {
         finish(false,"Package changed during validation; draft retained, no files replaced"); return;
       }
     }
@@ -174,9 +175,15 @@ bool ProductionDocument::setCorner(int index,double x,double y) {
 }
 bool ProductionDocument::save() {
   if (!m_available || m_busy) return false;
+  if (QFileInfo(m_package+"/city").isSymLink()) {
+    m_error="Refusing to save through a symlinked source directory"; Q_EMIT changed(); return false;
+  }
   m_inputs.clear();
   for (const auto &path:QStringList{"city/scenes.json","city/SceneIndex.js","score.json","manifest.json"}) {
     QFile input(m_package+'/'+path);
+    if (QFileInfo(input.fileName()).isSymLink()) {
+      m_error="Refusing to replace a symlink: "+path; Q_EMIT changed(); return false;
+    }
     if (!input.open(QIODevice::ReadOnly) || input.size()>8*1024*1024) {
       m_error="Could not snapshot "+path+"; source unchanged"; Q_EMIT changed(); return false;
     }

@@ -3,6 +3,7 @@
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QImage>
 #include <QJsonDocument>
 #include <QTemporaryDir>
@@ -30,6 +31,15 @@ bool fixture(const QString &root) {
 class ProductionDocumentTests : public QObject {
   Q_OBJECT
 private Q_SLOTS:
+  void refusesSymlinkedSourceWithoutChangingTheLinkOrTarget() {
+    QTemporaryDir temp; QVERIFY(fixture(temp.path()));
+    const auto source=temp.filePath("city/scenes.json"),target=temp.filePath("original.json");
+    QVERIFY(QFile::rename(source,target)); QVERIFY(QFile::link(target,source)); QVERIFY(QFileInfo(source).isSymLink());
+    const auto original=read(target);
+    ProductionDocument doc(temp.path(),QStringLiteral(PRODUCTION_SCRIPT)); doc.select("01-place","");
+    QVERIFY(doc.expose(20,1)); QVERIFY(!doc.save()); QVERIFY(doc.error().contains("symlink"));
+    QVERIFY(doc.modified()); QVERIFY(QFileInfo(source).isSymLink()); QCOMPARE(read(target),original);
+  }
   void validatesBeforeSavingAndRoundTripsExposureRegistrationWithoutTouchingArtOrScore() {
     QTemporaryDir temp; QVERIFY(temp.isValid()); QVERIFY(fixture(temp.path()));
     ProductionDocument doc(temp.path(),QStringLiteral(PRODUCTION_SCRIPT)); QVERIFY(doc.available());

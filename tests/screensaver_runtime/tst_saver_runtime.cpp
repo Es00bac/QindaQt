@@ -35,7 +35,7 @@ private Q_SLOTS:
   void readOnlySceneProjectionRetainsMandatoryFallback() {
     initializeSurfaceResources(); QTemporaryDir directory; QVERIFY(directory.isValid());
     QFile sceneFile(directory.filePath("Scene.qml")); QVERIFY(sceneFile.open(QIODevice::WriteOnly));
-    sceneFile.write("import QtQuick\nItem { objectName: \"projection.scene\"; property var telemetryReadings: ({}); property var displayReadings: ({}); property bool telemetryFresh: false; property bool telemetryEmbedded: true }\n"); sceneFile.close();
+    sceneFile.write("import QtQuick\nItem { objectName: \"projection.scene\"; property var telemetryReadings: ({}); property var displayReadings: ({}); property bool telemetryFresh: false; property real telemetryAgeMilliseconds: -1; property bool telemetryEmbedded: true }\n"); sceneFile.close();
     QQuickView view; QStringList warnings;
     connect(view.engine(),&QQmlEngine::warnings,this,[&](const QList<QQmlError> &errors) {
       for (const auto &error:errors) warnings.append(error.toString());
@@ -49,7 +49,7 @@ private Q_SLOTS:
     QVariantMap environment{{"scene",QUrl::fromLocalFile(sceneFile.fileName())},{"title","Fixture"},{"telemetryRequired",true},
         {"configuration",QVariantMap{{"values",QVariantMap{}},{"reducedMotion",false}}},
         {"clock",QVariantMap{{"seconds",3.0}}},
-        {"telemetry",QVariantMap{{"readings",QVariantMap{{"cpuUsagePercent",37.0}}},{"fresh",true}}}};
+        {"telemetry",QVariantMap{{"readings",QVariantMap{{"cpuUsagePercent",37.0}}},{"fresh",true},{"sampleAgeMilliseconds",1250.0}}}};
     root->setProperty("environment",environment); view.show();
     QQuickItem *scene=nullptr;
     QTRY_VERIFY_WITH_TIMEOUT((scene=root->findChild<QQuickItem *>("projection.scene")),3000);
@@ -61,14 +61,16 @@ private Q_SLOTS:
     QCOMPARE(projected(scene->property("displayReadings")).value("width").toInt(),1920);
     QCOMPARE(projected(scene->property("displayReadings")).value("bufferWidth").toInt(),1600);
     QVERIFY(scene->property("telemetryFresh").toBool());
+    QCOMPARE(scene->property("telemetryAgeMilliseconds").toDouble(),1250.0);
     auto *fallback=root->findChild<QQuickItem *>("telemetry.fallback"); QVERIFY(fallback); QVERIFY(!fallback->isVisible());
-    environment["telemetry"]=QVariantMap{{"readings",QVariantMap{{"cpuUsagePercent",59.0}}},{"fresh",false}};
+    environment["telemetry"]=QVariantMap{{"readings",QVariantMap{{"cpuUsagePercent",59.0}}},{"fresh",false},{"sampleAgeMilliseconds",4500.0}};
     root->setProperty("environment",environment);
     QTRY_COMPARE(projected(scene->property("telemetryReadings")).value("cpuUsagePercent").toDouble(),59.0);
     QVERIFY(!scene->property("telemetryFresh").toBool());
     scene->setProperty("telemetryEmbedded",false); QTRY_VERIFY(fallback->isVisible());
     QCOMPARE(projected(fallback->property("readings")).value("cpuUsagePercent").toDouble(),59.0);
     QVERIFY(!fallback->property("fresh").toBool());
+    QCOMPARE(fallback->property("sampleAgeMilliseconds").toDouble(),4500.0);
     QVERIFY2(warnings.isEmpty(),qPrintable(warnings.join('\n')));
   }
   void physicalModeIsIndependentFromRoundedRenderDpr() {
@@ -101,6 +103,9 @@ private Q_SLOTS:
     QTest::qWait(80); QCOMPARE(ticks.size(), 1);
     for (int i=0;i<10;++i) clock.framePresented();
     QTRY_COMPARE(ticks.size(), 2);
+    const auto before=clock.seconds();
+    clock.configure(true,60); QCOMPARE(ticks.size(),2); QCOMPARE(clock.seconds(),before);
+    clock.configure(true,24); QCOMPARE(ticks.size(),2); QCOMPARE(clock.seconds(),before);
     QTest::qWait(80); QCOMPARE(ticks.size(), 2);
     clock.configure(false, 30); clock.framePresented();
     QTest::qWait(60); QCOMPARE(ticks.size(), 2);

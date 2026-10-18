@@ -9,6 +9,7 @@ Item {
     property var readings: ({})
     property var display: ({})
     property bool fresh: false
+    property real sampleAgeMilliseconds: -1
     property real seconds: 0
     property real ambientSeconds: seconds
     property bool reducedMotion: false
@@ -18,6 +19,7 @@ Item {
     property bool onionSkin: false
     property real activityScale: 1
     property color instrumentColor: "transparent"
+    property string instrumentOverride: ""
     readonly property var corners: (definition.corners || []).map(function(p) { return Qt.point(p[0],p[1]) })
     readonly property real screenAspect: {
         if (corners.length!==4) return 16/9
@@ -25,7 +27,7 @@ Item {
         const h=Math.hypot(corners[3].x-corners[0].x,corners[3].y-corners[0].y)
         return w/Math.max(1,h)
     }
-    readonly property size consoleSize: screenAspect>3 ? Qt.size(1280,220) : screenAspect<1.35 ? Qt.size(480,480) : Qt.size(640,360)
+    readonly property size consoleSize: screenAspect>3 ? Qt.size(640,112) : screenAspect<1.35 ? Qt.size(384,384) : Qt.size(384,256)
     readonly property bool outdoors: ["rain","roof","harbor","shrine","platform","canal"].indexOf(definition.effect)>=0
     property int castRevision: 0
     readonly property bool castReady: {
@@ -33,7 +35,7 @@ Item {
         for (let i=0;i<cast.count;++i) if (!cast.itemAt(i) || !cast.itemAt(i).ready) return false
         return true
     }
-    readonly property bool ready: plate.ready && consolePlane.valid && actor.ready && castReady && parts.ready && hinges.ready && traffic.ready && (!steam.visible || steam.ready) && (!foreground.visible || foreground.ready)
+    readonly property bool ready: plate.ready && consolePlane.valid && instrument.ready && actor.ready && castReady && parts.ready && hinges.ready && traffic.ready && (!steam.visible || steam.ready) && (!foreground.visible || foreground.ready)
     readonly property string assetStatus: JSON.stringify({image:definition.image,plate:plate.ready,plane:consolePlane.valid,actor:actor.ready,parts:parts.ready,hinges:hinges.ready,traffic:traffic.ready,foreground:!foreground.visible || foreground.ready,steam:!steam.visible || steam.ready})
     width: (definition.canvas || [1672,941])[0]; height: (definition.canvas || [1672,941])[1]
     objectName: "scene."+(definition.id || "pending")
@@ -98,11 +100,13 @@ Item {
         corners: root.corners; surfaceSize: root.consoleSize
         visible: root.telemetryVisible
         WorldConsole {
-            objectName: "instrument.readings"
+            id: instrument; objectName: "instrument.readings"
             width: root.consoleSize.width; height: root.consoleSize.height
             readings: root.readings; display: root.display; fresh: root.fresh
+            sampleAgeMilliseconds: root.sampleAgeMilliseconds
             phosphor: root.instrumentColor.a>0 ? root.instrumentColor : root.definition.phosphor || "#adc3a5"
             station: "NC/"+(root.definition.id || "00").slice(0,2)
+            instrumentStyle: root.instrumentOverride || root.definition.instrument || "crt"
         }
     }
     Shape {

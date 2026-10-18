@@ -18,6 +18,7 @@ Item {
     property var telemetryReadings: ({})
     property var displayReadings: ({})
     property bool telemetryFresh: false
+    property real telemetryAgeMilliseconds: -1
     property bool telemetryPreviewVisible: true
     property int loadRevision: 0
     property bool initialized: false
@@ -107,6 +108,7 @@ Item {
                 readonly property bool current: index===root.activeSlot
                 definition: root.resolve(assetKey)
                 readings: root.telemetryReadings; display: root.displayReadings; fresh: root.telemetryFresh
+                sampleAgeMilliseconds: root.telemetryAgeMilliseconds
                 seconds: current ? root.stageSeconds : 0
                 ambientSeconds: current ? root.seconds : 0
                 reducedMotion: root.reducedMotion; onionSkin: root.onionSkin
@@ -114,6 +116,7 @@ Item {
                 instrumentColor: root.configuration.instrumentColor==="Amber" ? "#d9b77c"
                     : root.configuration.instrumentColor==="Mint" ? "#a5d9be"
                     : root.configuration.instrumentColor==="Ice" ? "#b0d3e5" : "transparent"
+                instrumentOverride: ({"Service CRT":"crt","Trace":"trace","Meters":"meters","Dispatch":"dispatch","Status board":"matrix","Memory banks":"banks"})[root.configuration.instrumentDesign] || ""
                 raining: root.configuration.animatedRain !== false
                 showGuides: root.showGuides && current
                 telemetryVisible: root.telemetryPreviewVisible && !root.onionSkin

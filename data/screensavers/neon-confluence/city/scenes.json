@@ -430,7 +430,8 @@
             "scale": 0.86,
             "layer": "front"
           }
-        ]
+        ],
+        "instrument": "crt"
       },
       {
         "id": "hands",
@@ -558,7 +559,8 @@
             "scale": 1.3,
             "layer": "front"
           }
-        ]
+        ],
+        "instrument": "crt"
       },
       {
         "image": "kitchen/master-clean.png",
@@ -775,9 +777,11 @@
             "layer": "front"
           }
         ],
-        "id": "settle"
+        "id": "settle",
+        "instrument": "crt"
       }
-    ]
+    ],
+    "instrument": "crt"
   },
   {
     "id": "02-implant-clinic",
@@ -826,7 +830,8 @@
       365,
       145,
       110
-    ]
+    ],
+    "instrument": "trace"
   },
   {
     "id": "03-skybridge",
@@ -907,7 +912,8 @@
         "period": 17,
         "offset": 2
       }
-    ]
+    ],
+    "instrument": "dispatch"
   },
   {
     "id": "04-last-tram",
@@ -960,7 +966,8 @@
     "drift": [
       40,
       0
-    ]
+    ],
+    "instrument": "matrix"
   },
   {
     "id": "05-rooftop-repair",
@@ -1004,7 +1011,8 @@
       0
     ],
     "phosphor": "#a7c7bf",
-    "duration": 16
+    "duration": 16,
+    "instrument": "meters"
   },
   {
     "id": "06-flood-pumps",
@@ -1047,7 +1055,8 @@
       0,
       0
     ],
-    "phosphor": "#d2bd75"
+    "phosphor": "#d2bd75",
+    "instrument": "meters"
   },
   {
     "id": "07-laundry-alley",
@@ -1222,7 +1231,8 @@
         170,
         7
       ]
-    }
+    },
+    "instrument": "matrix"
   },
   {
     "id": "08-android-workshop",
@@ -1265,7 +1275,8 @@
       0,
       0
     ],
-    "phosphor": "#bbc3a0"
+    "phosphor": "#bbc3a0",
+    "instrument": "crt"
   },
   {
     "id": "09-corporate-lift",
@@ -1318,7 +1329,8 @@
     "drift": [
       0,
       22
-    ]
+    ],
+    "instrument": "dispatch"
   },
   {
     "id": "10-container-harbor",
@@ -1367,7 +1379,8 @@
       0,
       1022,
       941
-    ]
+    ],
+    "instrument": "dispatch"
   },
   {
     "id": "11-arcade",
@@ -1410,7 +1423,8 @@
       0,
       0
     ],
-    "phosphor": "#aeb5d3"
+    "phosphor": "#aeb5d3",
+    "instrument": "matrix"
   },
   {
     "id": "12-synth-shrine",
@@ -1460,7 +1474,8 @@
       0,
       772,
       941
-    ]
+    ],
+    "instrument": "banks"
   },
   {
     "id": "13-checkpoint",
@@ -1509,7 +1524,8 @@
       141,
       155,
       140
-    ]
+    ],
+    "instrument": "dispatch"
   },
   {
     "id": "14-server-vault",
@@ -1552,7 +1568,8 @@
       0,
       0
     ],
-    "phosphor": "#a6c5da"
+    "phosphor": "#a6c5da",
+    "instrument": "trace"
   },
   {
     "id": "15-elevated-platform",
@@ -1601,7 +1618,8 @@
       0,
       777,
       941
-    ]
+    ],
+    "instrument": "matrix"
   },
   {
     "id": "16-memory-archive",
@@ -1644,7 +1662,8 @@
       0,
       0
     ],
-    "phosphor": "#c7c8a7"
+    "phosphor": "#c7c8a7",
+    "instrument": "banks"
   },
   {
     "id": "17-artificial-garden",
@@ -1681,7 +1700,8 @@
       0,
       0
     ],
-    "phosphor": "#b5c7a1"
+    "phosphor": "#b5c7a1",
+    "instrument": "banks"
   },
   {
     "id": "18-petrochemical-canal",
@@ -1718,7 +1738,8 @@
       480,
       285
     ],
-    "phosphor": "#d4be90"
+    "phosphor": "#d4be90",
+    "instrument": "meters"
   },
   {
     "id": "19-pirate-radio",
@@ -2051,7 +2072,8 @@
         ],
         "rate": -48
       }
-    ]
+    ],
+    "instrument": "meters"
   },
   {
     "id": "20-control-cab",
@@ -2175,6 +2197,7 @@
           3
         ]
       ]
-    }
+    },
+    "instrument": "dispatch"
   }
 ]

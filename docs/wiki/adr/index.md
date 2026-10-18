@@ -458,3 +458,5 @@ integration retains every accepted decision in numeric order.
 - [ADR-0408: Place live saver instruments in directed world scenes](0408-place-live-saver-instruments-in-directed-world-scenes.md)
 - [ADR-0409: Retain ready scene assets and prefetch the directed successor](0409-retain-ready-scene-assets-and-prefetch-the-directed-successor.md)
 - [ADR-0410: Edit drawing exposures and registration in the local workbench](0410-edit-drawing-exposures-and-registration-in-the-local-workbench.md)
+- [ADR-0411: Follow current power truth and project honest scene instruments](0411-follow-current-power-truth-and-project-honest-scene-instruments.md)
+- [ADR-0412: Review native animation with a clean readiness-gated preview](0412-review-native-animation-with-a-clean-readiness-gated-preview.md)

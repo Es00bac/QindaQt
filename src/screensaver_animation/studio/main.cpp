@@ -36,6 +36,7 @@ int main(int argc, char **argv) {
   parser.addOption({"reference", "Local layout image for comparison", "path"});
   parser.addOption({"guides", "Include native pose/staging guides in offline review"});
   parser.addOption({"production", "Open the local drawing/exposure and registration panel"});
+  parser.addOption({"preview-only", "Clean native full-screen review without editor chrome (Esc returns to editing)"});
   parser.addOption({"filmstrip", "New directory for offline native frame grabs", "directory"});
   parser.addOption({"frames", "Comma-separated drawn frame numbers for review", "numbers", "0,12,24,36,48,60,72,84,96,108,120,143"});
   parser.process(app);
@@ -71,7 +72,9 @@ int main(int argc, char **argv) {
   if (view.status() == QQuickView::Error || qmlFailed) return 3;
   if (parser.isSet("guides")) view.rootObject()->setProperty("guides",true);
   if (parser.isSet("production")) view.rootObject()->setProperty("production",true);
-  view.resize(1440, 1000); view.setTitle(QStringLiteral("Saver Studio · ") + entry->name); view.show();
+  if (parser.isSet("preview-only")) view.rootObject()->setProperty("chromeVisible",false);
+  view.resize(1440,1000); view.setTitle(QStringLiteral("Saver Studio · ") + entry->name);
+  if (parser.isSet("preview-only")) view.showFullScreen(); else view.show();
   std::unique_ptr<FrameStripCapture> capture;
   bool captureFinished = false;
   if (parser.isSet("filmstrip")) {
@@ -87,16 +90,30 @@ int main(int argc, char **argv) {
   QElapsedTimer frameTimer; frameTimer.start(); qint64 previous = 0;
   std::vector<double> intervals;
   QJsonArray stalls;
+  bool playStarted=false,measurementStarted=false,measuring=false,measurementLimited=false;
+  double firstSequenceSeconds=0,lastSequenceSeconds=0;
+  QObject::connect(&document,&StudioDocument::changed,&app,[&] {
+    if (document.playing()) {
+      playStarted=true;
+      if (parser.isSet("report") && !measurementStarted) {
+        measurementStarted=true; measuring=true; frameTimer.restart(); previous=0;
+        firstSequenceSeconds=document.seconds(); lastSequenceSeconds=firstSequenceSeconds;
+      }
+    } else measuring=false;
+  });
   QObject::connect(&view, &QQuickWindow::frameSwapped, &app, [&] {
+    if (!measuring) return;
+    lastSequenceSeconds=document.seconds();
     const auto now = frameTimer.nsecsElapsed();
     if (previous > 750000000) {
       const double ms = double(now-previous)/1000000.0;
       intervals.push_back(ms);
-      if (ms > 33.5) stalls.append(QJsonObject{{"elapsedMilliseconds",double(now)/1000000.0},
+      if (ms > 33.5 && stalls.size()<512) stalls.append(QJsonObject{{"elapsedMilliseconds",double(now)/1000000.0},
         {"intervalMilliseconds",ms},{"sequenceSeconds",document.seconds()},
         {"telemetrySampleMilliseconds",environment.telemetry()->property("readings").toMap().value("sampleCostMicroseconds").toDouble()/1000.0}});
     }
     previous = now;
+    if (intervals.size()>=40000) { measuring=false; measurementLimited=true; }
   });
   QObject::connect(&app, &QCoreApplication::aboutToQuit, &app, [&] {
     if (!parser.isSet("report") || intervals.empty()) return;
@@ -106,16 +123,21 @@ int main(int argc, char **argv) {
       {"p95Milliseconds",sorted[size_t(double(sorted.size() - 1) * 0.95)]}, {"maxMilliseconds",sorted.back()},
       {"intervalsOver50ms",longFrames}, {"warmupExcludedMilliseconds",750}, {"longIntervals",stalls},
       {"reviewCaptureEnabled",parser.isSet("screenshot") || parser.isSet("filmstrip")},
+      {"measurementLimited",measurementLimited},{"sampleLimit",40000},
+      {"firstSequenceSeconds",firstSequenceSeconds},{"lastSequenceSeconds",lastSequenceSeconds},
       {"renderer",view.rendererInterface()->graphicsApi() == QSGRendererInterface::Vulkan ? "Vulkan"
           : view.rendererInterface()->graphicsApi() == QSGRendererInterface::OpenGL ? "OpenGL"
           : view.rendererInterface()->graphicsApi() == QSGRendererInterface::Software ? "Software" : "Other"},
-      {"scope",QStringLiteral("Qt frameSwapped intervals in the native authoring window; not physical scanout latency")}};
+      {"scope",QStringLiteral("First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency")}};
     QSaveFile output(parser.value("report"));
     if (output.open(QIODevice::WriteOnly)) { output.write(QJsonDocument(report).toJson()); output.commit(); }
   });
-  if (parser.isSet("play") && !parser.isSet("filmstrip")) document.setPlaying(true);
+  if (parser.isSet("play") && !parser.isSet("filmstrip")) view.rootObject()->setProperty("playWhenReady",true);
   if (parser.isSet("screenshot")) QTimer::singleShot(2500, &app, [&] { view.grabWindow().save(parser.value("screenshot")); });
   if (parser.isSet("quit-after")) QTimer::singleShot(qBound(3000, parser.value("quit-after").toInt(), 60000), &app, &QCoreApplication::quit);
   const int result = app.exec();
+  if (!result && parser.isSet("play") && !parser.isSet("filmstrip") && !playStarted) {
+    qCritical("Artwork never became ready for playback"); return 4;
+  }
   return capture && !captureFinished ? 4 : result;
 }

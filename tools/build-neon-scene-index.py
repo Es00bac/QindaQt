@@ -68,6 +68,8 @@ def performance(action, duration):
 
 
 def picture(row, duration):
+    if row.get('instrument','crt') not in ('crt','trace','meters','dispatch','matrix','banks'):
+        raise ValueError('Unknown scene instrument design')
     width, height = image_size(row['image'])
     if not 320<=width<=4096 or not 180<=height<=4096 or width*height>16777216:
         raise ValueError('Layout exceeds320–4096 by180–4096 raster bounds')
@@ -160,10 +162,11 @@ def outputs(scenes):
         'drawn performances and native environment motion. Real system and monitor readings inhabit '
         'the painted equipment. Excluded from ordinary installation pending artistic acceptance.')
     manifest['configuration'] = [
-        dict(key='quality', label='Animation rate', type='choice', choices=['quiet','balanced','smooth'], default='smooth'),
+        dict(key='quality', label='Animation rate', type='choice', choices=['automatic','quiet','balanced','smooth'], default='automatic'),
         dict(key='setting', label='Location', type='choice', choices=['All scenes']+[s['title'] for s in scenes], default='All scenes'),
         dict(key='animatedRain', label='Animate rainfall', type='boolean', default=True),
         dict(key='cityActivity', label='City movement', type='choice', choices=['busy','quiet'], default='busy'),
+        dict(key='instrumentDesign', label='Equipment display', type='choice', choices=['Scene equipment','Service CRT','Trace','Meters','Dispatch','Status board','Memory banks'], default='Scene equipment'),
         dict(key='instrumentColor', label='Instrument phosphor', type='choice', choices=['Scene palette','Amber','Mint','Ice'], default='Scene palette')]
     dump = lambda value: json.dumps(value, ensure_ascii=False, indent=2)+'\n'
     assets={}

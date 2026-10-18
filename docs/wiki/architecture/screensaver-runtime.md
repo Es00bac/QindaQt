@@ -70,6 +70,19 @@ an em dash. A sample older than three seconds is visibly stale. The first rate n
 and suspend gaps invalidate deltas. A controller battery cannot substitute for
 the laptop battery. The model performs no external network requests or process
 inventory. See the public headers for threading/lifetime contracts.
+`sampleAgeMilliseconds` uses CLOCK_BOOTTIME (including suspend), returns−1
+without a sample and notifies on the existing sampling tick. Optional plain
+scene `telemetryAgeMilliseconds` receives it; scenes never derive freshness
+from animation time. The host fallback also shows known age.
+
+[ADR-0411](../adr/0411-follow-current-power-truth-and-project-honest-scene-instruments.md)
+adds automatic cadence from current-owner Power1 profile/source truth with fresh
+battery fallback. Profile caps are power-saver24, balanced30 and performance60;
+source fallback is battery24/AC60, with unknown/stale truth30. Quiet24,
+balanced30 and smooth60 are explicit manual overrides. Cap changes preserve
+acting time and sampling cadence. The Power1 reader runs only for an animated
+automatic scene, never controls power, and is process-shared across outputs.
+Teardown disconnects reconciliation before retiring readers.
 
 DisplayTelemetry belongs to a view. Physical mode, refresh and output scale
 come from a current public Display1 snapshot joined to the exact Qt connector.
@@ -158,6 +171,11 @@ The rebuilt kitchen has three separately drawn views, four cuts and a complete
 provisional bowl-transfer sequence. Its exposure sets are specific to the cuts
 that use each view; the return shares the master layout. Staging, drawing
 consistency and normal-speed acting remain under revision.
+Equipment now has six authored instrument designs with a dedicated long-strip
+reflow. The runtime equipment-display choice can override the authored design;
+phosphor remains configurable and telemetry remains required. Host CPU traces,
+load needles and memory banks use real readings, explicit units and stale age.
+The first GPU is device-labeled and never asserted to be the renderer GPU.
 
 SaverSurface optionally binds plain `telemetryReadings`, `displayReadings` and
 `telemetryFresh` inputs on trusted scenes. Sampling and per-output mode/buffer

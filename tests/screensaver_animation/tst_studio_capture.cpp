@@ -10,6 +10,17 @@
 class StudioCaptureTests : public QObject {
   Q_OBJECT
 private Q_SLOTS:
+  void cleanPreviewKeepsHeldDrawingsAdvancingWithoutATimeLabel() {
+    QTemporaryDir temp; QVERIFY(temp.isValid());
+    QFile file(temp.filePath("score.json")); QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write("{\"schemaVersion\":1,\"cadence\":24,\"shots\":[{\"id\":\"held\",\"scene\":\"test\",\"duration\":2,\"tracks\":{}}]}"); file.close();
+    StudioDocument document(file.fileName());
+    QFile qml(temp.filePath("Held.qml")); QVERIFY(qml.open(QIODevice::WriteOnly));
+    qml.write("import QtQuick\nRectangle { width: 64; height: 64; color: \"#213f40\" }\n"); qml.close();
+    QQuickView view; view.setSource(QUrl::fromLocalFile(qml.fileName())); QCOMPARE(view.status(),QQuickView::Ready);
+    document.attach(view); view.show(); document.setPlaying(true);
+    QTRY_VERIFY_WITH_TIMEOUT(document.seconds()>0.15,600); document.setPlaying(false);
+  }
   void refusesTheOldReadyPictureWhenReadinessChangesDuringSettle() {
     QTemporaryDir temp; QVERIFY(temp.isValid());
     QFile scoreFile(temp.filePath("score.json")); QVERIFY(scoreFile.open(QIODevice::WriteOnly));

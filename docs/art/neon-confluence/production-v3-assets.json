@@ -1,5 +1,5 @@
 {
-  "method": "Built-in image generation and referenced drawing edits; original still assets. Source PNG bytes copied unchanged. Native animation and exposure are authored locally.",
+  "method": "Original built-in still generation and referenced edits; source PNG bytes copied unchanged. Exact prompts retained; reference paths normalized to repository-relative names after the unchanged source move. Animation and exposure are authored locally.",
   "assets": [
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/contact-clean.png",
@@ -192,6 +192,36 @@
       "status": "production drawing candidate; not accepted finished animation"
     },
     {
+      "path": "data/screensavers/neon-confluence/city/kitchen/nao-reach-40.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "9f3257e2ef424e06e8f217f81426797f17098ac141d5305391449d56e9efc060",
+      "status": "production drawing candidate; not accepted finished animation"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/kitchen/nao-reach-60.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "5220328d068637e53d71ca15a3cb3935a3020449739f45bc2b792882069d3646",
+      "status": "production drawing candidate; not accepted finished animation"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/kitchen/nao-reach-80.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "81f0b0fb41f97091f01ce04c7aac5755234e15cdfaa0314cf5c75b2a3b866f42",
+      "status": "production drawing candidate; not accepted finished animation"
+    },
+    {
       "path": "data/screensavers/neon-confluence/city/kitchen/nao-reach-breakdowns.png",
       "size": [
         1024,
@@ -269,6 +299,16 @@
       ],
       "mode": "RGBA",
       "sha256": "285d997bfdf8ce4091573befa36dbacd2884777bf9a4753215e82803cbf684f6",
+      "status": "production drawing candidate; not accepted finished animation"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/kitchen/nao-wake-middle.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "2e3b157f838e769aead3a4f3f0b81260eb1e2cbbfe224c0b1b70aa05c1d9de6c",
       "status": "production drawing candidate; not accepted finished animation"
     },
     {
