@@ -22,6 +22,7 @@ Item {
     TelemetryPanel {
         visible: root.environment && root.environment.telemetryRequired
         readings: root.environment ? root.environment.telemetry.readings : ({})
+        fresh: root.environment ? root.environment.telemetry.fresh : false
         display: typeof saverDisplay !== "undefined" ? saverDisplay.readings : ({})
         compact: root.config && root.config.values.hudDensity === "compact"
         anchors.left: parent.left

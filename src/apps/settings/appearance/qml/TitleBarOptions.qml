@@ -66,6 +66,20 @@ ColumnLayout {
             spacing: Tokens.space["3"]
 
             ChromeChoice {
+                label: qsTr("Title shape")
+                settings: root.appearanceSettings
+                canEdit: root.editable
+                settingsKey: "appearance.windowTitleShape"
+                choiceObjectName: "appearanceWindowTitleShape"
+                hint: qsTr("Use any theme with a full-width bar or a BeOS title tab. The tab keeps its controls on the left.")
+                choices: [
+                    { token: "theme", label: qsTr("Theme") },
+                    { token: "full-width", label: qsTr("Full width") },
+                    { token: "tab", label: qsTr("BeOS tab") }
+                ]
+            }
+
+            ChromeChoice {
                 label: qsTr("Title bar")
                 settings: root.appearanceSettings
                 canEdit: root.editable

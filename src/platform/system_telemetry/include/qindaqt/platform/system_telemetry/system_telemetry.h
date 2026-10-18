@@ -32,11 +32,13 @@ class SystemTelemetry final : public QObject {
   Q_OBJECT
   Q_PROPERTY(QVariantMap readings READ readings NOTIFY changed)
   Q_PROPERTY(bool running READ running NOTIFY changed)
+  Q_PROPERTY(bool fresh READ fresh NOTIFY changed)
 public:
   explicit SystemTelemetry(ReaderRoots roots = {}, QObject *parent = nullptr);
   ~SystemTelemetry() override;
   QVariantMap readings() const;
   bool running() const;
+  bool fresh() const;
   void start(int intervalMilliseconds = 1000);
   void stop();
   void refresh();

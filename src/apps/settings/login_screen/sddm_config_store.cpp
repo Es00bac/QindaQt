@@ -39,6 +39,10 @@ void applyFile(const QString &filePath, SddmConfigReadResult *result,
     }
     const QString key = line.left(equals).trimmed();
     const QString value = line.mid(equals + 1).trimmed();
+    if (section == QLatin1String("General") && key == QLatin1String("DisplayServer")) {
+      result->values.displayServer = value.toLower();
+      continue;
+    }
     // Only the owned keys are tracked; everything else is another tool's
     // business (or SDDM's), and this route neither shows nor overrides it.
     QString tag;

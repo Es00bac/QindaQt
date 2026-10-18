@@ -107,6 +107,13 @@ QString LoginScreenSettingsModel::numlockMode() const {
   return m_values.numlock.isEmpty() ? QStringLiteral("none")
                                     : m_values.numlock;
 }
+bool LoginScreenSettingsModel::numlockSupported() const {
+  return m_values.displayServer == QLatin1String("x11") && m_unreadableFiles.isEmpty();
+}
+QString LoginScreenSettingsModel::numlockExplanation() const {
+  return numlockSupported() ? tr("Set Num Lock when the login screen starts.")
+      : tr("The Wayland login backend does not apply SDDM's Num Lock setting. The compositor controls the initial keyboard state.");
+}
 
 bool LoginScreenSettingsModel::busy() const {
   return m_writer->writeInFlight() || !m_writeQueue.isEmpty();
@@ -239,6 +246,10 @@ bool LoginScreenSettingsModel::selectDefaultSession(const QString &sessionId) {
 bool LoginScreenSettingsModel::setNumlockMode(const QString &mode) {
   if (!guardWritable()) {
     return false;
+  }
+  if (!numlockSupported()) {
+    m_errorText = numlockExplanation();
+    Q_EMIT viewChanged(); return false;
   }
   SddmOwnedChangeSet changes;
   changes.numlock = mode;

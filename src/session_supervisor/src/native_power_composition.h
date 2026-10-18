@@ -16,9 +16,9 @@ public:
         Power::PowerClient &power, Session::NativeLockRuntime::Runtime &lock,
         Session::NativeSleep::SleepCoordinator &sleep, std::function<bool()> lockReady);
     ~NativePowerComposition();
-    // Runs the Qt event loop for at most6s (three existing2s wire phases).
-    // Success requires actual current inventory/admission and consumer replies,
-    // confirmed source/settings/inhibition, lock readiness and sleep authority.
+    // Constructs observers and starts asynchronous acquisition. True means
+    // assembly started, not effective policy; Power1's full-scope receipt is
+    // the public readiness boundary. No nested event loop or readiness poll.
     bool start();
     void stop();
 private:

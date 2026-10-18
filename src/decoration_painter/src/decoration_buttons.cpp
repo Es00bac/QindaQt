@@ -100,6 +100,10 @@ void paintMiniButton(QPainter &painter, const DecorationChrome &chrome,
 
 DecorationButtonSide effectiveButtonSide(const DecorationChrome &chrome)
 {
+    // AGENT-GUARD: the explicit BeOS tab contains its controls at the left.
+    // Keeping a theme's right cluster would strand buttons in the transparent
+    // cutout. Full-width/theme retain the independently selected button side.
+    if (chrome.titleShape == QLatin1String("tab")) return DecorationButtonSide::Left;
     if (chrome.buttonSide == QLatin1String("left")) {
         return DecorationButtonSide::Left;
     }

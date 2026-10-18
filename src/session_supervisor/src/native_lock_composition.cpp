@@ -105,8 +105,7 @@ public:
   void queueNativePowerRestart() {
     if (!nativePowerExclusive || !nativePower || nativePowerRestartQueued) return;
     nativePowerRestartQueued = true;
-    // Native power start runs its own bounded readiness loop; never nest it
-    // inside the attachment's signal emission.
+    // Reconstruct only after the attachment signal has completed its transition.
     QTimer::singleShot(0, attachment.get(), [this] {
       nativePowerRestartQueued = false;
       if (!active || !nativePowerStopped || !attachment || !attachment->live()) return;

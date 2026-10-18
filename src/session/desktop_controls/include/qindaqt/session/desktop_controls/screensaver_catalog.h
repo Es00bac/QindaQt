@@ -11,22 +11,17 @@
 
 namespace QindaQt::Session::DesktopControls {
 
-// One installed screensaver, discovered from the `.desktop` entry its package
-// shipped (ADR-0226). `token` is the program name and the value persisted in
-// the Settings1 key `power.screensaver`; keeping the token and the program
-// name identical is what lets values persisted before discovery existed keep
-// working.
+// One package-discovered screensaver. `token` is the stable Settings1 id;
+// legacy desktop-entry ids also name their own program (ADR-0226). Declarative
+// packages name the fixed common runner and a confined root-managed QML scene.
 struct ScreensaverCatalogEntry final {
     QString token;
     QString name;
     QString comment;
     QString iconName;
-    // AGENT-CONTRACT: the launch arguments are fixed per token and never read
-    // from the desktop entry or the persisted preference: `--screensaver`
-    // (which every QindaQt saver documents as covering every connected
-    // output) plus the flag that stops what an unattended screen must not do
-    // (telemetry, sound). A saver with no house-known flag runs with
-    // `--screensaver` alone.
+    // Arguments come only from package discovery, never saved preferences.
+    // Declarative hosts always keep required telemetry; legacy packages retain
+    // their own fixed CLI compatibility arguments.
     QStringList arguments;
     // True only when the locker's wallpaper plugin ships a scene that imports
     // this saver's QML module (ADR-0216); the greeter cannot draw a saver

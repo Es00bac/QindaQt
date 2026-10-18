@@ -7,6 +7,7 @@ Rectangle {
     property var readings: ({})
     property var display: ({})
     property bool compact: false
+    property bool fresh: false
     readonly property var gpu: readings.gpus && readings.gpus.length ? readings.gpus[0] : ({})
     readonly property var disk: readings.disks && readings.disks.length ? readings.disks[0] : ({})
     function number(value, unit, decimals) {
@@ -29,7 +30,8 @@ Rectangle {
         id: content; anchors.fill: parent; anchors.margins: 15; spacing: 9
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "SYSTEM / LIVE"; color: "#85f0de"; font.family: "monospace"; font.pixelSize: 11; font.letterSpacing: 2 }
+            Text { text: root.fresh ? "SYSTEM / LIVE" : Object.keys(root.readings).length ? "SYSTEM / STALE" : "SYSTEM / SAMPLING"
+                color: root.fresh ? "#85f0de" : "#f1c793"; font.family: "monospace"; font.pixelSize: 11; font.letterSpacing: 2 }
             Item { Layout.fillWidth: true }
             Text { text: root.number(root.readings.sampleCostMicroseconds / 1000, " ms sample", 1); color: "#a7bacd"; font.family: "monospace"; font.pixelSize: 10 }
         }
@@ -72,12 +74,22 @@ Rectangle {
             text: (root.disk.name || "DISK") + "  R " + root.bytes(root.disk.readBytesPerSecond) + "/s  W " + root.bytes(root.disk.writeBytesPerSecond) + "/s"
             color: "#b9c6d8"; font.family: "monospace"; font.pixelSize: 10; elide: Text.ElideRight
         }
+        Text {
+            visible: !root.compact; Layout.fillWidth: true
+            text: "CPU0 " + root.number(root.readings.cpuFrequencyMHz, " MHz") + "  ·  " + (root.readings.batteryState || "POWER —")
+            color: "#b9c6d8"; font.family: "monospace"; font.pixelSize: 10; elide: Text.ElideRight
+        }
         Rectangle { Layout.fillWidth: true; height: 1; color: "#394656" }
         Text {
             Layout.fillWidth: true; color: "#bdccd9"; font.family: "monospace"; font.pixelSize: 10; elide: Text.ElideRight
             text: (root.display.name || "DISPLAY") + "  " + root.number(root.display.width, "") + "×" + root.number(root.display.height, "")
                 + "  " + root.number(root.display.refreshHertz, " Hz", 1) + "  /  " + root.number(root.display.renderFramesPerSecond, " fps", 1)
                 + "  ·  " + root.number(root.display.scale, "×", 2)
+        }
+        Text {
+            visible: !root.compact; Layout.fillWidth: true; color: "#9aadc0"; font.family: "monospace"; font.pixelSize: 10
+            text: "RENDER BUFFER  " + root.number(root.display.bufferWidth, "") + "×" + root.number(root.display.bufferHeight, "")
+                + "  ·  DPR " + root.number(root.display.renderScale, "", 2)
         }
     }
 }

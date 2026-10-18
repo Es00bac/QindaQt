@@ -16,6 +16,7 @@ class LidRuntimeTests final : public QObject {
 private Q_SLOTS:
     void screenOffUsesCurrentPowerEpochAndReleasesOnReopen();
     void screenOffSourceChangeAndLateReplyDoNotReplay();
+    void sleepPreparationKeepsLidOwnershipAndPendingAction();
     void firstGenuineClose_data(); void firstGenuineClose();
     void sourceAndDockSelection_data(); void sourceAndDockSelection();
     void defaultOffAndProductionUid();
@@ -32,6 +33,24 @@ private Q_SLOTS:
     void spoofedSessionInvalidationCannotRevoke();
     void shutdownClosesEveryOwnedDuplicate();
 };
+void LidRuntimeTests::sleepPreparationKeepsLidOwnershipAndPendingAction() {
+    LidRuntime row; PREPARE(row);
+    CONFIGURE(row, QStringLiteral("ac"), QStringLiteral("action"), QStringLiteral("suspend"));
+    OWNED(row); const auto acquisitions = row.logind->inhibitCalls;
+    row.session->holdAction = true;
+    row.logind->lid(true); QTRY_COMPARE(row.actions(), QStringList{QStringLiteral("Suspend")});
+    row.session->capability(false);
+    row.logind->domain.setSessionTruth(true, false, true); row.logind->domain.emitManagerPropertiesChanged();
+    QTRY_VERIFY(row.power->snapshot().source.preparingForSleep);
+    QTest::qWait(200); QVERIFY(row.logind->hasLiveOwned()); QCOMPARE(row.logind->inhibitCalls, acquisitions);
+    row.session->replyAction();
+    row.logind->domain.setSessionTruth(true, false, false); row.logind->domain.emitManagerPropertiesChanged();
+    row.session->capability(true); QTest::qWait(150);
+    QVERIFY(row.logind->hasLiveOwned()); QCOMPARE(row.logind->inhibitCalls, acquisitions);
+    row.logind->lid(false); QTest::qWait(150); row.session->holdAction = false;
+    row.logind->lid(true); QTRY_COMPARE(row.actions().size(), 2);
+}
+
 void LidRuntimeTests::screenOffUsesCurrentPowerEpochAndReleasesOnReopen() {
     LidRuntime row; PREPARE(row);
     CONFIGURE(row, QStringLiteral("ac"), QStringLiteral("action"), QStringLiteral("screen-off")); OWNED(row);
@@ -78,7 +97,7 @@ void LidRuntimeTests::firstGenuineClose() {
     QCOMPARE(row.actions(), QStringList{method}); QCOMPARE(row.logind->inhibitCalls, acquisitions);
     QCOMPARE(row.logind->directSleepCalls, 0);
     if (choice == QStringLiteral("power-off")) QVERIFY(!row.logind->domain.actionCalls.first().interactive);
-    QCOMPARE(row.power->supportedIdleInhibitorScopes(), IdleInhibitorScopes{});
+    QCOMPARE(row.power->supportedIdleInhibitorScopes().toInt(), 7);
     row.logind->lid(false); QTRY_VERIFY(!row.power->snapshot().source.lidClosed); QTest::qWait(100);
     row.logind->lid(true); QTRY_COMPARE(row.actions().size(), 2);
 }

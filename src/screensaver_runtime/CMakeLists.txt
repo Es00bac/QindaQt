@@ -10,7 +10,7 @@ target_sources(qindaqt_screensaver_runtime PRIVATE
     include/qindaqt/screensaver_runtime/display_telemetry.h
     include/qindaqt/screensaver_runtime/saver_environment.h)
 target_link_libraries(qindaqt_screensaver_runtime PUBLIC QindaQt::DesktopControls
-    QindaQt::SettingsClient QindaQt::SystemTelemetry Qt6::Core Qt6::Gui Qt6::Quick Qt6::Qml)
+    QindaQt::SettingsClient QindaQt::DisplayClient QindaQt::SystemTelemetry Qt6::Core Qt6::Gui Qt6::Quick Qt6::Qml)
 qt_add_resources(qindaqt_screensaver_runtime saver_surface PREFIX "/qindaqt/savers"
     BASE qml FILES qml/SaverSurface.qml qml/TelemetryPanel.qml qml/RunnerSurface.qml)
 target_compile_features(qindaqt_screensaver_runtime PUBLIC cxx_std_20)

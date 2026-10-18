@@ -183,14 +183,21 @@ int main(int argc, char **argv)
         authority = std::make_unique<Upstream::NativeProfileAuthority>(sessionConnection, true);
         if (sourcePolicy) QObject::connect(authority.get(), &Upstream::NativeProfileAuthority::admissionChanged,
                          sourcePolicy.get(), &SourceProfilePolicy::setNativeAuthority);
-        if (criticalBattery) QObject::connect(authority.get(), &Upstream::NativeProfileAuthority::admissionChanged,
-                         criticalBattery.get(), &CriticalBatteryPolicy::setNativeAuthority);
-        if (nativeLid) QObject::connect(authority.get(), &Upstream::NativeProfileAuthority::admissionChanged,
-                         nativeLid.get(), &LidPolicy::setNativeAuthority);
+        // AGENT-GUARD: PowerDevil absence alone is not a native cutover. The
+        // supervisor must have registered all real consumers before hardware
+        // policy may take logind's ownership. Loss withdraws it immediately.
+        const auto reconcileHardware = [&] {
+            const bool admitted = authority->admitted() && service.nativeIdleConsumersReady();
+            if (criticalBattery) criticalBattery->setNativeAuthority(admitted);
+            if (nativeLid) nativeLid->setNativeAuthority(admitted);
+        };
+        QObject::connect(authority.get(), &Upstream::NativeProfileAuthority::admissionChanged,
+                         &application, reconcileHardware);
+        QObject::connect(&service, &ResidentPowerService::nativeIdleConsumersChanged,
+                         &application, reconcileHardware);
         authority->start();
         if (sourcePolicy) sourcePolicy->setNativeAuthority(authority->admitted());
-        if (criticalBattery) criticalBattery->setNativeAuthority(authority->admitted());
-        if (nativeLid) nativeLid->setNativeAuthority(authority->admitted());
+        reconcileHardware();
         if (!settings->start()) {
             qCritical("Power1 source profile Settings1 observation failed");
         }

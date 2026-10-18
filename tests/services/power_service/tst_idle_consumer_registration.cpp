@@ -59,7 +59,9 @@ private Q_SLOTS:
     void requiresExclusiveModeCurrentCallerEpochAndCompleteMask() {
         Fixture f; QVERIFY(f.start());
         auto disabled=f.declare(f.supervisor,7);QTRY_VERIFY(disabled.isFinished());QVERIFY(!disabled.isError());QVERIFY(!disabled.value());
+        QVERIFY(!f.service->nativeIdleConsumersReady());
         f.service->setNativeIdleAdmission(true);
+        QVERIFY(!f.service->nativeIdleConsumersReady());
         auto wrong=f.declare(f.stranger,7);QTRY_VERIFY(wrong.isFinished());QVERIFY(!wrong.value());
         auto stale=f.declare(f.supervisor,7,f.currentEpoch()+1);QTRY_VERIFY(stale.isFinished());QVERIFY(!stale.value());
         auto zero=QDBusPendingReply<bool>(f.supervisor.asyncCall(f.call(QStringLiteral("RegisterIdleConsumers"),{QVariant::fromValue(quint64{0}),quint32{7}})));
@@ -68,6 +70,7 @@ private Q_SLOTS:
             auto malformed=f.declare(f.supervisor,scopes);QTRY_VERIFY(malformed.isFinished());QVERIFY(!malformed.value());
         }
         auto ready=f.declare(f.supervisor,7);QTRY_VERIFY(ready.isFinished());QVERIFY2(!ready.isError(),qPrintable(ready.error().message()));QVERIFY(ready.value());
+        QVERIFY(f.service->nativeIdleConsumersReady());
         auto caps=f.query();QTRY_VERIFY(caps.isFinished());QCOMPARE(caps.value(),quint32{7});
         auto lease=f.acquire();QTRY_VERIFY(lease.isFinished());QVERIFY(!lease.isError());QCOMPARE(lease.value().epoch,f.currentEpoch());QVERIFY(!lease.value().opaqueId.isEmpty());
         auto active=f.query(QStringLiteral("GetActiveIdleInhibitorScopes"));QTRY_VERIFY(active.isFinished());QCOMPARE(active.value(),quint32{7});
@@ -103,6 +106,7 @@ private Q_SLOTS:
         auto restored=f.declare(f.supervisor,7);QTRY_VERIFY(restored.isFinished());QVERIFY(restored.value());
         auto withdrawal=f.declare(f.supervisor,0);QTRY_VERIFY(withdrawal.isFinished());QVERIFY(withdrawal.value());
         auto cleared=f.query();QTRY_VERIFY(cleared.isFinished());QCOMPARE(cleared.value(),quint32{0});
+        QVERIFY(!f.service->nativeIdleConsumersReady());
         auto again=f.declare(f.supervisor,7);QTRY_VERIFY(again.isFinished());QVERIFY(again.value());
         f.service->setNativeIdleAdmission(false);
         auto lost=f.query();QTRY_VERIFY(lost.isFinished());QCOMPARE(lost.value(),quint32{0});

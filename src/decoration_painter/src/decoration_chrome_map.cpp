@@ -55,6 +55,7 @@ DecorationChrome DecorationChrome::fromVariantMap(const QVariantMap &map)
     chrome.titleAlignment = token("titleAlignment",
                                   {QStringLiteral("center"), QStringLiteral("left")},
                                   QStringLiteral("center"));
+    chrome.titleShape = token("titleShape", {QStringLiteral("full-width"), QStringLiteral("tab")}, {});
     chrome.titleBar = mapColor(map, "titleBar");
     chrome.titleBarInactive = mapColor(map, "titleBarInactive");
     chrome.restore = mapColor(map, "restore");
@@ -119,6 +120,7 @@ QVariantMap DecorationChrome::toVariantMap() const
     if (titleAlignment != QLatin1String("center")) {
         map.insert(QStringLiteral("titleAlignment"), titleAlignment);
     }
+    if (!titleShape.isEmpty()) map.insert(QStringLiteral("titleShape"), titleShape);
     if (titleBar.isValid()) {
         map.insert(QStringLiteral("titleBar"), titleBar);
     }

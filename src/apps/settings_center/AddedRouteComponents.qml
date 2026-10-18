@@ -69,6 +69,7 @@ QtObject {
         ScreensaverPage {
             objectName: "screensaverPage"
             screensaverSettings: ScreensaverRouteComposition.model
+            saverOptions: ScreensaverRouteComposition.saverOptions
             screenLockSettings: ScreensaverRouteComposition.screenLockSettings
             onCloseRequested: root.closeRequested()
         }

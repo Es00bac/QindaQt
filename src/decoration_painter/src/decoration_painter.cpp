@@ -94,7 +94,9 @@ qreal decorationTitleTabWidth(const DecorationChrome &chrome,
                               const DecorationFrameVisual &frame)
 {
     const qreal width = frame.size.width();
-    if (!decorationButtonStyle(chrome.buttonStyle).titleTab
+    const bool tab = chrome.titleShape == QLatin1String("tab") ||
+        (chrome.titleShape.isEmpty() && decorationButtonStyle(chrome.buttonStyle).titleTab);
+    if (!tab
         || effectiveButtonSide(chrome) == DecorationButtonSide::Right) {
         return width;
     }
@@ -434,7 +436,8 @@ void paintDecorationCaption(QPainter &painter, const DecorationChrome &chrome,
     painter.save();
     // A tab title always reads from its buttons outward (ADR-0264).
     const bool leftAligned = chrome.titleAlignment == QLatin1String("left")
-        || decorationButtonStyle(chrome.buttonStyle).titleTab;
+        || chrome.titleShape == QLatin1String("tab")
+        || (chrome.titleShape.isEmpty() && decorationButtonStyle(chrome.buttonStyle).titleTab);
     int alignment = leftAligned ? static_cast<int>(Qt::AlignLeft | Qt::AlignVCenter)
                                 : static_cast<int>(Qt::AlignCenter);
     QFont font = frame.font;

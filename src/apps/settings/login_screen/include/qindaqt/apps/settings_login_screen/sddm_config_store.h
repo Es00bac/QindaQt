@@ -18,6 +18,9 @@ struct SddmEffectiveConfig final {
   QString cursorTheme;
   QString autologinUser;
   QString autologinSession;
+  // Read-only backend capability input, never part of the privileged writer.
+  // SDDM defaults to X11 when DisplayServer is absent.
+  QString displayServer = QStringLiteral("x11");
 
   friend bool operator==(const SddmEffectiveConfig &,
                          const SddmEffectiveConfig &) = default;

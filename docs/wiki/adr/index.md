@@ -448,3 +448,8 @@ integration retains every accepted decision in numeric order.
 - [ADR-0397: Observe controller consumers off the compositor thread](0397-observe-controller-consumers-off-the-compositor-thread.md) — Accepted one coalesced worker, invalidation fencing and direct FD-link reads without blocking frame delivery.
 - [ADR-0398: Reconcile failed automatic locks before retry](0398-reconcile-failed-automatic-locks-before-retry.md)
 - [ADR-0399: Share owned idle leases with the ScreenSaver facade](0399-share-owned-idle-leases-with-the-screensaver-facade.md)
+- [ADR-0400: Discover packaged screensaver scenes and options](0400-discover-packaged-saver-scenes-and-options.md)
+- [ADR-0401: Gate native power ownership on real consumers](0401-gate-native-power-ownership-on-real-consumers.md)
+- [ADR-0402: Select decoration shape independently](0402-select-decoration-shape-independently.md)
+- [ADR-0404: Sample aggregate telemetry off the render thread](0404-sample-aggregate-telemetry-off-the-render-thread.md)
+- [ADR-0405: Confirm single-value preferences after readback](0405-confirm-single-value-preferences-after-readback.md)

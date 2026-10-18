@@ -7,7 +7,7 @@ FrameClock::FrameClock(QObject *parent) : QObject(parent) {
   connect(&m_next, &QTimer::timeout, this, [this] {
     if (!m_active) return;
     m_lastAdvance = m_elapsed.elapsed();
-    m_seconds = m_lastAdvance / 1000.0; Q_EMIT advanced();
+    m_seconds = double(m_lastAdvance) / 1000.0; Q_EMIT advanced();
   });
 }
 void FrameClock::configure(bool active, int framesPerSecond) {

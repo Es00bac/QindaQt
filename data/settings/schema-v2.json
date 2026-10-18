@@ -216,6 +216,13 @@
       "constraints": { "allowedValues": ["theme", "classic", "split-deck"] }
     },
     {
+      "key": "appearance.windowTitleShape",
+      "domain": "appearance",
+      "type": "string",
+      "default": "theme",
+      "allowedValues": ["theme", "full-width", "tab"]
+    },
+    {
       "key": "appearance.windowDecoration",
       "domain": "appearance",
       "type": "string",

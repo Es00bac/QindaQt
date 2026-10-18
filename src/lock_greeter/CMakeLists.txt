@@ -13,7 +13,7 @@ set(_lock_greeter_sources authentication_controller.cpp authentication_controlle
 function(qindaqt_lock_greeter_common target)
     target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(${target} PRIVATE qindaqt_lock_protocol qindaqt_lock_platform
-        qindaqt_lock_worker_wire qindaqt_osk_core QindaQt::DesktopControls
+        qindaqt_lock_worker_wire qindaqt_osk_core QindaQt::DesktopControls QindaQt::ScreensaverRuntime
         QindaTK::qindatk Qt6::GuiPrivate Qt6::Quick Qt6::Qml Qt6::QuickControls2)
     qt_add_resources(${target} native_lock_ui PREFIX "/native-lock"
         FILES Main.qml PatrolScene.qml ReefScene.qml)

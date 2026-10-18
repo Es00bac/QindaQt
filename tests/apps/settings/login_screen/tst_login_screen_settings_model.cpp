@@ -130,6 +130,7 @@ class LoginScreenSettingsModelTest final : public QObject {
 
 private Q_SLOTS:
   void initialProjectionReflectsMergedTruth();
+  void waylandNumlockIsReadOnly();
   void selectThemeWritesAndRefreshes();
   void selectThemeRejectsAnUninstalledTheme();
   void deniedProbeMakesTheModelReadOnly();
@@ -139,6 +140,21 @@ private Q_SLOTS:
   void autologinDisableWritesAnEmptyUser();
   void shadowedKeysSurfaceAnOverrideMessage();
 };
+
+void LoginScreenSettingsModelTest::waylandNumlockIsReadOnly() {
+  Fixture f;
+  QVERIFY(f.model->numlockSupported());
+  writeFile(QDir(f.etcD).filePath(QStringLiteral("50-wayland.conf")),
+            QStringLiteral("[General]\nDisplayServer=wayland\nNumlock=on\n"));
+  f.model->refresh();
+  QVERIFY(!f.model->numlockSupported());
+  QCOMPARE(f.model->numlockMode(), QStringLiteral("on"));
+  QVERIFY(!f.model->numlockExplanation().isEmpty());
+  QVERIFY(!f.model->setNumlockMode(QStringLiteral("off")));
+  QVERIFY(f.writer->payloads.isEmpty());
+  // Backend is a read-only input, outside the privileged five-key writer.
+  QCOMPARE(f.model->effectiveValues().displayServer, QStringLiteral("wayland"));
+}
 
 void LoginScreenSettingsModelTest::initialProjectionReflectsMergedTruth() {
   Fixture f;

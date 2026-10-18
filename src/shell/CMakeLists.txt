@@ -458,6 +458,11 @@ if(QINDAQT_BUILD_PRODUCTION_SHELL)
         DESTINATION "${CMAKE_INSTALL_DATADIR}/applications"
         COMPONENT QindaQt
     )
+    foreach(scene market bridge rooftop terminal last-train)
+        install(FILES "${PROJECT_SOURCE_DIR}/data/screensavers/neon-confluence/assets/${scene}.png"
+            DESTINATION "${CMAKE_INSTALL_DATADIR}/qindaqt/wallpapers"
+            RENAME "neon-confluence-${scene}.png" COMPONENT QindaQt)
+    endforeach()
     install(DIRECTORY "${PROJECT_SOURCE_DIR}/data/wallpapers/"
         DESTINATION "${CMAKE_INSTALL_DATADIR}/qindaqt/wallpapers" COMPONENT QindaQt)
     install(DIRECTORY "${PROJECT_SOURCE_DIR}/data/icons/QindaQt"

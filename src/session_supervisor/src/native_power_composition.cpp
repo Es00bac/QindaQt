@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "native_power_composition.h"
-#include <QEventLoop>
 #include <QTimer>
 #include <qindaqt/platform/compositor_attachment/compositor_attachment.h>
 #include <qindaqt/platform/idle_observation/idle_observation.h>
@@ -57,7 +56,12 @@ public:
         Power::PowerClient &client, Session::NativeLockRuntime::Runtime &lock,
         Session::NativeSleep::SleepCoordinator &coordinator)
         : bus(std::move(connection)), attachment(peer), power(client), runtime(lock), sleep(coordinator),
-          transport(bus), settings(transport, sharedIdleSettingsKeys()), registrar(bus, power), sleepPort(sleep) {}
+          transport(bus), settings(transport, sharedIdleSettingsKeys()), registrar(bus, power), sleepPort(sleep) {
+        connect(&retry, &Platform::Recovery::RecoveryBackoff::retry, this, [this] {
+            if (!active) return;
+            declaredOwner.clear(); declaredEpoch = 0; reconcile();
+        });
+    }
     std::optional<SharedIdlePreferences> preferences() const {
         if (!active || !attachment.live() || !attachment.sameBus(bus) ||
             settings.state() != Services::SettingsClient::ClientState::Ready || !settings.snapshot() ||
@@ -79,6 +83,7 @@ public:
         const auto owner = ready ? power.owner() : QString{};
         const auto epoch = ready ? power.snapshot().epoch : 0;
         if (owner == declaredOwner && epoch == declaredEpoch) return;
+        if (owner.isEmpty()) retry.reset(); else retry.cancel();
         registrar.cancel(); accepted = false; declaration = 0;
         declaredOwner = owner; declaredEpoch = epoch;
         if (!owner.isEmpty() && epoch != 0) {
@@ -86,17 +91,14 @@ public:
             // ordinary attachment/Power1 source. Admission is not lease truth.
             declaration = registrar.declareConsumers(Power::IdleInhibitorScope::AutomaticLock |
                 Power::IdleInhibitorScope::DisplayOff | Power::IdleInhibitorScope::IdleSuspend);
+            if (!declaration) retry.schedule();
         }
     }
-    bool sleepReady() const {
-        // An accepted own sleep temporarily clears canSuspend; preserve its
-        // declaration until completion/authority loss clears the exact token.
-        return sleepPort.available() || sleep.requestToken() != 0;
-    }
+    bool sleepReady() const { return sleep.authorityReady(); }
     bool ready() const {
         return active && lockReady && lockReady() && preferences().has_value() &&
             scoped && scoped->available() && sleepReady() && accepted &&
-            power.hasIdleInhibitorState() && declaredOwner == power.owner() &&
+            power.hasIdleInhibitorState() && power.supportedIdleInhibitorScopes().toInt() == 7 && declaredOwner == power.owner() &&
             power.hasSnapshot() && declaredEpoch == power.snapshot().epoch;
     }
     std::function<bool()> lockReady;
@@ -110,6 +112,7 @@ public:
     Services::SettingsClient::QtSettingsTransport transport;
     Services::SettingsClient::SettingsClient settings;
     Power::IdleConsumerRegistrar registrar;
+    Platform::Recovery::RecoveryBackoff retry;
     ComposedSleepPort sleepPort;
     std::unique_ptr<Session::DisplayPower::ScopedDisplayPower> scoped;
     std::unique_ptr<Session::DisplayPower::DisplayPowerFacade> facade;
@@ -131,7 +134,7 @@ NativePowerComposition::NativePowerComposition(QDBusConnection bus,
 }
 NativePowerComposition::~NativePowerComposition() { stop(); }
 bool NativePowerComposition::start() {
-    if (d->active) return d->ready();
+    if (d->active) return true;
     const auto identity = d->attachment.identity();
     if (!identity || !d->attachment.sameBus(d->bus) || !d->attachment.live()) return false;
     d->active = true;
@@ -154,32 +157,35 @@ bool NativePowerComposition::start() {
     QObject::connect(&d->power, &Power::PowerClient::snapshotChanged, d.get(), [this] { d->reconcile(); });
     QObject::connect(&d->power, &Power::PowerClient::stateChanged, d.get(), [this] { d->reconcile(); });
     QObject::connect(d->scoped.get(), &Session::DisplayPower::ScopedDisplayPower::availabilityChanged, d.get(), [this] { d->reconcile(); });
+    QObject::connect(&d->power, &Power::PowerClient::idleInhibitorStateChanged, d.get(), [this] {
+        if (d->active && d->accepted && (!d->power.hasIdleInhibitorState() ||
+            d->power.supportedIdleInhibitorScopes().toInt() != 7)) {
+            d->accepted = false; d->retry.schedule();
+        }
+    });
     QObject::connect(&d->runtime, &Session::NativeLockRuntime::Runtime::stateChanged, d.get(), [this] { d->reconcile(); });
+    QObject::connect(&d->sleep, &Session::NativeSleep::SleepCoordinator::authorityReadinessChanged,
+        d.get(), [this] { d->reconcile(); });
     QObject::connect(&d->sleepPort, &IdleSleepPort::availabilityChanged, d.get(), [this] { d->reconcile(); });
     QObject::connect(&d->attachment, &Platform::Compositor::CompositorAttachment::revoked, d.get(), [this] { stop(); });
     QObject::connect(&d->registrar, &Power::IdleConsumerRegistrar::requestFinished, d.get(),
         [this](quint64 request, bool transport, bool reported) {
-            if (request == d->declaration) d->accepted = transport && reported;
+            if (request != d->declaration) return;
+            d->accepted = transport && reported;
+            if (d->accepted) d->retry.reset();
+            else if (d->active) d->retry.schedule();
         });
     if (!d->service->start() || !d->settings.start() || !d->scoped->start()) { stop(); return false; }
     d->dim->start(); d->display->start(); d->suspend->start(); d->reconcile();
-    // AGENT-GUARD: start() on these transports only queues wire work. Exclusive
-    // cutover must observe current receipts, never treat construction as ready.
-    QEventLoop wait;
-    QTimer deadline, readiness;
-    deadline.setSingleShot(true); deadline.setInterval(6000);
-    readiness.setInterval(25);
-    QObject::connect(&deadline, &QTimer::timeout, &wait, &QEventLoop::quit);
-    QObject::connect(&readiness, &QTimer::timeout, &wait, [this, &wait] {
-        if (!d->active || d->ready()) wait.quit();
-    });
-    if (!d->ready()) { deadline.start(); readiness.start(); wait.exec(); }
-    if (!d->ready()) { stop(); return false; }
+    // Readiness is asynchronous. Power1 advertises scopes only after the
+    // authenticated declaration; hardware ownership is gated on that receipt.
+    // Slow activation never tears down an otherwise usable desktop session.
     return true;
 }
+
 void NativePowerComposition::stop() {
     if (!d->active) return;
-    d->active = false; d->registrar.cancel(); d->declaration = 0; d->accepted = false;
+    d->active = false; d->retry.reset(); d->registrar.cancel(); d->declaration = 0; d->accepted = false;
     QObject::disconnect(&d->registrar, nullptr, d.get(), nullptr);
     d->declaredOwner.clear(); d->declaredEpoch = 0;
     if (d->suspend) d->suspend->stop();

@@ -201,6 +201,7 @@ nav:
       - Settings About this computer route: apps/about-this-computer.md
       - Settings Startup applications route: apps/startup-settings.md
       - Settings Screen saver route: apps/screensaver-settings.md
+      - Screensaver runtime and extensions: architecture/screensaver-runtime.md
       - Settings Login screen route: apps/login-screen-settings.md
       - Screenshot: apps/screenshot.md
       - Voice: apps/voice.md
@@ -601,3 +602,8 @@ nav:
       - "0397: Controller observation off the compositor thread": adr/0397-observe-controller-consumers-off-the-compositor-thread.md
       - "ADR-0398: Automatic lock recovery": adr/0398-reconcile-failed-automatic-locks-before-retry.md
       - "ADR-0399: Shared owned idle leases": adr/0399-share-owned-idle-leases-with-the-screensaver-facade.md
+      - "ADR-0400: Discover packaged screensaver scenes and options": adr/0400-discover-packaged-saver-scenes-and-options.md
+      - "ADR-0401: Gate native power ownership on real consumers": adr/0401-gate-native-power-ownership-on-real-consumers.md
+      - "ADR-0402: Select decoration shape independently": adr/0402-select-decoration-shape-independently.md
+      - "ADR-0404: Sample aggregate telemetry off the render thread": adr/0404-sample-aggregate-telemetry-off-the-render-thread.md
+      - "ADR-0405: Confirm single-value preferences after readback": adr/0405-confirm-single-value-preferences-after-readback.md

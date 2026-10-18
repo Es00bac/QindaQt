@@ -22,6 +22,9 @@ public:
   void start();
   void stop();
   bool canSuspend() const;
+  // Consumer assembly remains present while an external or own sleep is in
+  // progress. Temporary dispatch unavailability must not destroy idle leases.
+  bool authorityReady() const;
   void queryCapability(SleepMode mode, std::function<void(bool)> completion);
   bool requestSleep(SleepMode mode);
   // A caller may retire only the exact outstanding request it submitted.
@@ -31,6 +34,7 @@ public:
   bool requestSuspend() { return requestSleep(SleepMode::Suspend); }
 Q_SIGNALS:
   void availabilityChanged();
+  void authorityReadinessChanged();
   void suspendFinished(QindaQt::Session::NativeSleep::SleepResult result);
 private:
   void preparing(bool preparing);
@@ -46,5 +50,6 @@ private:
   quint64 m_serial = 0;
   bool m_started = false, m_manual = false, m_sleepGate = false;
   bool m_published = false;
+  bool m_authorityPublished = false;
 };
 }

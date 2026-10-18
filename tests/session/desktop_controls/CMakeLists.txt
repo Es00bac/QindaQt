@@ -213,3 +213,8 @@ set_tests_properties(qindaqt.session-desktop-controls-tablet-notification
     LABELS "session;session-desktop-controls;dbus" TIMEOUT 60 RUN_SERIAL TRUE)
 
 
+
+qt_add_executable(qindaqt_screensaver_manifest_tests tst_screensaver_manifest.cpp)
+target_link_libraries(qindaqt_screensaver_manifest_tests PRIVATE QindaQt::DesktopControls Qt6::Test)
+qindaqt_enable_warnings(qindaqt_screensaver_manifest_tests)
+add_test(NAME qindaqt.screensaver-manifest COMMAND qindaqt_screensaver_manifest_tests)

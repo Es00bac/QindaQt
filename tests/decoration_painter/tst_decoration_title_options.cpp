@@ -87,12 +87,13 @@ void DecorationTitleOptionTests::styleNamesMatchTheThemeAndSettingsTokens()
 void DecorationTitleOptionTests::titleOptionTokensDecodeStrictlyAndRoundTrip()
 {
     const auto keys = ChromePreferences::settingsKeys();
-    QCOMPARE(keys.size(), 20);
+    QCOMPARE(keys.size(), 21);
     // The eleven option keys follow the original eight, in commit order, and
     // the ADR-0281 title layout follows them.
     QCOMPARE(keys.at(8), QString(ChromePreferenceKeys::WindowButtonSize));
     QCOMPARE(keys.at(18), QString(ChromePreferenceKeys::ContainerTitleDoubleClick));
-    QCOMPARE(keys.constLast(), QString(ChromePreferenceKeys::ContainerTitleLayout));
+    QCOMPARE(keys.at(19), QString(ChromePreferenceKeys::ContainerTitleLayout));
+    QCOMPARE(keys.constLast(), QString(ChromePreferenceKeys::WindowTitleShape));
     const ChromePreferences defaults;
     for (const QString &key : keys) {
         QCOMPARE(defaults.token(key), ChromePreferences::tokens(key).constFirst());

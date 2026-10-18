@@ -150,3 +150,22 @@ except the explicitly requested preview.
   follows Preview availability, and writes the separate lock model only.
 - The navigation rows pin the route appended after Startup applications
   ([ADR-0128](../adr/0128-accessibility-settings-route.md)).
+
+## Native shared scenes and options (candidate repair)
+
+The native greeter now reads the same confirmed Settings1 selection directly.
+Production Settings uses `NativeLockScreenSaverStore`: it does not write
+`kscreenlockerrc` or claim that a legacy wallpaper mirror controls the native
+locker. The KConfig store remains for explicitly composed legacy consumers.
+
+Root-managed declarative packages appear alongside compatible desktop-entry
+savers. Their primitive settings are rendered on this page from a validated
+manifest, stored by saver identifier in `power.screensaverOptions`, and confirmed
+against a fresh exact-owner Settings1 snapshot. Defaults can be restored for
+one saver without disturbing others. Required telemetry is supplied by the
+host and has no off option; reduced motion follows Accessibility preferences.
+
+See [Screensaver runtime and extension format](../architecture/screensaver-runtime.md)
+for the package boundary, telemetry, native/unlocked hosts and animation gates.
+These are source-candidate changes; installed behavior remains the release
+record until packaging and runtime verification complete.

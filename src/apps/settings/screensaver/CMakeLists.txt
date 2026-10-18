@@ -60,12 +60,12 @@ qt_add_qml_module(
     SOURCES
         screensaver_route_composition.h
         screensaver_route_composition.cpp
-    QML_FILES qml/ScreensaverPage.qml
+    QML_FILES qml/ScreensaverPage.qml qml/SaverOptions.qml
 )
 target_link_libraries(
     qindaqt_settings_screensaver_qml
     PRIVATE
-        qindaqt_settings_screensaver qindaqt_settings_screen_lock
+        qindaqt_settings_screensaver qindaqt_settings_screen_lock QindaQt::ScreensaverRuntime
         QindaQt::DesktopControls QindaQt::SettingsClient QindaQt::TokensQml
         Qt6::Core Qt6::DBus Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2
 )
@@ -89,7 +89,7 @@ install(
     FILES
         "${QINDAQT_SCREENSAVER_SETTINGS_QML_OUTPUT_DIRECTORY}/qmldir"
         "${QINDAQT_SCREENSAVER_SETTINGS_QML_OUTPUT_DIRECTORY}/qindaqt_settings_screensaver.qmltypes"
-        qml/ScreensaverPage.qml
+        qml/ScreensaverPage.qml qml/SaverOptions.qml
     DESTINATION "${QT6_INSTALL_QML}/QindaQt/SettingsApp/ScreenSaver"
     COMPONENT SettingsAppearanceRuntime
 )

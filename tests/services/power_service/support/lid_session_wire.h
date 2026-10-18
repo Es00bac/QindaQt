@@ -24,6 +24,11 @@ public:
         for (const auto &path : {QStringLiteral("/org/qindaqt/Session1"), QStringLiteral("/org/qindaqt/Sleep1"), QStringLiteral("/org/qindaqt/ScreenPower1"), QStringLiteral("/ScreenSaver")}) m_bus.unregisterObject(path);
     }
     void replyCan() { if (delayedCan) { m_bus.send(delayedCan->createReply(true)); delayedCan.reset(); } }
+    void capability(bool available) {
+        sleepAvailable = available;
+        m_bus.send(QDBusMessage::createSignal(QStringLiteral("/org/qindaqt/Sleep1"),
+            QStringLiteral("org.qindaqt.Sleep1"), QStringLiteral("Changed")));
+    }
     void replyAction() { if (delayedAction) { m_bus.send(delayedAction->createReply(true)); delayedAction.reset(); } }
     QString introspect(const QString &) const override { return QStringLiteral("<node/>"); }
     bool handleMessage(const QDBusMessage &message, const QDBusConnection &) override {
@@ -54,7 +59,7 @@ public:
             if (name == QStringLiteral("CanSuspend") || name == QStringLiteral("CanHibernate")) {
                 ++canCalls;
                 if (holdCan) delayedCan = message;
-                else m_bus.send(message.createReply(true));
+                else m_bus.send(message.createReply(sleepAvailable));
                 return true;
             }
             if (name == QStringLiteral("Suspend") || name == QStringLiteral("Hibernate")) {
@@ -79,6 +84,7 @@ public:
     quint64 screenEpoch = 0;
     int canCalls = 0;
     bool holdCan = false, holdAction = false, uncertain = false;
+    bool sleepAvailable = true;
     std::optional<QDBusMessage> delayedCan, delayedAction;
 private:
     QDBusConnection m_bus;
