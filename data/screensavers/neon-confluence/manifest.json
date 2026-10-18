@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "neon-confluence",
   "name": "Neon Confluence",
-  "description": "Unfinished production study: a native painted market handover with required live system and display instruments. Excluded from ordinary installation pending animation review.",
+  "description": "Native painted cyberpunk animation production study: directed market and bridge cuts, drawn walk cycles, steam and traffic with required live system/display instruments. Still excluded from ordinary installation pending artistic acceptance.",
   "icon": "preferences-desktop-screensaver",
   "scene": "Scene.qml",
   "lockScreen": true,
@@ -28,6 +28,37 @@
         "full"
       ],
       "default": "full"
+    },
+    {
+      "key": "setting",
+      "label": "Setting",
+      "type": "choice",
+      "choices": [
+        "cycle",
+        "market",
+        "bridge"
+      ],
+      "default": "cycle"
+    },
+    {
+      "key": "weather",
+      "label": "Atmosphere",
+      "type": "choice",
+      "choices": [
+        "rain",
+        "clear"
+      ],
+      "default": "rain"
+    },
+    {
+      "key": "traffic",
+      "label": "City activity",
+      "type": "choice",
+      "choices": [
+        "busy",
+        "quiet"
+      ],
+      "default": "busy"
     }
   ]
 }

@@ -12,3 +12,7 @@ qindaqt_enable_warnings(qindaqt_animation_scene_tests)
 add_test(NAME qindaqt.animation-motion-scene COMMAND qindaqt_animation_scene_tests)
 set_tests_properties(qindaqt.animation-motion-scene PROPERTIES LABELS "screensaver;animation;qml"
     TIMEOUT 90 ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME qindaqt.animation-studio-failure COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/studio_failure_case.py" "$<TARGET_FILE:qindaqt-saver-studio>")
+set_tests_properties(qindaqt.animation-studio-failure PROPERTIES LABELS "screensaver;animation;studio" TIMEOUT 30)

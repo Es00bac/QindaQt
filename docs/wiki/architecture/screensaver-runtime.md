@@ -140,4 +140,15 @@ and the usable theme are independent of the still-open animation acceptance.
 
 ## Native animation authoring
 
-[Screensaver authoring](../development/screensaver-authoring.md) and [ADR-0407](../adr/0407-author-native-animation-with-bounded-scores-and-painted-cels.md) define the passive bounded score, painted cels and local workbench. The current Neon production study is one painted six-second market handover, not sixteen completed cuts. The native scene can expose a `telemetryMount` Quick item for a drawn instrument housing; the shared host still owns the mandatory telemetry panel, data/freshness and compact/full policy. Embedded font scaling preserves readability under scene transforms. Other scenes retain the ordinary host panel. No authentication/input authority enters scene code. The Neon default-off installation/quality gate remains in force.
+[Screensaver authoring](../development/screensaver-authoring.md) and
+[ADR-0407](../adr/0407-author-native-animation-with-bounded-scores-and-painted-cels.md)
+define the passive bounded score, preloaded drawing levels, painted cels and
+local workbench. The current Neon production study has six directed cuts over
+twenty seconds of market/bridge animation, not sixteen completed cuts. Scene,
+weather and traffic selections drive actual scene behavior. The native scene
+can expose a `telemetryMount` Quick item for a drawn instrument housing; the
+shared host still owns the mandatory telemetry panel, data/freshness and
+compact/full policy. Embedded font scaling preserves readability under scene
+transforms. Other scenes retain the ordinary host panel. No authentication/input
+authority enters scene code. The Neon default-off installation/quality gate
+remains in force.

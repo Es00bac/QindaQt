@@ -11,13 +11,15 @@ Item {
     property vector4d faceRect: Qt.vector4d(0.24,0.18,0.18,0.10)
     property vector4d neck: Qt.vector4d(0.5,0.4,0.32,0.48)
     readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
+    readonly property bool ready: painting.status === Image.Ready && halfPainting.status === Image.Ready
+        && closedPainting.status === Image.Ready && expressionPainting.status === Image.Ready
     // One contiguous painted drawing keeps the neck/collar intact. The bounded
     // grid bends only a small neck transition; larger turns need new drawings.
     // No texture painting, image readback, timers, blur or offscreen layers.
     Image { id: painting; anchors.fill: parent; source: root.source; asynchronous: true; cache: true; visible: root.software }
-    Image { id: halfPainting; source: root.halfSource || root.source; asynchronous: true; cache: true; visible: false }
-    Image { id: closedPainting; source: root.closedSource || root.source; asynchronous: true; cache: true; visible: false }
-    Image { id: expressionPainting; source: root.expressionSource || root.source; asynchronous: true; cache: true; visible: false }
+    Image { id: halfPainting; source: root.halfSource.toString().length > 0 ? root.halfSource : root.source; asynchronous: true; cache: true; visible: false }
+    Image { id: closedPainting; source: root.closedSource.toString().length > 0 ? root.closedSource : root.source; asynchronous: true; cache: true; visible: false }
+    Image { id: expressionPainting; source: root.expressionSource.toString().length > 0 ? root.expressionSource : root.source; asynchronous: true; cache: true; visible: false }
     readonly property int exposed: root.eyeDrawing === 1 && halfPainting.status === Image.Ready ? 1
         : root.eyeDrawing === 2 && closedPainting.status === Image.Ready ? 2
         : root.eyeDrawing === 3 && expressionPainting.status === Image.Ready ? 3 : 0

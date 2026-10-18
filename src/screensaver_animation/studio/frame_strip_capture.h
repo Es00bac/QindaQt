@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QPointer>
 #include <QVector>
+#include <QElapsedTimer>
 class QQuickItem;
 class StudioDocument;
 // Offline review export; never linked into an installed saver/greeter. Borrows
@@ -16,9 +17,11 @@ Q_SIGNALS:
   void finished(bool success);
 private:
   void next();
+  void waitForArtwork();
   StudioDocument &m_document;
   QPointer<QQuickItem> m_frame;
   QString m_directory;
   QVector<int> m_frames;
   qsizetype m_index = 0;
+  QElapsedTimer m_readyWait;
 };

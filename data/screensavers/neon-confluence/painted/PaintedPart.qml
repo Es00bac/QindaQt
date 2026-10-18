@@ -9,6 +9,7 @@ Item {
     property point firstTarget: Qt.point(0,0)
     property point secondTarget: Qt.point(0,100)
     property bool guides: false
+    readonly property bool ready: painting.status === Image.Ready
     readonly property real referenceLength: Math.hypot(secondPin.x-firstPin.x,secondPin.y-firstPin.y)
     readonly property real targetLength: Math.hypot(secondTarget.x-firstTarget.x,secondTarget.y-firstTarget.y)
     readonly property real uniformScale: referenceLength > 0.01 ? targetLength / referenceLength : 1
@@ -16,6 +17,7 @@ Item {
     rotation: (Math.atan2(secondTarget.y-firstTarget.y,secondTarget.x-firstTarget.x)-Math.atan2(secondPin.y-firstPin.y,secondPin.x-firstPin.x))*180/Math.PI
     scale: uniformScale; transformOrigin: Item.TopLeft
     Image {
+        id: painting
         x: -part.firstPin.x; y: -part.firstPin.y; width: part.crop.width; height: part.crop.height
         source: part.atlas; sourceClipRect: part.crop
         // All cells decode during layout, not on the exposure edge. Drawing

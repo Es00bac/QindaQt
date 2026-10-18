@@ -26,6 +26,12 @@ This is a small native texture/geometry operation, without image editing, readba
 blur, timers or a video decoder during playback. Software rendering displays
 unwarped drawings and cannot qualify the GPU deformation.
 
+`PaintedLevel` exposes 1–64 preloaded drawing crops with per-cel source/registration
+metadata, readiness/errors and a passive drawing selector. Solid drawings and
+their root pins hold together; continuous camera motion is separate. Only
+translucent effects use optional adjacent-drawing dissolves. Offline SVG pose
+guides and registration data constrain the drawing request before finished art.
+
 The build adds Qt ShaderTools to compile portable shader resources. Packaging
 must declare the build dependency through Portage. The existing Qt Quick runtime
 renders them; the native lock host retains its protected input/PAM boundary.
@@ -37,11 +43,16 @@ frame stepping, key/easing editing, atomic conflict-aware saves, reference
 comparison, previous/next drawing overlays and bounded offline frame export.
 Its own preview clock remains swap-driven. Runtime scenes consume only the
 ordinary host clock. Capture timings are never passed off as playback timings.
+Optional scene `assetsReady`/`assetStatus` projections let offline capture wait
+at most ten seconds per frame for decoded artwork. Failure or interrupted export
+returns an error, including nested QML Loader failures. This authoring boundary
+adds no runtime capture timer or authority. Camera focus is confined to the
+painting so alternate aspect ratios cannot expose empty canvas.
 
 Keep [ADR-0406](0406-render-the-kinetic-observatory-with-bounded-3d.md)'s
 Neon installation gate: `QINDAQT_INSTALL_NEON_STUDY` remains default off. A
-six-second painted market handover is currently a production study; the
-sixteen-cut/118-second sequence is direction, not delivered animation. Require
+twenty-second, six-cut market/bridge edit is currently a production study; the
+sixteen-cut/118-second sequence remains direction, not delivered animation. Require
 normal-speed visual review, coherent anatomy/contact/exposures, no conspicuous
 seams or style mismatch, and measured native pacing before acceptance.
 

@@ -45,6 +45,19 @@ void FrameStripCapture::next() {
   const auto document = QJsonDocument::fromJson(m_document.text().toUtf8()).object();
   const int cadence = document.value("cadence").toInt(24);
   m_document.seek(double(m_frames[m_index])/cadence);
+  m_readyWait.start();
+  waitForArtwork();
+}
+void FrameStripCapture::waitForArtwork() {
+  if (!m_frame || m_frame->property("sceneFailed").toBool() || m_readyWait.elapsed()>10000) {
+    qWarning().noquote() << "Artwork export failed or timed out:" << (m_frame ? m_frame->property("assetStatus").toString() : QStringLiteral("Review surface gone"));
+    Q_EMIT finished(false); return;
+  }
+  // Offline-only bounded wait on the scene's public readiness projection.
+  // A fixed delay can silently capture a blank async background after a cut.
+  if (!m_frame->property("assetsReady").toBool()) {
+    QTimer::singleShot(50,this,&FrameStripCapture::waitForArtwork); return;
+  }
   QTimer::singleShot(100,this,[this] {
     if (!m_frame) { Q_EMIT finished(false); return; }
     const auto result = m_frame->grabToImage();

@@ -6,6 +6,7 @@ Item {
     property int variation: 0
     property real fontScale: 1
     readonly property alias screenMount: screen
+    readonly property bool ready: painting.status === Image.Ready
     readonly property real artScale: 0.28
     width: screen.width + (340+200)*artScale
     height: screen.height + (225+350)*artScale
@@ -13,6 +14,7 @@ Item {
     // cable thickness as the mandatory live content changes height. Only the
     // empty glass/straight edges stretch; no per-frame texture manipulation.
     BorderImage {
+        id: painting
         source: Qt.resolvedUrl("../painted/terminal.png")
         width: housing.width / housing.artScale; height: housing.height / housing.artScale
         scale: housing.artScale; transformOrigin: Item.TopLeft

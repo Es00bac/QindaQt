@@ -26,6 +26,10 @@ Rectangle {
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 300; color: "#050a10"; clip: true
             Item {
                 id: frame
+                readonly property bool assetsReady: scene.status === Loader.Ready
+                    && (!("assetsReady" in scene.item) || scene.item.assetsReady)
+                readonly property bool sceneFailed: scene.status === Loader.Error
+                readonly property string assetStatus: scene.item && "assetStatus" in scene.item ? scene.item.assetStatus : "Scene has not declared asset diagnostics"
                 objectName: "animationFrame"
                 anchors.centerIn: parent
                 width: Math.min(parent.width, parent.height * 16 / 9); height: width * 9 / 16

@@ -11,6 +11,7 @@
 #include <QQuickItem>
 #include <QSGRendererInterface>
 #include <QTimer>
+#include <QQmlEngine>
 #include <QFileInfo>
 #include <QDir>
 #include <QElapsedTimer>
@@ -32,6 +33,7 @@ int main(int argc, char **argv) {
   parser.addOption({"play", "Play the native animation immediately"});
   parser.addOption({"report", "Write native frame-interval evidence on exit", "path"});
   parser.addOption({"reference", "Local layout image for comparison", "path"});
+  parser.addOption({"guides", "Include native pose/staging guides in offline review"});
   parser.addOption({"filmstrip", "New directory for offline native frame grabs", "directory"});
   parser.addOption({"frames", "Comma-separated drawn frame numbers for review", "numbers", "0,12,24,36,48,60,72,84,96,108,120,143"});
   parser.process(app);
@@ -43,23 +45,37 @@ int main(int argc, char **argv) {
   const auto scorePath = directory + '/' + parser.value("score");
   if (QFileInfo(scorePath).absolutePath() != directory) { qCritical("Score must be inside the package"); return 2; }
   StudioDocument document(scorePath);
+  if (!document.score()->property("valid").toBool()) {
+    qCritical().noquote() << document.error(); return 2;
+  }
   document.seek(parser.value("at").toDouble());
   QindaQt::Screensaver::SaverEnvironment environment; environment.setEntry(*entry);
   QQuickView view; view.setResizeMode(QQuickView::SizeRootObjectToView);
+  bool qmlFailed = false;
+  // AGENT-GUARD: a nested scene Loader can fail while Studio.qml itself is
+  // Ready. Never export blank "successful" review frames for a broken scene.
+  QObject::connect(view.engine(), &QQmlEngine::warnings, &app, [&](const QList<QQmlError> &) {
+    qmlFailed = true;
+    QTimer::singleShot(0, &app, [&app] { app.exit(3); });
+  });
   environment.attach(view); document.attach(view);
   view.rootContext()->setContextProperty(QStringLiteral("studioDocument"), &document);
   view.rootContext()->setContextProperty(QStringLiteral("studioEnvironment"), &environment);
   view.rootContext()->setContextProperty(QStringLiteral("studioReference"), parser.isSet("reference")
       ? QUrl::fromLocalFile(QFileInfo(parser.value("reference")).absoluteFilePath()) : QUrl{});
   view.setSource(QUrl(QStringLiteral("qrc:/qindaqt/studio/Studio.qml")));
-  if (view.status() == QQuickView::Error) return 3;
+  if (view.status() == QQuickView::Error || qmlFailed) return 3;
+  if (parser.isSet("guides")) view.rootObject()->setProperty("guides",true);
   view.resize(1440, 1000); view.setTitle(QStringLiteral("Saver Studio · ") + entry->name); view.show();
   std::unique_ptr<FrameStripCapture> capture;
+  bool captureFinished = false;
   if (parser.isSet("filmstrip")) {
     auto *frame = view.rootObject()->findChild<QQuickItem *>(QStringLiteral("animationFrame"));
     if (!frame) return 4;
     capture = std::make_unique<FrameStripCapture>(document,*frame);
-    QObject::connect(capture.get(),&FrameStripCapture::finished,&app,[&](bool success) { app.exit(success ? 0 : 4); });
+    QObject::connect(capture.get(),&FrameStripCapture::finished,&app,[&](bool success) {
+      captureFinished = true; app.exit(success ? 0 : 4);
+    });
     QString error;
     if (!capture->start(parser.value("filmstrip"),parser.value("frames"),&error)) { qCritical().noquote() << error; return 4; }
   }
@@ -95,5 +111,6 @@ int main(int argc, char **argv) {
   if (parser.isSet("play") && !parser.isSet("filmstrip")) document.setPlaying(true);
   if (parser.isSet("screenshot")) QTimer::singleShot(2500, &app, [&] { view.grabWindow().save(parser.value("screenshot")); });
   if (parser.isSet("quit-after")) QTimer::singleShot(qBound(3000, parser.value("quit-after").toInt(), 60000), &app, &QCoreApplication::quit);
-  return app.exec();
+  const int result = app.exec();
+  return capture && !captureFinished ? 4 : result;
 }

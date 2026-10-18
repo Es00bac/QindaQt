@@ -170,7 +170,10 @@ void registerTypes() {
   static const int registered = qmlRegisterType<Score>("QindaQt.Animation", 1, 0, "AnimationScore");
   static const int painted = qmlRegisterType(QUrl(QStringLiteral("qrc:/qindaqt/animation/PaintedBust.qml")),
       "QindaQt.Animation", 1, 0, "PaintedBust");
+  static const int level = qmlRegisterType(QUrl(QStringLiteral("qrc:/qindaqt/animation/PaintedLevel.qml")),
+      "QindaQt.Animation", 1, 0, "PaintedLevel");
   Q_UNUSED(registered)
   Q_UNUSED(painted)
+  Q_UNUSED(level)
 }
 }
