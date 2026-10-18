@@ -11,6 +11,14 @@ Rectangle {
     property bool showTelemetry: true
     property bool onion: false
     property real referenceOpacity: 0
+    property bool production: false
+    Component.onCompleted: studioArtwork.select(doc.score.shot.scene,doc.score.shot.layout || "")
+    Connections { target: root.doc.score
+        function onFrameChanged() { studioArtwork.select(root.doc.score.shot.scene,root.doc.score.shot.layout || "") }
+    }
+    Connections { target: root.doc
+        function onChanged() { if (root.doc.playing) productionPanel.previewSeconds=-1 }
+    }
     ColumnLayout {
         anchors.fill: parent; anchors.margins: 14; spacing: 10
         RowLayout {
@@ -21,7 +29,10 @@ Rectangle {
             CheckBox { text: "Onion skin"; onToggled: { root.doc.playing = false; root.onion = checked } }
             CheckBox { text: "Reference"; enabled: studioReference.toString().length > 0; onToggled: root.referenceOpacity = checked ? 0.5 : 0 }
             Button { text: root.doc.modified ? "Save score *" : "Saved"; enabled: root.doc.modified; onClicked: root.doc.save() }
+            Button { text: "Drawings"; checkable: true; checked: root.production; visible: studioArtwork.available; onToggled: root.production=checked }
         }
+        RowLayout {
+            Layout.fillWidth: true; Layout.fillHeight: true
         Rectangle {
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 300; color: "#050a10"; clip: true
             Item {
@@ -41,6 +52,8 @@ Rectangle {
                         item.reducedMotion = false
                         item.configuration = ({quality: "smooth", hudDensity: "compact", setting: "cycle", rain: true})
                         if ("scoreOverride" in item) item.scoreOverride = root.doc.score
+                        if ("catalogueOverride" in item) item.catalogueOverride = Qt.binding(function() { return studioArtwork.available ? studioArtwork.assets : null })
+                        if ("performancePreviewSeconds" in item) item.performancePreviewSeconds = Qt.binding(function() { return root.production ? productionPanel.previewSeconds : -1 })
                         if ("showGuides" in item) item.showGuides = Qt.binding(function() { return root.guides })
                         if ("telemetryReadings" in item) item.telemetryReadings = Qt.binding(function() { return studioEnvironment.telemetry.readings })
                         if ("displayReadings" in item) item.displayReadings = Qt.binding(function() { return saverDisplay.readings })
@@ -73,6 +86,23 @@ Rectangle {
                 }
                 Image { anchors.fill: parent; source: studioReference; fillMode: Image.PreserveAspectFit; opacity: root.referenceOpacity; asynchronous: true }
                 Rectangle { anchors.fill: parent; color: "transparent"; border.width: 1; border.color: "#43525c" }
+            }
+        }
+            Rectangle {
+                visible: root.production && studioArtwork.available
+                color: "#18212b"; Layout.preferredWidth: 410; Layout.fillHeight: true
+                ColumnLayout {
+                    anchors.fill: parent; anchors.margins: 10
+                    ProductionPanel { id: productionPanel; artwork: studioArtwork; Layout.fillWidth: true; Layout.fillHeight: true
+                        onPreviewSecondsChanged: { if (previewSeconds>=0) root.doc.playing=false }
+                    }
+                    Label { text: studioArtwork.error; color: "#f2a597"; wrapMode: Text.Wrap; Layout.fillWidth: true; visible: text.length>0 }
+                    Button {
+                        text: studioArtwork.busy ? "Validating artwork…" : studioArtwork.modified ? "Validate and save artwork *" : "Artwork saved"
+                        enabled: studioArtwork.modified && !studioArtwork.busy; Layout.fillWidth: true
+                        onClicked: { if (!root.doc.modified || root.doc.save()) studioArtwork.save() }
+                    }
+                }
             }
         }
         RowLayout {

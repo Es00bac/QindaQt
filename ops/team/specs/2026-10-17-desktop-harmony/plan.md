@@ -165,3 +165,25 @@ plates no longer receive body/water deformation. The six focused animation and
 runtime CTests pass6/6 in14.48s; asset-index validation,594-document link check and
 strict MkDocs build18.86s pass. This is a source correctness checkpoint, not
 animation acceptance, main integration or installation.
+
+
+### October18 drawing workbench and kitchen composition checkpoint
+
+The noninstalled Studio now edits exposures, per-cel pins/uniform scale, actor
+placement/foreground depth and physical glass corners against the live native
+preview. It validates a staged catalogue before per-file atomic writes, fences
+external edits and keeps failed drafts. ADR0410 records the authoring-only fixed
+validator subprocess and interrupted multi-file save limitation. A delayed
+red/green fixture reproduced old-picture export; the repaired capture and native
+exact kitchen boundaries now record and show the requested assets.
+
+The22s kitchen is four cuts over three separately drawn views; its return
+shares the master layout with a separate bounded drawing set. Prep/customer/
+contact/settle contain10/9/5/9 drawing entries. The package still has twenty
+places and a35-cut/294s edit; most other figures remain held. All8 focused
+CTests pass20.62s, index validation and596-document links pass, and strict
+documentation builds in19.54s. Native Vulkan frame exports and the drawing-panel
+render succeed. This is an intermediate source/art checkpoint, not a completed
+animation milestone or deployment. Close-shot sharpness, shape stability,
+counter staging, remaining breakdowns and required readable scene-specific
+instruments still need work.

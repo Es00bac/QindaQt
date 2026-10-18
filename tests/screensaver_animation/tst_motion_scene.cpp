@@ -16,12 +16,15 @@
 
 namespace {
 QQuickItem *visual(QQuickItem *root,const QString &name) {
-  if (root->objectName()==name) return root;
+  if (root->objectName()==name && (!name.startsWith("scene.") || root->opacity()>0.9)) return root;
   for (auto *child:root->childItems()) if (auto *found=visual(child,name)) return found;
   return nullptr;
 }
 QVariantMap map(const QVariant &value) {
   return value.metaType()==QMetaType::fromType<QJSValue>() ? value.value<QJSValue>().toVariant().toMap() : value.toMap();
+}
+QObject *object(const QVariant &value) {
+  return value.metaType()==QMetaType::fromType<QJSValue>() ? value.value<QJSValue>().toQObject() : value.value<QObject *>();
 }
 QVariantMap readings() {
   return {{"cpuUsagePercent",23.0},{"cpuTemperatureCelsius",54.0},{"memoryUsedBytes",4.0*1073741824},
@@ -32,6 +35,24 @@ QVariantMap readings() {
 class MotionSceneTests : public QObject {
   Q_OBJECT
 private Q_SLOTS:
+  void oneSeekAtAViewBoundaryPresentsThatExactView() {
+    QindaQt::Animation::registerTypes(); QQuickView view; view.resize(1280,720);
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.setSource(QUrl::fromLocalFile(QStringLiteral(CONFLUENCE_SOURCE "/Scene.qml"))); view.show();
+    QCOMPARE(view.status(),QQuickView::Ready); auto *root=view.rootObject(); QVERIFY(root);
+    auto *score=root->findChild<QindaQt::Animation::Score *>("director.score"); QVERIFY(score);
+    QJsonArray cuts; const QStringList layouts{"","customer","hands"};
+    for (int i=0;i<layouts.size();++i) cuts.append(QJsonObject{{"id",QString("view%1").arg(i)},
+      {"scene","01-night-kitchen"},{"layout",layouts[i]},{"duration",1.0},{"tracks",QJsonObject{}}});
+    auto doc=score->document(); doc["shots"]=cuts; QVERIFY(score->replaceDocument(doc));
+    QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000);
+    for (int i=1;i<layouts.size();++i) {
+      root->setProperty("seconds",double(i)); QCoreApplication::processEvents();
+      QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000);
+      auto *active=object(root->property("activeShot")); QVERIFY(active);
+      QCOMPARE(active->property("assetKey").toString(),"01-night-kitchen/"+layouts[i]);
+    }
+  }
   void reorderedEditorialCutsUseReadyAssetsWithoutABlackCover() {
     QindaQt::Animation::registerTypes(); QQuickView view;
     view.setResizeMode(QQuickView::SizeRootObjectToView); view.resize(1280,720);
@@ -81,6 +102,8 @@ private Q_SLOTS:
     second["crop"]=QVariantList{414,0,378,512}; object->setProperty("cels",QVariantList{first,second});
     QVERIFY(object->property("regionRegistered").toBool());
     QTRY_VERIFY_WITH_TIMEOUT(object->property("ready").toBool(),3000);
+    second["scale"]=1.1; object->setProperty("cels",QVariantList{first,second});
+    QVERIFY(!object->property("regionRegistered").toBool());
   }
   void twentyDistinctScenesKeepRequiredReadingsInCamera() {
     QindaQt::Animation::registerTypes(); QQuickView view; QStringList warnings;
@@ -125,7 +148,8 @@ private Q_SLOTS:
     // Portrait may letterbox the cinema image; it must never crop the live glass.
     for (const QSize size:{QSize(3440,1440),QSize(900,1440)}) {
       view.resize(size); QCoreApplication::processEvents(); QTRY_COMPARE(root->size(),QSizeF(size));
-      root->setProperty("seconds",76.0); QCoreApplication::processEvents();
+      double floodStart=0; for (int i=0;i<5;++i) floodStart+=scenes[i].toObject().value("duration").toDouble(14);
+      root->setProperty("seconds",floodStart+2); QCoreApplication::processEvents();
       QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000);
       const auto scene=scenes[5].toObject();
       for (const auto &corner:scene.value("corners").toArray()) {
@@ -135,7 +159,7 @@ private Q_SLOTS:
     }
     root->setProperty("configuration",QVariantMap{{"setting","Night kitchen"},{"cityActivity","quiet"},{"animatedRain",false},{"instrumentColor","Amber"}});
     root->setProperty("seconds",4.0); QCoreApplication::processEvents();
-    QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000); QCOMPARE(score->duration(),16.0);
+    QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000); QCOMPARE(score->duration(),scenes[0].toObject().value("duration").toDouble());
     QCOMPARE(root->property("sceneId").toString(),QString("01-night-kitchen"));
     auto *shot=visual(root,"scene.01-night-kitchen"); QVERIFY(shot);
     QCOMPARE(shot->property("activityScale").toDouble(),0.55); QVERIFY(!shot->property("raining").toBool());
@@ -147,7 +171,7 @@ private Q_SLOTS:
     root->setProperty("seconds",0.0); QCoreApplication::processEvents();
     QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000);
     // A failed future decode must not blank an already complete current picture.
-    auto *next=visual(root,"scene.02-implant-clinic"); QVERIFY(next);
+    auto *next=qobject_cast<QQuickItem *>(object(root->property("nextShot"))); QVERIFY(next);
     next->setProperty("definition",QVariantMap{}); QCoreApplication::processEvents();
     QVERIFY(!root->property("prefetchReady").toBool()); QVERIFY(root->property("assetsReady").toBool());
     QVERIFY(root->property("telemetryEmbedded").toBool());

@@ -151,9 +151,13 @@ and [ADR-0408](../adr/0408-place-live-saver-instruments-in-directed-world-scenes
 define passive scores, preloaded drawings, projected instrument planes and the
 local workbench. The owner rejected the former two-setting study, its walk and
 corner housing. The current candidate contains twenty distinct dark city layouts
-and a deliberately varied34-cut/288s edit. These are twenty places, not twenty
+and a35-cut/294s edit. These are twenty places, not twenty
 camera crops. Background characters often remain held poses; broader animation
 quality and installation acceptance remain open.
+The rebuilt kitchen has three separately drawn views, four cuts and a complete
+provisional bowl-transfer sequence. Its exposure sets are specific to the cuts
+that use each view; the return shares the master layout. Staging, drawing
+consistency and normal-speed acting remain under revision.
 
 SaverSurface optionally binds plain `telemetryReadings`, `displayReadings` and
 `telemetryFresh` inputs on trusted scenes. Sampling and per-output mode/buffer

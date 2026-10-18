@@ -3,10 +3,10 @@
   "cadence": 24,
   "shots": [
     {
-      "id": "NC01-1",
+      "id": "NC01-prep",
       "scene": "01-night-kitchen",
-      "name": "Kitchen under the railway",
-      "duration": 8,
+      "name": "The kitchen under the railway",
+      "duration": 5.5,
       "tracks": {
         "scene.seconds": {
           "clock": "continuous",
@@ -17,8 +17,8 @@
               "linear"
             ],
             [
-              8,
-              8,
+              5.5,
+              5.5,
               "hold"
             ]
           ]
@@ -29,11 +29,11 @@
             [
               0,
               1.02,
-              "linear"
+              "smooth"
             ],
             [
-              8,
-              1.02,
+              5.5,
+              1.04,
               "hold"
             ]
           ]
@@ -44,11 +44,217 @@
             [
               0,
               836,
+              "smooth"
+            ],
+            [
+              5.5,
+              844,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "smooth"
+            ],
+            [
+              5.5,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC01-attention",
+      "scene": "01-night-kitchen",
+      "name": "Eyes lead, hands follow",
+      "duration": 5.5,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              5.5,
               "linear"
             ],
             [
-              8,
+              5.5,
+              11.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.03,
+              "smooth"
+            ],
+            [
+              5.5,
+              1.07,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              925,
+              "smooth"
+            ],
+            [
+              5.5,
+              933,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "smooth"
+            ],
+            [
+              5.5,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      },
+      "layout": "customer"
+    },
+    {
+      "id": "NC01-contact",
+      "scene": "01-night-kitchen",
+      "name": "The bowl changes hands",
+      "duration": 3.5,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              11,
+              "linear"
+            ],
+            [
+              3.5,
+              14.5,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.01,
+              "smooth"
+            ],
+            [
+              3.5,
+              1.035,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
               836,
+              "smooth"
+            ],
+            [
+              3.5,
+              844,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              490,
+              "smooth"
+            ],
+            [
+              3.5,
+              490,
+              "hold"
+            ]
+          ]
+        }
+      },
+      "layout": "hands"
+    },
+    {
+      "id": "NC01-settle",
+      "scene": "01-night-kitchen",
+      "name": "A small human kindness",
+      "duration": 7.5,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              14.5,
+              "linear"
+            ],
+            [
+              7.5,
+              22.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.07,
+              "smooth"
+            ],
+            [
+              7.5,
+              1.1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              930,
+              "smooth"
+            ],
+            [
+              7.5,
+              938,
               "hold"
             ]
           ]
@@ -59,152 +265,17 @@
             [
               0,
               470.5,
-              "linear"
+              "smooth"
             ],
             [
-              8,
+              7.5,
               470.5,
               "hold"
             ]
           ]
         }
-      }
-    },
-    {
-      "id": "NC01-2",
-      "scene": "01-night-kitchen",
-      "name": "Eyes before words",
-      "duration": 5,
-      "tracks": {
-        "scene.seconds": {
-          "clock": "continuous",
-          "keys": [
-            [
-              0,
-              8,
-              "linear"
-            ],
-            [
-              5,
-              13,
-              "hold"
-            ]
-          ]
-        },
-        "camera.zoom": {
-          "clock": "continuous",
-          "keys": [
-            [
-              0,
-              1.42,
-              "linear"
-            ],
-            [
-              5,
-              1.42,
-              "hold"
-            ]
-          ]
-        },
-        "camera.x": {
-          "clock": "continuous",
-          "keys": [
-            [
-              0,
-              1000,
-              "linear"
-            ],
-            [
-              5,
-              1000,
-              "hold"
-            ]
-          ]
-        },
-        "camera.y": {
-          "clock": "continuous",
-          "keys": [
-            [
-              0,
-              450,
-              "linear"
-            ],
-            [
-              5,
-              450,
-              "hold"
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "NC01-3",
-      "scene": "01-night-kitchen",
-      "name": "A machine among people",
-      "duration": 3,
-      "tracks": {
-        "scene.seconds": {
-          "clock": "continuous",
-          "keys": [
-            [
-              0,
-              13,
-              "linear"
-            ],
-            [
-              3,
-              16,
-              "hold"
-            ]
-          ]
-        },
-        "camera.zoom": {
-          "clock": "continuous",
-          "keys": [
-            [
-              0,
-              2.6,
-              "linear"
-            ],
-            [
-              3,
-              2.6,
-              "hold"
-            ]
-          ]
-        },
-        "camera.x": {
-          "clock": "continuous",
-          "keys": [
-            [
-              0,
-              756,
-              "linear"
-            ],
-            [
-              3,
-              756,
-              "hold"
-            ]
-          ]
-        },
-        "camera.y": {
-          "clock": "continuous",
-          "keys": [
-            [
-              0,
-              656,
-              "linear"
-            ],
-            [
-              3,
-              656,
-              "hold"
-            ]
-          ]
-        }
-      }
+      },
+      "layout": "settle"
     },
     {
       "id": "NC02-1",

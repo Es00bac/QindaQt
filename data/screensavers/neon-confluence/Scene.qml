@@ -10,6 +10,8 @@ Item {
     property real seconds: 0
     property bool reducedMotion: false
     property var scoreOverride: null
+    property var catalogueOverride: null
+    property real performancePreviewSeconds: -1
     property bool showGuides: false
     property bool onionSkin: false
     // AGENT-CONTRACT: SaverSurface/Studio own snapshots, sampling and clocks.
@@ -43,14 +45,14 @@ Item {
     readonly property var nextShot: { loadRevision; return activeSlot<0 ? null : shots.itemAt(1-activeSlot) }
     // Export waits for the requested picture. Presentation can retain its last
     // complete picture for up to2s; prefetch never evicts that retained asset.
-    readonly property bool assetsReady: residency.currentReady && !!activeShot && activeShot.ready
+    readonly property bool assetsReady: residency.currentReady && residency.shownKey===requestedKey && !!activeShot && activeShot.ready
     readonly property bool retainedReady: !!activeShot && activeShot.ready && (assetsReady || (!reducedMotion && seconds-pendingSince<2))
     readonly property bool prefetchReady: !upcomingKey || (!!nextShot && nextShot.ready && nextShot.assetKey===upcomingKey)
     readonly property bool telemetryEmbedded: retainedReady && telemetryPreviewVisible && !onionSkin
-    readonly property real stageSeconds: reducedMotion ? 0 : shownStageSeconds
+    readonly property real stageSeconds: reducedMotion ? 0 : performancePreviewSeconds>=0 ? performancePreviewSeconds : shownStageSeconds
     readonly property string assetStatus: JSON.stringify({requested:requestedKey,shown:residency.shownKey,slots:residency.keys,current:activeShot ? activeShot.assetStatus : "pending",next:nextShot ? nextShot.assetStatus : "none"})
     function keyFor(shot) { return shot && shot.scene ? shot.scene+"/"+(shot.layout || "") : "" }
-    function resolve(key) { return Catalogue.assets[key] || ({}) }
+    function resolve(key) { return (catalogueOverride || Catalogue.assets)[key] || ({}) }
     function channel(name,fallback) {
         const value=score.pose[name]
         return typeof value==="number" && isFinite(value) ? value : fallback
@@ -68,12 +70,18 @@ Item {
         shownCamera=Framing.frame(width,height,channel("camera.zoom",1),channel("camera.x",canvas[0]/2),
             channel("camera.y",canvas[1]/2),d.corners || [],canvas[0],canvas[1])
     }
-    onScoreChanged: synchronize()
-    onReducedMotionChanged: synchronize()
+    // Notify callbacks and dependent QML bindings share one signal. Coalesce
+    // after their evaluation: a one-shot offline seek must not read the old cut
+    // and wait for a second clock tick that will never come.
+    onScoreChanged: Qt.callLater(synchronize)
+    onRequestedKeyChanged: Qt.callLater(synchronize)
+    onUpcomingKeyChanged: Qt.callLater(synchronize)
+    onCatalogueOverrideChanged: Qt.callLater(synchronize)
+    onReducedMotionChanged: Qt.callLater(synchronize)
     onWidthChanged: present()
     onHeightChanged: present()
     Component.onCompleted: { initialized=true; synchronize() }
-    Connections { target: root.score; function onFrameChanged() { root.synchronize() } }
+    Connections { target: root.score; function onFrameChanged() { Qt.callLater(root.synchronize) } }
     Connections { target: residency; function onChanged() { root.present() } }
     SceneResidency { id: residency }
     AnimationScore {

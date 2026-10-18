@@ -8,6 +8,11 @@ Item {
     property bool reducedMotion: false
     readonly property bool ready: !performance || drawings.ready
     readonly property int frame: Math.max(0,Math.floor(seconds*24+0.000001))
+    readonly property var registeredCels: performance ? performance.cels.map(function(cel) {
+        const result=Object.assign({},cel)
+        if (cel.source) result.source=Qt.resolvedUrl(cel.source)
+        return result
+    }) : []
     readonly property int drawing: {
         if (!performance || reducedMotion) return 0
         const sheet=performance.exposures || [],time=root.frame
@@ -29,7 +34,7 @@ Item {
         visible: !!root.performance
         source: root.performance ? Qt.resolvedUrl(root.performance.source) : ""
         drawingCount: root.performance ? root.performance.cels.length : 1
-        cels: root.performance ? root.performance.cels : []
+        cels: root.registeredCels
         drawing: root.drawing
         animatedRegion: root.performance && root.performance.animatedRegion
             ? Qt.rect(root.performance.animatedRegion[0],root.performance.animatedRegion[1],root.performance.animatedRegion[2],root.performance.animatedRegion[3]) : Qt.rect(0,0,0,0)

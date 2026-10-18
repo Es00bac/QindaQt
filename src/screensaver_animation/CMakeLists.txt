@@ -17,9 +17,10 @@ install(TARGETS qindaqt_screensaver_animation EXPORT QindaQtTargets FILE_SET HEA
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
 if(BUILD_TESTING)
     qt_add_executable(qindaqt-saver-studio studio/main.cpp studio/studio_document.cpp studio/studio_document.h
-        studio/frame_strip_capture.cpp studio/frame_strip_capture.h)
+        studio/frame_strip_capture.cpp studio/frame_strip_capture.h studio/production_document.cpp studio/production_document.h)
     qt_add_resources(qindaqt-saver-studio studio_view PREFIX "/qindaqt/studio"
-        BASE studio FILES studio/Studio.qml)
+        BASE studio FILES studio/Studio.qml studio/ProductionPanel.qml)
+    target_compile_definitions(qindaqt-saver-studio PRIVATE QINDAQT_NEON_BUILD_TOOL="${PROJECT_SOURCE_DIR}/tools/build-neon-scene-index.py")
     target_link_libraries(qindaqt-saver-studio PRIVATE QindaQt::ScreensaverRuntime Qt6::QuickControls2)
     qindaqt_enable_warnings(qindaqt-saver-studio)
 endif()

@@ -37,6 +37,7 @@ void FrameStripCapture::next() {
     const auto document = QJsonDocument::fromJson(m_document.text().toUtf8()).object();
     const QJsonObject manifest{{"frames",frames},{"cadence",document.value("cadence")},
       {"durationSeconds",score->property("duration").toDouble()},
+      {"captures",m_evidence},
       {"render",QStringLiteral("Native item grabs for offline review; not playback timing evidence")}};
     const auto bytes = QJsonDocument(manifest).toJson();
     const bool ok = index.open(QIODevice::WriteOnly) && index.write(bytes) == bytes.size() && index.commit();
@@ -46,7 +47,7 @@ void FrameStripCapture::next() {
   const int cadence = document.value("cadence").toInt(24);
   m_document.seek(double(m_frames[m_index])/cadence);
   m_readyWait.start();
-  waitForArtwork();
+  QTimer::singleShot(0,this,&FrameStripCapture::waitForArtwork);
 }
 void FrameStripCapture::waitForArtwork() {
   if (!m_frame || m_frame->property("sceneFailed").toBool() || m_readyWait.elapsed()>10000) {
@@ -60,11 +61,20 @@ void FrameStripCapture::waitForArtwork() {
   }
   QTimer::singleShot(100,this,[this] {
     if (!m_frame) { Q_EMIT finished(false); return; }
+    // A cut can initially expose the previous slot's Ready value while QML
+    // settles and starts decoding its replacement. Never export that old view.
+    if (!m_frame->property("assetsReady").toBool() || m_frame->property("sceneFailed").toBool()) {
+      waitForArtwork(); return;
+    }
     const auto result = m_frame->grabToImage();
     if (!result) { Q_EMIT finished(false); return; }
     connect(result.get(),&QQuickItemGrabResult::ready,this,[this,result] {
       const auto path = m_directory + QStringLiteral("/frame-%1.png").arg(m_frames[m_index],5,10,QChar('0'));
       if (result->image().isNull() || !result->saveToFile(path)) { Q_EMIT finished(false); return; }
+      m_evidence.append(QJsonObject{{"frame",m_frames[m_index]},
+        {"sequenceSeconds",m_document.seconds()},
+        {"shot",QJsonObject::fromVariantMap(m_document.score()->property("shot").toMap())},
+        {"assetStatus",m_frame->property("assetStatus").toString()}});
       ++m_index; QTimer::singleShot(0,this,&FrameStripCapture::next);
     },Qt::SingleShotConnection);
   });

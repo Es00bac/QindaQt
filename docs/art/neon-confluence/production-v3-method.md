@@ -27,7 +27,16 @@ Use real foreground separations to put the cook behind the counter and customer
 in front. Judge the assembled shot at normal speed, including its cut into the
 next view. Large keyed jumps or long dead holds remain unfinished animation.
 
-The runtime catalogue does not consume these production candidates yet. The
-next boundary is a coherent, locally directed and visually inspected performance
-with scene-specific required live instruments, then extension to the other
-nineteen settings. See the [authoring contract](../../wiki/development/screensaver-authoring.md).
+The default-off production catalogue now consumes these candidates in a22s,
+four-cut kitchen sequence: master prep, separately drawn customer view, contact
+close-up and return to the master. Each view carries only its exposed drawings.
+Native review caught and repaired old-view capture at exact cuts; captures now
+record the requested/shown asset identities. This does not approve the current
+staging, shape consistency or timing. The cook's work behind the pots and the
+model/volume consistency of several breakdowns still need close visual work.
+
+The next boundary is a convincing, locally directed performance with readable
+scene-specific required live instruments, then extension to the other nineteen
+settings. The local drawing panel now edits exposures, pins, uniform scale,
+foreground placement and glass corners without hand-editing catalogue JSON.
+See the [authoring contract](../../wiki/development/screensaver-authoring.md).

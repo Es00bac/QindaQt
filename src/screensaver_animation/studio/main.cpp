@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "studio_document.h"
 #include "frame_strip_capture.h"
+#include "production_document.h"
 #include <qindaqt/screensaver_runtime/saver_environment.h>
 #include <qindaqt/session/desktop_controls/screensaver_catalog.h>
 #include <QCommandLineParser>
@@ -34,6 +35,7 @@ int main(int argc, char **argv) {
   parser.addOption({"report", "Write native frame-interval evidence on exit", "path"});
   parser.addOption({"reference", "Local layout image for comparison", "path"});
   parser.addOption({"guides", "Include native pose/staging guides in offline review"});
+  parser.addOption({"production", "Open the local drawing/exposure and registration panel"});
   parser.addOption({"filmstrip", "New directory for offline native frame grabs", "directory"});
   parser.addOption({"frames", "Comma-separated drawn frame numbers for review", "numbers", "0,12,24,36,48,60,72,84,96,108,120,143"});
   parser.process(app);
@@ -45,6 +47,7 @@ int main(int argc, char **argv) {
   const auto scorePath = directory + '/' + parser.value("score");
   if (QFileInfo(scorePath).absolutePath() != directory) { qCritical("Score must be inside the package"); return 2; }
   StudioDocument document(scorePath);
+  ProductionDocument artwork(directory,QStringLiteral(QINDAQT_NEON_BUILD_TOOL));
   if (!document.score()->property("valid").toBool()) {
     qCritical().noquote() << document.error(); return 2;
   }
@@ -60,12 +63,14 @@ int main(int argc, char **argv) {
   });
   environment.attach(view); document.attach(view);
   view.rootContext()->setContextProperty(QStringLiteral("studioDocument"), &document);
+  view.rootContext()->setContextProperty(QStringLiteral("studioArtwork"), &artwork);
   view.rootContext()->setContextProperty(QStringLiteral("studioEnvironment"), &environment);
   view.rootContext()->setContextProperty(QStringLiteral("studioReference"), parser.isSet("reference")
       ? QUrl::fromLocalFile(QFileInfo(parser.value("reference")).absoluteFilePath()) : QUrl{});
   view.setSource(QUrl(QStringLiteral("qrc:/qindaqt/studio/Studio.qml")));
   if (view.status() == QQuickView::Error || qmlFailed) return 3;
   if (parser.isSet("guides")) view.rootObject()->setProperty("guides",true);
+  if (parser.isSet("production")) view.rootObject()->setProperty("production",true);
   view.resize(1440, 1000); view.setTitle(QStringLiteral("Saver Studio · ") + entry->name); view.show();
   std::unique_ptr<FrameStripCapture> capture;
   bool captureFinished = false;

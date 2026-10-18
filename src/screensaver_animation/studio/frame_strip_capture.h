@@ -4,6 +4,7 @@
 #include <QPointer>
 #include <QVector>
 #include <QElapsedTimer>
+#include <QJsonArray>
 class QQuickItem;
 class StudioDocument;
 // Offline review export; never linked into an installed saver/greeter. Borrows
@@ -24,4 +25,5 @@ private:
   QVector<int> m_frames;
   qsizetype m_index = 0;
   QElapsedTimer m_readyWait;
+  QJsonArray m_evidence;
 };

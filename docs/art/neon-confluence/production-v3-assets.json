@@ -1,5 +1,5 @@
 {
-  "method": "Built-in image generation and referenced drawing edits; original still assets. Source PNG bytes copied unchanged. Native animation remains authored locally.",
+  "method": "Built-in image generation and referenced drawing edits; original still assets. Source PNG bytes copied unchanged. Native animation and exposure are authored locally.",
   "assets": [
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/contact-clean.png",
@@ -9,7 +9,7 @@
       ],
       "mode": "RGB",
       "sha256": "a89d4e2561782c046802b51c21850fd666da9dc339780deaf0c28e945b68a545",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/cook-a0.png",
@@ -19,7 +19,7 @@
       ],
       "mode": "RGBA",
       "sha256": "b292d2c6e7b838ac696f534c57155d8edd1cd3d9b342b46d24b1d511283f0b7e",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/cook-dip.png",
@@ -29,7 +29,17 @@
       ],
       "mode": "RGBA",
       "sha256": "e156116b2fdc7fce9bb4b4868543598745c0c1cdc1a98129fcceb1d3858fae31",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/kitchen/cook-offer-breakdowns.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "ac96377d244d0f8285010b63bb9ac043fa37b89fdee73260a21ed663740b6b19",
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/cook-offer.png",
@@ -39,7 +49,7 @@
       ],
       "mode": "RGBA",
       "sha256": "0749d80f92b04e58f1a6047b22f6853b4406524a61992246f272d65d19828a44",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/cook-pour.png",
@@ -49,7 +59,27 @@
       ],
       "mode": "RGBA",
       "sha256": "932575adae2cd94fac130acaa848884d2c6ac3fc3d5fdb3599e7db3f1dd88416",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/kitchen/cook-release.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "becd3d1047aa9a4057a914ee7caf14066ba39a4f10df9ee73aef1106063545e1",
+      "status": "production drawing candidate; not accepted finished animation"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/kitchen/cook-scoop-breakdowns.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "a50f01abaec96602fab7327e87a8263241daf089e3586c272b3d7f29eeb10ebd",
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/handover-h0.png",
@@ -59,7 +89,7 @@
       ],
       "mode": "RGBA",
       "sha256": "2bfe1d8a8582f7268143fa72217636cc65df0761c78ad662c272f76401694586",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/handover-h05.png",
@@ -69,7 +99,7 @@
       ],
       "mode": "RGBA",
       "sha256": "a29439c783ed4e164db39f5945763632ce62223b40ad123104d9f3120124910f",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/handover-h1.png",
@@ -79,7 +109,7 @@
       ],
       "mode": "RGBA",
       "sha256": "ed24c0b648af2c8ecf408b27b9b7bf8e373fdb9d521595da8a95eaba6642ef82",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/handover-h2.png",
@@ -89,7 +119,7 @@
       ],
       "mode": "RGBA",
       "sha256": "aa9ff48a880e060d3fcd87954788709ba40ca08462179b0971cbef1b6dbe523f",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/handover-h3.png",
@@ -99,7 +129,7 @@
       ],
       "mode": "RGBA",
       "sha256": "d35092d2ff157ab285be5cf234704c6ac89e24a01c7e23be7fd2a7de9c71552a",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/master-clean.png",
@@ -109,7 +139,7 @@
       ],
       "mode": "RGB",
       "sha256": "04623191a48ae57aec8667b6933b09c41e454b2375cf97b64e8a00828f476570",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/master-foreground.png",
@@ -119,7 +149,7 @@
       ],
       "mode": "RGBA",
       "sha256": "b194bd9fbc2f3370cd334bd1039e8a71f7a88fb6d476ab84fded670b1871109b",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/nao-a0.png",
@@ -129,7 +159,17 @@
       ],
       "mode": "RGBA",
       "sha256": "14b1ccbdf1c42845d580a3c5b5979404bfb27895a7965352d84bb4a147228745",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/kitchen/nao-blink.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "dc38419b6d7309400f2f412d6be5dc7a824fe08fe23ad86e36153efb0d25b9e9",
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/nao-lift.png",
@@ -139,7 +179,7 @@
       ],
       "mode": "RGBA",
       "sha256": "edadfa7f6d4de74ff3041a2f9575a5e2f4a558a07c04e342ab1dc2f1d551f42c",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/nao-model-a0.png",
@@ -149,7 +189,17 @@
       ],
       "mode": "RGBA",
       "sha256": "25f83526507114370e5eccfaf70a54934c7e266ec7be16cb7f0e62d9a71a40bc",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/kitchen/nao-reach-breakdowns.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "0e48100ae0b04a091c1aaaaab63ec5f1428bd9b86c3ca0441160b220f8f1cec4",
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/nao-reach.png",
@@ -159,7 +209,7 @@
       ],
       "mode": "RGBA",
       "sha256": "9d8577eb7b49922af9cc0f97a2a9e171659de93ef0a9cefb53d157fdf08f83da",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/nao-receive.png",
@@ -169,7 +219,27 @@
       ],
       "mode": "RGBA",
       "sha256": "32f6da7209b9a3035417422c77bc71ca59d7d6f28d596339ad244eb7857ea0dc",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/kitchen/nao-return-breakdowns.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "609b2c8ce3fc9fefa87e65732556ae54402ad461ddc00ffd24366f0cc2b7ffef",
+      "status": "production drawing candidate; not accepted finished animation"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/kitchen/nao-savor.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "f0a4be67e3d617f8de20457c0033de03af659b5ee10bc9c7544dd4c5aba6d5ec",
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/nao-support.png",
@@ -179,7 +249,7 @@
       ],
       "mode": "RGBA",
       "sha256": "e8a7c7c02cb06917be70cadaf69fcce58eec5c86e654d1d4d3b47ec86a1697e5",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
@@ -189,7 +259,17 @@
       ],
       "mode": "RGBA",
       "sha256": "de92a64b7ff85afeaed3a70e0a4bea8766de8574736337b9cb13cefc3fd91b21",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/kitchen/nao-wake-breakdowns.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "sha256": "285d997bfdf8ce4091573befa36dbacd2884777bf9a4753215e82803cbf684f6",
+      "status": "production drawing candidate; not accepted finished animation"
     },
     {
       "path": "data/screensavers/neon-confluence/city/kitchen/reverse-clean.png",
@@ -199,7 +279,7 @@
       ],
       "mode": "RGB",
       "sha256": "5094fd371ab4c6ff3d980a5422cce9197198313bfc91b19467d9248e285ef45e",
-      "status": "production drawing candidate; not a finished animation"
+      "status": "production drawing candidate; not accepted finished animation"
     }
   ]
 }

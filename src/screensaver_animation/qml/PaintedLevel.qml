@@ -19,7 +19,7 @@ Item {
         const first=cels[0] || ({}),cp=first.crop || [0,0,cellSize.width,cellSize.height],pin=first.pin || pins[0] || [0,0]
         for (let i=1;i<boundedCount;++i) {
             const cel=cels[i] || ({}),c=cel.crop || [0,0,cellSize.width,cellSize.height],p=cel.pin || pins[i] || [0,0]
-            if (c[2]!==cp[2] || c[3]!==cp[3] || p[0]!==pin[0] || p[1]!==pin[1]) return false
+            if (c[2]!==cp[2] || c[3]!==cp[3] || p[0]!==pin[0] || p[1]!==pin[1] || (cel.scale || 1)!==(first.scale || 1)) return false
         }
         return true
     }
@@ -59,11 +59,13 @@ Item {
             readonly property var pin: cel.pin || level.pins[index] || [0,0]
             readonly property var crop: cel.crop || [(index % level.boundedColumns)*level.cellSize.width,
                 Math.floor(index/level.boundedColumns)*level.cellSize.height,level.cellSize.width,level.cellSize.height]
-            x: -pin[0]; y: -pin[1]
+            readonly property real registrationScale: Math.max(0.1,Math.min(4,cel.scale || 1))
+            x: -pin[0]*registrationScale; y: -pin[1]*registrationScale
             width: crop[2]; height: crop[3]
+            scale: registrationScale; transformOrigin: Item.TopLeft
             source: cel.source || level.source
             sourceClipRect: Qt.rect(crop[0],crop[1],width,height)
-            asynchronous: true; cache: true; smooth: true
+            asynchronous: true; cache: false; smooth: true
             visible: !level.patching && opacity > 0
             opacity: index === level.exposed ? 1-level.fraction
                 : level.dissolve && index === (level.exposed+1) % level.boundedCount ? level.fraction : 0
@@ -79,6 +81,7 @@ Item {
         visible: level.patching && level.ready
         x: textures.base ? textures.base.x : 0; y: textures.base ? textures.base.y : 0
         width: textures.base ? textures.base.width : 0; height: textures.base ? textures.base.height : 0
+        scale: textures.base ? textures.base.scale : 1; transformOrigin: Item.TopLeft
         property var sourceImage: textures.base
         property var halfImage: textures.current
         property var closedImage: textures.current

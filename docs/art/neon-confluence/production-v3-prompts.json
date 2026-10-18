@@ -164,5 +164,74 @@
     ],
     "prompt": "Use case: precise-object-edit. ONE full-body registered transparent animation cel, 1024x1536. Image 1 is EDIT TARGET pose; image 2 shows the bowl design/after-action mood only. Keep image 1's seated pelvis, legs, boots, coat tail, body height, head size, hairstyle, cyborg temple hardware and all garment construction at the SAME canvas coordinates. It is the first moment after receiving food, BEFORE bringing it back to her chest. Her arms stay extended to the LEFT as in image 1. Add ONE small white/red-rim ramen bowl centered about (165,430), supported from below by her extended black/brass mechanical left palm. Human right hand naturally settles onto the bowl's near rim; redraw only fingers/wrist as necessary. Her head tips down slightly and her eyes look at this extended bowl, a hint of a grateful smile. Adult 30-year-old original cyberpunk woman, oxblood raincoat, clean premium anime linework and discrete shadow shapes. No exaggerated kawaii face, no extra food, no background, glow, floor or steam. Genuine RGBA cutout. Do not pull the bowl near her chest yet; full extended reach is the purpose of this key.",
     "transparent_background": true
+  },
+  {
+    "key": "nao-wake-breakdowns",
+    "refs": [
+      "~/work_space/container-wm/.cache/desktop-harmony-20261017/data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "~/work_space/container-wm/.cache/desktop-harmony-20261017/data/screensavers/neon-confluence/city/kitchen/nao-lift.png"
+    ],
+    "prompt": "Use case: illustration-story. Asset: a clean transparent ANIMATION ATLAS, FOUR sequential full-body drawn cels in a precise 2x2 grid, reading top-left, top-right, bottom-left, bottom-right. Request 2048x3072 pixels overall: four equal 1024x1536 portrait cells, no gutters, borders, text or frame numbers. Each cell has the reference full figure at EXACTLY the same normalized canvas position, scale, boot soles and pelvis registration. No character crosses a cell boundary. Genuine transparent background. Premium restrained cyberpunk anime cleanup, crisp nonuniform ink contours, consistent solid cel shadows, same costume construction and original adult character identity in all four. Never create a poster/contact sheet layout with differently sized figures. Four drawings are four sequential inbetweens, NOT alternate costumes. Image 1 is the start, image 2 the eventual finish; don't include endpoints. Draw four INBETWEENS at 15%,35%,60%,85% progression. The seated oxblood-coated cyborg woman's eyes lead upward toward the cook, then chin follows and shoulders open; mechanical left forearm lifts from lap, human right hand loosely follows. Boots, legs, seated pelvis and coat tail stay identical to image 1, with folds changing only near moving arms. Keep short black hair and cyborg temple hardware on-model, a tired attentive expression, no smile yet, no bowl. Hands advance in a natural curved path, relaxed fingers, no sudden wrist twists. Her anatomy must change through drawing, not rubber stretching. Entire body including boots visible within every cell.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-reach-breakdowns",
+    "refs": [
+      "~/work_space/container-wm/.cache/desktop-harmony-20261017/data/screensavers/neon-confluence/city/kitchen/nao-lift.png",
+      "~/work_space/container-wm/.cache/desktop-harmony-20261017/data/screensavers/neon-confluence/city/kitchen/nao-reach.png"
+    ],
+    "prompt": "Use case: illustration-story. Asset: a clean transparent ANIMATION ATLAS, FOUR sequential full-body drawn cels in a precise 2x2 grid, reading top-left, top-right, bottom-left, bottom-right. Request 2048x3072 pixels overall: four equal 1024x1536 portrait cells, no gutters, borders, text or frame numbers. Each cell has the reference full figure at EXACTLY the same normalized canvas position, scale, boot soles and pelvis registration. No character crosses a cell boundary. Genuine transparent background. Premium restrained cyberpunk anime cleanup, crisp nonuniform ink contours, consistent solid cel shadows, same costume construction and original adult character identity in all four. Never create a poster/contact sheet layout with differently sized figures. Four drawings are four sequential inbetweens, NOT alternate costumes. Image 1 is the start with open palms close to the chest, image 2 is the extended reach endpoint. Draw four successive INBETWEENS at 20%,40%,60%,80% through the reach, endpoints excluded. The seated original cyborg woman's mechanical left palm moves outward LEFT along a shallow arc, elbow gradually unfolds; human right hand follows above it to steady a bowl later. No bowl yet. Her gaze shifts from the cook's eyes down toward the approaching meal, chin lowers just slightly, torso leans forward at most 3 degrees from the seated hips. Draw mechanical joints and wrist connections consistently, do not rubber bend metal. The planted boots, bent legs, pelvis, belt and lower coat retain reference coordinates in every cell. Same 30-year-old identity, oxblood coat and restrained expression.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-return-breakdowns",
+    "refs": [
+      "~/work_space/container-wm/.cache/desktop-harmony-20261017/data/screensavers/neon-confluence/city/kitchen/nao-support.png",
+      "~/work_space/container-wm/.cache/desktop-harmony-20261017/data/screensavers/neon-confluence/city/kitchen/nao-receive.png"
+    ],
+    "prompt": "Use case: illustration-story. Asset: a clean transparent ANIMATION ATLAS, FOUR sequential full-body drawn cels in a precise 2x2 grid, reading top-left, top-right, bottom-left, bottom-right. Request 2048x3072 pixels overall: four equal 1024x1536 portrait cells, no gutters, borders, text or frame numbers. Each cell has the reference full figure at EXACTLY the same normalized canvas position, scale, boot soles and pelvis registration. No character crosses a cell boundary. Genuine transparent background. Premium restrained cyberpunk anime cleanup, crisp nonuniform ink contours, consistent solid cel shadows, same costume construction and original adult character identity in all four. Never create a poster/contact sheet layout with differently sized figures. Four drawings are four sequential inbetweens, NOT alternate costumes. Image 1 is extended first support, image 2 the meal held near her chest. Draw four ordered INBETWEENS at 20%,40%,60%,80% through bringing the bowl inward. The ONE white red-striped bowl follows a shallow rising arc LEFT-to-RIGHT toward her, stays upright with stable rim ellipse, food volume and size. Mechanical left hand supports its base at all times, human right hand steadies the rim; absolutely no sliding through fingers. Elbows flex naturally; shoulders ease back after the reach. Eyes follow bowl then soften into a tiny grateful smile, no talking. Keep legs, boots, pelvis and lower coat planted exactly. No steam or background; native separate steam will be added. Four coherent distinct drawings, not four copies of endpoint.",
+    "transparent_background": true
+  },
+  {
+    "key": "cook-scoop-breakdowns",
+    "refs": [
+      "~/work_space/container-wm/.cache/desktop-harmony-20261017/data/screensavers/neon-confluence/city/kitchen/cook-dip.png",
+      "~/work_space/container-wm/.cache/desktop-harmony-20261017/data/screensavers/neon-confluence/city/kitchen/cook-a0.png"
+    ],
+    "prompt": "Use case: illustration-story. Asset: a clean transparent ANIMATION ATLAS, FOUR sequential full-body drawn cels in a precise 2x2 grid, reading top-left, top-right, bottom-left, bottom-right. Request 2048x3072 pixels overall: four equal 1024x1536 portrait cells, no gutters, borders, text or frame numbers. Each cell has the reference full figure at EXACTLY the same normalized canvas position, scale, boot soles and pelvis registration. No character crosses a cell boundary. Genuine transparent background. Premium restrained cyberpunk anime cleanup, crisp nonuniform ink contours, consistent solid cel shadows, same costume construction and original adult character identity in all four. Never create a poster/contact sheet layout with differently sized figures. Four drawings are four sequential inbetweens, NOT alternate costumes. Image 1 is lowered ladle, image 2 ladle raised above bowl. Draw four ordered INBETWEENS 20%,40%,60%,80% through the scoop-and-lift, endpoints excluded. The older grey-haired cook stands firmly, same headband, ochre apron and dark clothes. Mechanical RIGHT forearm raises in a clean elbow arc and rotates as a rigid articulated metal assembly; right fingers grip the ladle handle throughout. Ladle cup travels from lower left upward around to the bowl on the right. Human LEFT hand keeps the white/red-rim bowl steady near his waist at EXACTLY image 2 bowl coordinates. Boots, legs, hip, apron hem, head size and body position stay registered, no walking. Head and eyes follow ladle with a subtle tilt. Exactly two arms, believable five fingers. No food stream yet, no steam.",
+    "transparent_background": true
+  },
+  {
+    "key": "cook-offer-breakdowns",
+    "refs": [
+      "~/work_space/container-wm/.cache/desktop-harmony-20261017/data/screensavers/neon-confluence/city/kitchen/cook-pour.png",
+      "~/work_space/container-wm/.cache/desktop-harmony-20261017/data/screensavers/neon-confluence/city/kitchen/cook-offer.png"
+    ],
+    "prompt": "One transparent 1024x1536 animation atlas, exact 2x2 grid of four sequential full-body cels in 512x768 cells, no borders, text or gutters. Original elderly cyberpunk ramen cook: mechanical RIGHT arm, human LEFT arm, grey tied hair/headband, ochre apron, rolled cream cuffs. Keep feet, legs, hips, head scale and all costume construction at same normalized coordinates in each cell. Image1 is pouring endpoint, image2 later offering endpoint. Draw four actual ordered breakdowns, not a poster. FIRST: right arm lowers ladle cup down past his right knee on screen LEFT, left hand keeps full white/red-rim bowl at waist. SECOND: ladle is lowered farther out of sight below that knee, right wrist relaxing as he sets it down; left arm begins reaching RIGHT with bowl. THIRD: ladle is no longer held, right hand empty beside apron after setting it down, bowl halfway toward customer. FOURTH: left elbow nearly extended with full bowl, eyes lift toward customer with subtle kind expression, empty mechanical right hand relaxed. Natural joint arcs, credible grip, consistent filled bowl size and no duplicate arms. Warm high-quality anime cleanup and distinct hard shadow planes matching the references, actual transparent alpha, no set, steam, shadows outside figure or palette haze.",
+    "transparent_background": true
+  },
+  {
+    "key": "cook-release",
+    "refs": [
+      "~/work_space/container-wm/.cache/desktop-harmony-20261017/data/screensavers/neon-confluence/city/kitchen/cook-offer.png"
+    ],
+    "prompt": "Edit image1 into one full-body registered 1024x1536 transparent animation cel. Keep boots, legs, pelvis, apron hem, coat folds, head size, metal right arm and all character construction at EXACTLY the same coordinates. It is after the customer has taken the bowl: REMOVE THE BOWL completely. Human LEFT hand now empty and open, fingers softly uncurling, left elbow drawing in slightly toward his side, still facing right. Gaze remains on customer, modest kind smile, no speaking. Right mechanical hand stays empty by apron. Preserve hand anatomy and the same restrained amber anime light/clean shadows, no extra fingers. No motion blur, no prop ghost, no background, floor, steam or halo. Do not redesign or reframe this old cook.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-blink",
+    "refs": [
+      "~/work_space/container-wm/.cache/desktop-harmony-20261017/data/screensavers/neon-confluence/city/kitchen/nao-receive.png"
+    ],
+    "prompt": "One precise registered transparent animation cel, same 1024x1536 canvas. EDIT TARGET image1. Change ONLY the visible eye to a natural fully closed blink with relaxed upper eyelid. Keep literally all other face landmarks, smile, head angle, black hair, cyborg temple, coat, bowl, food, both hands, seated legs and boots in EXACTLY their existing coordinates and same scale. Do not bow her head or move any arm. Same ink/shadow colors. No background, steam or glow. This is an in-place blink drawing for an existing premium anime pose, not a new composition.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-savor",
+    "refs": [
+      "~/work_space/container-wm/.cache/desktop-harmony-20261017/data/screensavers/neon-confluence/city/kitchen/nao-receive.png"
+    ],
+    "prompt": "One registered 1024x1536 transparent full-body animation KEY for this original adult cyberpunk woman. Reference image1 is the precise model and seated registration. After accepting her meal, she raises the same upright white/red-striped ramen bowl by only 35 pixels toward her face, both hands maintaining real base/rim contact, elbows flexing slightly. She lowers her chin about 6 degrees, eyes half closing as she briefly enjoys the aroma with a small private relieved smile. Do not drink, no chopsticks, no lip sync, no sexualized expression. Pelvis, legs, boots, coat tail and torso size stay at identical coordinates. Preserve exact black hairstyle, left temple cybernetics, mechanical LEFT forearm, human RIGHT hand, oxblood coat construction and restrained amber cel shading. No transparent duplicates or motion blur, no steam or background; actual alpha cutout. Only one key, not a contact sheet.",
+    "transparent_background": true
   }
 ]

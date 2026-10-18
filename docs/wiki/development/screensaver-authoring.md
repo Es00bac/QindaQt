@@ -21,8 +21,8 @@ two-setting painted study. In particular, the walk read as unnatural trotting,
 and a corner instrument did not satisfy telemetry integrated into the setting.
 Neither is an accepted animation reference.
 
-The current review candidate has twenty distinct painted locations and a
-34-cut, 288-second native edit. Some performances use registered held cels;
+The current production candidate has twenty distinct painted locations and a
+35-cut, 294-second native edit. Some performances use registered held cels;
 many figures remain held. It is unfinished animation, excluded from ordinary
 packaging pending normal-speed artistic acceptance. Tests and still images do
 not establish broadcast quality. [ADR-0408](../adr/0408-place-live-saver-instruments-in-directed-world-scenes.md)
@@ -37,7 +37,7 @@ Build the noninstalled developer tool through the configured source build:
 cmake --build build/harmony --target qindaqt-saver-studio
 build/harmony/src/screensaver_animation/qindaqt-saver-studio \
   --package "$PWD/data/screensavers/neon-confluence" \
-  --reference "$PWD/data/screensavers/neon-confluence/city/01-night-kitchen.png"
+  --production
 ```
 
 Space plays/pauses; arrow keys step one drawn frame. Select a cut and track,
@@ -45,6 +45,23 @@ scrub to the desired frame, edit a value/easing and set or delete its key. JSON
 editing validates before replacing the current in-memory score. Saving uses an
 atomic file with exact readback and refuses symlinks or an externally changed
 source. Saving does not write desktop preferences or install a package.
+
+The **Drawings** panel (`--production`) edits the selected view's exposure sheet,
+per-drawing pin/uniform scale, world placement, front/behind separation and glass
+corners. Choose a thumbnail, expose it at a24fps frame, then inspect holds and
+contacts. Clicking a registration landmark edits its pin; comparison aligns the
+previous drawing using its own authored pin and scale. **Use cut time** returns
+from a frozen exposure preview to the directed score. Hidden drawing panels do
+not load their thumbnails. See
+[ADR-0410](../adr/0410-edit-drawing-exposures-and-registration-in-the-local-workbench.md).
+
+**Validate and save artwork** validates the in-memory catalogue with the fixed
+repository generator before atomically replacing each of its four known files.
+It refuses an externally changed source and fences edits during validation.
+An interrupted multi-file save may require retry or regeneration; it is not a
+transaction across all four files. Score changes are saved before artwork.
+PNG bytes remain unchanged. The tool acts on an explicitly chosen trusted local
+package and supplies no runtime process or new installed dependency.
 
 Onion skin compares the adjacent two-frame exposures; reference comparison
 superimposes the layout. Use them to find seams, inconsistent volumes, grip
@@ -81,6 +98,8 @@ fails; interruption also fails. Older scenes without this projection retain
 Loader-ready behavior and cannot claim decode-readiness qualification. A fixed
 delay alone is insufficient for a direct cut into an asynchronously decoded
 background. The runtime gains no timer or capture/readback dependency.
+Export rechecks readiness after settling and records each cut's requested/shown
+asset diagnostics; do not trust a correct frame number paired with an old view.
 
 `tools/animation-pose-guide.py` remains an offline construction experiment.
 Its old walk is rejected; do not treat mechanically planted guide points as
@@ -121,15 +140,19 @@ late-completion fences. See
 ## Painted drawing levels
 
 `PaintedLevel` is a passive QML type with 1–64 resident crops, a drawing
-selector, per-cel source/crop/pin metadata and readiness/error projections.
+selector, per-cel source/crop/pin/uniform-scale metadata and readiness/error projections.
 `city/scenes.json` records the current drawing registration. Keep drawings
 uniformly scaled. A GPU `animatedRegion` may replace a registered face while
 holding the original torso; all region drawings must share crop dimensions and
-pins. Incompatible registration fails readiness instead of stretching a face.
+pins and scale. Incompatible registration fails readiness instead of stretching a face.
 Solid characters use held drawings, never translucent pose dissolves.
 
 `city/WorldShot.qml` composes clean backgrounds, registered performers, opaque
 foreground separations, painted machine parts, weather and physical instruments.
+An optional `performances` array contains at most eight independent drawing
+levels; `layer: front` places a level in front of the foreground separation.
+The default/`behind` layer stays behind it. Keep only drawings actually exposed
+by that view's cuts in each level; repeated backgrounds are not new locations.
 These are passive functions of the host clock. Rigid base/foreground art is not
 warped to imitate breathing or water. Secondary material motion needs its own
 separation or matte and cannot substitute for acting drawings. Every motion must

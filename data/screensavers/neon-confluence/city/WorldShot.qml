@@ -27,7 +27,13 @@ Item {
     }
     readonly property size consoleSize: screenAspect>3 ? Qt.size(1280,220) : screenAspect<1.35 ? Qt.size(480,480) : Qt.size(640,360)
     readonly property bool outdoors: ["rain","roof","harbor","shrine","platform","canal"].indexOf(definition.effect)>=0
-    readonly property bool ready: plate.ready && consolePlane.valid && actor.ready && parts.ready && hinges.ready && traffic.ready && (!steam.visible || steam.ready) && (!foreground.visible || foreground.ready)
+    property int castRevision: 0
+    readonly property bool castReady: {
+        castRevision
+        for (let i=0;i<cast.count;++i) if (!cast.itemAt(i) || !cast.itemAt(i).ready) return false
+        return true
+    }
+    readonly property bool ready: plate.ready && consolePlane.valid && actor.ready && castReady && parts.ready && hinges.ready && traffic.ready && (!steam.visible || steam.ready) && (!foreground.visible || foreground.ready)
     readonly property string assetStatus: JSON.stringify({image:definition.image,plate:plate.ready,plane:consolePlane.valid,actor:actor.ready,parts:parts.ready,hinges:hinges.ready,traffic:traffic.ready,foreground:!foreground.visible || foreground.ready,steam:!steam.visible || steam.ready})
     width: (definition.canvas || [1672,941])[0]; height: (definition.canvas || [1672,941])[1]
     objectName: "scene."+(definition.id || "pending")
@@ -47,14 +53,26 @@ Item {
     HingedProps { id: hinges; props: root.definition.hingedProps || []; seconds: root.reducedMotion ? 0 : root.ambientSeconds; visible: !root.onionSkin }
     TravellingProps { id: traffic; props: root.definition.travellingProps || []; seconds: root.reducedMotion ? 0 : root.ambientSeconds*root.activityScale; visible: !root.onionSkin }
     DrawingPerformance { id: actor; performance: root.definition.action || null; seconds: root.seconds; reducedMotion: root.reducedMotion }
+    Repeater {
+        id: cast; model: root.definition.performances || []
+        onItemAdded: root.castRevision++
+        onItemRemoved: root.castRevision++
+        delegate: DrawingPerformance {
+            required property var modelData
+            performance: modelData; seconds: root.seconds; reducedMotion: root.reducedMotion
+            z: modelData.layer==="front" ? 20 : 0
+            onReadyChanged: root.castRevision++
+        }
+    }
     Image {
-        id: foreground; anchors.fill: parent
+        id: foreground; anchors.fill: parent; z: 10
         readonly property bool ready: status===Image.Ready
         source: visible ? Qt.resolvedUrl(root.definition.foregroundImage) : ""
         asynchronous: true; cache: false
         visible: !!root.definition.foregroundImage && !root.onionSkin
     }
     Item {
+        z: 25
         readonly property rect area: root.definition.rain ? root.region("rain") : Qt.rect(0,0,1672,941)
         x:area.x;y:area.y;width:area.width;height:area.height;clip:true
         visible: root.raining && root.outdoors && !root.reducedMotion && !root.onionSkin
@@ -62,6 +80,7 @@ Item {
     }
     PaintedLevel {
         id: steam
+        z: 25
         visible: !root.onionSkin && (root.definition.effect==="steam" || root.definition.effect==="shrine")
         source: visible ? Qt.resolvedUrl("../painted/steam-cels.png") : ""
         cellSize: Qt.size(384,512); columns: 4; drawingCount: 8
@@ -73,6 +92,7 @@ Item {
     }
     ProjectedSurface {
         id: consolePlane
+        z: 15
         anchors.fill: parent
         objectName: "instrument.plane"
         corners: root.corners; surfaceSize: root.consoleSize
@@ -86,6 +106,7 @@ Item {
         }
     }
     Shape {
+        z: 30
         visible: root.showGuides; anchors.fill: parent
         ShapePath {
             strokeColor: "#ffad66"; strokeWidth: 2; fillColor: "transparent"

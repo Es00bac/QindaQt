@@ -182,16 +182,33 @@ def outputs(scenes):
 
 
 def main():
+    global PACKAGE
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--package', type=Path, help='Explicit trusted local package to author')
+    parser.add_argument('--candidate', type=Path, help='Unsaved source candidate; requires --bundle')
+    parser.add_argument('--bundle', action='store_true', help='Validate and emit a JSON file bundle without writing')
     args = parser.parse_args()
-    scenes = json.loads((PACKAGE / 'city/scenes.json').read_text())
+    if args.package:
+        PACKAGE=args.package.resolve()
+    if args.candidate and not args.bundle:
+        raise ValueError('An unsaved candidate requires the read-only bundle mode')
+    source=args.candidate or PACKAGE / 'city/scenes.json'
+    if source.stat().st_size>4*1024*1024:
+        raise ValueError('Scene source exceeds4MiB')
+    scenes = json.loads(source.read_text())
     validate(scenes)
+    result=outputs(scenes)
+    if args.bundle:
+        files={str(path.relative_to(PACKAGE)):content for path,content in result.items()}
+        files['city/scenes.json']=json.dumps(scenes,ensure_ascii=False,indent=2)+'\n'
+        print(json.dumps(files,ensure_ascii=False))
+        return
     stale = []
-    for path, content in outputs(scenes).items():
+    for path, content in result.items():
         if args.check:
             if not path.exists() or path.read_text() != content:
-                stale.append(str(path.relative_to(ROOT)))
+                stale.append(str(path.relative_to(PACKAGE)))
         else:
             path.write_text(content)
     if stale:
