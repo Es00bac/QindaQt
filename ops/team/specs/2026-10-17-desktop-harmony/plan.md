@@ -33,3 +33,7 @@ reduced motion and blur/opacity controls retain bounded, event-driven behavior.
 No service polls process/filesystem inventories on the compositor thread.
 
 Owner steering: sleep/hibernate selection follows the power source and must be easy to toggle on/off. Do not hard-code immediate battery hibernation as an unchangeable policy.
+
+Additional owner scope: two new screensavers. Neon Confluence is an original layered cyberpunk anime city with several atmospheric scenes, convincing original adult characters, and REQUIRED real system/monitor telemetry. It must not use decorative fabricated readings or a telemetry-off default. Music is optional. Also deliver a complete unique cyberpunk theme/layout including the real global menu, window/container decoration choices, controls, palette, icons and wallpaper; preserve ordinary usability.
+
+Animation acceptance clarification: owner explicitly rejects static paintings with camera/rain effects as the final anime saver. Convincing character/environment animation and smooth playback at normal viewing speed are required; image-generator paintings are backgrounds/reference only. Connected video-generation capability is absent; Runway discovered and suggested, connection/credit costs not yet known. Do not mark the anime slice complete on the current illustrated prototype. Independent telemetry/theme/power work continues.

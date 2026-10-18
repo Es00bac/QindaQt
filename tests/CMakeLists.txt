@@ -263,3 +263,5 @@ add_subdirectory(services/agent_usage)
 if(TARGET qindaqt_removable_media_core)
     add_subdirectory(services/removable_media_client)
 endif()
+
+add_subdirectory(platform/system_telemetry)

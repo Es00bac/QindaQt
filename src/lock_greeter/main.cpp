@@ -6,6 +6,7 @@
 #include <QLibraryInfo>
 #include <qindaqt/services/settings_client/qt_settings_transport.h>
 #include <qindaqt/session/desktop_controls/screensaver_catalog.h>
+#include <qindaqt/screensaver_runtime/saver_environment.h>
 #include <pwd.h>
 #include <unistd.h>
 #include <vector>
@@ -47,7 +48,8 @@ int main(int argc, char **argv) {
       Session::DesktopControls::Settings1ScreensaverPreferences::scopedKeys());
   Session::DesktopControls::DesktopEntryScreensaverCatalog catalog;
   Session::DesktopControls::Settings1ScreensaverPreferences preferences(settings, catalog);
-  LockGreeter::SaverPresentation saver(preferences);
+  Screensaver::SaverEnvironment visualEnvironment;
+  LockGreeter::SaverPresentation saver(preferences, &visualEnvironment);
   LockGreeter::NativeWindows windows(app, worker, saver, QString::fromLocal8Bit(account.pw_name));
   // Never fatal: outputs that cannot get a window yet are retried by NativeWindows.
   if (!windows.start()) return refuse("the greeter windows could not be wired");

@@ -129,13 +129,26 @@ private Q_SLOTS:
   }
   void idleCallerExitReleasesIncludingLateAcquisition() {
     Fixture f; f.enableIdle(); f.power->hold = true; QVERIFY(f.service.start());
-    auto pending = f.call("Inhibit", {"Settings", "Preview"});
-    QTRY_COMPARE(f.power->acquires, 1);
-    QDBusConnection::disconnectFromBus(f.client.name());
-    QTest::qWait(50);
+    {
+      auto pending = f.call("Inhibit", {"Settings", "Preview"});
+      QTRY_COMPARE(f.power->acquires, 1);
+      Q_UNUSED(pending);
+    }
+    const auto connection = f.client.name();
+    const auto owner = f.client.baseService();
+    f.client = QDBusConnection(QStringLiteral("retired-idle-caller"));
+    QDBusConnection::disconnectFromBus(connection);
+    QTRY_VERIFY(!f.server.interface()->isServiceRegistered(owner).value());
     f.power->grant();
     QTRY_COMPARE(f.power->releases, 1);
-    Q_UNUSED(pending);
+  }
+  void idleCallerExitReleasesAcceptedLease() {
+    Fixture f; f.enableIdle(); QVERIFY(f.service.start());
+    QVERIFY(!QDBusPendingReply<uint>(waitReply(f.call("Inhibit", {"Settings", "Preview"}))).isError());
+    const auto connection = f.client.name();
+    f.client = QDBusConnection(QStringLiteral("retired-idle-caller"));
+    QDBusConnection::disconnectFromBus(connection);
+    QTRY_COMPARE(f.power->releases, 1);
   }
   void partialIdleConsumptionRefusesPreview() {
     Fixture f; f.enableIdle(); f.power->supported = 1; QVERIFY(f.service.start());

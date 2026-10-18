@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Shapes
+Rectangle {
+    id: root
+    property var readings: ({})
+    property var display: ({})
+    property bool compact: false
+    readonly property var gpu: readings.gpus && readings.gpus.length ? readings.gpus[0] : ({})
+    readonly property var disk: readings.disks && readings.disks.length ? readings.disks[0] : ({})
+    function number(value, unit, decimals) {
+        return typeof value === "number" && isFinite(value) ? value.toFixed(decimals === undefined ? 0 : decimals) + unit : "—"
+    }
+    function bytes(value) {
+        if (typeof value !== "number" || !isFinite(value)) return "—"
+        const units = ["B", "KiB", "MiB", "GiB", "TiB"]
+        let i = 0
+        while (value >= 1024 && i < units.length - 1) { value /= 1024; ++i }
+        return value.toFixed(i > 1 ? 1 : 0) + " " + units[i]
+    }
+    color: "#e5101925"; radius: 6
+    border.width: 1; border.color: "#53647a"
+    implicitHeight: content.implicitHeight + 30
+    Accessible.role: Accessible.Pane
+    Accessible.name: qsTr("Live system and display telemetry")
+    Rectangle { x: 0; y: 12; width: 3; height: 28; color: "#75e6d7" }
+    ColumnLayout {
+        id: content; anchors.fill: parent; anchors.margins: 15; spacing: 9
+        RowLayout {
+            Layout.fillWidth: true
+            Text { text: "SYSTEM / LIVE"; color: "#85f0de"; font.family: "monospace"; font.pixelSize: 11; font.letterSpacing: 2 }
+            Item { Layout.fillWidth: true }
+            Text { text: root.number(root.readings.sampleCostMicroseconds / 1000, " ms sample", 1); color: "#a7bacd"; font.family: "monospace"; font.pixelSize: 10 }
+        }
+        GridLayout {
+            Layout.fillWidth: true; columns: 4; columnSpacing: 14; rowSpacing: 8
+            Repeater {
+                model: [
+                    ["CPU", root.number(root.readings.cpuUsagePercent, "%") + " · " + root.number(root.readings.cpuTemperatureCelsius, "°C")],
+                    ["RAM", root.bytes(root.readings.memoryUsedBytes) + " / " + root.bytes(root.readings.memoryTotalBytes)],
+                    ["GPU", root.number(root.gpu.usagePercent, "%") + " · " + root.number(root.gpu.temperatureCelsius, "°C")],
+                    ["VRAM", root.bytes(root.gpu.memoryUsedBytes) + " / " + root.bytes(root.gpu.memoryTotalBytes)],
+                    ["POWER", root.number(root.readings.batteryPercent, "%") + " · " + root.number(root.readings.batteryPowerWatts, " W", 1)],
+                    ["LINK", "↓ " + root.bytes(root.readings.networkReceiveBytesPerSecond) + "/s  ↑ " + root.bytes(root.readings.networkTransmitBytesPerSecond) + "/s"]
+                ]
+                delegate: RowLayout {
+                    required property var modelData
+                    Layout.columnSpan: 2; Layout.fillWidth: true; spacing: 9
+                    Text { text: modelData[0]; color: "#9aadc3"; font.family: "monospace"; font.pixelSize: 10; Layout.preferredWidth: 41 }
+                    Text { text: modelData[1]; color: "#edf4f6"; font.family: "monospace"; font.pixelSize: 11; Layout.fillWidth: true; elide: Text.ElideRight }
+                }
+            }
+        }
+        Shape {
+            visible: !root.compact; Layout.fillWidth: true; Layout.preferredHeight: 26
+            ShapePath {
+                strokeColor: "#75e6d7"; strokeWidth: 1.3; fillColor: "transparent"
+                PathPolyline {
+                    path: {
+                        const values = root.readings.cpuHistory || []
+                        let points = []
+                        for (let i = 0; i < values.length; ++i)
+                            points.push(Qt.point(i * (root.width - 30) / 59, 25 - values[i] * 0.24))
+                        return points.length > 1 ? points : [Qt.point(0, 25), Qt.point(0, 25)]
+                    }
+                }
+            }
+        }
+        Text {
+            visible: !root.compact; Layout.fillWidth: true
+            text: (root.disk.name || "DISK") + "  R " + root.bytes(root.disk.readBytesPerSecond) + "/s  W " + root.bytes(root.disk.writeBytesPerSecond) + "/s"
+            color: "#b9c6d8"; font.family: "monospace"; font.pixelSize: 10; elide: Text.ElideRight
+        }
+        Rectangle { Layout.fillWidth: true; height: 1; color: "#394656" }
+        Text {
+            Layout.fillWidth: true; color: "#bdccd9"; font.family: "monospace"; font.pixelSize: 10; elide: Text.ElideRight
+            text: (root.display.name || "DISPLAY") + "  " + root.number(root.display.width, "") + "×" + root.number(root.display.height, "")
+                + "  " + root.number(root.display.refreshHertz, " Hz", 1) + "  /  " + root.number(root.display.renderFramesPerSecond, " fps", 1)
+                + "  ·  " + root.number(root.display.scale, "×", 2)
+        }
+    }
+}

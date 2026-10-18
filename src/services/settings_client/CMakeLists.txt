@@ -5,6 +5,7 @@ target_sources(
     qindaqt_settings_client
     PRIVATE
         src/do_not_disturb_controller.cpp
+        src/confirmed_value_writer.cpp
         src/settings_client.cpp
         src/settings_reply_validation.cpp
         src/settings_reply_validation_p.h
@@ -14,6 +15,7 @@ target_sources(
         BASE_DIRS include
         FILES
             include/qindaqt/services/settings_client/do_not_disturb_controller.h
+            include/qindaqt/services/settings_client/confirmed_value_writer.h
             include/qindaqt/services/settings_client/settings_client.h
             include/qindaqt/services/settings_client/settings_transport.h
             include/qindaqt/services/settings_client/qt_settings_transport.h

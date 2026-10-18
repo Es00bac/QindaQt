@@ -56,6 +56,7 @@ uint ScreenSaverObject::Inhibit(const QString &application, const QString &reaso
 }
 void ScreenSaverObject::UnInhibit(uint cookie) {
   if (!authorized()) return;
+  if (!m_idle) { unsupported(); return; }
   const auto it = m_inhibitors.constFind(cookie);
   if (it == m_inhibitors.cend() || it->owner != message().service()) {
     sendErrorReply(QStringLiteral("org.freedesktop.ScreenSaver.Error.InvalidCookie"),

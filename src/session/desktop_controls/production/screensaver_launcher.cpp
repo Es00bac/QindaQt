@@ -176,7 +176,7 @@ void ScreensaverLauncher::launch()
     }
     m_killTimer.stop();
     m_runtime.start();
-    m_process.start(entry->token, entry->arguments);
+    m_process.start(entry->executable.isEmpty() ? entry->token : entry->executable, entry->arguments);
 }
 
 void ScreensaverLauncher::stop()
