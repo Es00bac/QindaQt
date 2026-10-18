@@ -16,14 +16,18 @@ adaptation is to finish one staged cut before multiplying its mechanism across
 settings: layout, consistent drawing assets, image registration, key poses,
 exposures and breakdowns, compositing, frame inspection, normal-speed review.
 
-The first vector/cutout preview was rejected. Its art is absent from runtime
-source. The current twenty-second, six-cut market/bridge study uses coherent
-character drawings, registered arms/props, blink/expression drawings, held walk
-cels, steam and road/rail traffic. The painted maintenance terminal contains
-required live metrics throughout. The requested sixteen-cut/five-setting work
-remains unfinished. Studio capability and tests are not artistic acceptance.
-Source direction, provenance and detailed production notes are under
-`docs/art/neon-confluence/` in the repository.
+The owner rejected both the first vector study and the later twenty-second,
+two-setting painted study. In particular, the walk read as unnatural trotting,
+and a corner instrument did not satisfy telemetry integrated into the setting.
+Neither is an accepted animation reference.
+
+The current review candidate has twenty distinct painted locations and a
+34-cut, 288-second native edit. Some performances use registered held cels;
+many figures remain held. It is unfinished animation, excluded from ordinary
+packaging pending normal-speed artistic acceptance. Tests and still images do
+not establish broadcast quality. [ADR-0408](../adr/0408-place-live-saver-instruments-in-directed-world-scenes.md)
+records its scene-bound instrumentation and asset-pool contracts. Direction,
+provenance and candid production status live under `docs/art/neon-confluence/`.
 
 ## Workbench
 
@@ -33,7 +37,7 @@ Build the noninstalled developer tool through the configured source build:
 cmake --build build/harmony --target qindaqt-saver-studio
 build/harmony/src/screensaver_animation/qindaqt-saver-studio \
   --package "$PWD/data/screensavers/neon-confluence" \
-  --reference "$PWD/docs/art/neon-confluence/keys/M02.png"
+  --reference "$PWD/data/screensavers/neon-confluence/city/01-night-kitchen.png"
 ```
 
 Space plays/pauses; arrow keys step one drawn frame. Select a cut and track,
@@ -53,13 +57,13 @@ An offline frame review can use a software renderer without displaying a window:
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
   build/harmony/src/screensaver_animation/qindaqt-saver-studio \
   --package "$PWD/data/screensavers/neon-confluence" \
-  --filmstrip "$PWD/build/harmony/market-review" \
+  --filmstrip "$PWD/build/harmony/city-review" \
   --frames 0,24,48,56,57,58,59,60,72,96,120,143
 ```
 
 The output must be a new directory. At most 48 native item grabs and a JSON index
 are exported. These are review frames, not a video or timing benchmark. Software
-captures cannot verify the GPU head deformation or feathered facial composite.
+captures cannot verify GPU plate effects or the registered facial composite.
 Use a private virtual compositor for native graphics qualification, following
 the isolation rules in the [testing harness](testing-harness.md).
 
@@ -78,16 +82,10 @@ Loader-ready behavior and cannot claim decode-readiness qualification. A fixed
 delay alone is insufficient for a direct cut into an asynchronously decoded
 background. The runtime gains no timer or capture/readback dependency.
 
-Produce construction references separately from finished artwork:
-
-```sh
-python 3 tools/animation-pose-guide.py --output build/harmony/walk-guides --render
-```
-
-The output directory must be new. SVG construction poses and JSON registration
-pins require only Python; `--render` uses the installed `rsvg-convert`. Alternate
-eight-entry `--phases` lists support key/breakdown sheets. No painted image is
-edited by this tool. Follow the Portage-only installation policy for tools.
+`tools/animation-pose-guide.py` remains an offline construction experiment.
+Its old walk is rejected; do not treat mechanically planted guide points as
+proof of natural locomotion or reuse its exposure timing without visual review.
+Follow the Portage-only installation policy for additional tools.
 
 `--play --quit-after 20000 --report <new-file>` collects native frame-swap
 intervals after 750ms warmup. Do not combine performance qualification with
@@ -113,18 +111,33 @@ root-trusted manifest and confirmed Settings 1 store.
 
 ## Painted drawing levels
 
-`PaintedLevel` is a passive QML type with 1–64 resident crops, a drawing selector,
-per-cel source/crop/pin metadata and readiness/error projections. `CelData.js`
-records the current cast registration. Keep the whole drawing uniformly scaled;
-normalizing each cel's bounds destroys its weight change. Hold the registered
-root with the cel so a supporting foot stays planted. Camera tracks may remain
-continuous. Dissolving translucent vapor is supported; do not dissolve solid
-character poses or substitute it for missing breakdown drawings.
+`PaintedLevel` is a passive QML type with 1–64 resident crops, a drawing
+selector, per-cel source/crop/pin metadata and readiness/error projections.
+`city/scenes.json` records the current drawing registration. Keep drawings
+uniformly scaled. A GPU `animatedRegion` may replace a registered face while
+holding the original torso; all region drawings must share crop dimensions and
+pins. Incompatible registration fails readiness instead of stretching a face.
+Solid characters use held drawings, never translucent pose dissolves.
 
-The scene exposes cycle/market/bridge selection, rain/clear atmosphere and
-busy/quiet city activity. Required telemetry remains visible for each option,
-including reduced-motion freeze. These settings qualify actual implemented
-behavior, not the unfinished three other directed settings.
+`city/WorldShot.qml` composes clean backgrounds, registered performers, opaque
+foreground separations, painted machine parts, weather and physical instruments.
+These are passive functions of the host clock. Small shader breathing or moving
+lights are secondary motion, not substitutes for acting drawings. Every motion
+must still be judged at normal speed.
+
+`ProjectedSurface` maps ordinary Quick content onto a finite four-corner plane.
+The scene accepts host-owned `telemetryReadings`, `displayReadings` and
+`telemetryFresh` values and declares `telemetryEmbedded` only when its current
+picture/instrument is ready. The host retains its required fallback otherwise.
+Physical display mode and the actual render buffer are different readings.
+
+The current scene has All scenes/individual-place selection, rain, city activity,
+instrument ink and quality options. Telemetry has no runtime off option.
+`tools/build-neon-scene-index.py` validates metadata and derives the QML index and
+manifest. It preserves the existing Studio-directed score; `--check` refuses
+stale derived files without writing. Adding a place requires an original layout,
+a physical blank display, measured instrument corners, metadata, editorial
+choices and visual review. Copying a camera crop does not create a new setting.
 
 ## Verification
 
@@ -134,13 +147,12 @@ ctest --test-dir build/harmony --output-on-failure \
 ```
 
 Score fixtures cover malformed replacement retention, exact cuts/looping,
-setting filtering and independent drawn/camera cadence. Motion fixtures cover
-fixed bone lengths, unreachable targets and planted stance. The painted-shot
-fixture samples every authored frame for finite reachable contacts and QML
-warnings, checks held-walk support/loop boundaries and exercises scene options.
-Camera coverage includes 16:9, ultrawide and portrait bounds without exposed
-canvas edges. A subprocess regression refuses malformed scores and failed nested
-QML scenes, waits for delayed artwork and refuses an interrupted pending export.
-These are guards against defects, not evidence that the scene looks
-like finished anime. No native sleep/lock/session transition is needed to author
-or inspect a saver.
+setting filtering and independent drawn/camera cadence. Scene fixtures cover
+twenty distinct places, projected corners, region registration failure,
+current-picture versus future-prefetch readiness, options and required system /
+display snapshots. Camera checks cover 16:9, ultrawide and portrait surfaces.
+The host fixture verifies the snapshot boundary and fallback restoration.
+Export regressions refuse malformed scores, failed nested scenes and interrupted
+or incomplete artwork loads. These checks guard implementation contracts; they
+cannot establish finished acting. No real sleep, lock or session transition is
+needed to author or inspect a saver.

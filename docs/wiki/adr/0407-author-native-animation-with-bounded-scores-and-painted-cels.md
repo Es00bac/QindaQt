@@ -62,3 +62,9 @@ The artist can inspect and revise timing/drawings locally, without rendering a
 movie or changing the saver host. Technical bounds/tests protect mechanics but
 do not replace artistic review. See [Screensaver authoring](../development/screensaver-authoring.md)
 for the source-backed production method and executable workflow.
+
+## Subsequent scope
+
+[ADR-0408](0408-place-live-saver-instruments-in-directed-world-scenes.md) extends
+the scene contract and records the rejection of the historical two-setting art.
+The current candidate and its limitations are described in the authoring guide.

@@ -1,145 +1,138 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <qindaqt/screensaver_animation/score.h>
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QJSEngine>
+#include <QQmlComponent>
 #include <QQmlEngine>
 #include <QQuickView>
 #include <QQuickItem>
+#include <QSet>
 #include <QtTest>
+#include <memory>
 #include <cmath>
 
+namespace {
+QQuickItem *visual(QQuickItem *root,const QString &name) {
+  if (root->objectName()==name) return root;
+  for (auto *child:root->childItems()) if (auto *found=visual(child,name)) return found;
+  return nullptr;
+}
+QVariantMap map(const QVariant &value) {
+  return value.metaType()==QMetaType::fromType<QJSValue>() ? value.value<QJSValue>().toVariant().toMap() : value.toMap();
+}
+QVariantMap readings() {
+  return {{"cpuUsagePercent",23.0},{"cpuTemperatureCelsius",54.0},{"memoryUsedBytes",4.0*1073741824},
+      {"memoryTotalBytes",16.0*1073741824},{"batteryPercent",67.0},
+      {"gpus",QVariantList{QVariantMap{{"usagePercent",31.0},{"temperatureCelsius",49.0}}}}};
+}
+}
 class MotionSceneTests : public QObject {
   Q_OBJECT
 private Q_SLOTS:
-  void plantedStanceHasNoWorldSlide() {
-    QFile file(QStringLiteral(CONFLUENCE_SOURCE "/animation/Motion.js")); QVERIFY(file.open(QIODevice::ReadOnly));
-    auto text = QString::fromUtf8(file.readAll()); text.remove(QStringLiteral(".pragma library"));
-    QJSEngine engine; QVERIFY(!engine.evaluate(text).isError());
-    for (int side : {0,1}) {
-      // Both feet: choose times strictly inside the planted interval, away
-      // from heel/toe transitions. A body translation must cancel foot drift.
-      const double start = side == 0 ? 0.1 : 0.68;
-      double previous = 0;
-      for (int i = 0; i < 8; ++i) {
-        const double t = start + i * 0.02;
-        const auto result = engine.evaluate(QStringLiteral("foot(%1,74,%2).x+74*%1").arg(t,0,'f',6).arg(side * 0.5));
-        QVERIFY(!result.isError()); if (i) QVERIFY(std::abs(result.toNumber() - previous) < 0.0001);
-        previous = result.toNumber();
-      }
+  void projectedGlassFollowsAllFourAuthoredCorners() {
+    QindaQt::Animation::registerTypes(); QQmlEngine engine;
+    QQmlComponent component(&engine,QUrl("qrc:/qindaqt/animation/ProjectedSurface.qml"));
+    std::unique_ptr<QObject> object(component.create()); QVERIFY2(object,qPrintable(component.errorString()));
+    auto *root=qobject_cast<QQuickItem *>(object.get()); QVERIFY(root);
+    const QList<QPointF> corners{{307,99},{649,159},{638,443},{285,394}};
+    QVariantList points; for (const auto &p:corners) points.append(p);
+    root->setProperty("corners",points); QVERIFY(root->property("valid").toBool());
+    auto *plane=root->findChild<QQuickItem *>("projected.plane"); QVERIFY(plane);
+    const QList<QPointF> source{{0,0},{640,0},{640,360},{0,360}};
+    for (int i=0;i<4;++i) {
+      const auto actual=plane->mapToItem(root,source[i]);
+      QVERIFY2(QLineF(actual,corners[i]).length()<0.1,qPrintable(QStringLiteral("corner%1 is %2,%3").arg(i).arg(actual.x()).arg(actual.y())));
     }
+    root->setProperty("corners",QVariantList{QPointF(1,1),QPointF(1,1),QPointF(1,1),QPointF(1,1)});
+    QVERIFY(!root->property("valid").toBool());
   }
-  void ikPreservesBonesAndReportsUnreachableTargets() {
-    QFile file(QStringLiteral(CONFLUENCE_SOURCE "/animation/Motion.js")); QVERIFY(file.open(QIODevice::ReadOnly));
-    auto text = QString::fromUtf8(file.readAll()); text.remove(QStringLiteral(".pragma library"));
-    QJSEngine engine; QVERIFY(!engine.evaluate(text).isError());
-    for (int bend : {-1,1}) for (const QPointF target : {QPointF(70,130),QPointF(-60,195),QPointF(0,0),QPointF(1000,1000)}) {
-      const auto value = engine.evaluate(QStringLiteral("solve(point(0,0),point(%1,%2),130,120,%3)").arg(target.x()).arg(target.y()).arg(bend));
-      QVERIFY(!value.isError());
-      const auto joint = value.property("joint"), end = value.property("end");
-      const QPointF j(joint.property("x").toNumber(),joint.property("y").toNumber());
-      const QPointF e(end.property("x").toNumber(),end.property("y").toNumber());
-      QVERIFY(std::abs(std::hypot(j.x(),j.y())-130) < 0.0001);
-      QVERIFY(std::abs(std::hypot(e.x()-j.x(),e.y()-j.y())-120) < 0.0001);
-      QVERIFY(std::isfinite(value.property("upper").toNumber()));
-      if (target.x() == 1000) QVERIFY(value.property("error").toNumber() > 1000);
-    }
+  void heldTorsoRequiresRegisteredDrawingCrops() {
+    QindaQt::Animation::registerTypes(); QQmlEngine engine;
+    QQmlComponent component(&engine,QUrl("qrc:/qindaqt/animation/PaintedLevel.qml"));
+    std::unique_ptr<QObject> object(component.create()); QVERIFY2(object,qPrintable(component.errorString()));
+    object->setProperty("source",QUrl::fromLocalFile(QStringLiteral(CONFLUENCE_SOURCE "/city/01-night-kitchen-acting.png")));
+    object->setProperty("drawingCount",2); object->setProperty("animatedRegion",QRectF(60,-40,300,260));
+    const QVariantMap first{{"crop",QVariantList{30,0,378,512}},{"pin",QVariantList{0,0}}};
+    QVariantMap second{{"crop",QVariantList{414,0,377,512}},{"pin",QVariantList{0,0}}};
+    object->setProperty("cels",QVariantList{first,second});
+    QVERIFY(!object->property("regionRegistered").toBool()); QVERIFY(object->property("failed").toBool());
+    second["crop"]=QVariantList{414,0,378,512}; object->setProperty("cels",QVariantList{first,second});
+    QVERIFY(object->property("regionRegistered").toBool());
+    QTRY_VERIFY_WITH_TIMEOUT(object->property("ready").toBool(),3000);
   }
-  void paintedSequenceKeepsContactsAndLoadsEveryCut() {
-    QindaQt::Animation::registerTypes(); QQuickView view;
-    QStringList warnings;
-    connect(view.engine(), &QQmlEngine::warnings, this, [&](const QList<QQmlError> &errors) {
-      for (const auto &error : errors) warnings.push_back(error.toString());
+  void twentyDistinctScenesKeepRequiredReadingsInCamera() {
+    QindaQt::Animation::registerTypes(); QQuickView view; QStringList warnings;
+    connect(view.engine(),&QQmlEngine::warnings,this,[&](const QList<QQmlError> &errors) {
+      for (const auto &error:errors) warnings.append(error.toString());
     });
     view.setResizeMode(QQuickView::SizeRootObjectToView); view.resize(1280,720);
     view.setSource(QUrl::fromLocalFile(QStringLiteral(CONFLUENCE_SOURCE "/Scene.qml")));
-    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(warnings.join('\n')));
-    view.show(); QTest::qWait(250); auto *root = view.rootObject(); QVERIFY(root);
-    const auto drawingsReady = [root] {
-      int count=0;
-      for (auto *item : root->findChildren<QQuickItem *>()) {
-        if (!item->objectName().startsWith("walker.")) continue;
-        ++count; if (!item->property("ready").toBool()) return false;
-      }
-      return count == 2;
-    };
-    QTRY_VERIFY_WITH_TIMEOUT(drawingsReady(),5000);
-    QTRY_VERIFY2_WITH_TIMEOUT(root->property("assetsReady").toBool(),qPrintable(root->property("assetStatus").toString()),5000);
-    int seen = 0;
-    for (int frame = 0; frame < 20*24; ++frame) {
-      root->setProperty("seconds", frame / 24.0); QCoreApplication::processEvents();
-      int actors = 0;
-      for (auto *item : root->findChildren<QQuickItem *>()) {
-        if (!item->isVisible()) continue;
-        if (item->objectName().startsWith("walker.")) {
-          ++actors;
-          QVERIFY(std::isfinite(item->property("plantedFoot").toDouble()));
-          QVERIFY(item->property("ready").toBool());
-          continue;
+    QVERIFY2(view.status()==QQuickView::Ready,qPrintable(warnings.join('\n'))); view.show();
+    auto *root=view.rootObject(); QVERIFY(root);
+    root->setProperty("telemetryReadings",readings()); root->setProperty("telemetryFresh",true);
+    root->setProperty("displayReadings",QVariantMap{{"name","eDP-1"},{"width",1920},{"height",1080},
+        {"refreshHertz",60.0},{"scale",1.25},{"bufferWidth",1600},{"bufferHeight",900},{"renderScale",1.25}});
+    QFile file(QStringLiteral(CONFLUENCE_SOURCE "/city/scenes.json")); QVERIFY(file.open(QIODevice::ReadOnly));
+    const auto scenes=QJsonDocument::fromJson(file.readAll()).array(); QCOMPARE(scenes.size(),20);
+    auto *score=root->findChild<QindaQt::Animation::Score *>("director.score"); QVERIFY(score);
+    QSet<QString> identities,images; double elapsed=0;
+    auto *stage=root->findChild<QQuickItem *>("director.stage"); QVERIFY(stage);
+    for (const auto &value:scenes) {
+      const auto scene=value.toObject(); const auto id=scene.value("id").toString();
+      identities.insert(id); images.insert(scene.value("image").toString());
+      const double duration=scene.value("duration").toDouble(14);
+      for (const auto t:{elapsed+2,elapsed+duration-2}) {
+        root->setProperty("seconds",t); QCoreApplication::processEvents();
+        QTRY_VERIFY2_WITH_TIMEOUT(root->property("assetsReady").toBool(),qPrintable(root->property("assetStatus").toString()),3000);
+        QCOMPARE(root->property("sceneId").toString(),id); QVERIFY(root->property("telemetryEmbedded").toBool());
+        auto *shot=visual(root,"scene."+id); QVERIFY(shot); QVERIFY(shot->opacity()>0.9);
+        auto *console=visual(shot,"instrument.readings"); QVERIFY(console);
+        QCOMPARE(map(console->property("readings")).value("cpuUsagePercent").toDouble(),23.0);
+        const auto display=map(console->property("display")); QCOMPARE(display.value("width").toInt(),1920);
+        QCOMPARE(display.value("bufferWidth").toInt(),1600); QVERIFY(console->property("fresh").toBool());
+        bool world=false; for (auto *p=console->parentItem();p;p=p->parentItem()) if(p==stage) world=true;
+        QVERIFY2(world,"Readings must share the painting's world/camera ancestor, never a window corner");
+        for (const auto &corner:scene.value("corners").toArray()) {
+          const auto q=corner.toArray(); const auto p=stage->mapToItem(root,QPointF(q[0].toDouble(),q[1].toDouble()));
+          QVERIFY(p.x()>=-0.1 && p.x()<=root->width()+0.1 && p.y()>=-0.1 && p.y()<=root->height()+0.1);
         }
-        if (!item->objectName().startsWith("cast.")) continue;
-        ++actors;
-        const auto error = item->property("contactError").toDouble();
-        QVERIFY2(std::isfinite(error) && error < 0.1,
-            qPrintable(QStringLiteral("%1 at %2s exceeds arm reach by %3 rig units").arg(item->objectName()).arg(frame/24.0).arg(error)));
       }
-      const bool environment = root->property("environmentView").toBool();
-      QVERIFY2(environment ? actors == 0 : actors == 2,
-          qPrintable(QStringLiteral("At %1s found %2 visible actors").arg(frame/24.0).arg(actors))); ++seen;
+      elapsed+=duration;
     }
-    QCOMPARE(seen,480); QVERIFY2(warnings.isEmpty(),qPrintable(warnings.join('\n')));
-    auto *score = root->findChild<QindaQt::Animation::Score *>(QStringLiteral("director.score")); QVERIFY(score);
-    QCOMPARE(score->duration(),20.0);
-    root->setProperty("configuration",QVariantMap{{"setting","bridge"},{"weather","clear"},{"traffic","quiet"}});
-    root->setProperty("seconds",0.0); QCoreApplication::processEvents();
-    QCOMPARE(score->duration(),10.0); QVERIFY(root->property("bridge").toBool());
-    QVERIFY(!root->property("rainy").toBool()); QVERIFY(!root->property("busy").toBool());
-    root->setProperty("seconds",6.0); QVERIFY(root->property("environmentView").toBool());
-    root->setProperty("configuration",QVariantMap{{"setting","market"},{"weather","rain"},{"traffic","busy"}});
-    root->setProperty("seconds",0.0); QCoreApplication::processEvents();
-    QCOMPARE(score->duration(),10.0); QVERIFY(!root->property("bridge").toBool());
-    QVERIFY(root->property("rainy").toBool()); QVERIFY(root->property("busy").toBool());
-    root->setProperty("seconds",3.0); root->setProperty("reducedMotion",true);
-    QCOMPARE(root->property("stageSeconds").toDouble(),0.0);
-    root->setProperty("reducedMotion",false);
-    root->setProperty("configuration",QVariantMap{{"setting","cycle"}});
-    auto *stage=root->findChild<QQuickItem *>(QStringLiteral("director.stage")); QVERIFY(stage);
-    for (const QSize size : {QSize(1280,720),QSize(3440,1440),QSize(900,1440)}) {
-      view.resize(size); QCoreApplication::processEvents();
-      QTRY_COMPARE(root->size(),QSizeF(size));
-      for (const int frame : {0,48,90,156,300,396,479}) {
-        root->setProperty("seconds",frame/24.0); QCoreApplication::processEvents();
-        QVERIFY(stage->x()<=0.01 && stage->y()<=0.01);
-        QVERIFY(stage->x()+stage->width()*stage->scale()>=root->width()-0.01);
-        QVERIFY(stage->y()+stage->height()*stage->scale()>=root->height()-0.01);
+    QCOMPARE(identities.size(),20); QCOMPARE(images.size(),20); QCOMPARE(score->duration(),elapsed);
+    // Portrait may letterbox the cinema image; it must never crop the live glass.
+    for (const QSize size:{QSize(3440,1440),QSize(900,1440)}) {
+      view.resize(size); QCoreApplication::processEvents(); QTRY_COMPARE(root->size(),QSizeF(size));
+      root->setProperty("seconds",76.0); QCoreApplication::processEvents();
+      QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000);
+      const auto scene=scenes[5].toObject();
+      for (const auto &corner:scene.value("corners").toArray()) {
+        const auto q=corner.toArray(); const auto p=stage->mapToItem(root,QPointF(q[0].toDouble(),q[1].toDouble()));
+        QVERIFY(p.x()>=-0.1 && p.x()<=root->width()+0.1 && p.y()>=-0.1 && p.y()<=root->height()+0.1);
       }
     }
+    root->setProperty("configuration",QVariantMap{{"setting","Night kitchen"},{"cityActivity","quiet"},{"animatedRain",false},{"instrumentColor","Amber"}});
+    root->setProperty("seconds",4.0); QCoreApplication::processEvents();
+    QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000); QCOMPARE(score->duration(),16.0);
+    QCOMPARE(root->property("sceneId").toString(),QString("01-night-kitchen"));
+    auto *shot=visual(root,"scene.01-night-kitchen"); QVERIFY(shot);
+    QCOMPARE(shot->property("activityScale").toDouble(),0.55); QVERIFY(!shot->property("raining").toBool());
+    auto *console=visual(shot,"instrument.readings"); QVERIFY(console);
+    QCOMPARE(console->property("phosphor").value<QColor>(),QColor("#d9b77c"));
+    root->setProperty("telemetryFresh",false); QVERIFY(!console->property("fresh").toBool());
+    root->setProperty("reducedMotion",true); QCOMPARE(root->property("stageSeconds").toDouble(),0.0);
+    root->setProperty("reducedMotion",false); root->setProperty("configuration",QVariantMap{{"setting","All scenes"}});
+    root->setProperty("seconds",0.0); QCoreApplication::processEvents();
+    QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000);
+    // A failed future decode must not blank an already complete current picture.
+    auto *next=visual(root,"scene.02-implant-clinic"); QVERIFY(next);
+    next->setProperty("definition",QVariantMap{}); QCoreApplication::processEvents();
+    QVERIFY(!root->property("prefetchReady").toBool()); QVERIFY(root->property("assetsReady").toBool());
+    QVERIFY(root->property("telemetryEmbedded").toBool());
     QVERIFY2(warnings.isEmpty(),qPrintable(warnings.join('\n')));
-  }
-  void heldWalkDrawingsPlantEachSupportingFoot() {
-    QFile file(QStringLiteral(CONFLUENCE_SOURCE "/animation/CelData.js")); QVERIFY(file.open(QIODevice::ReadOnly));
-    auto text = QString::fromUtf8(file.readAll()); text.remove(QStringLiteral(".pragma library"));
-    QJSEngine engine;
-    const auto data=engine.evaluate(text+QStringLiteral(";\n({walk:walk,renAdvance:renAdvance,renSupport:renSupport,commuterAdvance:commuterAdvance,commuterSupport:commuterSupport})"));
-    QVERIFY2(!data.isError(),qPrintable(data.toString()));
-    const auto walk=data.property(QStringLiteral("walk"));
-    for (const auto &name : {QStringLiteral("ren"),QStringLiteral("commuter")}) {
-      const int distance = name == QLatin1String("ren") ? 300 : 240;
-      for (int cycle=0;cycle<3;++cycle) for (int half=0;half<2;++half) {
-        double planted=0;
-        for (int step=0;step<120;++step) {
-          const double t=cycle+half*0.5+step/240.0;
-          const auto pose=walk.call({QJSValue(t),QJSValue(1),data.property(name+QStringLiteral("Advance")),QJSValue(distance)});
-          QVERIFY(!pose.isError());
-          const int drawing=pose.property("drawing").toInt(); QVERIFY(drawing>=0 && drawing<8);
-          const auto support=data.property(name+QStringLiteral("Support")).property(quint32(drawing)).toNumber();
-          const double world=pose.property("x").toNumber()+support;
-          if(step) QVERIFY(std::abs(world-planted)<0.0001);
-          planted=world;
-        }
-      }
-      const auto wrap=walk.call({QJSValue(1),QJSValue(1),data.property(name+QStringLiteral("Advance")),QJSValue(distance)});
-      QCOMPARE(wrap.property("drawing").toInt(),0); QCOMPARE(wrap.property("x").toInt(),distance);
-    }
   }
 };
 QTEST_MAIN(MotionSceneTests)

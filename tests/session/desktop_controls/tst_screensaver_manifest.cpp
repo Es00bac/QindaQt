@@ -63,6 +63,18 @@ private Q_SLOTS:
     DesktopEntryScreensaverCatalog catalog({}, {first.path(), second.path()}, trusted);
     const auto entries = catalog.entries(); QCOMPARE(entries.size(), 1); QCOMPARE(entries.first().name, "Example");
   }
+  void boundedLargerSceneSelection() {
+    QTemporaryDir temp;
+    for (int count : {21,32,33}) {
+      QJsonArray choices;
+      for (int i=0;i<count;++i) choices.append(QStringLiteral("scene-%1").arg(i));
+      auto json=document();
+      json.insert("configuration",QJsonArray{QJsonObject{{"key","setting"},{"label","Scene"},{"type","choice"},
+          {"choices",choices},{"default","scene-0"}}});
+      const auto result=loadScreensaverManifest(put(temp.path()+"/example",json),trusted);
+      QCOMPARE(result.has_value(),count<=32);
+    }
+  }
 };
 QTEST_GUILESS_MAIN(ScreensaverManifestTests)
 #include "tst_screensaver_manifest.moc"

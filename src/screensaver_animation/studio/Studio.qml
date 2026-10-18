@@ -42,13 +42,17 @@ Rectangle {
                         item.configuration = ({quality: "smooth", hudDensity: "compact", setting: "cycle", rain: true})
                         if ("scoreOverride" in item) item.scoreOverride = root.doc.score
                         if ("showGuides" in item) item.showGuides = Qt.binding(function() { return root.guides })
+                        if ("telemetryReadings" in item) item.telemetryReadings = Qt.binding(function() { return studioEnvironment.telemetry.readings })
+                        if ("displayReadings" in item) item.displayReadings = Qt.binding(function() { return saverDisplay.readings })
+                        if ("telemetryFresh" in item) item.telemetryFresh = Qt.binding(function() { return studioEnvironment.telemetry.fresh })
+                        if ("telemetryPreviewVisible" in item) item.telemetryPreviewVisible = Qt.binding(function() { return root.showTelemetry })
                     }
                 }
                 Saver.TelemetryPanel {
                     readonly property var instrument: scene.item && "telemetryMount" in scene.item ? scene.item.telemetryMount : frame
                     parent: instrument
                     embedded: parent !== frame
-                    visible: root.showTelemetry
+                    visible: root.showTelemetry && !(scene.item && "telemetryEmbedded" in scene.item && scene.item.telemetryEmbedded)
                     anchors.left: parent.left; anchors.bottom: embedded ? undefined : parent.bottom
                     anchors.top: embedded ? parent.top : undefined; anchors.margins: embedded ? 0 : 20
                     width: embedded ? parent.width : Math.min(460, frame.width * 0.42); compact: false

@@ -1,0 +1,168 @@
+{
+  "status": "artwork and native animation in production; owner rejected prior study",
+  "minimumDistinctScenes": 20,
+  "sceneDefinition": "Distinct location, staging, atmosphere, action and physically authored live instrument; camera crops never increase the scene count.",
+  "scenes": [
+    {
+      "id": "01-night-kitchen",
+      "title": "Night kitchen",
+      "scene": "A narrow street kitchen squeezed under a rusted elevated rail viaduct. The cook is an older Japanese man with a weathered human face, one mechanical jaw hinge, rolled sleeves and a black chrome prosthetic forearm. Opposite him sits Nao, an adult woman with a cropped black undercut, a ceramic temple implant and an oxblood technical coat. Warm broth, steam, shuttered shops, cable bundles and red light cut into immense soot-black infrastructure. Their ordinary kindness is the subject.",
+      "instrument": "A battered service CRT is BUILT INTO the middle of the counter facing the camera, its empty dark-glass rectangular screen unobstructed, large enough to read, not floating, not in a corner.",
+      "motion": "Steam curls; vendor turns a bowl in his hands; Nao looks up and answers with a tiny real smile.",
+      "palette": "amber, rust-red, soot and pale sickly green"
+    },
+    {
+      "id": "02-implant-clinic",
+      "title": "After-hours implant clinic",
+      "scene": "A cramped unlicensed implant clinic below street level, old surgical lamps, ceramic trays, hanging fiber cables. An adult woman with a partly transparent prosthetic neck reclines in a worn examination chair, eyes calm and exhausted; a technician in a repaired charcoal apron adjusts an optical tool. A rain-lit window is high on the far wall. Sensitive, adult and unsentimental.",
+      "instrument": "A large old medical diagnostic screen, dark and blank, is mounted on an articulated arm in the center-left of the picture, its face nearly front-on and clearly inside the room.",
+      "motion": "Instrument carriage traverses; a scanner follows its optical rail; patient blinks and exhales; task light shifts.",
+      "palette": "bone ceramic, dried oxblood, desaturated green, deep black"
+    },
+    {
+      "id": "03-skybridge",
+      "title": "The workers bridge",
+      "scene": "A pedestrian skybridge spanning six layers of night traffic, towering dense neon city behind it. Rear three-quarter view of tired commuters at the rail, an adult woman with a visible spinal port, a tall utility cyborg and a salaryman; nuanced silhouettes, weighted human stances, no running or high-stepping. Cables and rain bead on coats. Vast cinematic depth, foreground rail sharply drawn.",
+      "instrument": "A substantial transit-maintenance terminal is physically bolted to the near rail at center-left, a wide blank dark screen in a chipped metal housing, unobstructed.",
+      "motion": "Passing trains and headlights below; an umbrella settles in a gust; coats and cable tassels move; distant crowd crossings require new natural drawn animation.",
+      "palette": "wet black, arterial red, dirty sodium amber and cold jade"
+    },
+    {
+      "id": "04-last-tram",
+      "title": "The last tram",
+      "scene": "Interior of a crowded but quiet night tram. An adult woman with asymmetric black hair, a brushed-metal cheek implant and a scarlet collar sits in three-quarter profile looking through rain-streaked glass at blurred industrial towers. A chrome-handed worker dozes farther back. Scratched handles, dark upholstery, overhead cables seen outside, emotionally restrained.",
+      "instrument": "An onboard equipment screen is set into the partition beside the seated woman at middle-left, wide blank dark glass nearly facing the camera, not an overlay.",
+      "motion": "Window world passes; rain streams; rail-joint sway; the seated woman blinks, refocuses and lowers her eyes.",
+      "palette": "petrol black, low crimson, cold white and stained yellow"
+    },
+    {
+      "id": "05-rooftop-repair",
+      "title": "Rooftop antenna repair",
+      "scene": "A wind-battered rooftop antenna farm above an oppressive layered metropolis. A young adult nonbinary repair technician with a shaved sidecut, neural connector behind the ear and a dark patched insulated harness crouches beside a dismantled courier drone. Red aircraft beacons, enormous satellite dishes, exposed motors, trailing rain cables.",
+      "instrument": "An open maintenance case lies on a raised steel service plinth near center, with a broad blank dark diagnostic display tilted gently toward the camera, attached by thick cables to the drone.",
+      "motion": "Drone gimbal tests through a deliberate arc; wind bends cable loops and coat ends; antenna motor turns; repair hand checks a latch.",
+      "palette": "ink, blood-red beacons, oxidized copper and electric ice"
+    },
+    {
+      "id": "06-flood-pumps",
+      "title": "Below the floodline",
+      "scene": "A huge subterranean flood-control hall beneath the city, dark water behind thick viewing glass, immense pistons and pipework, sodium light reflected in oily puddles. A solitary adult municipal cyborg in a battered yellow-black pressure coat rests against a railing, face partly human and tired.",
+      "instrument": "The central pump-control console occupies the middle foreground, a physical broad blank dark glass display set into a massive riveted desk with rotary controls.",
+      "motion": "Pump flywheel turns behind guards; water and reflections flow; status lamps respond to real readings; pressure-coat fabric breathes.",
+      "palette": "oxidized black, deep green water, sulfur yellow"
+    },
+    {
+      "id": "07-laundry-alley",
+      "title": "Coin laundry at 03:17",
+      "scene": "An intimate rain-dark alley beside a tiny coin laundry, enormous city pipes looming overhead. An adult chrome-handed courier in a black patched motorcycle coat sits on the step watching a little repaired robot cat beside a bowl. Neon reflections, dusty vending coils, wet washing behind glass, unexpected human tenderness.",
+      "instrument": "A laundromat service terminal is integrated into a waist-high machine between the doorway and step, wide unobstructed blank dark glass in the middle-left of the composition.",
+      "motion": "Washing-machine drums turn behind glass; cat ear and tail articulate; gutter drips; courier glances down.",
+      "palette": "indigo charcoal, antique pink, warm tungsten and bottle green"
+    },
+    {
+      "id": "08-android-workshop",
+      "title": "Spare parts for a person",
+      "scene": "A crowded android-repair workshop, old practical lamps, shelves of ceramic limbs, spools of cable. An elderly woman mechanic with a delicate chrome hand and magnifying eyepiece repairs a beautifully designed adult android forearm on a felt bench. A partly assembled synthetic person watches quietly from the back. No horror, no gore.",
+      "instrument": "A large bench oscilloscope with one wide blank dark glass screen sits physically in the center-left of the workbench with probes connected to the forearm.",
+      "motion": "Mechanical fingers test in sequence; a probe lowers; magnifying lamp tracks; mechanic changes gaze.",
+      "palette": "sepia-black, oxidized teal, ceramic ivory and small red lights"
+    },
+    {
+      "id": "09-corporate-lift",
+      "title": "The private lift",
+      "scene": "A silent corporate glass elevator, polished obsidian interior and immense nighttime city dropping far below outside. An adult woman executive with a gold seam down her prosthetic neck, tailored black coat and severe short silver hair stands apart from a uniformed service android. Subtle class tension and empty luxury.",
+      "instrument": "An unusually wide elevator systems console is embedded in a waist-high central partition, blank dark glass, geometrically front-on, clearly part of the lift.",
+      "motion": "City layers rise past the windows; practical floor lights change; reflections glide; executive gaze shifts without a melodramatic pose.",
+      "palette": "obsidian, restrained platinum, pale gold and distant crimson"
+    },
+    {
+      "id": "10-container-harbor",
+      "title": "The night freight harbor",
+      "scene": "A floodlit cyberpunk container harbor in dense fog, gigantic articulated cranes, tug lights and black water. A scarred adult dock operator with a port in the temple and reinforced work jacket leans inside a small open-sided loading control booth. Monumental machinery dwarfs people.",
+      "instrument": "The crane-control desk is prominent near the middle foreground, wide blank dark glass display surrounded by worn levers and bolted to the booth.",
+      "motion": "Cargo spreader descends and settles; tug lights drift; fog layers; operator hand nudges the physical lever.",
+      "palette": "steel black, industrial orange, fog green"
+    },
+    {
+      "id": "11-arcade",
+      "title": "The backstreet arcade",
+      "scene": "A worn underground arcade at night, dark mirrored machines, tangled wiring and old cel-painted game art. An adult woman gamer with a matte black prosthetic arm, cropped violet-black hair and heavy utilitarian jacket leans toward a machine; weary spectators in the distance. Rich ink and precise anime linework, no cute toy aesthetic.",
+      "instrument": "A real arcade cabinet in the middle foreground has a large blank dark screen and physical joysticks, angled only slightly from camera; its screen is reserved for actual runtime information.",
+      "motion": "Cabinet buttons illuminate; joystick nudges; game-side mechanical score reels turn; gamer changes expression and posture through authored drawings.",
+      "palette": "deep violet-black, oxidized magenta and acidic mint"
+    },
+    {
+      "id": "12-synth-shrine",
+      "title": "A shrine for discarded gods",
+      "scene": "A tiny street shrine built into the base of a colossal utility tower. Old incense cups, fiberoptic offerings, broken synthetic faces respectfully repaired into a sculptural altar. An adult android caretaker in a rain-worn black coat places a small light among the offerings, expression subtle and human.",
+      "instrument": "A salvaged utility display is built into the stone-and-metal altar at center-left, a wide blank dark glass rectangle beneath physical copper offerings, fully unobstructed.",
+      "motion": "Incense curls; candlelight; optical offerings pulse; caretaker releases the little lamp and withdraws the hand.",
+      "palette": "funereal black, vermilion, tarnished brass and dim cyan"
+    },
+    {
+      "id": "13-checkpoint",
+      "title": "Transit checkpoint",
+      "scene": "A security checkpoint under a vast transit station, stained concrete, sodium light, CCTV arms and red barriers. A tired adult factory worker with a battered cranial interface and work coat waits at a scanner, while an elegant thin inspection drone hovers by an official behind glass. Quiet institutional oppression, no action-movie guns.",
+      "instrument": "A large baggage-scanner service screen is part of the central checkpoint desk, broad blank dark glass facing the camera with its thick housing and cable ports visible.",
+      "motion": "Scanner gantry traverses; barrier pivots after a measured pause; inspection drone changes angle; worker exhales.",
+      "palette": "concrete black, caution red, sickly white and amber"
+    },
+    {
+      "id": "14-server-vault",
+      "title": "The coolant cathedral",
+      "scene": "An immense data vault, towering black server racks, condensation, hanging transparent coolant lines and a tiny human technician in a dark insulated hood. One unmasked side of the technician face is natural, the other a precise ceramic implant. Awe and alienation, elegant scale.",
+      "instrument": "A substantial rack-service console fills the central foreground, broad blank dark glass surface in a physical black metal desk connected to the server columns.",
+      "motion": "Cooling fans rotate; fluid pulses along real pipes; service robot descends a rack rail; light passes over the technician face.",
+      "palette": "blue-black, glacial white, subtle emergency red"
+    },
+    {
+      "id": "15-elevated-platform",
+      "title": "Platform above the city",
+      "scene": "An elevated railway platform suspended between enormous inhabited towers. Rain, overhead power lines, dense layered advertisements, tiny apartments, a waiting adult couple with visible mechanical hands holding one umbrella. The rail curves into the distant neon city.",
+      "instrument": "A platform service board is physically built into a broad central shelter support at eye height, one wide blank dark glass display, not at an image corner.",
+      "motion": "An arriving train crosses behind the shelter; umbrella fabric flexes; wind drives rain; practical lights sweep across faces.",
+      "palette": "pitch black, sodium amber, train crimson and jade windows"
+    },
+    {
+      "id": "16-memory-archive",
+      "title": "Public memory archive",
+      "scene": "A quiet municipal archive after midnight, analog shelves integrated with memory cartridges, brass mechanical indexers and enormous dark cables. An adult archivist with a short black bob, optical temple ring and a faded blue coat gently handles an old memory crystal at a desk. A ghostly abstract projection glows on the wall, no readable fictional numbers.",
+      "instrument": "The archive reader is a substantial desk machine near the center, broad blank dark glass screen tilted slightly upright toward camera, framed by real knobs and cartridge slots.",
+      "motion": "Indexer carriage glides; a memory spindle rotates; archivist fingers turn the crystal; projection shifts abstractly.",
+      "palette": "dusty black, aged blue, soft copper and spectral pale green"
+    },
+    {
+      "id": "17-artificial-garden",
+      "title": "The municipal greenhouse",
+      "scene": "A sealed rooftop greenhouse surrounded by immense dirty industrial towers. Condensation, hydroponic pipes, fragile living plants under repairable grow lights. An adult gardener with a jointed chrome forearm and practical black workwear tends a single flowering plant, ordinary care amid a machine city.",
+      "instrument": "A waist-high irrigation-control station in the middle-left is built into a pipe manifold, wide blank dark glass screen facing camera with hoses and valves around it.",
+      "motion": "Water runs through transparent pipes; ventilation fan turns; leaves sway; gardener carefully lowers a watering nozzle.",
+      "palette": "deep green-black, tired grow-lamp rose, oxidized yellow"
+    },
+    {
+      "id": "18-petrochemical-canal",
+      "title": "The refinery canal",
+      "scene": "An oppressive lower-city refinery canal beneath towering reaction columns and elevated highways. Oily black water, controlled distant furnace flare, grime, cables and wet pipes. An adult industrial cyborg in scarred work armor inspects a pipe joint, human eyes visible above a respirator.",
+      "instrument": "A heavy pressure-control cabinet stands near center foreground, with one broad blank dark glass instrument face surrounded by valves and visibly connected conduit.",
+      "motion": "Distant furnace flare breathes; articulated inspection arm rotates; oily current carries reflections; warning beacon rotates.",
+      "palette": "soot black, furnace orange, dark rust and toxic green"
+    },
+    {
+      "id": "19-pirate-radio",
+      "title": "Pirate radio above the laundries",
+      "scene": "A tiny pirate radio booth hidden above the city, rain on windows, reel-to-reel decks, repaired mixing console, cables and records. An adult woman presenter with a small exposed chrome ear assembly, black undercut and worn burgundy jacket listens thoughtfully through battered headphones. Original cinematic anime, intimate and cool.",
+      "instrument": "A central mixing-desk display has a large blank dark glass screen set flush into the physical sound console, framed by real sliders and VU meters, no screen-space graphics.",
+      "motion": "Tape reels rotate with opposing directions; turntable spins; presenter lifts one earcup and glances at a console lamp; meter needles use real CPU/GPU data.",
+      "palette": "burgundy black, warm amber, cool rain-white"
+    },
+    {
+      "id": "20-control-cab",
+      "title": "The train before dawn",
+      "scene": "An old elevated-train control cab looking out into an immense layered cyberpunk city before dawn, rain and neon reflected on the windshield, overhead cables and distant traffic. An adult woman driver with a neat black bob, ceramic cheek and metal hand wears a worn black transport uniform. Confident, tired, profoundly human.",
+      "instrument": "The central driving console includes one broad blank dark glass systems display facing camera, large and unobstructed; levers and physical switch banks make it clearly part of the cab.",
+      "motion": "Windshield wiper sweeps and pauses; signal reflections travel; rails approach; driver blinks and adjusts a physical control.",
+      "palette": "blue-black, fading red neon, pale dawn green and warm instruments"
+    }
+  ],
+  "commonPrompt": "Use case: illustration-story. Asset type: full-frame original cinematic cyberpunk anime background/layout for a locally animated native screensaver. Landscape 16:9 composition, meticulous hand-drawn Japanese animation linework, sophisticated cel shadow shapes over densely painted industrial backgrounds, strong real perspective and layered scale. This is one coherent film world, adult and dark, posthuman, humane, believable practical machinery. Rich inky blacks with selectively lit detail and genuinely dark negative space; not an evenly luminous neon postcard. No existing franchise characters. No toy-like chibi, no 3D render, no vector clipart, no photography, no generic fashion models. Characters are adults, original, visibly cybernetic with plausible joints and technical clothing. Refined restrained expressions, natural anatomy, only two arms each. Beautiful composition prioritizes setting and atmosphere. No text overlay, no watermark, no floating HUD. The required blank physical display is a compositing surface for actual system telemetry; draw its housing, glass edge and physical connections but leave the interior absolutely empty dark glass, no invented readings or little fake charts. It must feel designed into the world rather than an object pasted on the picture. Screens can have a subtle green-black glass tone, with clearly visible four corners. No camera-facing corner dashboard. Full-bleed scene, no borders or contact sheet."
+}

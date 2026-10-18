@@ -1,12 +1,12 @@
 # Desktop harmony Codex
 
 - Role: Owner-directed power/session and appearance implementer
-- Status: idle — native authoring-process checkpoint verified and preserved; broader art/desktop integration remains tracked
+- Status: working — replacing rejected two-setting study with at least twenty distinct dark cyberpunk scenes and genuinely scene-bound telemetry
 - Base: `4854504ba19e91ba6452a11511f42e5a9ce911db`
 - Branch: `fix/desktop-harmony-20261017`
 - Worktree: `.cache/desktop-harmony-20261017`
 - Ownership: audited power/idle/sleep/lock/screensaver/login modules, appearance/themes/decoration integration, focused tests and corresponding docs; coordinate shared build/registry changes in this record
-- Execution: current model/session only; no additional model workers
+- Execution: current session; owner explicitly requested Astra Max and Opus 5.5 Max critiques on 2026-10-18; no other model workers authorized
 
 ## Updates
 
@@ -49,3 +49,17 @@
 - 2026-10-18T09:01:43Z — Learned-production checkpoint: six-cut20s market/bridge native study; passive registered drawing levels, offline pose-guide/pin tools, held walk drawings, steam, depth rain, staged train/road traffic and actual required telemetry. Rejected repeated-pose and extra-arm regions; corrected close shoulder seam, train track and bounded camera framing. Root asset readiness now makes review export wait or fail; malformed QML/score and interrupted/delayed readiness regressions pass. Latest4 CTests pass9.76s (480 exposures, fixed contacts, source options, three aspect ratios, export failures). Docs591 and strict16.89s pass. Final uncaptured private Vulkan run after coat correction:2636 intervals,p95 17.324ms,max19.655ms,zero intervals>33.5ms. Qt window swaps, not physical scanout. Remote exact-commit build next; no install, final anime acceptance, physical sleep or delegation.
 
 - 2026-10-18T09:07:04Z — Exact18f609463a115cfa8ebc83db5020dc450922c440 is pushed to qinda and passes its full desktop consumer build (shell/Settings/session/lock/controls/studio/private runner plus fixtures), exit0. Remote4/4 focused CTests pass7.58s; laptop4/4 pass9.76s. No independent model review was launched. The authoring-process slice is preserved; normal-speed artistic qualification, three further settings/crowds, cold entry, Portage/SDDM/power and deployment remain open in the plan. Transitioning this worker to idle at the verified checkpoint, not claiming the overall desktop/artwork request complete.
+
+- 2026-10-18T15:15:06Z — Owner normal-speed review rejects the current two settings, horse-like walk and detached corner telemetry, and requires at least twenty DISTINCT scenes with substantially darker cyberpunk design. Technical contact/pacing tests did not establish convincing animation. Retire that walk and screen-space instrument from the next preview; author actual scene content and diegetic displays. No model delegation or automatic desktop preview.
+
+- 2026-10-18T15:43:38Z — Fourteen new distinct dark cyberpunk layouts inspected; service glass is physically authored within each room/console, with four-corner projection registration underway. Native read-only system/display/freshness presentation boundary and passive projection/secondary-motion shaders compile (studio/score targets exit0). Beginning new seated acting drawings and clean plate, not reusing rejected walk. Source artwork remains in production, no finished-animation or installation claim.
+
+- 2026-10-18T16:18:20Z — All20 distinct original dark cyberpunk layouts are now saved, with40 directed wide/instrument cuts and21 location choices generated from bounded scene metadata. The current/next scene renderer replaces the old walking and corner housing. New Nao, robot-cat and radio acting drawings plus clean plates inspected; clipped end-column coats are excluded. Adding machine motion/foreground occlusion and checking native compositing, readable real telemetry, and normal-speed performances. Studio/shader/manifest targets build; no artistic acceptance or installation claim.
+
+- 2026-10-18T16:52:42Z — Native Vulkan export of40 wide/instrument frames across all20 locations exits0 on RADV RENOIR. Inspected kitchen insert and laundry/radio composites: physical telemetry is situated correctly, but a radio hem shortcut and rotating sampling regions were visibly wrong. Replaced those with original alpha foreground separation, clean reel bays and projected painted reel parts; rechecking the repaired radio. New scene/projection/registration fixture compiles, focused tests now running. Current picture readiness no longer depends on future prefetch. Still a production candidate, not artistic acceptance or installation.
+
+- 2026-10-18T17:33:53Z — Repaired radio foreground/reel composite inspected natively: prior cut line and circular warp are removed. Scene/host boundary checks pass2/2 in5.56s, manifest larger-choice gate passed. Directed edit is now34 varied cuts/288s over20 places, with fewer equipment macros and no uniform camera push; index regeneration preserves Studio-authored direction. Preparing registered driver head turn and layered skybridge, and validating final assets/metadata before source preservation and pacing gates. No desktop relaunch, installed cutover or model delegation.
+
+- 2026-10-18T18:04:00Z — Owner freshly requested exactly Astra Max and Opus 5.5 Max critiques. Freezing the current twenty-location source/edit and native renders as a WIP checkpoint; no reviews launched yet. Local Claude Code supports explicit model and max effort; actual provider/model response must be checked. Current compiled source succeeds; focused tests and latest driver/cook/bridge renders are running. No ordinary installation or artistic acceptance.
+
+- 2026-10-18T18:03:41Z — Freezing WIP review checkpoint after build, five focused CTests (5/5,12.14s), index/link checks (593 Markdown documents), strict docs (17.63s) and native16-frame final-prop export all pass. Current revision remains unfinished animation with many held figures. Both requested reviews will receive exact commit and original rejected study; no ordinary installation, live preview relaunch, new pacing qualification or extra workers.

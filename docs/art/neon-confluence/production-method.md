@@ -1,130 +1,108 @@
 # Native anime production method
 
-The owner rejected the first vector/cutout preview as drastically below the
-requested quality. Its drawing and staging are rejected. The reusable score and
-workbench do not establish animation quality. The saver remains excluded from
-ordinary packaging until the animation passes normal-speed visual review.
+## Rejected work and current candidate
 
-## Source study
+The owner rejected the first flat vector study and the subsequent two-setting,
+twenty-second painted edit. The latter had visibly unnatural trotting and a
+corner telemetry widget. Mechanical foot-contact tests and smooth presentation
+did not make that animation credible. Those runtime drawings and walk code are
+removed from this candidate; commit `18f609463a115cfa8ebc83db5020dc450922c440`
+preserves the rejected study. Its asset ledger is archived separately.
 
-[Toei Animation's production process](https://corp.toei-anim.co.jp/en/company/animation_production.html)
-separates layout/key animation, inbetweens, background, color and compositing.
-The consequence here is to resolve the picture and acting in a single cut before
-scaling a mechanism across the sequence. Generated still art is a drawing asset,
-never evidence that the animation works.
+The current candidate has **twenty distinct locations, 34 cuts and 288 seconds**.
+It is a native Qt Quick scene, not a movie player. Original generated raster
+art supplies backgrounds, separations and drawings; local code supplies their
+registration, exposures, staging, compositing, timing and physical live data.
+This is still a production candidate. It is not accepted broadcast animation.
 
-[OpenToonz's drawing workflow](https://opentoonz.readthedocs.io/en/latest/drawing_animation_levels.html)
-uses onion skin and shift-and-trace to compare and register successive drawings.
-Its [exposure-sheet workflow](https://opentoonz.readthedocs.io/en/latest/working_in_xsheet.html)
-distinguishes a drawing from how long it is exposed. Our native score needs that
-same distinction: held drawings and timed key poses are deliberate; a display
-refresh setting must not alter acting. These are production references, not
-claims of affiliation or that a tool can replace drawing judgment.
+## Method and its limits
 
-OpenToonz's [movement workflow](https://opentoonz.readthedocs.io/en/latest/creating_movements.html)
-separates object/camera transforms, registration hooks and interpolation. Our
-adaptation keeps the camera continuous while drawings and their root pins hold
-together. [Blender Studio's animation-testing guidance](https://studio.blender.org/tools/pipeline-overview/asset-creation/animation-testing)
-emphasizes consistent character models, expressions and reference poses. We use
-explicit pose guides to make the intended limb arrangement inspectable before
-asking for finished drawing assets; this is not a claim to have taken a course.
+[Toei's production process](https://corp.toei-anim.co.jp/en/company/animation_production.html)
+separates layouts, key animation, inbetweens, backgrounds, coloring and compositing.
+[OpenToonz's exposure-sheet workflow](https://opentoonz.readthedocs.io/en/latest/working_in_xsheet.html)
+separates the drawing from its exposure duration. The consequence here is to
+judge a complete performance at ordinary speed before multiplying a mechanism.
+Reading these references or generating a coherent still does not supply that
+judgment or constitute animation training.
 
-## Process suited to this implementation
+1. Stage an original location with a readable focal action, social context,
+   coherent lighting and an actual piece of equipment that carries live data.
+2. Separate only the parts that will move. Restore a clean background. Inspect
+   alpha edges, occlusion and attachment landmarks against the original layout.
+3. Draw distinct poses and breakdowns. Uniformly register crops and pins;
+   examine consecutive cels for changing volume, costume or face drift.
+4. Direct exposures, gaze, anticipation, action and settle. Use held body ink
+   with a registered face region where appropriate. Never dissolve solid poses.
+5. Layer the scene deliberately. Machine rotation belongs on a painted machine
+   plane, traffic behind foreground railings, rain outside the room. Avoid a
+   generic whole-picture distortion masquerading as character animation.
+6. Review wide, medium and insert compositions, consecutive frames and normal
+   playback. Reject seams, boiling anatomy, sliding support, motion without
+   weight, arbitrary camera drift and unreadable or unrelated instruments.
+7. Measure uncaptured native frame presentation separately. A PNG export is
+   evidence about compositing, not performance or acting quality.
 
-1. **Layout**: a fixed camera, line of action, lighting and clean background plate.
-   M02 preserves the painted market reference, removing baked foreground people.
-2. **Model and drawing assets**: illustrated faces, blink drawings, torso, cloth,
-   arms/hands and props preserve the character's design. Inspect every separation;
-   Nao's first torso still had an arm attached and required correction.
-3. **Registration**: record crop rectangles and attachment points in image pixels.
-   Compare the assembled pose against the layout before animating. Uniformly
-   register a part using two landmarks; do not stretch its width and height
-   independently. Elbow and shoulder landmarks belong to the drawing.
-4. **Key acting**: write anticipation, reach, support, transfer, release and settle
-   on the six-second exposure sheet. Keep the bowl's weight supported. Eyes lead
-   attention, then head; a blink is an exposed drawing sequence, not squeezed eyes.
-5. **Breakdowns**: work through the arm arc and contacts at the drawn cadence.
-   Fixed lengths and reachable targets are mechanical guards, not artistic approval.
-   Add corrective drawings when a pose changes perspective or a hand/cloth shape.
-6. **Compositing**: retain the painted lighting, depth and surface texture. Separate
-   close steam, distant transit, environmental light and foreground occlusion.
-   The required live Linux/display readings belong in designed physical equipment;
-   scene labels are fictional but hardware readings are never invented.
-7. **Review offline first**: inspect reference overlay, isolated joints, consecutive
-   frames, cut boundaries and normal-speed playback. No live desktop preview until
-   the shot is visually credible. Reject exposed seams, extra limbs, boiled faces,
-   broken grip, hovering feet, paper-like movement or a style mismatch.
-8. **Performance**: predecode resident drawings; never open or edit images per frame.
-   The native host owns one clock. Measure normal playback separately from PNG
-   capture. The previous captured timing run had a 647ms screenshot stall; an
-   uncaptured 20 s native workbench run had 1183 intervals, p 95 17.75ms, max 19.67ms,
-   no intervals over 50ms. That measured the earlier mechanism, not this new art or
-   physical scanout, and is not a quality or final-performance approval.
+## Implemented performances
 
-## Current assets and status
+- Kitchen: six usable upper-body drawings, registered facial exposures and held
+  torso, plus a separately registered cook's forearm/ladle. The last atlas column
+  is clipped and unused. The arm is a small rigid hinge; its integration requires
+  native visual review and does not constitute a fully drawn cooking action.
+- Laundry: seven robot-cat poses with measured support pins, eye/ear/head/tail
+  changes and a small grounded shadow. It does not walk.
+- Pirate radio: twelve upper-body drawings for a chin-to-earcup listening action,
+  including a drawn return. A genuine alpha desk/boom foreground fixes a rejected
+  rectangular cut line. Two painted reels rotate on measured equipment planes.
+- Control cab: four selected driver head drawings over a clean plate and an
+  opaque collar/uniform foreground. Unused larger-turn atlas drawings require
+  further breakdowns. The final instrument insert conceals the head reset.
+- Skybridge: a restored city background and exact near-people/rail/terminal
+  foreground separate the depth planes; an original painted transport traverses
+  a bounded curved path behind the commuters. The people do not walk.
+- Other locations: composed painted figures with restrained environmental
+  activity. **Most figures remain held. Twenty layouts are not twenty completed
+  animated performances.**
 
-- `keys/M02.png`: original layout/style reference.
-- `backgrounds/M02-clean.png`: clean painted background, source image retained.
-- `cast/nao-parts-v 1.png`: first drawing atlas, torso separation rejected.
-- `cast/vendor-parts-v 1.png`: vendor drawing atlas; manual crop/registration needed.
-- Runtime `painted/nao-cels.png`: corrected torso and isolated arm/prop pieces. Coherent `nao-bust.png` and `vendor-bust.png` replace provisional separately joined heads/torso. Native blink/acting samples only their facial regions.
-- Runtime `market-acting.json`: the contact/expression acting level, shared
-  across medium, hand insert and response cameras without restarting motion.
-- Runtime `score.json`: a twenty-second, six-cut market/bridge production edit.
-  The 118 s direction remains a plan, not sixteen finished animated cuts.
+The art direction is darker and more explicitly mechanical/cyberpunk than the
+rejected study, but consistency, performance richness and normal-speed visual
+acceptance remain open. Small periodic breathing, water drift, scan light or
+weather cannot by themselves satisfy the owner's request for anime animation.
 
-## Current production edit
+## Telemetry in the world
 
-The medium market shot runs 0–2 s; the hand insert continues the same action at
-2–3.75 s; the acknowledgment returns to the two-shot at 3.75–6.5 s. The bridge wide
-runs 6.5–12.5 s, the canal/city view 12.5–16.5 s, and a market/environment cut provides
-a different view before the loop returns at 20 s. Every cut has an explicit
-framing/focus point. Cutting away hides the acting reset rather than reversing
-the bowl handover. Market-only and bridge-only selections retain editorial cuts.
+The shared host owns real sampling, freshness, history and output descriptions.
+A plain-value snapshot enters the scene; `WorldConsole.qml` emits it onto a
+painted physical display through a four-corner homography. CPU, RAM, GPU/VRAM,
+battery/power, network and disk readings retain real units and unknown/stale
+states. Output name, physical mode/Hz/scale are distinct from render FPS, buffer
+size and DPR. Fictional equipment labels never replace actual hardware values.
 
-`tools/animation-pose-guide.py` writes eight registered SVG construction poses
-and JSON pins, optionally rendering through the installed librsvg CLI. It is an
-offline drawing guide, not finished art. The first unguided sheet repeated a
-leading-leg pose and was rejected. The guided Ren sheet has contact/down/passing/
-up drawings and opposite support. The woman commuter interleaves key drawings
-with a separate breakdown sheet. Synthetic-worker rows contain duplicated-arm
-defects and are deliberately **not consumed** by the scene.
+No new runtime off switch exists. The host restores its required fallback when
+an embedded scene/instrument cannot render. Rain, scene choice, quality and ink
+options must not hide telemetry. Portrait and ultrawide layouts may letterbox to
+keep the physical instrument in view.
 
-The reusable native `PaintedLevel` preloads up to 64 image crops, exposes a held
-drawing and uses artist-registered pins. The registered pelvis preserves the
-drawn down/up pose; the planted foot and root hold together. Large new poses
-come from drawings, not the small head mesh. Translucent steam alone may
-dissolve between drawings. Solid actors never crossfade or frame-interpolate.
-Train/cars occupy separate rail/road planes. Exact painted near-rail crops
-occlude traffic; two bounded rain planes have distinct depths. All are passive
-functions of the host clock. No runtime image editing or independent timer.
+## Source, edit and verification
 
-Direct-cut review exposed a fixed-delay export race that could omit a background.
-The scene now declares aggregate asset readiness, and offline export waits or
-fails rather than accepting a blank picture. Empty optional facial drawings
-explicitly fall back to the original base image. Camera focus is bounded for
-wide, ultrawide and portrait surfaces. Native guide overlays registered the
-city train to its upper rail; straight road trajectories are used only in the
-lateral bridge view, not on the other camera's curved canal deck.
-The hand insert also exposed the original torso's hollow sleeve opening under
-the moving arm. A registered closed-coat base replaces it; facial exposures still
-sample only their registered face regions. Inspect close cameras independently:
-a seam hidden by a medium composition is still a drawing defect.
+`city-scenes-v2.json` contains the twenty layout briefs and generation prompts.
+`acting-prompts-v2.md` records the additional drawing/separation briefs and
+selection limitations. `painted-assets.json` records dimensions and hashes for
+all currently consumed raster sources; the old ledger is under `archive/`.
 
-The master remains 24 fps; the current eight-drawing strides use deliberate
-three-frame holds. That is limited animation, not a claim of full animation or
-broadcast-quality acting. Review normal-speed stride, head/garment registration,
-road alignment, first-cut texture upload and scene continuity critically. The
-whole requested five-setting work, further poses, convincing crowds and artistic
-acceptance remain open. The default-off installation gate stays in place.
+`city/scenes.json` owns asset registration and instrument geometry. The index
+builder validates it and generates `SceneIndex.js` and manifest choices. Existing
+`score.json` remains the director's edit: regeneration must preserve its camera
+tracks and cuts. The native Studio supplies scrubbing, held-frame stepping,
+reference comparison, onion skin and validated atomic score saving.
 
-Required actual system and display readings remain owned by the shared host,
-inside the painted terminal throughout every cut. `setting`, `weather` and
-`traffic` are real scene options; telemetry has no off option. Music is not yet
-implemented. Asset provenance/hashes are in `painted-assets.json`; the drawing
-prompt set is in `sequence-prompts.md`.
+Only the current and next settings are instantiated. Future prefetch failure
+cannot blank a ready current picture. Passive ambient time continues through a
+single-setting edit; acting can reset behind a deliberate insert. Image decode
+and uploads must still be measured through cuts on the target renderer.
 
-No generated movie, video player, external video service or additional model
-worker is used. The current session authors native posing, exposures and cuts.
-The primitive vector study is retained only in ignored local QA output, not in
-runtime source or the shipped artwork.
+This source is default-off for ordinary packaging. Older two-setting timing
+reports do not qualify the new twenty-location candidate. Native screenshots,
+focused tests, an uncaptured pacing report and independent artistic critiques
+must name their exact source revision. Physical scanout, installed package
+cutover and the broader desktop power/lock integration remain separate gates.
+Music is optional and unimplemented; lock-screen audio must remain off.

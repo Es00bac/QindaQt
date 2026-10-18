@@ -1,65 +1,12 @@
 {
-  "reference": "docs/art/neon-confluence/keys/M02.png",
-  "method": "Built-in still image generation/editing for original painted drawing assets. Native code authors motion, exposure, compositing and required live telemetry. No generated movie.",
-  "status": "Twenty-second/six-cut market-bridge production study; full five-setting sequence remains unaccepted and excluded from ordinary install.",
+  "method": "Original built-in still generation/editing; local native drawing exposures, registered parts, composition and real host-owned telemetry. No generated movie.",
+  "status": "Twenty-location native production candidate; artistic acceptance and ordinary installation remain open.",
+  "promptSet": "docs/art/neon-confluence/city-scenes-v2.json",
+  "additionalPrompts": "docs/art/neon-confluence/acting-prompts-v2.md",
   "assets": [
     {
-      "file": "data/screensavers/neon-confluence/painted/market-clean.png",
-      "sha256": "d191eacb0c3534050dfca331edb70b6a91e47e2a11ccdc10154210e6aa6d07f9",
-      "size": [
-        1672,
-        941
-      ],
-      "mode": "RGB"
-    },
-    {
-      "file": "data/screensavers/neon-confluence/painted/nao-bust.png",
-      "sha256": "892aee0d274abd7570b989781be7dd5933725041a15c963ff7616c358ca829f8",
-      "size": [
-        1086,
-        1448
-      ],
-      "mode": "RGBA"
-    },
-    {
-      "file": "data/screensavers/neon-confluence/painted/nao-cels.png",
-      "sha256": "7e6f9c8483aaf3f3ed3386d1c4e465f669df6da9dbd44a2ac7d53571471e778d",
-      "size": [
-        1086,
-        1448
-      ],
-      "mode": "RGBA"
-    },
-    {
-      "file": "data/screensavers/neon-confluence/painted/nao-closed.png",
-      "sha256": "245b3d1294ea0c7a09d9b2b0defd89e4c8370a1541d3b8042898d899ffbd7d8a",
-      "size": [
-        1086,
-        1448
-      ],
-      "mode": "RGBA"
-    },
-    {
-      "file": "data/screensavers/neon-confluence/painted/nao-grateful.png",
-      "sha256": "495dde2aa747b5fee00b66420e8ce01d1c6c4ac93d21426683b632a7115c69b5",
-      "size": [
-        1086,
-        1448
-      ],
-      "mode": "RGBA"
-    },
-    {
-      "file": "data/screensavers/neon-confluence/painted/nao-half.png",
-      "sha256": "acdf081b66a956752d9a1cb9c101c9d94a4fd5dadceaafe22a0b80e73c820ca9",
-      "size": [
-        1086,
-        1448
-      ],
-      "mode": "RGBA"
-    },
-    {
-      "file": "data/screensavers/neon-confluence/painted/terminal.png",
-      "sha256": "69b58f88a44cc91f7bcf749c52c5bef9f94f5878d4a969c88f39d637d80e354a",
+      "file": "data/screensavers/neon-confluence/city/01-cook-arm.png",
+      "sha256": "68456b93bbfe18ea70ba35645a05f0ab9439a935a9f632e72a46a88126e6ffc0",
       "size": [
         1672,
         941
@@ -67,74 +14,326 @@
       "mode": "RGBA"
     },
     {
-      "file": "data/screensavers/neon-confluence/painted/vendor-bust.png",
-      "sha256": "11a2402d849c43b97e179db393c1c7b7c55a485ac7f246f1aa77bec03522f76c",
-      "size": [
-        1086,
-        1448
-      ],
-      "mode": "RGBA"
-    },
-    {
-      "file": "data/screensavers/neon-confluence/painted/vendor-cels.png",
-      "sha256": "12db6914457391b144d984bde3360b23ed26a01a9ed0bb84a0e97cf84e1a14c8",
-      "size": [
-        1086,
-        1448
-      ],
-      "mode": "RGBA"
-    },
-    {
-      "file": "data/screensavers/neon-confluence/painted/vendor-closed.png",
-      "sha256": "c28d4b4491b7e6ac546d35376067a62f21a23ee9883ca4bad1bbdd644656e58d",
-      "size": [
-        1086,
-        1448
-      ],
-      "mode": "RGBA"
-    },
-    {
-      "file": "data/screensavers/neon-confluence/painted/vendor-half.png",
-      "sha256": "0b50de34582a3d86221828a8ca2976b91000a9ed6031f5cd74ba4d51bce90717",
-      "size": [
-        1086,
-        1448
-      ],
-      "mode": "RGBA"
-    },
-    {
-      "file": "data/screensavers/neon-confluence/painted/vendor-upper.png",
-      "sha256": "622ef01baaa1481019d3e9e158782709caa0ead698c0e9d35d5707f2ebf17aef",
-      "size": [
-        1024,
-        1536
-      ],
-      "mode": "RGBA"
-    },
-    {
-      "file": "data/screensavers/neon-confluence/painted/bridge-clean.png",
-      "sha256": "d38d81c2f2cc59a7f83c787e3904f58abe85866d6962e9ade7824c43dc557844",
-      "size": [
-        1672,
-        941
-      ],
-      "mode": "RGB"
-    },
-    {
-      "file": "data/screensavers/neon-confluence/painted/bridge-lateral.png",
-      "sha256": "e5c1390cff74c652809f34e8b1f9694a689b3094de7aaece68d2fa872454ff36",
-      "size": [
-        1672,
-        941
-      ],
-      "mode": "RGB"
-    },
-    {
-      "file": "data/screensavers/neon-confluence/painted/ren-walk.png",
-      "sha256": "8b521cc3c118d60169aa67d412a21bb2479d343946125d147fcdb511a598e56e",
+      "file": "data/screensavers/neon-confluence/city/01-night-kitchen-acting.png",
+      "sha256": "def57c20b36994c28af6ef0f7867e05e63d2bdd7e9478d96d8686054c708475e",
       "size": [
         1536,
         1024
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/01-night-kitchen-clean.png",
+      "sha256": "cf29b5b8c3f524a26a615c2899b12b210e58b4b9602127d1b75c188792a96e0e",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/01-night-kitchen-cook-clean.png",
+      "sha256": "be48200e893ff317204fc223a00da2156da19585ae97fcd75059bbc033be1acc",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/01-night-kitchen.png",
+      "sha256": "1a704768aceec858f2be34065389af76e6934a4da94fa1cf6cb4130879d9228d",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/02-implant-clinic.png",
+      "sha256": "afd52f5524eb47d1107a9b5c046b835bf3040d1e7d858cc1043836a5b3c1a30a",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/03-bridge-background.png",
+      "sha256": "2cc2da541548e72a2881d56290898cc619d18a4c630b233aed94adc5929d259f",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/03-bridge-foreground.png",
+      "sha256": "9fd380784f235b4b482d64def4f72e2bb0f8fc4febf1ef1ed714e4e704d92709",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/03-city-flyer.png",
+      "sha256": "f765892205a95f80202a20851bd56cf968252c872cdc1cb67abc4fc0bf94b1b6",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/03-skybridge.png",
+      "sha256": "159096f1ce399be1cc521d0f96c481bbd022d7ebe714222824a6d9a8a2aff60c",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/04-last-tram.png",
+      "sha256": "008e55cd21561cae4a77f5502e38415ade19a03fcf71c0707693778d186a0d4c",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/05-rooftop-repair.png",
+      "sha256": "6a666ce9f31484f61160e4998ccb717e0d6a6c54abb0002ea5443489a9dfab0e",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/06-flood-pumps.png",
+      "sha256": "9480e976fa7c4b75db05d902316f6cb12665de09d5cf00a2072a190ddfdf6645",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/07-laundry-alley-clean.png",
+      "sha256": "fca56d7795ddcdb9b0aab8121c4fab119e1cecdcf7e217902406e4d645a98b7c",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/07-laundry-alley.png",
+      "sha256": "237f443773a6a505c8855dbd246bb978d09b3d50c869d3e6a4a15b0c8396354d",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/07-robot-cat-acting.png",
+      "sha256": "ba104c31b66b32d303e5134a8fb0d62bccd7491ae36c355e69f954629f58fb12",
+      "size": [
+        1671,
+        941
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/08-android-workshop.png",
+      "sha256": "004735bc9abb5c244c25413f8d1af67ae92b2ca4610e1befd131b398acaa65fb",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/09-corporate-lift.png",
+      "sha256": "ae4c8da3b4d4182dca17b176d5995521de66e1882caabc6d80e9bf82bbd42a57",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/10-container-harbor.png",
+      "sha256": "3d3db150a6bc9fed42c8cd08c94862fda0da170093bbad8ef06aa4dd4c975e47",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/11-arcade.png",
+      "sha256": "98034f6c7f63a0a25218697a6b4ff1dc6de87d2fb541bce55e0a2fa0265377aa",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/12-synth-shrine.png",
+      "sha256": "6b41f122bff4232aaa7626ed93d68bc0a1785ec8222dca5a6d27df925977a819",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/13-checkpoint.png",
+      "sha256": "c187ab9fcae490451ca5601308645a2cffe6e2a1cc569ca1feeb4bc2c902a876",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/14-server-vault.png",
+      "sha256": "ab3e30ab1904e97de000f8732b5f5784be281c003e01abaf5eb395975c0cd6bf",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/15-elevated-platform.png",
+      "sha256": "2d6ef554bb5200abab26136b78becebf2f7efaf3dd7bc219a32b33e7d615a925",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/16-memory-archive.png",
+      "sha256": "0105107dbc80e6b5ca5ffde4ae61b7daf15e1fdfc509d2dd8a2b0a4d43579e4e",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/17-artificial-garden.png",
+      "sha256": "10f1747b21feb1609d8f4b196e9efe0a7b56b34fb59bcf0708343f92ffebc941",
+      "size": [
+        1672,
+        940
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/18-petrochemical-canal.png",
+      "sha256": "9b60f539079361ba97be2c976a65d87de90d1d6e125fbb186d384601472c9619",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/19-pirate-radio-acting.png",
+      "sha256": "89153f89b533fbf385b664c0ae20d5941a70dd93dee2ac848311a8235b1ff8b1",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/19-pirate-radio-clean.png",
+      "sha256": "9f4323e39086027eefcaaaa6639f409bd8b7bcaed96d34f3de5a67a989e8e6cf",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/19-pirate-radio-foreground.png",
+      "sha256": "520261fb884311eae2d6f08c8868d5c2ee1e7b7cabbccde43d4367234b4d08bd",
+      "size": [
+        1671,
+        941
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/19-pirate-radio-reels-clean.png",
+      "sha256": "c0134231f23383d452b09e03afaefa1f86896098fcdd702c431d2fca75ae3b66",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/19-pirate-radio.png",
+      "sha256": "f15b869383dd1432bf440a232e5f6c06a3d1a63774db5d561688ece7d68e9db3",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/19-radio-props.png",
+      "sha256": "d78f9dada77754379688d80e853810b8f9b5aa291d5e4efab306e0294a5b0458",
+      "size": [
+        1774,
+        887
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/20-control-cab.png",
+      "sha256": "6ba4f338edff4121cd43b7bb7c8b4f6b52c9988e696b3330e2ce634faab58bda",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/20-driver-clean.png",
+      "sha256": "c3b92b5862e4860d0aacb59f7cf550fee4d3ee2e443b23096149f5111893bd6a",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/20-driver-foreground.png",
+      "sha256": "a4e7980ba9a95702787403b63599bc7ccd8765ff82aff4699cadc911145d9f06",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/city/20-driver-heads.png",
+      "sha256": "a63c31ca73d479ede367d06d821b2606cfd278cac5801b94677749408dca03eb",
+      "size": [
+        1774,
+        887
       ],
       "mode": "RGBA"
     },
@@ -146,46 +345,6 @@
         1024
       ],
       "mode": "RGBA"
-    },
-    {
-      "file": "data/screensavers/neon-confluence/painted/traffic-cels.png",
-      "sha256": "fa7c86da243d0cf77bdc534f83adccc806c5349479e3f4990801c796bfc53f03",
-      "size": [
-        1214,
-        1295
-      ],
-      "mode": "RGBA"
-    },
-    {
-      "file": "data/screensavers/neon-confluence/painted/commuters-keys.png",
-      "sha256": "6e0e51a56959c9ec8afbde7bfaa72fe0e74bc6bef4bbb08b38e1da056a65908f",
-      "size": [
-        1291,
-        1218
-      ],
-      "mode": "RGBA",
-      "scope": "Woman row only; synthetic-worker row rejected and unused."
-    },
-    {
-      "file": "data/screensavers/neon-confluence/painted/commuters-breakdowns.png",
-      "sha256": "063e25aea78fddab2f47383fdf660c7de009117c19196fedea09e1b3fc189d03",
-      "size": [
-        1402,
-        1122
-      ],
-      "mode": "RGBA",
-      "scope": "Woman row only; synthetic-worker row rejected and unused."
-    },
-    {
-      "file": "data/screensavers/neon-confluence/painted/nao-bust-closed-coat.png",
-      "sha256": "467f2fcbb897545c4632cafc670e8bd537529cbc36e3c3eccee2b730521f298b",
-      "size": [
-        1086,
-        1448
-      ],
-      "mode": "RGBA",
-      "scope": "Current Nao base; local closed-coat shoulder correction. Original retained as generation reference."
     }
-  ],
-  "promptSet": "docs/art/neon-confluence/sequence-prompts.md"
+  ]
 }

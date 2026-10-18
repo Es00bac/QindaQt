@@ -56,3 +56,34 @@ Still required: native power UI replacing dormant PowerDevil adapters; safe pres
 This checkpoint fulfills the local authoring-process slice, not the whole desktop/artwork outcome. Remaining anime gates include stronger normal-speed acting/cloth/stride review, denser/individual crowds, the rooftop/terminal/train settings, more poses/variations, live cold-entry completeness and finished-loop/artistic acceptance. Optional music is unimplemented. All earlier power/login/theme/package/deployment and physical-resume caveats remain; manual power-saver and system lid ownership remain preserved.
 
 2026-10-18T09:07:04Z: Exact18f609463 remote full desktop consumer build exits0,4/4 focused CTests pass7.58s. Candidate remains source-only/default-off for Neon. Durable verification receipt: `ops/team/messages/20261018T090704Z-desktop-harmony-codex-native-anime-process.md`. No overall product/milestone completion or installation claim.
+
+## Owner rejection — 2026-10-18T15:15:06Z
+
+The six-cut/two-setting study is rejected after actual normal-speed viewing.
+At least TWENTY genuinely distinct scenes are now the minimum, not twenty
+crops or cuts of the same two settings. Replace the horse-like gait rather
+than defending its contact tests. The corner telemetry housing is a widget,
+not scene integration: actual system AND display readings must inhabit
+authored physical equipment within scene coordinates/camera. The market
+is the strongest existing scene but remains weak; designs must be darker
+and unmistakably cyberpunk, with convincing original cyborg characters.
+The earlier five-setting/16-cut scope is superseded. No finished-animation
+or installation claim is authorized by the existing technical evidence.
+
+### 2026-10-18T18:03:41Z — twenty-place WIP review checkpoint
+
+- Owner requested exactly Astra Max and Opus 5.5 Max critiques; this authorizes
+  those two read-only reviews and no broader fanout. Review both rejected study
+  commit `18f609463a115cfa8ebc83db5020dc450922c440` and the frozen current candidate.
+- Current source: twenty distinct dark cyberpunk layouts, 34 cuts / 288 seconds,
+  registered drawing performances and layered painted props, required real
+  system/display snapshots projected onto physical equipment. Most figures are
+  still held; this is not twenty completed performances or artistic acceptance.
+- Verification: Studio/scene build exit0; five focused CTests pass in12.14s;
+  index check exit0; docs link checker593 pages exit0; strict MkDocs exit0
+  (17.63s). Native Vulkan16-frame latest cook/bridge/radio/driver export exit0,
+  with no compile or capture-based pacing claim. Earlier40-frame native gallery
+  covers all20 layouts but predates the final selected prop/driver drawings.
+- Remaining: independent artistic/source critique; uncaptured current-candidate
+  pacing; full affected consumer rebuild; ordinary installation and real
+  session/power cutover; richer drawn acting and final artistic acceptance.

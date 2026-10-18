@@ -6,10 +6,10 @@ target_sources(qindaqt_screensaver_animation PRIVATE src/score.cpp
     PUBLIC FILE_SET HEADERS BASE_DIRS include FILES include/qindaqt/screensaver_animation/score.h)
 target_link_libraries(qindaqt_screensaver_animation PUBLIC Qt6::Core Qt6::Qml Qt6::Quick)
 qt_add_resources(qindaqt_screensaver_animation animation_surfaces PREFIX "/qindaqt/animation"
-    BASE qml FILES qml/PaintedBust.qml qml/PaintedLevel.qml)
+    BASE qml FILES qml/PaintedBust.qml qml/PaintedLevel.qml qml/ProjectedSurface.qml qml/LivingPlate.qml)
 qt_add_shaders(qindaqt_screensaver_animation animation_shaders
     PREFIX "/qindaqt/animation/shaders" BASE shaders BATCHABLE
-    FILES shaders/painted_bust.vert shaders/painted_bust.frag)
+    FILES shaders/painted_bust.vert shaders/painted_bust.frag shaders/living_plate.frag)
 target_compile_features(qindaqt_screensaver_animation PUBLIC cxx_std_20)
 qindaqt_enable_warnings(qindaqt_screensaver_animation)
 install(TARGETS qindaqt_screensaver_animation EXPORT QindaQtTargets FILE_SET HEADERS

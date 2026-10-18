@@ -8,6 +8,10 @@ Item {
     readonly property var instrumentMount: sceneLoader.status === Loader.Ready && sceneLoader.item
         && "telemetryMount" in sceneLoader.item && sceneLoader.item.telemetryMount
         ? sceneLoader.item.telemetryMount : root
+    readonly property bool sceneTelemetry: sceneLoader.status === Loader.Ready && sceneLoader.item
+        && "telemetryEmbedded" in sceneLoader.item && sceneLoader.item.telemetryEmbedded === true
+        && "telemetryReadings" in sceneLoader.item && "displayReadings" in sceneLoader.item
+        && "telemetryFresh" in sceneLoader.item
     Rectangle { anchors.fill: parent; color: "#080f1a" }
     Loader {
         id: sceneLoader
@@ -16,16 +20,22 @@ Item {
         source: root.environment ? root.environment.scene : ""
         onLoaded: {
             // Declarative package boundary: the scene is a passive Quick item.
-            // Hosts own sampling, timing and the required HUD above the scene.
+            // Hosts own sampling, timing and freshness. A trusted scene may draw
+            // their read-only projections inside its physical equipment; it
+            // never receives service clients, window or authentication objects.
             if ("configuration" in item) item.configuration = Qt.binding(function() { return root.config ? root.config.values : ({}) })
             if ("seconds" in item) item.seconds = Qt.binding(function() { return root.elapsed })
             if ("reducedMotion" in item) item.reducedMotion = Qt.binding(function() { return !root.config || root.config.reducedMotion })
+            if ("telemetryReadings" in item) item.telemetryReadings = Qt.binding(function() { return root.environment ? root.environment.telemetry.readings : ({}) })
+            if ("telemetryFresh" in item) item.telemetryFresh = Qt.binding(function() { return root.environment ? root.environment.telemetry.fresh : false })
+            if ("displayReadings" in item) item.displayReadings = Qt.binding(function() { return typeof saverDisplay !== "undefined" ? saverDisplay.readings : ({}) })
         }
     }
     TelemetryPanel {
+        objectName: "telemetry.fallback"
         parent: root.instrumentMount
         embedded: parent !== root
-        visible: root.environment && root.environment.telemetryRequired
+        visible: root.environment && root.environment.telemetryRequired && !root.sceneTelemetry
         readings: root.environment ? root.environment.telemetry.readings : ({})
         fresh: root.environment ? root.environment.telemetry.fresh : false
         display: typeof saverDisplay !== "undefined" ? saverDisplay.readings : ({})
@@ -41,5 +51,6 @@ Item {
         text: root.environment ? root.environment.title.toUpperCase() : ""
         font.family: "monospace"; font.pixelSize: 11; font.letterSpacing: 3
         color: "#c3e9e7"; opacity: 0.8; style: Text.Outline; styleColor: "#151d29"
+        visible: !root.sceneTelemetry
     }
 }

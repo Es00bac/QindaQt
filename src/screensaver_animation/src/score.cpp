@@ -172,8 +172,14 @@ void registerTypes() {
       "QindaQt.Animation", 1, 0, "PaintedBust");
   static const int level = qmlRegisterType(QUrl(QStringLiteral("qrc:/qindaqt/animation/PaintedLevel.qml")),
       "QindaQt.Animation", 1, 0, "PaintedLevel");
+  static const int projected = qmlRegisterType(QUrl(QStringLiteral("qrc:/qindaqt/animation/ProjectedSurface.qml")),
+      "QindaQt.Animation", 1, 0, "ProjectedSurface");
+  static const int living = qmlRegisterType(QUrl(QStringLiteral("qrc:/qindaqt/animation/LivingPlate.qml")),
+      "QindaQt.Animation", 1, 0, "LivingPlate");
   Q_UNUSED(registered)
   Q_UNUSED(painted)
   Q_UNUSED(level)
+  Q_UNUSED(projected)
+  Q_UNUSED(living)
 }
 }

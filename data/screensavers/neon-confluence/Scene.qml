@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QindaQt.Animation 1.0
-import "painted" as Painted
-import "scenes" as Scenes
-import "animation/Motion.js" as Motion
+import "city" as City
+import "city/SceneIndex.js" as Catalogue
+import "city/Framing.js" as Framing
 Item {
     id: root
     property var configuration: ({})
@@ -12,57 +12,89 @@ Item {
     property var scoreOverride: null
     property bool showGuides: false
     property bool onionSkin: false
+    // AGENT-CONTRACT: SaverSurface and Studio supply plain value snapshots.
+    // Scenes never own samplers, service clients, authentication or clocks.
+    property var telemetryReadings: ({})
+    property var displayReadings: ({})
+    property bool telemetryFresh: false
+    property bool telemetryPreviewVisible: true
+    property int loadRevision: 0
     readonly property var score: scoreOverride || authored
-    readonly property bool bridge: score.shot.scene === "bridge"
-    readonly property real stageSeconds: reducedMotion ? 0 : Motion.value(score.pose,"scene.seconds",0)
-    readonly property bool environmentView: Motion.value(score.pose,"scene.view",0) > 0.5
-    readonly property bool rainy: configuration.weather !== "clear"
-    readonly property bool busy: configuration.traffic !== "quiet"
-    readonly property real zoom: Math.max(1,Math.min(4,Motion.value(score.pose,"camera.zoom",1)))
-    readonly property real framing: Math.max(0.001,Math.max(width/1672,height/941)*zoom)
-    readonly property real focusX: Math.max(width/(2*framing),Math.min(1672-width/(2*framing),Motion.value(score.pose,"camera.x",836)))
-    readonly property real focusY: Math.max(height/(2*framing),Math.min(941-height/(2*framing),Motion.value(score.pose,"camera.y",470.5)))
-    readonly property alias telemetryMount: instrument.screenMount
-    readonly property bool assetsReady: market.ready && bridgeShot.ready && instrument.ready
-    readonly property string assetStatus: JSON.stringify({market:market.assetState,bridge:bridgeShot.assetState,instrument:instrument.ready})
+    readonly property string selectedSetting: {
+        const requested=configuration.setting || "All scenes"
+        if (requested==="cycle" || requested==="All scenes") return "cycle"
+        if (requested==="market") return Catalogue.scenes[0].id
+        if (requested==="bridge") return Catalogue.scenes[2].id
+        for (let i=0;i<Catalogue.scenes.length;++i)
+            if (Catalogue.scenes[i].id===requested || Catalogue.scenes[i].title===requested) return Catalogue.scenes[i].id
+        return "cycle"
+    }
+    readonly property bool cycling: selectedSetting==="cycle"
+    readonly property string sceneId: score.shot.scene || Catalogue.scenes[0].id
+    readonly property int sceneIndex: {
+        for (let i=0;i<Catalogue.scenes.length;++i) if (Catalogue.scenes[i].id===sceneId) return i
+        return 0
+    }
+    readonly property var definition: Catalogue.scenes[sceneIndex]
+    readonly property int activeSlot: cycling ? sceneIndex%2 : 0
+    readonly property var activeShot: { loadRevision; return shots.itemAt(activeSlot) }
+    readonly property var nextShot: { loadRevision; return shots.itemAt(1-activeSlot) }
+    // Future decoding must never blank a complete current shot. Export/entry
+    // readiness concerns only the picture being shown; prefetch is diagnostic.
+    readonly property bool assetsReady: !!activeShot && activeShot.ready
+    readonly property bool prefetchReady: !cycling || (!!nextShot && nextShot.ready)
+    readonly property string assetStatus: JSON.stringify({scene:sceneId,current:activeShot ? activeShot.assetStatus : "pending",next:nextShot ? nextShot.assetStatus : "single scene"})
+    readonly property bool telemetryEmbedded: assetsReady && telemetryPreviewVisible && !onionSkin
+    readonly property real stageSeconds: reducedMotion ? 0 : channel("scene.seconds",0)
+    readonly property var camera: Framing.frame(width,height,channel("camera.zoom",1),
+        channel("camera.x",836),channel("camera.y",470.5),definition.corners)
+    function channel(name,fallback) {
+        const value=score.pose[name]
+        return typeof value==="number" && isFinite(value) ? value : fallback
+    }
     clip: true
     AnimationScore {
         id: authored; objectName: "director.score"; source: Qt.resolvedUrl("score.json")
-        seconds: root.reducedMotion ? 0 : root.seconds
-        setting: root.configuration.setting || "cycle"
+        seconds: root.reducedMotion ? 0 : root.seconds; setting: root.selectedSetting
     }
-    AnimationScore {
-        id: acting; objectName: "director.acting"; source: Qt.resolvedUrl("market-acting.json")
-        seconds: Math.min(6.999,root.stageSeconds)
-    }
-    Rectangle { anchors.fill: parent; color: "#081b2b"; visible: !root.onionSkin }
+    Rectangle { anchors.fill: parent; color: "#030609"; visible: !root.onionSkin }
     Item {
         objectName: "director.stage"
         width: 1672; height: 941
-        scale: root.framing; transformOrigin: Item.TopLeft
-        x: root.width/2-root.focusX*scale
-        y: root.height/2-root.focusY*scale
-        Painted.MarketShot {
-            id: market
-            visible: !root.bridge
-            seconds: root.stageSeconds; pose: acting.pose; guides: root.showGuides
-            actorsVisible: !root.environmentView
-            rainy: root.rainy; backgroundVisible: !root.onionSkin
-        }
-        Painted.BridgeShot {
-            id: bridgeShot
-            visible: root.bridge
-            seconds: root.stageSeconds; city: root.environmentView; guides: root.showGuides
-            rainy: root.rainy; busy: root.busy; backgroundVisible: !root.onionSkin
+        scale: root.camera.scale; transformOrigin: Item.TopLeft
+        x: root.camera.x; y: root.camera.y
+        Repeater {
+            id: shots
+            model: root.cycling ? 2 : 1
+            onItemAdded: root.loadRevision++
+            onItemRemoved: root.loadRevision++
+            delegate: City.WorldShot {
+                required property int index
+                readonly property bool current: index===root.activeSlot
+                readonly property int catalogueIndex: current ? root.sceneIndex : (root.sceneIndex+1)%Catalogue.scenes.length
+                definition: Catalogue.scenes[catalogueIndex]
+                readings: root.telemetryReadings; display: root.displayReadings; fresh: root.telemetryFresh
+                seconds: current ? root.stageSeconds : 0
+                ambientSeconds: root.seconds
+                reducedMotion: root.reducedMotion
+                onionSkin: root.onionSkin
+                activityScale: root.configuration.cityActivity==="quiet" ? 0.55 : 1
+                instrumentColor: root.configuration.instrumentColor==="Amber" ? "#d9b77c"
+                    : root.configuration.instrumentColor==="Mint" ? "#a5d9be"
+                    : root.configuration.instrumentColor==="Ice" ? "#b0d3e5" : "transparent"
+                raining: root.configuration.animatedRain !== false
+                showGuides: root.showGuides && current
+                telemetryVisible: root.telemetryPreviewVisible && !root.onionSkin
+                // Keep exactly the current and next shot resident. The next is
+                // drawn beneath the opaque current image to warm native textures.
+                opacity: current ? 1 : 0.001
+                z: current ? 1 : 0
+                onReadyChanged: root.loadRevision++
+            }
         }
     }
-    Scenes.InstrumentHousing {
-        id: instrument
-        x: root.width-width*scale-12; y: root.height-height*scale+38
-        scale: Math.min(0.85,root.width/1650)
-        transformOrigin: Item.TopLeft
-        fontScale: 1/scale
-        setting: root.bridge ? "bridge" : "market"
-        visible: !root.onionSkin && !root.showGuides
+    Rectangle {
+        anchors.fill: parent; color: "#030609"
+        visible: !root.assetsReady && !root.onionSkin
     }
 }

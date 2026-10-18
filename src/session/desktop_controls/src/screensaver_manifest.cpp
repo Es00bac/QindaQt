@@ -49,7 +49,7 @@ bool optionsValid(const QJsonArray &rows) {
     if (type == QLatin1String("boolean")) { if (!def.isBool()) return false; }
     else if (type == QLatin1String("choice")) {
       const auto choices = row.value("choices").toArray();
-      if (!def.isString() || choices.isEmpty() || choices.size() > 16 || !choices.contains(def)) return false;
+      if (!def.isString() || choices.isEmpty() || choices.size() > 32 || !choices.contains(def)) return false;
       for (const auto &choice : choices) if (!choice.isString() || choice.toString().size() > 64) return false;
     } else if (type == QLatin1String("integer") || type == QLatin1String("number")) {
       if (!def.isDouble() || !row.value("minimum").isDouble() || !row.value("maximum").isDouble()) return false;

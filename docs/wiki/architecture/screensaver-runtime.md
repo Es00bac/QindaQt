@@ -40,8 +40,8 @@ must preserve this boundary for every additional component or asset.
 
 A scene is a passive Quick Item. Optional input properties are `configuration`
 (a map of normalized declared values), `seconds` (the shared frame clock) and
-`reducedMotion`. It owns its artwork/motion only. The common surface renders the
-required HUD above it; authentication remains outside the scene. A scene failure
+`reducedMotion`. It owns its artwork/motion only. The common surface owns required telemetry and can project its values into
+scene equipment; authentication remains outside the scene. A scene failure
 leaves the plain native lock background and usable password UI.
 
 The fixed runner is `qindaqt-screensaver --saver <id> --screensaver`. It creates
@@ -140,15 +140,33 @@ and the usable theme are independent of the still-open animation acceptance.
 
 ## Native animation authoring
 
-[Screensaver authoring](../development/screensaver-authoring.md) and
+[Screensaver authoring](../development/screensaver-authoring.md),
 [ADR-0407](../adr/0407-author-native-animation-with-bounded-scores-and-painted-cels.md)
-define the passive bounded score, preloaded drawing levels, painted cels and
-local workbench. The current Neon production study has six directed cuts over
-twenty seconds of market/bridge animation, not sixteen completed cuts. Scene,
-weather and traffic selections drive actual scene behavior. The native scene
-can expose a `telemetryMount` Quick item for a drawn instrument housing; the
-shared host still owns the mandatory telemetry panel, data/freshness and
-compact/full policy. Embedded font scaling preserves readability under scene
-transforms. Other scenes retain the ordinary host panel. No authentication/input
-authority enters scene code. The Neon default-off installation/quality gate
-remains in force.
+and [ADR-0408](../adr/0408-place-live-saver-instruments-in-directed-world-scenes.md)
+define passive scores, preloaded drawings, projected instrument planes and the
+local workbench. The owner rejected the former two-setting study, its walk and
+corner housing. The current candidate contains twenty distinct dark city layouts
+and a deliberately varied34-cut/288s edit. These are twenty places, not twenty
+camera crops. Background characters often remain held poses; broader animation
+quality and installation acceptance remain open.
+
+SaverSurface optionally binds plain `telemetryReadings`, `displayReadings` and
+`telemetryFresh` inputs on trusted scenes. Sampling and per-output mode/buffer
+truth stay host-owned. A scene declares `telemetryEmbedded` only with a complete
+current picture and its real instrument plane. The mandatory host fallback stays
+visible otherwise. No telemetry-off preference is introduced. The legacy
+`telemetryMount` interface remains supported; no authentication or new service
+object is passed through the presentation projection.
+
+Neon places the live content on four registered glass corners under the same
+camera as the painting. Readings follow its perspective, framing and physical
+housing. Narrow outputs may letterbox to retain the whole instrument. Exactly
+the current and next layout are resident; future readiness does not hide a
+complete current picture. Ambient motion follows continuous host time while
+acting follows its exposure sheet, preserving selected-scene loops. All motion
+freezes under reduced motion while real telemetry remains active.
+
+The choice ceiling is32 entries per option (twenty locations plus All scenes);
+all other manifest/trust/transport bounds remain unchanged. The default-off Neon
+installation gate remains in force. Original still art, engineering checks and
+normal-speed animation acceptance are distinct evidence.

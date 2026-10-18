@@ -557,9 +557,9 @@ See [Voice input](voice-input.md#secure-provider-credential-configuration) and
 | Module | Responsibility | Dependencies and limits |
 | --- | --- | --- |
 | `src/platform/system_telemetry` | Blocking aggregate Linux reader plus one coalesced worker and read-only GUI model | Qt Core and bounded proc/sysfs reads on the worker; no process inventory, compositor, QML, settings or network requests |
-| `src/screensaver_runtime` | Shared declared option model, frame clock, per-output display readings and passive visual composition | Public DesktopControls catalog, SettingsClient and SystemTelemetry; Qt Quick/Gui/Qml. No authentication or compositor-private interfaces. Native hosts only load catalog-trusted package scenes |
+| `src/screensaver_runtime` | Shared declared option model, frame clock, per-output display readings and passive visual composition with optional plain-value scene telemetry projection | Public DesktopControls catalog, SettingsClient and SystemTelemetry; Qt Quick/Gui/Qml. No authentication or compositor-private interfaces. Native hosts only load catalog-trusted package scenes |
 
-| `src/screensaver_animation` | Passive bounded shot/pose evaluation, registered drawing levels and painted-cel graphics; noninstalled local authoring tool | Qt Core/QML/Quick, build-time ShaderTools; consumes host time and optional scene asset-readiness projection for offline export. No telemetry, authentication, settings authority, process launch or media decoder. See [native authoring](../development/screensaver-authoring.md) |
+| `src/screensaver_animation` | Passive bounded shot/pose evaluation, registered drawing levels, projected planes and painted-cel graphics; noninstalled local authoring tool | Qt Core/QML/Quick, build-time ShaderTools; consumes host time and optional scene asset-readiness projection for offline export. No telemetry, authentication, settings authority, process launch or media decoder. See [native authoring](../development/screensaver-authoring.md) |
 
 See [Screensaver runtime](screensaver-runtime.md), [ADR-0400](../adr/0400-discover-packaged-saver-scenes-and-options.md)
 and [ADR-0404](../adr/0404-sample-aggregate-telemetry-off-the-render-thread.md).
