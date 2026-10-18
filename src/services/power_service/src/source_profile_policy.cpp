@@ -9,7 +9,7 @@ const QString applicationId = QStringLiteral("org.qindaqt.Power1.SourcePolicy");
 QStringList SourceProfilePolicy::settingsKeys()
 {
     return {QStringLiteral("power.profile.ac"), QStringLiteral("power.profile.battery"),
-            QStringLiteral("power.profile.lowBattery")};
+            QStringLiteral("power.profile.lowBattery"), QStringLiteral("power.profile.enabled")};
 }
 SourceProfilePolicy::SourceProfilePolicy(
     PowerServiceCoordinator &power, Services::SettingsClient::SettingsClient &settings,
@@ -87,6 +87,10 @@ QString SourceProfilePolicy::desiredProfile() const
     } else {
         return {};
     }
+    // Preserve the manual profile when imported source choices first become
+    // executable. Enabling automation is a separate explicit user preference.
+    const auto enabled = settings->values.value(QStringLiteral("power.profile.enabled"));
+    if (enabled.metaType() != QMetaType::fromType<bool>() || !enabled.toBool()) return {};
     const QVariant value = settings->values.value(QStringLiteral("power.profile.") + source);
     if (value.metaType() != QMetaType::fromType<QString>()) return {};
     const QString desired = value.toString();
@@ -111,7 +115,8 @@ QString SourceProfilePolicy::selectionKey() const
     }
     return QString::number(m_authority) + QLatin1Char('|') + source + QLatin1Char('|')
         + (settings ? settings->owner + settings->epoch + QLatin1Char('|')
-                       + settings->values.value(QStringLiteral("power.profile.") + source).toString()
+                       + QString::number(settings->values.value(QStringLiteral("power.profile.enabled")).toBool())
+                       + QLatin1Char('|') + settings->values.value(QStringLiteral("power.profile.") + source).toString()
                     : QString());
 }
 void SourceProfilePolicy::reconcile()

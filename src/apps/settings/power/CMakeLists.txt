@@ -4,7 +4,7 @@ qt_add_library(qindaqt_settings_power STATIC)
 target_sources(
     qindaqt_settings_power
     PRIVATE power_settings_model.cpp power_settings_projection.cpp
-            idle_display_settings.cpp source_idle_display_settings.cpp lid_power_button_settings.cpp
+            idle_display_settings.cpp source_idle_display_settings.cpp source_power_settings.cpp lid_power_button_settings.cpp
             external_display_brightness_model.cpp
     PUBLIC
         FILE_SET HEADERS
@@ -14,6 +14,7 @@ target_sources(
             include/qindaqt/apps/settings_power/external_display_brightness_model.h
             include/qindaqt/apps/settings_power/idle_display_settings.h
             include/qindaqt/apps/settings_power/source_idle_display_settings.h
+            include/qindaqt/apps/settings_power/source_power_settings.h
             include/qindaqt/apps/settings_power/lid_power_button_settings.h
             include/qindaqt/apps/settings_power/automatic_power_profile_policy_port.h
 )
@@ -43,14 +44,10 @@ qt_add_qml_module(
     SOURCES
         power_route_composition.h
         power_route_composition.cpp
-        qt_powerdevil_lid_port.h
-        qt_powerdevil_lid_port.cpp
-        qt_powerdevil_profile_port.h
-        qt_powerdevil_profile_port.cpp
 )
 target_link_libraries(
     qindaqt_settings_power_backend_qml
-    PRIVATE qindaqt_settings_power QindaQt::PowerDevilLid QindaQt::PowerDevilProfile
+    PRIVATE qindaqt_settings_power
             QindaQt::SessionActions
             QindaQt::TokensQml
             Qt6::Core Qt6::DBus Qt6::Gui Qt6::Qml Qt6::Quick
@@ -75,6 +72,7 @@ qt_add_qml_module(
         qml/PowerScreenLockSection.qml
         qml/PowerIdleDisplaySection.qml
         qml/PowerLidPowerButtonSection.qml
+        qml/PowerSourceRulesSection.qml
         qml/PowerSupplySection.qml
 )
 target_link_libraries(
@@ -115,6 +113,7 @@ install(
         qml/PowerScreenLockSection.qml
         qml/PowerIdleDisplaySection.qml
         qml/PowerLidPowerButtonSection.qml
+        qml/PowerSourceRulesSection.qml
         qml/PowerSupplySection.qml
     DESTINATION "${QT6_INSTALL_QML}/QindaQt/SettingsApp/Power"
     COMPONENT SettingsAppearanceRuntime

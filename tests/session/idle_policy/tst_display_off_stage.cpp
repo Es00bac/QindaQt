@@ -147,6 +147,10 @@ void DisplayOffStageTests::sourceSelectionUsesAdmittedWarningWithAcPriority()
     snapshot.availability = Power::Availability::Ready;
     snapshot.source.onBattery = false;
     snapshot.composite.warning = Power::WarningLevel::Action;
+    QVERIFY(!selectPowerSourceProfile(snapshot));
+    snapshot.capabilities = Power::Capability::Supplies;
+    QVERIFY(!selectPowerSourceProfile(snapshot));
+    snapshot.source.acPresent = true;
     QVERIFY(selectPowerSourceProfile(snapshot) == PowerSourceProfile::Ac);
 
     snapshot.source.onBattery = true;

@@ -23,6 +23,9 @@ enum class SessionAction : quint8 {
     Reboot,
     PowerOff,
     Hibernate, // Append-only: preserve the existing public enum values.
+    HybridSleep,
+    SuspendThenHibernate,
+    Sleep, // Per-source preferred mode; explicit Suspend remains explicit.
 };
 
 enum class ActionStatus : quint8 {
@@ -40,6 +43,9 @@ struct SessionActionAvailability final {
     bool reboot = false;
     bool powerOff = false;
     bool hibernate = false;
+    bool hybridSleep = false;
+    bool suspendThenHibernate = false;
+    bool sleep = false;
 
     [[nodiscard]] bool operator==(const SessionActionAvailability &) const = default;
 };
@@ -75,6 +81,9 @@ class SessionActionsClient final : public QObject {
     Q_PROPERTY(bool canReboot READ canReboot NOTIFY availabilityChanged)
     Q_PROPERTY(bool canPowerOff READ canPowerOff NOTIFY availabilityChanged)
     Q_PROPERTY(bool canHibernate READ canHibernate NOTIFY availabilityChanged)
+    Q_PROPERTY(bool canHybridSleep READ canHybridSleep NOTIFY availabilityChanged)
+    Q_PROPERTY(bool canSuspendThenHibernate READ canSuspendThenHibernate NOTIFY availabilityChanged)
+    Q_PROPERTY(bool canSleep READ canSleep NOTIFY availabilityChanged)
     Q_PROPERTY(bool canScreenOff READ canScreenOff NOTIFY availabilityChanged)
     Q_PROPERTY(bool pending READ pending NOTIFY pendingChanged)
     Q_PROPERTY(QString feedback READ feedback NOTIFY feedbackChanged)
@@ -99,6 +108,9 @@ public:
     [[nodiscard]] bool canReboot() const noexcept;
     [[nodiscard]] bool canPowerOff() const noexcept;
     [[nodiscard]] bool canHibernate() const noexcept;
+    [[nodiscard]] bool canHybridSleep() const noexcept;
+    [[nodiscard]] bool canSuspendThenHibernate() const noexcept;
+    [[nodiscard]] bool canSleep() const noexcept;
     [[nodiscard]] bool canScreenOff() const noexcept { return m_screenOffAvailable; }
     [[nodiscard]] bool pending() const noexcept;
     [[nodiscard]] QString feedback() const;
@@ -109,6 +121,9 @@ public:
     Q_INVOKABLE bool requestReboot();
     Q_INVOKABLE bool requestPowerOff();
     Q_INVOKABLE bool requestHibernate();
+    Q_INVOKABLE bool requestHybridSleep();
+    Q_INVOKABLE bool requestSuspendThenHibernate();
+    Q_INVOKABLE bool requestSleep();
     // Persistent Power1-owned lid cause. Cancel on reopen, lineage/source loss
     // or stop; wake ends this episode and never automatically reacquires it.
     bool requestScreenOff(quint64 powerEpoch);
@@ -140,6 +155,7 @@ private:
 
     void scheduleRefresh();
     void refreshAvailability();
+    void queryLegacySleepAvailability(const std::shared_ptr<RefreshQuery> &query, const QString &owner);
     void completeRefresh(const std::shared_ptr<RefreshQuery> &query);
     void publishAvailability(const SessionActionAvailability &availability);
     [[nodiscard]] bool requestAction(SessionAction action);

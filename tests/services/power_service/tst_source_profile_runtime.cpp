@@ -65,7 +65,7 @@ struct Runtime {
         if (!upower->registerService()) return refuse(QStringLiteral("fixture supplies registration failed"));
         transport = std::make_unique<QtSettingsTransport>(clientBus);
         settings = std::make_unique<SettingsClient>(*transport,
-            QStringList{QStringLiteral("power.profile.ac"), QStringLiteral("power.profile.battery"), QStringLiteral("power.profile.lowBattery")},
+            QStringList{QStringLiteral("power.profile.ac"), QStringLiteral("power.profile.battery"), QStringLiteral("power.profile.lowBattery"), QStringLiteral("power.profile.enabled")},
             ClientTiming{500, 0, {10,20}});
         if (!settings->start(&error)) return refuse(QStringLiteral("fixture Settings client startup: ") + error);
         powerTransport = std::make_unique<QtPowerTransport>(clientBus);
@@ -117,6 +117,7 @@ private Q_SLOTS:
     void explicitGateRevokesOnLegacyArrival();
     void ownerLossAndUnsupportedProfiles();
     void defaultAssemblyIsDormant();
+    void importedRulesPreserveManualProfileUntilEnabled();
     void holdLimitRetriesOnlyAfterAdmissionChanges();
     void knownRejectionDoesNotSpin();
     void timeoutDoesNotReplay();
@@ -128,10 +129,25 @@ private Q_SLOTS:
     void regressedSettingsRevisionCannotSelectStalePreferences();
 };
 #define SET_PROFILE(row, settingKey, settingValue) \
+    QTRY_VERIFY(row.settings->canSetUserValue(QStringLiteral("power.profile.enabled"))); \
+    QVERIFY(row.settings->setUserValue(QStringLiteral("power.profile.enabled"), true)); \
+    QTRY_VERIFY(row.settings->canSetUserValue(QStringLiteral("power.profile.enabled")) && row.settings->snapshot()->values.value(QStringLiteral("power.profile.enabled")).toBool()); \
     QTRY_VERIFY(row.settings->canSetUserValue(QStringLiteral(settingKey))); \
     QVERIFY(row.settings->setUserValue(QStringLiteral(settingKey), QStringLiteral(settingValue))); \
     QTRY_VERIFY(row.settings->canSetUserValue(QStringLiteral(settingKey)) \
         && row.settings->snapshot()->values.value(QStringLiteral(settingKey)).toString() == QStringLiteral(settingValue))
+void SourceProfileRuntimeTests::importedRulesPreserveManualProfileUntilEnabled() {
+    Runtime row; QVERIFY(row.start());
+    const auto key = QStringLiteral("power.profile.ac");
+    QTRY_VERIFY(row.settings->canSetUserValue(key)); QVERIFY(row.settings->setUserValue(key, QStringLiteral("performance")));
+    QTRY_VERIFY(row.settings->canSetUserValue(key)); QTest::qWait(200);
+    QVERIFY(row.ppd->holdRequests.isEmpty()); QVERIFY(row.ppd->setProfileRequests.isEmpty());
+    SET_PROFILE(row, "power.profile.ac", "performance"); QTRY_COMPARE(row.ppd->holdRequests.size(), 1);
+    QTRY_VERIFY(row.settings->canSetUserValue(QStringLiteral("power.profile.enabled")));
+    QVERIFY(row.settings->setUserValue(QStringLiteral("power.profile.enabled"), false));
+    QTRY_COMPARE(row.ppd->releaseRequests.size(), 1);
+    QVERIFY(row.ppd->setProfileRequests.isEmpty());
+}
 void SourceProfileRuntimeTests::sourceSequenceNoneAndExternalHold()
 {
     Runtime row; QVERIFY(row.start());

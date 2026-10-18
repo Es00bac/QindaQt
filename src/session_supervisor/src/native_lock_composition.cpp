@@ -212,7 +212,7 @@ bool NativeLockComposition::start(QString *error, bool nativePowerExclusive) {
   d->runtime = std::make_unique<Session::NativeLockRuntime::Runtime>(
       *d->preferences, *d->idle, *d->request, *d->monitor, d->power.get());
   d->runtime->start();
-  d->sleep = std::make_unique<NativeSleepComposition>(d->bus, *d->runtime, *d->monitor,
+  d->sleep = std::make_unique<NativeSleepComposition>(d->bus, *d->power, *d->runtime, *d->monitor,
       [this] { return d->session1Owned && d->attachment && d->attachment->live(); });
   if (!d->sleep->start())
     return fail(QStringLiteral("native sleep handoff registration failed"));
@@ -220,7 +220,7 @@ bool NativeLockComposition::start(QString *error, bool nativePowerExclusive) {
   d->nativePowerExclusive = nativePowerExclusive;
   if (nativePowerExclusive) {
     d->nativePower = std::make_unique<NativePowerComposition>(
-        d->bus, *d->attachment, *d->power, *d->runtime, d->sleep->coordinator(),
+        d->bus, *d->attachment, *d->power, *d->runtime, d->sleep->coordinator(), d->sleep->preferredMode(),
         [this] {
           const auto values = d->preferences->preferences();
           return values && (!values->automaticLock || d->runtime->available());

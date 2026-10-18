@@ -70,6 +70,8 @@ SourceIdleDisplaySettingsModel::SourceIdleDisplaySettingsModel(
             this, &SourceIdleDisplaySettingsModel::updatePowerSource);
     connect(&m_power, &Power::PowerClient::stateChanged,
             this, [this] { updatePowerSource(); });
+    connect(&m_power, &Power::PowerClient::idleInhibitorStateChanged,
+            this, &SourceIdleDisplaySettingsModel::publish);
     applySnapshot(false);
     updatePowerSource();
 }
@@ -90,8 +92,8 @@ QVariantList SourceIdleDisplaySettingsModel::sourceRows() const
     QVariantList rows;
     for (const QString &source : sources()) {
         const auto values = m_values.value(source);
-        const bool effectiveEnabled = values.confirmed && values.enabled &&
-                                      values.seconds > 0;
+        const bool effectiveEnabled = m_available && values.confirmed && values.enabled && values.seconds > 0 &&
+            m_power.hasIdleInhibitorState() && m_power.supportedIdleInhibitorScopes().toInt() == 7;
         rows.push_back(QVariantMap{
             {QStringLiteral("source"), source},
             {QStringLiteral("label"), sourceLabel(source)},
@@ -133,7 +135,7 @@ void SourceIdleDisplaySettingsModel::applySnapshot(const bool fresh)
     bool accepted = snapshot.has_value() &&
         m_settings.state() == ClientState::Ready &&
         snapshot->owner == m_settings.currentOwner() &&
-        !snapshot->epoch.isEmpty() && snapshot->revision != 0;
+        !snapshot->epoch.isEmpty();
     QHash<QString, Values> nextValues;
     if (accepted) {
         for (const QString &source : sources()) {
@@ -240,10 +242,12 @@ void SourceIdleDisplaySettingsModel::publish()
             : tr("Saving per-source display-off preference…");
     } else if (!m_available) {
         m_statusText = tr("Per-source display-off preferences are not confirmed by the current Settings1 owner.");
+    } else if (!m_power.hasIdleInhibitorState() || m_power.supportedIdleInhibitorScopes().toInt() != 7) {
+        m_statusText = tr("Display-off rules are saved, but the native idle handler is not active in this session.");
     } else if (m_activeSource.isEmpty()) {
         m_statusText = tr("The active power source is unknown; all confirmed source settings are shown.");
     } else {
-        m_statusText = tr("%1 settings are effective; values remain available for all power sources.")
+        m_statusText = tr("%1 rules are selected and the native idle handler is ready; activity and inhibitors can postpone display-off.")
             .arg(sourceLabel(m_activeSource));
     }
     Q_EMIT changed();

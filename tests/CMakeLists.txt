@@ -265,3 +265,7 @@ if(TARGET qindaqt_removable_media_core)
 endif()
 
 add_subdirectory(platform/system_telemetry)
+
+if(TARGET QindaQt::ScreensaverRuntime)
+    add_subdirectory(screensaver_runtime)
+endif()

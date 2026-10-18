@@ -103,7 +103,7 @@ void SleepCoordinator::preparing(bool value) {
           m_state.presentationProtected()) {
         m_transport.releaseDelayInhibitor();
       }
-    }));
+    }, m_transport.externalProtectionDeadlineMs()));
   } else {
     m_sleepGate = false;
     m_runtime.cancelSuspend();

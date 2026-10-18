@@ -12,6 +12,7 @@ T.Page {
 
     required property var powerSettings
     required property var screenLockSettings
+    property var sourcePowerSettings: null
     required property var idleDisplaySettings
     signal closeRequested()
 
@@ -23,7 +24,9 @@ T.Page {
         ? (retryButton.visible && retryButton.enabled ? retryButton : root)
         : screenLockSection.firstActionTarget !== null
         ? screenLockSection.firstActionTarget
-        : lidPowerSection.firstActionTarget !== null
+        : nativeRules.item && nativeRules.item.firstActionTarget !== null
+        ? nativeRules.item.firstActionTarget
+        : lidPowerSection.visible && lidPowerSection.firstActionTarget !== null
         ? lidPowerSection.firstActionTarget
         : profileSection.firstActionTarget !== null
         ? profileSection.firstActionTarget
@@ -150,8 +153,20 @@ T.Page {
                         id: screenLockSection
                         screenLockSettings: root.screenLockSettings
                     }
+                    Loader {
+                        id: nativeRules
+                        Layout.fillWidth: true
+                        active: root.sourcePowerSettings !== null
+                        sourceComponent: Component {
+                            PowerSourceRulesSection {
+                                policy: root.sourcePowerSettings
+                                lidPresent: root.powerSettings.lidPresent
+                            }
+                        }
+                    }
                     PowerLidPowerButtonSection {
                         id: lidPowerSection
+                        visible: root.sourcePowerSettings === null
                         powerSettings: root.powerSettings
                         lidPolicy: root.powerSettings.lidPolicy
                     }
@@ -163,7 +178,7 @@ T.Page {
                     PowerProfileSection {
                         id: profileSection
                         powerSettings: root.powerSettings
-                        profilePolicy: root.powerSettings.profilePolicy
+                        profilePolicy: root.sourcePowerSettings === null ? root.powerSettings.profilePolicy : null
                     }
                     PowerBrightnessSection {
                         id: brightnessSection

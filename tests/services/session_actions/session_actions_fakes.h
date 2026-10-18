@@ -71,7 +71,7 @@ public Q_SLOTS:
     void Logout() { ++logoutCount; }
 };
 
-class FakeSleep final : public QObject {
+class FakeSleep final : public QObject, protected QDBusContext {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.qindaqt.Sleep1")
 public:
@@ -79,7 +79,24 @@ public:
     int canCount = 0, suspendCount = 0;
     bool hibernateAllowed = false;
     int canHibernateCount = 0, hibernateCount = 0;
+    bool batchSupported = false, malformedBatch = false;
+    bool hybridAllowed = false, suspendHibernateAllowed = false, sleepAllowed = false;
+    int batchQueries = 0, hybridCanCount = 0, hybridCount = 0, suspendHibernateCount = 0, sleepCount = 0;
 public Q_SLOTS:
+    QVariantMap GetCapabilities() {
+        ++batchQueries;
+        if (!batchSupported) {
+            sendErrorReply(QDBusError::UnknownMethod, QStringLiteral("Legacy Sleep1 fixture")); return {};
+        }
+        return {{"suspend", allowed}, {"hibernate", hibernateAllowed}, {"hybrid-sleep", hybridAllowed},
+            {"suspend-then-hibernate", suspendHibernateAllowed}, {"sleep", malformedBatch ? QVariant("true") : QVariant(sleepAllowed)}};
+    }
+    bool CanHybridSleep() { ++hybridCanCount; return hybridAllowed; }
+    bool CanSuspendThenHibernate() { return suspendHibernateAllowed; }
+    bool CanSleep() { return sleepAllowed; }
+    bool HybridSleep() { ++hybridCount; return hybridAllowed; }
+    bool SuspendThenHibernate() { ++suspendHibernateCount; return suspendHibernateAllowed; }
+    bool Sleep() { ++sleepCount; return sleepAllowed; }
     bool CanSuspend() { ++canCount; return allowed; }
     bool CanHibernate() { ++canHibernateCount; return hibernateAllowed; }
     bool Hibernate() { ++hibernateCount; return hibernateAllowed; }

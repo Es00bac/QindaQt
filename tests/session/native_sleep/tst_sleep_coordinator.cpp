@@ -20,6 +20,7 @@ private Q_SLOTS:
   void manualSuspendRequiresTargetedProtectedReceipt();
   void systemPrepareRetainsDelayUntilProtectedThenRearms();
   void failedAdmissionNeverReleasesDelay();
+  void expiredExternalBudgetNeverReleasesOnLateProtection();
   void forgedStateNonceCannotReleaseDelay();
   void unlockSignalDoesNotAuthenticate();
   void lockedHintUsesOnlyAuthenticatedState();
@@ -62,6 +63,18 @@ void SleepCoordinatorTests::systemPrepareRetainsDelayUntilProtectedThenRearms() 
   f.native.state(true, true); QTRY_VERIFY(f.logind.inhibitorClosed());
   f.logind.prepare(false); QTRY_COMPARE(f.logind.readEnds.size(), 2);
   QTRY_VERIFY(f.transport.hasDelayInhibitor()); QVERIFY(!f.logind.inhibitorClosed(1));
+}
+void SleepCoordinatorTests::expiredExternalBudgetNeverReleasesOnLateProtection() {
+  Fixture f; f.logind.delayBudget = QVariant::fromValue<qulonglong>(350000); f.start();
+  QTRY_COMPARE(f.transport.externalProtectionDeadlineMs(), 100);
+  QSignalSpy completed(&f.runtime, &Session::NativeLockRuntime::Runtime::suspendDispatchFinished);
+  f.logind.prepare(true); QTRY_COMPARE(f.native.requests, 1);
+  QTRY_VERIFY(!completed.isEmpty()); QVERIFY(!completed.first().first().toBool());
+  QVERIFY(!f.logind.inhibitorClosed());
+  f.native.state(true, true); QTRY_VERIFY(f.monitor.presentationProtected());
+  QTest::qWait(100); QVERIFY(!f.logind.inhibitorClosed());
+  QCOMPARE(f.logind.suspendCalls, 0);
+  f.logind.prepare(false); QTRY_VERIFY(!f.transport.preparingForSleep());
 }
 void SleepCoordinatorTests::failedAdmissionNeverReleasesDelay() {
   Fixture f; f.start(); f.native.admit = false; f.logind.prepare(true);

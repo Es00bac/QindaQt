@@ -23,6 +23,7 @@ void booleanReply(QDBusPendingCall pending, bool expected) {
 class SleepModesTests final : public QObject {
   Q_OBJECT
 private Q_SLOTS:
+  void capabilitiesAreBatchedAndReadOnly();
   void everyModeNeedsProtectedReceipt_data() { modeRows(); }
   void everyModeNeedsProtectedReceipt();
   void capabilityRefusal_data();
@@ -48,6 +49,19 @@ private Q_SLOTS:
   void stoppedReadonlyQueryRepliesFalse();
   void invalidModeAndWireCannotDispatch();
 };
+void SleepModesTests::capabilitiesAreBatchedAndReadOnly() {
+  Fixture f; f.start();
+  auto message = QDBusMessage::createMethodCall(QStringLiteral("org.qindaqt.Sleep1"),
+      QStringLiteral("/org/qindaqt/Sleep1"), QStringLiteral("org.qindaqt.Sleep1"), QStringLiteral("GetCapabilities"));
+  const auto reply = waitReply(f.attacker.asyncCall(message));
+  QCOMPARE(reply.type(), QDBusMessage::ReplyMessage);
+  QCOMPARE(reply.signature(), QStringLiteral("a{sv}"));
+  const auto values = qdbus_cast<QVariantMap>(reply.arguments().first());
+  QCOMPARE(values.size(), 5); QVERIFY(!values.value("sleep").toBool());
+  for (const auto mode : {SleepMode::Suspend, SleepMode::Hibernate, SleepMode::HybridSleep, SleepMode::SuspendThenHibernate})
+    QVERIFY(values.value(modeToken(mode)).toBool());
+  QCOMPARE(f.logind.canCalls, 4); QCOMPARE(f.native.requests, 0); QVERIFY(f.logind.actionMethods.isEmpty());
+}
 void SleepModesTests::everyModeNeedsProtectedReceipt() {
   QFETCH(int, value); const auto mode = static_cast<SleepMode>(value);
   Fixture f; f.start();

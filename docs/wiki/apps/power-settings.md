@@ -1,8 +1,9 @@
 # QindaQt Settings — Power route
 
 The [October 17 runtime audit](../development/power-session-audit-20261017.md)
-records current laptop wiring defects and the distinction between saved
-configuration and effective policy. Its proposed repairs are not implemented.
+records the installed laptop baseline and candidate repairs. The isolated
+harmony branch replaces the route's inactive legacy policy adapters with the
+native rule editor below; package activation and physical sleep remain gates.
 
 `qindaqt-settings --page power` is the first-party power-supply, profile, and
 brightness and session-control surface. The route model receives an injected
@@ -34,9 +35,9 @@ The route presents only validated, bounded public snapshot copies:
 | Keyboard brightness | Normalized 0–10000 position and exact raw value/maximum | Keyboard- and pointer-operable slider when Power1 admits mutation |
 | Screen lock | Saved automatic-idle-lock preference and timeout, resume-lock preference, and unlock grace | Enable/disable idle locking; adjust the retained one-to-240-minute timeout only while it is enabled; toggle lock-after-wake and choose the stored grace delay |
 | Lid presence | Validated Power1 `SourceTruth` lid-presence fact under the shared admission predicate | Read-only visibility input: the lid rows of the power policy section render only when admitted truth says a lid exists |
-| Button and lid policy | PowerDevil's `SuspendAndShutdown` `LidAction`, `InhibitLidActionWhenExternalMonitorPresent`, and `PowerButtonAction` profile entries | Choose the supported do-nothing/sleep/hibernate/shut-down/lock/turn-off-screen actions and the external-monitor exception; both lid rows hide without an admitted lid |
+| Sleep and lid rules | Confirmed Settings1 `power.sleep.*.mode`, `power.lid.*` and source selection from Power1 | Choose all four sleep modes per source. A separate custom-lid switch defaults off, preserving system ownership; enabled rules choose ordinary and docked actions. Lid controls require admitted lid presence. The power button remains system managed |
 | Display power | Confirmed Settings1 enabled state and bounded seconds for AC, battery and low battery, with the current Power1 source indicated | Edit each source independently; choose a timeout while that source is enabled; never dispatch DPMS or change screen-lock policy |
-| Session | Typed availability for Lock, Log out, Suspend, Restart, and Shut down | Lock and Suspend dispatch directly; Log out, Restart, and Shut down require confirmation |
+| Session | Typed availability for Lock, Log out, preferred Sleep, four explicit sleep modes, Restart and Shut down | Preferred Sleep uses the current source; explicit choices retain their meaning. Log out, Restart and Shut down require confirmation |
 
 Every state and warning has visible text; meaning is not carried by color
 alone. Unknown values are labeled unknown instead of manufacturing a number or
@@ -67,21 +68,41 @@ runtime uses the confirmed timeout for native idle observation. Grace delays
 only automatic idle acquisition and never bypasses the Protected lock state;
 manual locking does not use idle grace or idle inhibitors. The confirmed resume
 preference controls an additional resume-time request. The protected sleep
-handoff locks before sleep regardless of that preference; the current switch
-wording does not explain this, as recorded in audit finding A7.
+handoff locks before sleep regardless of that preference. The switch now says
+“Request a lock after resume” and its visible description explains the
+unconditional pre-sleep protection.
 
-## Button and lid policy boundary
+## Native source-rule editor
 
-The Power button and lid section persists PowerDevil policy through the
-session's `powerdevil_lid` adapter
-([ADR-0132](../adr/0132-finish-session-locking.md)) behind an injected
-`PowerButtonLidPolicyPort`. QML and the route model never import the adapter;
-the composition constructs it, and the boundary test rejects any other file
-that names it. The offered actions map exactly to the cited
-`PowerDevil::PowerButtonAction` values, the external-monitor toggle is the
-inverse of the adapter's inhibit flag, and the two lid rows render only when
-the shared admission predicate admits lid-present truth. Hardware lid events
-stay with PowerDevil and the platform; the section configures policy only.
+SourcePowerSettings borrows the public PowerClient and a dedicated
+purpose-scoped SettingsClient. It owns that client's sole ConfirmedValueWriter.
+Every mutation waits for a newer matching owner/epoch/revision readback; loss,
+uncertainty and refusals never replay. Unknown values disable editing instead
+of becoming defaults. QML never imports platform or service implementations.
+The legacy abstract ports remain compatibility APIs but production constructs
+neither PowerDevil adapter.
+
+Each AC/battery/low-battery card edits the preferred sleep mode, ordinary and
+docked lid actions, idle sleep action/seconds, dim enable/seconds and
+lock-before-display-off. Native lid rules require the explicit per-source
+`power.lid.<source>.nativeEnabled` switch, default false, so imported `none`
+actions cannot silently disable logind's effective lid policy during cutover.
+The Sleep lid action uses preferred Sleep1, including suspend-then-hibernate.
+The system handles the lid while that switch is off; the power button remains
+system managed and has no fake native setting.
+
+`power.profile.enabled`, default false, independently enables source-profile
+holds. Disabled automation preserves the manual base profile even if imported
+AC/performance preferences exist. None and the legacy balanced preference
+leave the manual profile alone; only performance and power-saver are valid
+upstream automatic holds. The critical section edits the native cancellable
+Critical-stage action/countdown; UPower's later emergency action still applies.
+
+The status distinguishes saved rules from Power1's current complete native
+idle-consumer receipt. A ready idle receipt is not proof of a particular
+hardware lid FD, a completed sleep, or a physical resume. Unknown source
+selects no policy. Native activation and installed qualification remain in the
+audit; this candidate editor alone does not establish cutover.
 
 ## Screen saver boundary
 
@@ -111,9 +132,10 @@ shows an error or uncertainty without replay. Refresh requests readback only.
 When native-exclusive power is admitted, the native
 [idle display stage](../architecture/idle-policy.md) consumes those preferences
 in the session supervisor through an admitted ordinary compositor FD. The
-installed r32 laptop leaves that composition disabled. The model currently
-reports stored enable/timeout values without an executor receipt; audit finding
-A5 records the resulting saved-versus-effective gap. Settings does not dispatch
+installed r32 laptop leaves that composition disabled. The candidate model distinguishes saved enable/timeout values from a current
+complete Power1 idle-consumer receipt and withdraws ready status when it is
+lost. It does not promise that an idle timeout has fired or bypassed an
+inhibitor. Settings does not dispatch
 DPMS or share the automatic-lock timer.
 
 The old `power.idleDisplayOffMinutes` key and legacy model remain compatibility

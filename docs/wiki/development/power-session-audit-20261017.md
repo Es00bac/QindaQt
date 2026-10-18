@@ -352,3 +352,39 @@ be identified. A later repair should add focused fault-injection tests, then
 the owning nested compositor scenarios from the
 [testing harness](testing-harness.md); disruptive laptop transitions are a
 separate, scheduled verification step.
+
+## Candidate repair checkpoint (not installed)
+
+The `fix/desktop-harmony-20261017` candidate now includes automatic-lock recovery
+with fresh protection readback; shared caller-owned idle leases and the standard
+ScreenSaver facade; manifest-driven native/unlocked saver presentation and
+confirmed primitive options; required aggregate telemetry off rendering;
+independent full-width/BeOS chrome geometry; and truthful Wayland SDDM Num Lock
+capability. The native greeter reads Settings1 directly, so production Settings
+no longer mirrors an irrelevant legacy wallpaper file.
+
+Power composition now declares real consumers asynchronously and retains lid
+ownership/pending work during normal sleep preparation. Native Critical-level
+countdown and UPower Action-level emergency fallback are separate stages.
+Preferred sleep mode consumption, all explicit modes, and accurate resume-lock
+wording are in the next candidate slice. These source changes do not close the
+installed findings: the native cutover/UI/default migration, external lock
+delay budget, short-wake handling, deployment and physical resume gates remain
+open. Tests, exact commits and bounded caveats belong in the final handoff.
+
+The candidate external sleep path now reads the authenticated root-owner
+`InhibitDelayMaxUSec` and uses a bounded protection deadline inside it, retaining
+the FD on expiry and refusing release by late protection. This corrects the
+15-second-versus-5-second assumption; it cannot veto external privileged sleep
+after logind's own delay. Focused fault and owner-budget fixtures are pending
+for this new code. Installed behavior is still the audit baseline.
+
+The candidate Power route now edits native per-source modes, lid rules, idle
+sleep/dim/lock-before-off, source-profile automation and critical countdown
+preferences through confirmed Settings1 readback. Custom lid and automatic
+profile switches default off to preserve the actual logind/manual behavior
+when activating imported preferences. Preferred lid Sleep uses Sleep1. Saved
+display-off rules no longer imply a running executor without Power1's current
+complete consumer receipt. The power button remains system managed; no native
+button-control implementation or physical cutover is claimed. These additions
+are awaiting the current focused build.

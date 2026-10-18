@@ -27,11 +27,18 @@ inline QDBusMessage daemonCall(const char *method, const QString &argument)
 }
 
 inline bool isSleepAction(SessionAction action) {
-    return action == SessionAction::Suspend || action == SessionAction::Hibernate;
+    return action == SessionAction::Suspend || action == SessionAction::Hibernate ||
+        action == SessionAction::HybridSleep || action == SessionAction::SuspendThenHibernate || action == SessionAction::Sleep;
 }
 inline QString sleepMethod(SessionAction action) {
-    return action == SessionAction::Hibernate ? QStringLiteral("Hibernate")
-                                             : QStringLiteral("Suspend");
+    switch (action) {
+    case SessionAction::Suspend: return QStringLiteral("Suspend");
+    case SessionAction::Hibernate: return QStringLiteral("Hibernate");
+    case SessionAction::HybridSleep: return QStringLiteral("HybridSleep");
+    case SessionAction::SuspendThenHibernate: return QStringLiteral("SuspendThenHibernate");
+    case SessionAction::Sleep: return QStringLiteral("Sleep");
+    default: return {};
+    }
 }
 
 constexpr auto SleepService = "org.qindaqt.Sleep1";

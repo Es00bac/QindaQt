@@ -46,7 +46,9 @@ public:
       selectedPids.append(m.arguments().first().toUInt());
       bus.send(m.createReply(QVariant::fromValue(QDBusObjectPath(pidPath))));
     } else if (m.member() == "Get") {
-      bus.send(m.createReply(QVariant::fromValue(QDBusVariant(preparing))));
+      const auto property = m.arguments().at(1).toString();
+      bus.send(m.createReply(QVariant::fromValue(QDBusVariant(
+          property == QStringLiteral("InhibitDelayMaxUSec") ? delayBudget : QVariant(preparing)))));
     } else if (m.member() == "GetAll") {
       QVariantMap properties{{"Id", id}, {"User", QVariant::fromValue(UserWire{
           uid, QDBusObjectPath(QStringLiteral("/org/freedesktop/login1/user/_%1").arg(uid))})}};
@@ -113,6 +115,7 @@ public:
   quint32 uid = static_cast<quint32>(getuid());
   bool malformedUser = false, deferInhibit = false, deferCan = false, autoPrepare = false;
   bool interactive = true, preparing = false, deferSuspend = false;
+  QVariant delayBudget = QVariant::fromValue<qulonglong>(5000000);
   QString canAnswer = QStringLiteral("yes");
   QHash<QString, QVariant> capabilityAnswers;
   QStringList capabilityMethods, actionMethods, unsupportedMethods;

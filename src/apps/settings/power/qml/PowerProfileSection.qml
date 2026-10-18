@@ -96,6 +96,7 @@ ColumnLayout {
 
     SectionHeader {
         Layout.fillWidth: true
+        visible: root.profilePolicy !== null
         title: qsTr("Automatic switching")
         description: qsTr("Let PowerDevil switch the power profile when the power source changes.")
     }
@@ -104,6 +105,7 @@ ColumnLayout {
         Layout.fillWidth: true
         padding: Tokens.space["3"]
         Accessible.role: Accessible.Grouping
+        visible: root.profilePolicy !== null
         Accessible.name: qsTr("Automatic power profile switching")
 
         contentItem: ColumnLayout {
@@ -117,7 +119,7 @@ ColumnLayout {
                 required property string objectNameSuffix
                 signal applied(string profileId)
                 Layout.fillWidth: true
-                enabled: root.profilePolicy.available && !root.profilePolicy.busy
+                enabled: root.profilePolicy !== null && root.profilePolicy.available && !root.profilePolicy.busy
                 spacing: Tokens.space["2"]
 
                 Label {
@@ -153,7 +155,7 @@ ColumnLayout {
                 id: acAutoRow
                 objectNameSuffix: "ac"
                 label: qsTr("On AC power")
-                currentId: root.profilePolicy.acProfileId
+                currentId: root.profilePolicy ? root.profilePolicy.acProfileId : ""
                 toolTipText: qsTr("PowerDevil switches to this profile when AC power is connected")
                 onApplied: profileId => root.profilePolicy.applyProfiles(
                     profileId, root.profilePolicy.batteryProfileId,
@@ -163,7 +165,7 @@ ColumnLayout {
                 id: batteryAutoRow
                 objectNameSuffix: "battery"
                 label: qsTr("On battery")
-                currentId: root.profilePolicy.batteryProfileId
+                currentId: root.profilePolicy ? root.profilePolicy.batteryProfileId : ""
                 toolTipText: qsTr("PowerDevil switches to this profile when running on battery")
                 onApplied: profileId => root.profilePolicy.applyProfiles(
                     root.profilePolicy.acProfileId, profileId,
@@ -173,7 +175,7 @@ ColumnLayout {
                 id: lowBatteryAutoRow
                 objectNameSuffix: "lowBattery"
                 label: qsTr("On low battery")
-                currentId: root.profilePolicy.lowBatteryProfileId
+                currentId: root.profilePolicy ? root.profilePolicy.lowBatteryProfileId : ""
                 toolTipText: qsTr("PowerDevil switches to this profile once the battery is low")
                 onApplied: profileId => root.profilePolicy.applyProfiles(
                     root.profilePolicy.acProfileId, root.profilePolicy.batteryProfileId,
@@ -183,8 +185,8 @@ ColumnLayout {
             Label {
                 objectName: "powerAutoProfilePolicyError"
                 Layout.fillWidth: true
-                visible: root.profilePolicy.errorText.length > 0
-                text: root.profilePolicy.errorText
+                visible: root.profilePolicy !== null && root.profilePolicy.errorText.length > 0
+                text: root.profilePolicy ? root.profilePolicy.errorText : ""
                 wrapMode: Text.Wrap
                 Accessible.role: Accessible.AlertMessage
                 Accessible.name: text

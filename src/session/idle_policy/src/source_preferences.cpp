@@ -38,10 +38,12 @@ selectPowerSourceProfile(const Power::Snapshot &snapshot)
 {
     if (!snapshot.wireValid || snapshot.epoch == 0 ||
         snapshot.availability == Power::Availability::Starting ||
-        snapshot.availability == Power::Availability::Unavailable) {
+        snapshot.availability == Power::Availability::Unavailable ||
+        !snapshot.capabilities.testFlag(Power::Capability::Supplies)) {
         return std::nullopt;
     }
-    if (!snapshot.source.onBattery) return PowerSourceProfile::Ac;
+    if (!snapshot.source.onBattery)
+        return snapshot.source.acPresent ? std::optional(PowerSourceProfile::Ac) : std::nullopt;
 
     switch (snapshot.composite.warning) {
     case Power::WarningLevel::Low:
@@ -79,7 +81,7 @@ displayOffPreferencesFor(const Services::SettingsClient::SettingsSnapshot &snaps
                          const PowerSourceProfile profile)
 {
     if (expectedOwner.isEmpty() || snapshot.owner != expectedOwner ||
-        snapshot.epoch.isEmpty() || snapshot.revision == 0) {
+        snapshot.epoch.isEmpty()) {
         return std::nullopt;
     }
     const QString source = suffix(profile);

@@ -56,7 +56,7 @@ struct LidRuntime {
         settingsTransport = std::make_unique<Services::SettingsClient::QtSettingsTransport>(clientBus);
         QStringList keys;
         for (const auto &s : {QStringLiteral("ac"), QStringLiteral("battery"), QStringLiteral("lowBattery")})
-            keys << QStringLiteral("power.lid.") + s + QStringLiteral(".action") << QStringLiteral("power.lid.") + s + QStringLiteral(".dockedAction");
+            keys << QStringLiteral("power.lid.") + s + QStringLiteral(".action") << QStringLiteral("power.lid.") + s + QStringLiteral(".dockedAction") << QStringLiteral("power.lid.") + s + QStringLiteral(".nativeEnabled");
         settings = std::make_unique<Services::SettingsClient::SettingsClient>(*settingsTransport, keys);
         if (!settings->start()) return false;
         powerTransport = std::make_unique<Power::QtPowerTransport>(clientBus);

@@ -11,6 +11,7 @@ ColumnLayout {
 
     required property var sessionActions
     property string confirmationAction: ""
+    property bool expandedSleepModes: false
     readonly property Item firstActionTarget:
         lockButton.enabled ? lockButton
         : logoutButton.enabled ? logoutButton
@@ -68,13 +69,35 @@ ColumnLayout {
                 id: suspendButton
                 objectName: "powerSessionSuspend"
                 Layout.fillWidth: true
-                text: qsTr("Suspend")
+                text: qsTr("Sleep")
                 available: root.sessionActions !== null
-                           && root.sessionActions.canSuspend
+                           && (root.sessionActions.canSleep !== undefined ? root.sessionActions.canSleep : root.sessionActions.canSuspend)
                 busy: root.sessionActions !== null
                       && root.sessionActions.pending
-                accessibleDescription: qsTr("Suspend the computer now")
-                onClicked: root.sessionActions.requestSuspend()
+                accessibleDescription: qsTr("Use the sleep mode selected for the current power source")
+                onClicked: typeof root.sessionActions.requestSleep === "function" ? root.sessionActions.requestSleep() : root.sessionActions.requestSuspend()
+            }
+            Button {
+                Layout.columnSpan: 2; Layout.fillWidth: true
+                objectName: "powerSessionSleepModes"
+                text: root.expandedSleepModes ? qsTr("Hide other sleep modes") : qsTr("Other sleep modes…")
+                onClicked: root.expandedSleepModes = !root.expandedSleepModes
+            }
+            Repeater {
+                model: root.expandedSleepModes ? [
+                    { label: qsTr("Suspend"), capability: "canSuspend", method: "requestSuspend" },
+                    { label: qsTr("Hibernate"), capability: "canHibernate", method: "requestHibernate" },
+                    { label: qsTr("Hybrid sleep"), capability: "canHybridSleep", method: "requestHybridSleep" },
+                    { label: qsTr("Suspend then hibernate"), capability: "canSuspendThenHibernate", method: "requestSuspendThenHibernate" }
+                ] : []
+                delegate: Button {
+                    required property var modelData
+                    Layout.columnSpan: 2; Layout.fillWidth: true
+                    text: modelData.label
+                    available: root.sessionActions !== null && root.sessionActions[modelData.capability] === true && !root.sessionActions.pending
+                    accessibleDescription: modelData.label
+                    onClicked: root.sessionActions[modelData.method]()
+                }
             }
             Button {
                 id: restartButton

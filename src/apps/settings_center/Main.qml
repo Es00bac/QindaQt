@@ -49,6 +49,7 @@ T.ApplicationWindow {
     property var powerSettings: PowerRouteComposition.model
     property var screenLockSettings: PowerRouteComposition.screenLockSettings
     property var idleDisplaySettings: PowerRouteComposition.idleDisplaySettings
+    property var sourcePowerSettings: PowerRouteComposition.sourcePowerSettings
     property var clipboardSettings: ClipboardRouteComposition.model
     property var colorSettings: ColorRouteComposition.model
     property var accessibilitySettings: null
@@ -386,6 +387,7 @@ T.ApplicationWindow {
             screenLockSettings: root.screenLockSettings
             idleDisplaySettings: root.idleDisplaySettings
             onCloseRequested: root.close()
+            sourcePowerSettings: root.sourcePowerSettings
         }
     }
 

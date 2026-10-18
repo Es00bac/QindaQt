@@ -34,8 +34,9 @@ public:
   QString status() const;
   bool requestManualLock();
   // Dispatches only after an actual Protected receipt; cannot control a
-  // privileged external logind caller.
-  bool requestSuspend(std::function<void()> dispatch);
+  // privileged external logind caller. The external-sleep owner supplies its
+  // remaining platform budget (1..15000 ms); manual requests retain 15 s.
+  bool requestSuspend(std::function<void()> dispatch, int protectionDeadlineMs = 15000);
   // Owner loss/stop cancels without replay. Selected logind lifecycle can feed
   // resume directly; Power1 read-only truth remains a compatibility input.
   void cancelSuspend();

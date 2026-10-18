@@ -20,6 +20,7 @@ class PowerRouteComposition final : public QObject {
   Q_PROPERTY(QObject *model READ model CONSTANT)
   Q_PROPERTY(QObject *screenLockSettings READ screenLockSettings CONSTANT)
   Q_PROPERTY(QObject *idleDisplaySettings READ idleDisplaySettings CONSTANT)
+  Q_PROPERTY(QObject *sourcePowerSettings READ sourcePowerSettings CONSTANT)
 
 public:
   explicit PowerRouteComposition(QObject *parent = nullptr);
@@ -28,6 +29,7 @@ public:
   [[nodiscard]] QObject *model() const;
   [[nodiscard]] QObject *screenLockSettings() const;
   [[nodiscard]] QObject *idleDisplaySettings() const;
+  [[nodiscard]] QObject *sourcePowerSettings() const;
 
 private:
   class Private;

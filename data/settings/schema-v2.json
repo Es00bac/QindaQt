@@ -700,6 +700,12 @@
       }
     },
     {
+      "key": "power.lid.ac.nativeEnabled",
+      "domain": "power",
+      "type": "boolean",
+      "default": false
+    },
+    {
       "key": "power.lid.ac.action",
       "domain": "power",
       "type": "string",
@@ -793,6 +799,12 @@
       }
     },
     {
+      "key": "power.profile.enabled",
+      "domain": "power",
+      "type": "boolean",
+      "default": false
+    },
+    {
       "key": "power.profile.ac",
       "domain": "power",
       "type": "string",
@@ -805,6 +817,12 @@
           "performance"
         ]
       }
+    },
+    {
+      "key": "power.lid.battery.nativeEnabled",
+      "domain": "power",
+      "type": "boolean",
+      "default": false
     },
     {
       "key": "power.lid.battery.action",
@@ -912,6 +930,12 @@
           "performance"
         ]
       }
+    },
+    {
+      "key": "power.lid.lowBattery.nativeEnabled",
+      "domain": "power",
+      "type": "boolean",
+      "default": false
     },
     {
       "key": "power.lid.lowBattery.action",
@@ -1167,7 +1191,8 @@
         "allowedValues": [
           "suspend",
           "hybrid-sleep",
-          "suspend-then-hibernate"
+          "suspend-then-hibernate",
+          "hibernate"
         ]
       }
     },
@@ -1180,7 +1205,8 @@
         "allowedValues": [
           "suspend",
           "hybrid-sleep",
-          "suspend-then-hibernate"
+          "suspend-then-hibernate",
+          "hibernate"
         ]
       }
     },
@@ -1193,7 +1219,8 @@
         "allowedValues": [
           "suspend",
           "hybrid-sleep",
-          "suspend-then-hibernate"
+          "suspend-then-hibernate",
+          "hibernate"
         ]
       }
     },

@@ -29,10 +29,10 @@ struct ScreensaverCatalogEntry final {
     bool showsOnLockScreen = false;
     // Manifest scenes are confined root-managed package code, never URLs from
     // user preferences. Empty executable/scene preserves desktop-entry savers.
-    QString executable;
-    QUrl qmlScene;
-    QUrl music;
-    QVariantList configuration;
+    QString executable{};
+    QUrl qmlScene{};
+    QUrl music{};
+    QVariantList configuration{};
     bool telemetryRequired = false;
 
     friend bool operator==(const ScreensaverCatalogEntry &,

@@ -56,14 +56,20 @@ public:
             }
         }
         if (message.interface() == QStringLiteral("org.qindaqt.Sleep1")) {
-            if (name == QStringLiteral("CanSuspend") || name == QStringLiteral("CanHibernate")) {
+            if (name == QStringLiteral("GetCapabilities")) {
+                const QVariantMap caps{{QStringLiteral("sleep"), sleepAvailable}, {QStringLiteral("suspend"), sleepAvailable},
+                    {QStringLiteral("hibernate"), sleepAvailable}, {QStringLiteral("hybrid-sleep"), false}, {QStringLiteral("suspend-then-hibernate"), false}};
+                m_bus.send(message.createReply(QVariant::fromValue(caps))); return true;
+            }
+            if (name == QStringLiteral("CanSleep") || name == QStringLiteral("CanSuspend") || name == QStringLiteral("CanHibernate")) {
                 ++canCalls;
                 if (holdCan) delayedCan = message;
                 else m_bus.send(message.createReply(sleepAvailable));
                 return true;
             }
-            if (name == QStringLiteral("Suspend") || name == QStringLiteral("Hibernate")) {
-                actions.append(name);
+            if (name == QStringLiteral("Sleep") || name == QStringLiteral("Suspend") || name == QStringLiteral("Hibernate")) {
+                sleepMethods.append(name);
+                actions.append(name == QStringLiteral("Sleep") ? QStringLiteral("Suspend") : name);
                 if (holdAction) delayedAction = message;
                 else if (uncertain) m_bus.send(message.createErrorReply(QStringLiteral("org.qindaqt.Sleep1.Uncertain"), QStringLiteral("Private uncertainty")));
                 else m_bus.send(message.createReply(true));
@@ -79,7 +85,7 @@ public:
         }
         return false;
     }
-    QStringList actions, releasedScreenIds;
+    QStringList actions, sleepMethods, releasedScreenIds;
     QString screenCaller, screenId;
     quint64 screenEpoch = 0;
     int canCalls = 0;

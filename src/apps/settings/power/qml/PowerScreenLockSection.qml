@@ -118,13 +118,20 @@ ColumnLayout {
                 id: lockOnResume
                 objectName: "powerScreenLockOnResume"
                 Layout.fillWidth: true
-                text: qsTr("Lock after waking from sleep")
+                text: qsTr("Request a lock after resume")
                 checked: root.screenLockSettings.lockOnResume
                 enabled: !root.screenLockSettings.busy
                 accessibleDescription: checked
-                    ? qsTr("The screen locks when the computer wakes from sleep")
-                    : qsTr("Waking from sleep does not lock the screen")
+                    ? qsTr("Request a lock after every resume. Managed sleep also locks before sleeping.")
+                    : qsTr("Managed sleep still locks before sleeping.")
                 onToggled: root.screenLockSettings.setLockOnResume(checked)
+            }
+
+            Label {
+                Layout.fillWidth: true
+                text: qsTr("Managed sleep locks before sleeping. This setting adds a resume-time lock request.")
+                wrapMode: Text.Wrap
+                muted: true
             }
 
             RowLayout {

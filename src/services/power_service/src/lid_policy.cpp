@@ -7,7 +7,8 @@ QStringList LidPolicy::settingsKeys() {
     QStringList keys;
     for (const auto &source : {QStringLiteral("ac"), QStringLiteral("battery"), QStringLiteral("lowBattery")}) {
         keys << QStringLiteral("power.lid.") + source + QStringLiteral(".action")
-             << QStringLiteral("power.lid.") + source + QStringLiteral(".dockedAction");
+             << QStringLiteral("power.lid.") + source + QStringLiteral(".dockedAction")
+             << QStringLiteral("power.lid.") + source + QStringLiteral(".nativeEnabled");
     }
     return keys;
 }
@@ -61,6 +62,11 @@ QString LidPolicy::preferenceKey(QString *action) const {
             ? QStringLiteral("lowBattery") : QStringLiteral("battery");
     } else if (p.source.acPresent) source = QStringLiteral("ac");
     else return {};
+    // AGENT-GUARD: imported legacy actions are dormant until the user enables
+    // native rules for this source. In particular an imported none must not
+    // take a logind-owned lid and silently turn off system sleep on cutover.
+    const auto enabled = s->values.value(QStringLiteral("power.lid.") + source + QStringLiteral(".nativeEnabled"));
+    if (enabled.metaType() != QMetaType::fromType<bool>() || !enabled.toBool()) return {};
     const auto key = QStringLiteral("power.lid.") + source
         + (p.source.docked ? QStringLiteral(".dockedAction") : QStringLiteral(".action"));
     if (!m_settings.canSetUserValue(key)) return {};
@@ -80,7 +86,7 @@ QString LidPolicy::lineage() const {
 }
 bool LidPolicy::actionAvailable(const QString &action) const {
     if (action == QStringLiteral("none")) return true;
-    if (action == QStringLiteral("suspend")) return m_actions.canSuspend();
+    if (action == QStringLiteral("suspend")) return m_actions.canSleep();
     if (action == QStringLiteral("hibernate")) return m_actions.canHibernate();
     if (action == QStringLiteral("lock")) return m_actions.canLock();
     if (action == QStringLiteral("power-off")) return m_actions.canPowerOff();
@@ -133,7 +139,7 @@ void LidPolicy::reconcile() {
 }
 void LidPolicy::dispatch(const QString &action) {
     m_pending = true;
-    const bool accepted = action == QStringLiteral("suspend") ? m_actions.requestSuspend()
+    const bool accepted = action == QStringLiteral("suspend") ? m_actions.requestSleep()
         : action == QStringLiteral("hibernate") ? m_actions.requestHibernate()
         : action == QStringLiteral("lock") ? m_actions.requestLock()
         : action == QStringLiteral("screen-off") ? m_actions.requestScreenOff(m_power.snapshot().epoch)

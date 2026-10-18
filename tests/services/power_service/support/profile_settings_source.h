@@ -48,7 +48,7 @@ public:
     }
     QString epoch = QStringLiteral("adversarial-profile-settings");
     quint64 revision = 10;
-    QVariantMap values{{QStringLiteral("power.profile.ac"), QStringLiteral("performance")},
+    QVariantMap values{{QStringLiteral("power.profile.enabled"), true}, {QStringLiteral("power.profile.ac"), QStringLiteral("performance")},
                        {QStringLiteral("power.profile.battery"), QStringLiteral("power-saver")},
                        {QStringLiteral("power.profile.lowBattery"), QStringLiteral("power-saver")}};
 private:

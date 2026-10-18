@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "native_power_composition.h"
 #include <QTimer>
+#include <QPointer>
+#include <qindaqt/session/native_sleep/preferred_sleep_mode.h>
 #include <qindaqt/platform/compositor_attachment/compositor_attachment.h>
 #include <qindaqt/platform/idle_observation/idle_observation.h>
 #include <qindaqt/services/power_client/idle_consumer_registrar.h>
@@ -20,7 +22,12 @@ using namespace Session::IdlePolicy;
 namespace {
 class ComposedSleepPort final : public IdleSleepPort {
 public:
-    explicit ComposedSleepPort(Session::NativeSleep::SleepCoordinator &sleep) : m_sleep(sleep) {
+    ComposedSleepPort(Session::NativeSleep::SleepCoordinator &sleep, Session::NativeSleep::PreferredSleepMode &preferred)
+        : m_sleep(sleep), m_preferred(preferred) {
+        connect(&preferred, &Session::NativeSleep::PreferredSleepMode::changed, this, [this] {
+            if (m_token && m_preferredRequest) static_cast<void>(m_sleep.cancelRequest(m_token));
+            Q_EMIT availabilityChanged();
+        });
         connect(&sleep, &Session::NativeSleep::SleepCoordinator::availabilityChanged,
                 this, &IdleSleepPort::availabilityChanged);
         connect(&sleep, &Session::NativeSleep::SleepCoordinator::suspendFinished, this,
@@ -31,10 +38,19 @@ public:
     }
     bool available() const override { return m_sleep.canSuspend(); }
     void query(const QString &action, std::function<void(bool)> completion) override {
-        m_sleep.queryCapability(mode(action), std::move(completion));
+        const auto selected = mode(action);
+        if (!selected) { completion(false); return; }
+        const auto stamp = m_preferred.stamp();
+        m_sleep.queryCapability(*selected, [self=QPointer<ComposedSleepPort>(this), action, stamp,
+            completion=std::move(completion)](bool capable) {
+            if (self) completion(capable && (action != QStringLiteral("suspend") || self->m_preferred.stamp() == stamp));
+        });
     }
     quint64 request(const QString &action) override {
-        if (!m_sleep.requestSleep(mode(action))) return 0;
+        const auto selected = mode(action);
+        if (!selected) return 0;
+        m_preferredRequest = action == QStringLiteral("suspend");
+        if (!m_sleep.requestSleep(*selected)) return 0;
         m_token = m_sleep.requestToken(); return m_token;
     }
     void cancel(quint64 token) override {
@@ -43,20 +59,23 @@ public:
         static_cast<void>(m_sleep.cancelRequest(token)); m_token = 0;
     }
 private:
-    static Session::NativeSleep::SleepMode mode(const QString &action) {
-        return action == QStringLiteral("hibernate") ? Session::NativeSleep::SleepMode::Hibernate : Session::NativeSleep::SleepMode::Suspend;
+    std::optional<Session::NativeSleep::SleepMode> mode(const QString &action) const {
+        if (action == QStringLiteral("hibernate")) return Session::NativeSleep::SleepMode::Hibernate;
+        return action == QStringLiteral("suspend") ? m_preferred.mode() : std::nullopt;
     }
     Session::NativeSleep::SleepCoordinator &m_sleep;
+    Session::NativeSleep::PreferredSleepMode &m_preferred;
     quint64 m_token = 0;
+    bool m_preferredRequest = false;
 };
 }
 class NativePowerComposition::Private final : public QObject {
 public:
     Private(QDBusConnection connection, Platform::Compositor::CompositorAttachment &peer,
         Power::PowerClient &client, Session::NativeLockRuntime::Runtime &lock,
-        Session::NativeSleep::SleepCoordinator &coordinator)
+        Session::NativeSleep::SleepCoordinator &coordinator, Session::NativeSleep::PreferredSleepMode &mode)
         : bus(std::move(connection)), attachment(peer), power(client), runtime(lock), sleep(coordinator),
-          transport(bus), settings(transport, sharedIdleSettingsKeys()), registrar(bus, power), sleepPort(sleep) {
+          transport(bus), settings(transport, sharedIdleSettingsKeys()), registrar(bus, power), sleepPort(sleep, mode) {
         connect(&retry, &Platform::Recovery::RecoveryBackoff::retry, this, [this] {
             if (!active) return;
             declaredOwner.clear(); declaredEpoch = 0; reconcile();
@@ -127,9 +146,9 @@ public:
 };
 NativePowerComposition::NativePowerComposition(QDBusConnection bus,
     Platform::Compositor::CompositorAttachment &attachment, Power::PowerClient &power,
-    Session::NativeLockRuntime::Runtime &lock, Session::NativeSleep::SleepCoordinator &sleep,
+    Session::NativeLockRuntime::Runtime &lock, Session::NativeSleep::SleepCoordinator &sleep, Session::NativeSleep::PreferredSleepMode &mode,
     std::function<bool()> lockReady)
-    : d(std::make_unique<Private>(std::move(bus), attachment, power, lock, sleep)) {
+    : d(std::make_unique<Private>(std::move(bus), attachment, power, lock, sleep, mode)) {
     d->lockReady = std::move(lockReady);
 }
 NativePowerComposition::~NativePowerComposition() { stop(); }

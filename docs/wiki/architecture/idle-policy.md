@@ -109,3 +109,12 @@ parent caller is explicitly refused Logout; the existing actual supervised shell
 helper performs authenticated cleanup. Probe PID/starttick and absence after
 shutdown are retained in the actual test log. The first unisolated fixture failure
 remains preserved separately and is not acceptance evidence.
+
+### Source authority and Settings readback
+
+The shared source classifier requires a validated Supplies capability and
+known AC or battery facts. Neither source being known selects no profile,
+not an invented AC default. Settings revision zero is a valid confirmed
+initial snapshot; owner/epoch and typed values establish admission. The native
+Power rule editor and display-off editor show saved preferences separately
+from the current complete Power1 idle-consumer receipt.

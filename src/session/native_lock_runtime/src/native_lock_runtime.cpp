@@ -172,15 +172,16 @@ bool Runtime::requestManualLock() {
   if (m_state.state() == LockState::Locked || m_state.state() == LockState::Locking) return true;
   return acquireForReason(QStringLiteral("manual"));
 }
-bool Runtime::requestSuspend(std::function<void()> dispatch) {
-  if (!m_started || !dispatch || m_suspendDispatch) return false;
+bool Runtime::requestSuspend(std::function<void()> dispatch, int protectionDeadlineMs) {
+  if (!m_started || !dispatch || m_suspendDispatch ||
+      protectionDeadlineMs < 1 || protectionDeadlineMs > 15000) return false;
   if (m_state.presentationProtected()) {
     dispatch();
     Q_EMIT suspendDispatchFinished(true);
     return true;
   }
   m_suspendDispatch = std::move(dispatch);
-  m_suspendDeadline.start(15000);
+  m_suspendDeadline.start(protectionDeadlineMs);
   if (m_state.state() == LockState::Unlocked) {
     if (!acquireForReason(QStringLiteral("suspend"))) finishSuspend(false);
   } else if (m_state.state() == LockState::Unknown || m_state.state() == LockState::Locking) {
