@@ -165,11 +165,24 @@ object is passed through the presentation projection.
 
 Neon places the live content on four registered glass corners under the same
 camera as the painting. Readings follow its perspective, framing and physical
-housing. Narrow outputs may letterbox to retain the whole instrument. Exactly
-the current and next layout are resident; future readiness does not hide a
-complete current picture. Ambient motion follows continuous host time while
-acting follows its exposure sheet, preserving selected-scene loops. All motion
-freezes under reduced motion while real telemetry remains active.
+housing. Narrow outputs may letterbox to retain the whole instrument.
+[ADR-0409](../adr/0409-retain-ready-scene-assets-and-prefetch-the-directed-successor.md)
+defines two resident assets by scene/layout identity and the actual directed
+successor. Returning or reordered cuts do not depend on catalogue parity. A late
+decode cannot evict the retained complete picture to prefetch a third asset.
+Export waits for the requested picture; visible playback may retain its last
+camera and pose for two advancing host seconds before restoring the fallback.
+Reduced motion does not wait on frozen time. The inactive scene receives frozen
+motion inputs after brief texture warmup. Ambient motion follows continuous host
+time while acting follows its exposure sheet, preserving selected-scene loops.
+All motion freezes under reduced motion while real telemetry remains active.
+
+SaverSurface requests the next window update after each host-clock advance
+while effectively visible. This lets a held drawing keep time even when no
+scene-graph property changes. The clock still advances only after presentation;
+hidden saver surfaces do not drive the authentication window's frame loop.
+Rigid base and foreground art stays intact; material motion requires its own
+separations or masks rather than whole-picture deformation.
 
 The choice ceiling is32 entries per option (twenty locations plus All scenes);
 all other manifest/trust/transport bounds remain unchanged. The default-off Neon

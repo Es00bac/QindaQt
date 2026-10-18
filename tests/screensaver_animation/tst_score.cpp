@@ -22,6 +22,17 @@ QJsonObject document() {
 class ScoreTests : public QObject {
   Q_OBJECT
 private Q_SLOTS:
+  void prefetchFollowsTheEditAndIncludesDistinctViewpoints() {
+    Score score; auto doc=document(); auto rows=doc.value("shots").toArray();
+    auto first=rows[0].toObject(); first["layout"]="wide"; rows[0]=first;
+    auto second=rows[1].toObject(); second["scene"]="market"; second["layout"]="reverse"; rows[1]=second;
+    auto third=rows[2].toObject(); third["layout"]="wide"; rows[2]=third; doc["shots"]=rows;
+    QVERIFY(score.replaceDocument(doc)); QCOMPARE(score.upcomingShot().value("layout").toString(),"reverse");
+    score.setSeconds(2); QCOMPARE(score.upcomingShot().value("id").toString(),"M02");
+    score.setSeconds(3); QCOMPARE(score.upcomingShot().value("id").toString(),"B01");
+    score.setSetting("absent"); QVERIFY(score.upcomingShot().isEmpty());
+    first["layout"]="../escape"; rows[0]=first; doc["shots"]=rows; QVERIFY(!score.replaceDocument(doc));
+  }
   void exactCutsAndLoopHaveNoEmptyFrame() {
     Score score; QVERIFY(score.replaceDocument(document())); QCOMPARE(score.duration(), 4.0);
     score.setSeconds(1.999); QCOMPARE(score.shot().value("id").toString(), "M01");

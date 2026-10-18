@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include <qindaqt/screensaver_animation/score.h>
+#include <qindaqt/screensaver_animation/scene_residency.h>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -16,7 +17,7 @@ namespace QindaQt::Animation {
 namespace {
 struct Key { double time; double value; QString easing; };
 struct Track { QString name; bool cel = true; QVector<Key> keys; };
-struct Shot { QString id; QString scene; QString name; double duration; QVector<Track> tracks; };
+struct Shot { QString id; QString scene; QString layout; QString name; double duration; QVector<Track> tracks; };
 constexpr qsizetype MaxBytes = 256 * 1024;
 bool finite(double value) { return std::isfinite(value); }
 bool identifier(const QString &s) {
@@ -51,8 +52,9 @@ bool parse(const QJsonObject &doc, QVector<Shot> &shots, int &cadence, QString &
   for (const auto &row : rows) {
     const auto obj = row.toObject();
     Shot shot{obj.value("id").toString(), obj.value("scene").toString(),
-        obj.value("name").toString(), obj.value("duration").toDouble(-1), {}};
-    if (!identifier(shot.id) || !identifier(shot.scene) || ids.contains(shot.id) ||
+        obj.value("layout").toString(), obj.value("name").toString(), obj.value("duration").toDouble(-1), {}};
+    if ((!obj.value("layout").isUndefined() && !obj.value("layout").isString()) ||
+        !identifier(shot.id) || !identifier(shot.scene) || (!shot.layout.isEmpty() && !identifier(shot.layout)) || ids.contains(shot.id) ||
         shot.name.size() > 160 || !finite(shot.duration) || shot.duration < 0.25 || shot.duration > 90)
       return fail("Invalid shot identity, duration or duplicate cut");
     ids.insert(shot.id); total += shot.duration;
@@ -93,7 +95,7 @@ public:
   QJsonObject document;
   QVector<Shot> shots;
   QVariantMap pose;
-  QVariantMap shot;
+  QVariantMap shot, upcoming;
   QString error, setting;
   double seconds = 0, duration = 0, local = 0;
   int cadence = 24, index = -1;
@@ -107,6 +109,7 @@ double Score::duration() const { return d->duration; }
 double Score::localSeconds() const { return d->local; }
 int Score::shotIndex() const { return d->index; }
 QVariantMap Score::shot() const { return d->shot; }
+QVariantMap Score::upcomingShot() const { return d->upcoming; }
 QVariantMap Score::pose() const { return d->pose; }
 QString Score::error() const { return d->error; }
 bool Score::valid() const { return !d->shots.isEmpty(); }
@@ -145,7 +148,7 @@ bool Score::replaceDocument(const QJsonObject &document) {
   d->error.clear(); evaluate(); Q_EMIT documentChanged(); Q_EMIT frameChanged(); return true;
 }
 void Score::evaluate() {
-  d->duration = 0;
+  d->duration = 0; d->upcoming.clear();
   for (const auto &shot : d->shots)
     if (d->setting.isEmpty() || d->setting == QLatin1String("cycle") || shot.scene == d->setting)
       d->duration += shot.duration;
@@ -156,7 +159,14 @@ void Score::evaluate() {
     if (!d->setting.isEmpty() && d->setting != QLatin1String("cycle") && shot.scene != d->setting) continue;
     if (t >= shot.duration) { t -= shot.duration; continue; }
     d->index = int(i); d->local = t;
-    d->shot = {{"id", shot.id}, {"scene", shot.scene}, {"name", shot.name}, {"duration", shot.duration}};
+    d->shot = {{"id", shot.id}, {"scene", shot.scene}, {"layout", shot.layout}, {"name", shot.name}, {"duration", shot.duration}};
+    for (qsizetype step=1; step<d->shots.size(); ++step) {
+      const auto &next=d->shots[(i+step)%d->shots.size()];
+      if (!d->setting.isEmpty() && d->setting!="cycle" && next.scene!=d->setting) continue;
+      if (next.scene==shot.scene && next.layout==shot.layout) continue;
+      d->upcoming={{"id",next.id},{"scene",next.scene},{"layout",next.layout},{"name",next.name},{"duration",next.duration}};
+      break;
+    }
     d->pose.clear();
     // AGENT-GUARD: quantize authored cel channels, never the camera clock.
     // A refresh-rate option must not silently change a character's acting.
@@ -167,6 +177,8 @@ void Score::evaluate() {
 }
 void registerTypes() {
   initializeAnimationResources();
+  static const int residency = qmlRegisterType<SceneResidency>("QindaQt.Animation",1,0,"SceneResidency");
+  Q_UNUSED(residency);
   static const int registered = qmlRegisterType<Score>("QindaQt.Animation", 1, 0, "AnimationScore");
   static const int painted = qmlRegisterType(QUrl(QStringLiteral("qrc:/qindaqt/animation/PaintedBust.qml")),
       "QindaQt.Animation", 1, 0, "PaintedBust");

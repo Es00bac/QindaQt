@@ -98,7 +98,8 @@ gates; average FPS alone cannot establish smoothness.
 Schema 1 documents are at most 256KiB, with 1–64 contiguous cuts, total duration
 at most 600 s, 12/24/30/60 drawn cadence, at most 128 tracks per cut and 8192 keys
 per document. Each cut has a unique id, scene id, readable name, duration 0.25–90 s
-and tracks. A track contains `clock` (`cel` or `continuous`) and ordered keys
+and tracks, plus an optional `layout` identifier for a separately drawn view.
+A track contains `clock` (`cel` or `continuous`) and ordered keys
 `[localSeconds,value,outgoingEasing]`. Easing is `hold`, `linear`, `smooth`, `in`
 or `out`. Missing endpoints hold the nearest drawing/value. Duplicate times,
 nonfinite values, unsupported clocks/easing and out-of-range times are refused.
@@ -108,6 +109,14 @@ at their boundary; looping never inserts an empty frame. Cel tracks quantize
 local time; continuous camera tracks retain it. The evaluator has no independent
 animation loop or source of system readings. Generic saver options remain in the
 root-trusted manifest and confirmed Settings 1 store.
+
+`upcomingShot` identifies the first following cut with a different scene/layout
+asset, wrapping within the current setting filter; it is empty for one-asset
+sequences. The generated index validates layout references and keys assets by
+scene/layout identity. `SceneResidency` retains a complete picture until its
+replacement is ready and then prefetches this actual successor, with exact-key
+late-completion fences. See
+[ADR-0409](../adr/0409-retain-ready-scene-assets-and-prefetch-the-directed-successor.md).
 
 ## Painted drawing levels
 
@@ -121,9 +130,11 @@ Solid characters use held drawings, never translucent pose dissolves.
 
 `city/WorldShot.qml` composes clean backgrounds, registered performers, opaque
 foreground separations, painted machine parts, weather and physical instruments.
-These are passive functions of the host clock. Small shader breathing or moving
-lights are secondary motion, not substitutes for acting drawings. Every motion
-must still be judged at normal speed.
+These are passive functions of the host clock. Rigid base/foreground art is not
+warped to imitate breathing or water. Secondary material motion needs its own
+separation or matte and cannot substitute for acting drawings. Every motion must
+still be judged at normal speed. Layouts may declare their actual canvas size;
+the index checks image dimensions, crops, pins and instrument bounds.
 
 `ProjectedSurface` maps ordinary Quick content onto a finite four-corner plane.
 The scene accepts host-owned `telemetryReadings`, `displayReadings` and
@@ -143,7 +154,7 @@ choices and visual review. Copying a camera crop does not create a new setting.
 
 ```sh
 ctest --test-dir build/harmony --output-on-failure \
-  -R '^qindaqt\.(animation-.*|saver-runtime)$'
+  -R '^qindaqt\.(animation-.*|saver-runtime|saver-frame-presentation)$'
 ```
 
 Score fixtures cover malformed replacement retention, exact cuts/looping,
@@ -151,7 +162,8 @@ setting filtering and independent drawn/camera cadence. Scene fixtures cover
 twenty distinct places, projected corners, region registration failure,
 current-picture versus future-prefetch readiness, options and required system /
 display snapshots. Camera checks cover 16:9, ultrawide and portrait surfaces.
-The host fixture verifies the snapshot boundary and fallback restoration.
+Host fixtures verify the snapshot boundary, fallback restoration and continued
+visible presentation through a truly static drawing, then no hidden redraw loop.
 Export regressions refuse malformed scores, failed nested scenes and interrupted
 or incomplete artwork loads. These checks guard implementation contracts; they
 cannot establish finished acting. No real sleep, lock or session transition is

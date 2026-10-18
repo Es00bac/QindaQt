@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import QtQuick
+import QtQuick.Window
 Item {
     id: root
     property var environment: null
@@ -12,6 +13,17 @@ Item {
         && "telemetryEmbedded" in sceneLoader.item && sceneLoader.item.telemetryEmbedded === true
         && "telemetryReadings" in sceneLoader.item && "displayReadings" in sceneLoader.item
         && "telemetryFresh" in sceneLoader.item
+    Connections {
+        target: root.environment && root.environment.clock
+            && typeof root.environment.clock.advanced === "function" ? root.environment.clock : null
+        // A held cel may change no scene-graph property. Presentation must
+        // still request the next frame; otherwise the host clock stalls until
+        // a sensor update. Effective visibility keeps inactive greeters quiet.
+        function onAdvanced() {
+            const window=root.Window.window
+            if (root.visible && window) window.update()
+        }
+    }
     Rectangle { anchors.fill: parent; color: "#080f1a" }
     Loader {
         id: sceneLoader

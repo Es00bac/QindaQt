@@ -455,3 +455,5 @@ integration retains every accepted decision in numeric order.
 - [ADR-0405: Confirm single-value preferences after readback](0405-confirm-single-value-preferences-after-readback.md)
 
 - [ADR-0407: Author native animation with bounded scores and painted cels](0407-author-native-animation-with-bounded-scores-and-painted-cels.md)
+- [ADR-0408: Place live saver instruments in directed world scenes](0408-place-live-saver-instruments-in-directed-world-scenes.md)
+- [ADR-0409: Retain ready scene assets and prefetch the directed successor](0409-retain-ready-scene-assets-and-prefetch-the-directed-successor.md)

@@ -152,3 +152,16 @@ The reports' proposed numeric typography/performance thresholds are review
 suggestions, not new owner-approved acceptance definitions. Opus's uncited TV
 drawing-count and production-effort estimates are not established facts or
 quality gates. The owner judges the visual result.
+
+
+### October18 presentation/residency checkpoint
+
+Reproduced a held-cel clock stall in the real SaverSurface without an animated
+time label or sensor to conceal it. The new presentation test fails before the
+fix; afterwards it and the existing runtime test pass, including hidden-surface
+quiescence. ADR0409 defines the visible presentation request, exact-key two-slot
+residency, actual directed successor and optional separate layout. Rigid whole
+plates no longer receive body/water deformation. The six focused animation and
+runtime CTests pass6/6 in14.48s; asset-index validation,594-document link check and
+strict MkDocs build18.86s pass. This is a source correctness checkpoint, not
+animation acceptance, main integration or installation.

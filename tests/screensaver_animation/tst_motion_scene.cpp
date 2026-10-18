@@ -32,6 +32,25 @@ QVariantMap readings() {
 class MotionSceneTests : public QObject {
   Q_OBJECT
 private Q_SLOTS:
+  void reorderedEditorialCutsUseReadyAssetsWithoutABlackCover() {
+    QindaQt::Animation::registerTypes(); QQuickView view;
+    view.setResizeMode(QQuickView::SizeRootObjectToView); view.resize(1280,720);
+    view.setSource(QUrl::fromLocalFile(QStringLiteral(CONFLUENCE_SOURCE "/Scene.qml"))); view.show();
+    QCOMPARE(view.status(),QQuickView::Ready); auto *root=view.rootObject(); QVERIFY(root);
+    auto *score=root->findChild<QindaQt::Animation::Score *>("director.score"); QVERIFY(score);
+    auto doc=score->document(); QJsonArray cuts;
+    const QStringList sequence{"01-night-kitchen","03-skybridge","01-night-kitchen"};
+    for (int i=0;i<sequence.size();++i) cuts.append(QJsonObject{{"id",QString("reorder%1").arg(i)},
+        {"scene",sequence[i]},{"duration",1.0},{"tracks",QJsonObject{}}});
+    doc["shots"]=cuts; QVERIFY(score->replaceDocument(doc));
+    QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000);
+    QTRY_VERIFY_WITH_TIMEOUT(root->property("prefetchReady").toBool(),3000);
+    for (double t:{1.0,2.0,3.0}) {
+      root->setProperty("seconds",t); QCoreApplication::processEvents();
+      QVERIFY(root->property("assetsReady").toBool());
+      auto *cover=visual(root,"artwork.unready"); QVERIFY(cover); QVERIFY(!cover->isVisible());
+    }
+  }
   void projectedGlassFollowsAllFourAuthoredCorners() {
     QindaQt::Animation::registerTypes(); QQmlEngine engine;
     QQmlComponent component(&engine,QUrl("qrc:/qindaqt/animation/ProjectedSurface.qml"));

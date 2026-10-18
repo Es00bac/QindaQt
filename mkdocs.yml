@@ -612,3 +612,4 @@ nav:
       - "ADR-0406: Render the kinetic observatory with bounded 3D": adr/0406-render-the-kinetic-observatory-with-bounded-3d.md
       - "ADR-0407: Author native animation with bounded scores and painted cels": adr/0407-author-native-animation-with-bounded-scores-and-painted-cels.md
       - "ADR-0408: Place live saver instruments in directed world scenes": adr/0408-place-live-saver-instruments-in-directed-world-scenes.md
+      - "ADR-0409: Retain ready scene assets and prefetch the directed successor": adr/0409-retain-ready-scene-assets-and-prefetch-the-directed-successor.md

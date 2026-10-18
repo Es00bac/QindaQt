@@ -12,13 +12,17 @@ Item {
     property var scoreOverride: null
     property bool showGuides: false
     property bool onionSkin: false
-    // AGENT-CONTRACT: SaverSurface and Studio supply plain value snapshots.
-    // Scenes never own samplers, service clients, authentication or clocks.
+    // AGENT-CONTRACT: SaverSurface/Studio own snapshots, sampling and clocks.
     property var telemetryReadings: ({})
     property var displayReadings: ({})
     property bool telemetryFresh: false
     property bool telemetryPreviewVisible: true
     property int loadRevision: 0
+    property bool initialized: false
+    property string lastRequest: ""
+    property real pendingSince: 0
+    property real shownStageSeconds: 0
+    property var shownCamera: ({scale:1,x:0,y:0})
     readonly property var score: scoreOverride || authored
     readonly property string selectedSetting: {
         const requested=configuration.setting || "All scenes"
@@ -29,55 +33,75 @@ Item {
             if (Catalogue.scenes[i].id===requested || Catalogue.scenes[i].title===requested) return Catalogue.scenes[i].id
         return "cycle"
     }
-    readonly property bool cycling: selectedSetting==="cycle"
     readonly property string sceneId: score.shot.scene || Catalogue.scenes[0].id
-    readonly property int sceneIndex: {
-        for (let i=0;i<Catalogue.scenes.length;++i) if (Catalogue.scenes[i].id===sceneId) return i
-        return 0
-    }
-    readonly property var definition: Catalogue.scenes[sceneIndex]
-    readonly property int activeSlot: cycling ? sceneIndex%2 : 0
-    readonly property var activeShot: { loadRevision; return shots.itemAt(activeSlot) }
-    readonly property var nextShot: { loadRevision; return shots.itemAt(1-activeSlot) }
-    // Future decoding must never blank a complete current shot. Export/entry
-    // readiness concerns only the picture being shown; prefetch is diagnostic.
-    readonly property bool assetsReady: !!activeShot && activeShot.ready
-    readonly property bool prefetchReady: !cycling || (!!nextShot && nextShot.ready)
-    readonly property string assetStatus: JSON.stringify({scene:sceneId,current:activeShot ? activeShot.assetStatus : "pending",next:nextShot ? nextShot.assetStatus : "single scene"})
-    readonly property bool telemetryEmbedded: assetsReady && telemetryPreviewVisible && !onionSkin
-    readonly property real stageSeconds: reducedMotion ? 0 : channel("scene.seconds",0)
-    readonly property var camera: Framing.frame(width,height,channel("camera.zoom",1),
-        channel("camera.x",836),channel("camera.y",470.5),definition.corners)
+    readonly property string requestedKey: keyFor(score.shot) || Catalogue.scenes[0].id+"/"
+    readonly property string upcomingKey: reducedMotion ? "" : keyFor(score.upcomingShot)
+    readonly property var definition: resolve(requestedKey)
+    readonly property var displayedDefinition: resolve(residency.shownKey || requestedKey)
+    readonly property int activeSlot: residency.shownSlot
+    readonly property var activeShot: { loadRevision; return activeSlot<0 ? null : shots.itemAt(activeSlot) }
+    readonly property var nextShot: { loadRevision; return activeSlot<0 ? null : shots.itemAt(1-activeSlot) }
+    // Export waits for the requested picture. Presentation can retain its last
+    // complete picture for up to2s; prefetch never evicts that retained asset.
+    readonly property bool assetsReady: residency.currentReady && !!activeShot && activeShot.ready
+    readonly property bool retainedReady: !!activeShot && activeShot.ready && (assetsReady || (!reducedMotion && seconds-pendingSince<2))
+    readonly property bool prefetchReady: !upcomingKey || (!!nextShot && nextShot.ready && nextShot.assetKey===upcomingKey)
+    readonly property bool telemetryEmbedded: retainedReady && telemetryPreviewVisible && !onionSkin
+    readonly property real stageSeconds: reducedMotion ? 0 : shownStageSeconds
+    readonly property string assetStatus: JSON.stringify({requested:requestedKey,shown:residency.shownKey,slots:residency.keys,current:activeShot ? activeShot.assetStatus : "pending",next:nextShot ? nextShot.assetStatus : "none"})
+    function keyFor(shot) { return shot && shot.scene ? shot.scene+"/"+(shot.layout || "") : "" }
+    function resolve(key) { return Catalogue.assets[key] || ({}) }
     function channel(name,fallback) {
         const value=score.pose[name]
         return typeof value==="number" && isFinite(value) ? value : fallback
     }
-    clip: true
+    function synchronize() {
+        if (!initialized) return
+        if (lastRequest!==requestedKey) { lastRequest=requestedKey; pendingSince=seconds }
+        residency.request(requestedKey,upcomingKey)
+        present()
+    }
+    function present() {
+        if (!initialized || !residency.currentReady) return
+        const d=definition,canvas=d.canvas || [1672,941]
+        shownStageSeconds=reducedMotion ? 0 : channel("scene.seconds",0)
+        shownCamera=Framing.frame(width,height,channel("camera.zoom",1),channel("camera.x",canvas[0]/2),
+            channel("camera.y",canvas[1]/2),d.corners || [],canvas[0],canvas[1])
+    }
+    onScoreChanged: synchronize()
+    onReducedMotionChanged: synchronize()
+    onWidthChanged: present()
+    onHeightChanged: present()
+    Component.onCompleted: { initialized=true; synchronize() }
+    Connections { target: root.score; function onFrameChanged() { root.synchronize() } }
+    Connections { target: residency; function onChanged() { root.present() } }
+    SceneResidency { id: residency }
     AnimationScore {
         id: authored; objectName: "director.score"; source: Qt.resolvedUrl("score.json")
         seconds: root.reducedMotion ? 0 : root.seconds; setting: root.selectedSetting
     }
+    clip: true
     Rectangle { anchors.fill: parent; color: "#030609"; visible: !root.onionSkin }
     Item {
         objectName: "director.stage"
-        width: 1672; height: 941
-        scale: root.camera.scale; transformOrigin: Item.TopLeft
-        x: root.camera.x; y: root.camera.y
+        width: (root.displayedDefinition.canvas || [1672,941])[0]
+        height: (root.displayedDefinition.canvas || [1672,941])[1]
+        scale: root.shownCamera.scale; transformOrigin: Item.TopLeft
+        x: root.shownCamera.x; y: root.shownCamera.y
         Repeater {
-            id: shots
-            model: root.cycling ? 2 : 1
+            id: shots; model: 2
             onItemAdded: root.loadRevision++
             onItemRemoved: root.loadRevision++
             delegate: City.WorldShot {
                 required property int index
+                property real warmUntil: -1
+                readonly property string assetKey: residency.keys[index]
                 readonly property bool current: index===root.activeSlot
-                readonly property int catalogueIndex: current ? root.sceneIndex : (root.sceneIndex+1)%Catalogue.scenes.length
-                definition: Catalogue.scenes[catalogueIndex]
+                definition: root.resolve(assetKey)
                 readings: root.telemetryReadings; display: root.displayReadings; fresh: root.telemetryFresh
                 seconds: current ? root.stageSeconds : 0
-                ambientSeconds: root.seconds
-                reducedMotion: root.reducedMotion
-                onionSkin: root.onionSkin
+                ambientSeconds: current ? root.seconds : 0
+                reducedMotion: root.reducedMotion; onionSkin: root.onionSkin
                 activityScale: root.configuration.cityActivity==="quiet" ? 0.55 : 1
                 instrumentColor: root.configuration.instrumentColor==="Amber" ? "#d9b77c"
                     : root.configuration.instrumentColor==="Mint" ? "#a5d9be"
@@ -85,16 +109,19 @@ Item {
                 raining: root.configuration.animatedRain !== false
                 showGuides: root.showGuides && current
                 telemetryVisible: root.telemetryPreviewVisible && !root.onionSkin
-                // Keep exactly the current and next shot resident. The next is
-                // drawn beneath the opaque current image to warm native textures.
-                opacity: current ? 1 : 0.001
+                // Warm decoded textures briefly, then cull the inactive scene.
+                // No second animation clock or perpetual hidden shader pass.
+                opacity: current ? 1 : ready && root.seconds<warmUntil ? 0.001 : 0
                 z: current ? 1 : 0
-                onReadyChanged: root.loadRevision++
+                function reportAvailability() { residency.available(index,assetKey,ready) }
+                onDefinitionChanged: Qt.callLater(reportAvailability)
+                onReadyChanged: {
+                    warmUntil=ready ? root.seconds+0.08 : -1
+                    root.loadRevision++
+                    Qt.callLater(reportAvailability)
+                }
             }
         }
     }
-    Rectangle {
-        anchors.fill: parent; color: "#030609"
-        visible: !root.assetsReady && !root.onionSkin
-    }
+    Rectangle { objectName: "artwork.unready"; anchors.fill: parent; color: "#030609"; visible: !root.retainedReady && !root.onionSkin }
 }

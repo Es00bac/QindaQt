@@ -29,32 +29,29 @@ Item {
     readonly property bool outdoors: ["rain","roof","harbor","shrine","platform","canal"].indexOf(definition.effect)>=0
     readonly property bool ready: plate.ready && consolePlane.valid && actor.ready && parts.ready && hinges.ready && traffic.ready && (!steam.visible || steam.ready) && (!foreground.visible || foreground.ready)
     readonly property string assetStatus: JSON.stringify({image:definition.image,plate:plate.ready,plane:consolePlane.valid,actor:actor.ready,parts:parts.ready,hinges:hinges.ready,traffic:traffic.ready,foreground:!foreground.visible || foreground.ready,steam:!steam.visible || steam.ready})
-    width: 1672; height: 941
+    width: (definition.canvas || [1672,941])[0]; height: (definition.canvas || [1672,941])[1]
     objectName: "scene."+(definition.id || "pending")
     function region(key) {
         const r=definition[key] || [0,0,0,0]
         return Qt.rect(r[0],r[1],r[2],r[3])
     }
-    LivingPlate {
+    Image {
         id: plate; anchors.fill: parent
+        readonly property bool ready: status===Image.Ready
+        readonly property bool failed: status===Image.Error
         source: root.definition.image ? Qt.resolvedUrl(root.definition.clean || root.definition.image) : ""
-        seconds: root.reducedMotion ? 0 : root.ambientSeconds*root.activityScale
-        waterRegion: root.region("water")
-        breathingRegion: root.definition.action || root.definition.foregroundBreathing ? Qt.rect(0,0,0,0) : root.region("body")
-        scanRegion: root.region("scan")
-        driftingRegion: root.region("drifting")
-        drift: root.definition.drift ? Qt.point(root.definition.drift[0],root.definition.drift[1]) : Qt.point(0,0)
+        asynchronous: true; cache: false
         visible: !root.onionSkin
     }
     RotatingProps { id: parts; props: root.definition.rotatingProps || []; seconds: root.reducedMotion ? 0 : root.ambientSeconds*root.activityScale; visible: !root.onionSkin }
     HingedProps { id: hinges; props: root.definition.hingedProps || []; seconds: root.reducedMotion ? 0 : root.ambientSeconds; visible: !root.onionSkin }
     TravellingProps { id: traffic; props: root.definition.travellingProps || []; seconds: root.reducedMotion ? 0 : root.ambientSeconds*root.activityScale; visible: !root.onionSkin }
     DrawingPerformance { id: actor; performance: root.definition.action || null; seconds: root.seconds; reducedMotion: root.reducedMotion }
-    LivingPlate {
+    Image {
         id: foreground; anchors.fill: parent
+        readonly property bool ready: status===Image.Ready
         source: visible ? Qt.resolvedUrl(root.definition.foregroundImage) : ""
-        seconds: root.reducedMotion ? 0 : root.ambientSeconds
-        breathingRegion: root.definition.foregroundBreathing ? root.region("body") : Qt.rect(0,0,0,0)
+        asynchronous: true; cache: false
         visible: !!root.definition.foregroundImage && !root.onionSkin
     }
     Item {

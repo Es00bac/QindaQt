@@ -19,6 +19,7 @@ class Score : public QObject {
   Q_PROPERTY(double localSeconds READ localSeconds NOTIFY frameChanged)
   Q_PROPERTY(int shotIndex READ shotIndex NOTIFY frameChanged)
   Q_PROPERTY(QVariantMap shot READ shot NOTIFY frameChanged)
+  Q_PROPERTY(QVariantMap upcomingShot READ upcomingShot NOTIFY frameChanged)
   Q_PROPERTY(QVariantMap pose READ pose NOTIFY frameChanged)
   Q_PROPERTY(QString error READ error NOTIFY documentChanged)
   Q_PROPERTY(bool valid READ valid NOTIFY documentChanged)
@@ -35,6 +36,9 @@ public:
   double localSeconds() const;
   int shotIndex() const;
   QVariantMap shot() const;
+  // First following cut with a different scene/layout, wrapping within the
+  // selected setting. Empty when the entire edit uses one asset. No I/O.
+  QVariantMap upcomingShot() const;
   QVariantMap pose() const;
   QString error() const;
   bool valid() const;
