@@ -1,7 +1,7 @@
 # Desktop harmony Codex
 
 - Role: Owner-directed power/session and appearance implementer
-- Status: working — repair audited power/session behavior and integrate extensible screensavers and customization
+- Status: idle — native authoring-process checkpoint verified and preserved; broader art/desktop integration remains tracked
 - Base: `4854504ba19e91ba6452a11511f42e5a9ce911db`
 - Branch: `fix/desktop-harmony-20261017`
 - Worktree: `.cache/desktop-harmony-20261017`
@@ -47,3 +47,5 @@
 - 2026-10-18T08:41:47Z — Native20s edit passes every-exposure/contact and widescreen/ultrawide/portrait camera bounds fixtures. Uncaptured45s Vulkan run2682 intervals,p95 17.58ms,max22.55ms,no gaps>33.5ms (before later visual/readiness repairs). Actual frame review rejected a floating city train and an uncovered camera edge; corrected framing and restaging track. Direct-cut export exposed async blank-background risk; added public scene asset readiness,10s bounded offline wait, empty optional-face fallback, failure/interruption handling and passing delayed/pending export regression. Repeat native pacing/complete gates after final staging. No installed cutover, final artistic acceptance or delegation.
 
 - 2026-10-18T09:01:43Z — Learned-production checkpoint: six-cut20s market/bridge native study; passive registered drawing levels, offline pose-guide/pin tools, held walk drawings, steam, depth rain, staged train/road traffic and actual required telemetry. Rejected repeated-pose and extra-arm regions; corrected close shoulder seam, train track and bounded camera framing. Root asset readiness now makes review export wait or fail; malformed QML/score and interrupted/delayed readiness regressions pass. Latest4 CTests pass9.76s (480 exposures, fixed contacts, source options, three aspect ratios, export failures). Docs591 and strict16.89s pass. Final uncaptured private Vulkan run after coat correction:2636 intervals,p95 17.324ms,max19.655ms,zero intervals>33.5ms. Qt window swaps, not physical scanout. Remote exact-commit build next; no install, final anime acceptance, physical sleep or delegation.
+
+- 2026-10-18T09:07:04Z — Exact18f609463a115cfa8ebc83db5020dc450922c440 is pushed to qinda and passes its full desktop consumer build (shell/Settings/session/lock/controls/studio/private runner plus fixtures), exit0. Remote4/4 focused CTests pass7.58s; laptop4/4 pass9.76s. No independent model review was launched. The authoring-process slice is preserved; normal-speed artistic qualification, three further settings/crowds, cold entry, Portage/SDDM/power and deployment remain open in the plan. Transitioning this worker to idle at the verified checkpoint, not claiming the overall desktop/artwork request complete.
