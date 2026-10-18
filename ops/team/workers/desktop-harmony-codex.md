@@ -1,7 +1,7 @@
 # Desktop harmony Codex
 
 - Role: Owner-directed power/session and appearance implementer
-- Status: working — replacing rejected two-setting study with at least twenty distinct dark cyberpunk scenes and genuinely scene-bound telemetry
+- Status: idle — the two owner-requested critiques are archived; kitchen proof, P0 repairs and broader deployment remain open
 - Base: `4854504ba19e91ba6452a11511f42e5a9ce911db`
 - Branch: `fix/desktop-harmony-20261017`
 - Worktree: `.cache/desktop-harmony-20261017`
@@ -63,3 +63,7 @@
 - 2026-10-18T18:04:00Z — Owner freshly requested exactly Astra Max and Opus 5.5 Max critiques. Freezing the current twenty-location source/edit and native renders as a WIP checkpoint; no reviews launched yet. Local Claude Code supports explicit model and max effort; actual provider/model response must be checked. Current compiled source succeeds; focused tests and latest driver/cook/bridge renders are running. No ordinary installation or artistic acceptance.
 
 - 2026-10-18T18:03:41Z — Freezing WIP review checkpoint after build, five focused CTests (5/5,12.14s), index/link checks (593 Markdown documents), strict docs (17.63s) and native16-frame final-prop export all pass. Current revision remains unfinished animation with many held figures. Both requested reviews will receive exact commit and original rejected study; no ordinary installation, live preview relaunch, new pacing qualification or extra workers.
+
+- 2026-10-18T18:15:06Z — Frozen candidate8f71b4c215f7e799132b1e9cdb5bdac4fa879457 pushed and hub readback confirmed. Exactly two reviews observed: native Astra Max agent and local Claude assistant responses identify claude-opus-5-5, supported --effort max requested/per-turn effort active. Both have opened actual PNGs/source. Opus own Write operation was denied by narrow CLI tool permissions, so its returned critique will be preserved as a transcript rather than claiming it wrote a board. Separate45s uncaptured Vulkan opening3-setting run:2680intervals,p9517.675ms,max26.523ms,0over50ms; not whole-sequence,physical scanout or art acceptance. Remote isolated consumer build started at the exact candidate; no further models or source edits.
+
+- 2026-10-18T18:38:56Z — Owner-requested Astra Max and Opus5.5Max critiques delivered in full against frozen8f71b4c2; preserved portable reports and concrete kitchen-proof plan. Astra own report/board completed before remaining chat wrapper was interrupted; Opus actual model confirmed from response metadata, successful returned critique saved after its narrow Write denial. No model review remains running. Reports are critiques, not source/art acceptance. Corrected one stale runtime-wiki paragraph; link check593 and strict docs18.07s pass. Exact qinda consumers build, five saver checks and the separately built greeter UI check pass. Source/art P0/P1 repairs remain OPEN and Neon stays default-off. No ordinary install, main integration, desktop preview relaunch or physical sleep/lock operation.

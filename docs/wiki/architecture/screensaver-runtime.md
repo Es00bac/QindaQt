@@ -88,13 +88,18 @@ animation. Telemetry and scene animation have independent rates.
 
 ## Artwork and acceptance
 
-Tidal Observatory uses bounded Quick geometry. Neon Confluence's five original
-city keys define its setting and theme. Its earlier camera/weather and primitive vector treatments did not meet animation acceptance. The current painted market production study is **not the finished sequence**. Directed cuts, acting, convincing
-character/environment movement, stable visual continuity and smooth playback
-are explicit requirements. The detailed shot plan and original key prompts are
-in `docs/art/neon-confluence/direction.md` and
-`docs/art/neon-confluence-prompts.md` in the source tree. The keys are 1672×941 still
-images, not 4K or animated footage. Optional music is not an acceptance dependency.
+Tidal Observatory uses bounded Quick geometry. The owner rejected Neon
+Confluence's initial camera/weather and vector treatments and its later
+two-setting painted study. The current candidate contains twenty distinct
+painted locations in a 34-cut, 288-second edit. Only four locations have drawn
+performances; most figures remain held. It is **not a finished anime sequence**.
+Directed action, stable drawing and material continuity, readable physical
+instruments, purposeful editing and smooth playback remain acceptance gates.
+The current direction, layout prompts and asset ledger are under
+`docs/art/neon-confluence/`; the earlier five-key prompts are historical.
+The current layout keys are 1672×940/941 still images. Optional music is not an
+acceptance dependency. [ADR-0408](../adr/0408-place-live-saver-instruments-in-directed-world-scenes.md)
+records the revised world-instrument and residency contracts.
 
 The shared host, artist assets and an actual finished animated sequence are
 separate deliverables. Never promote one based on evidence for another.

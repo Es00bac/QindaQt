@@ -87,3 +87,68 @@ or installation claim is authorized by the existing technical evidence.
 - Remaining: independent artistic/source critique; uncaptured current-candidate
   pacing; full affected consumer rebuild; ordinary installation and real
   session/power cutover; richer drawn acting and final artistic acceptance.
+
+### 2026-10-18T18:34:43Z — response to the two requested critiques
+
+The owner requested exactly Astra Max and Opus5.5Max opinions. Both independently
+inspected the rejected study, the frozen candidate8f71b4c215f7e799132b1e9cdb5bdac4fa879457,
+actual native image sequences, acting atlases and source. Their complete reports
+are under `ops/team/messages/20261018T180500Z-desktop-harmony-{astra,opus}-screensaver-critique.md`.
+Neither observed the full sequence at ordinary speed. These are critiques, not
+artistic acceptance or approvals for main integration/installation. No feature
+completion credit follows from them.
+
+Confirmed production gap: four places contain drawn performances (29 consumed
+drawings); sixteen still rely on held figures and environmental effects. Every
+camera track in the current edit holds its values. Instruments are physically
+projected, but their shared dashboard is often tiny and poorly suited to the
+setting. Source also confirms catalogue-parity/+1 prefetch instead of editorial
+successor, continuous hidden-next rendering and a default smooth60fps battery
+choice. Astra identifies visible rigid-structure UV distortion and the laundry
+close-up starting after the cat's action. Opus identifies registration/style
+drift and possible face-region seams; their severity needs 1:1 and 1× review.
+
+The proof recommendations differ: Astra suggests completing the radio action;
+Opus suggests a new kitchen sequence and substantially more rig/multiplane tools.
+Use the kitchen as the next user-facing proof because the owner preferred the
+bowl setting and requested the street-vendor interaction. Preserve the radio
+action as a registration/release study. The proof must be a completed performance,
+not another attractive still or a tool demo.
+
+Next bounded outcomes, still OPEN:
+
+1. P0 correctness: regress reordered/revisited cuts and odd-count wrap; keep
+   loaded slots by asset identity and prefetch the score's actual successor.
+   Define bounded failed-cut retention/fallback. Measure and reduce hidden-next
+   animation/render work without restoring first-cut upload stalls. Respect
+   explicit quality choices and battery/profile policy with easy controls.
+2. P0 artwork: remove rigid-world distortion; author clean motion/material
+   masks and coherent one-way vehicle geography. Retiming the laundry close is
+   an immediate editorial repair. Validate all prop/foreground metadata.
+3. P0 proof: model sheets, rough key/breakdown/contact drawings and exposure
+   timing for the kitchen cook/customer action. Author genuinely different
+   layouts for wide/reverse/hand insert/return, sized for their framing. Review
+   the rough performance at normal speed before cleanup. Include eye lead,
+   support/weight, reactions and a drawn release/settle. No reversed reach or
+   perpetual hinge/sine substitutes for the action.
+4. P0 instruments: scene-specific readable CRT/gauges/status carriers using
+   required actual system/display snapshots, honest units/devices and explicit
+   unknown/stale age. Keep all required readings available. A proposed rotation
+   of secondary readings is not permission to drop required telemetry. Judge
+   text at intended output size through every cut; avoid letting one screen
+   constrain all camera attention.
+5. P1 authoring: small focused Studio exposure-sheet, distinct-drawing/hold,
+   loop-range, registration/pin, mask and instrument-plane tools. Add only the
+   rigging/depth support needed by the proof; drawn corrective poses still own
+   changing anatomy and contact. Do not turn rigging, moving-camera quotas,
+   drawing counts or passing tests into substitutes for visual judgment.
+6. Gate the finished proof on ordinary-speed visual review and separate native
+   pacing/power/texture residency measurements. Only then scale the proven
+   process to twenty purposeful animated settings with variations. The package
+   remains default-off; deployed ABI/power/lock/greeter cutover stays a separate
+   acceptance gate. Optional music remains deferred.
+
+The reports' proposed numeric typography/performance thresholds are review
+suggestions, not new owner-approved acceptance definitions. Opus's uncited TV
+drawing-count and production-effort estimates are not established facts or
+quality gates. The owner judges the visual result.
