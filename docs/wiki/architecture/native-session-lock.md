@@ -1,5 +1,10 @@
 # Native session locking
 
+The [October 17 session audit](../development/power-session-audit-20261017.md)
+records the installed native owners, automatic-lock rejection latch and external
+sleep deadline exposure. Its findings remain open; protected output/PAM
+authority and request admission are separate from those runtime policy gaps.
+
 [ADR-0294](../adr/0294-native-session-lock-authority.md) defines the target native
 lock boundary. Candidate server evidence differs from integrated session and
 package readiness. The released session retains its existing services until the

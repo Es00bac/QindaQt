@@ -1,5 +1,9 @@
 # QindaQt Settings — Power route
 
+The [October 17 runtime audit](../development/power-session-audit-20261017.md)
+records current laptop wiring defects and the distinction between saved
+configuration and effective policy. Its proposed repairs are not implemented.
+
 `qindaqt-settings --page power` is the first-party power-supply, profile, and
 brightness and session-control surface. The route model receives an injected
 `PowerClient`, a purpose-built `SessionActionsClient`, and an external-display
@@ -61,8 +65,10 @@ Settings1 snapshot reads back the committed value. If Settings1 is unavailable,
 editing stays disabled and no fallback is presented as user truth. The session
 runtime uses the confirmed timeout for native idle observation. Grace delays
 only automatic idle acquisition and never bypasses the Protected lock state;
-manual locking does not use idle grace or idle inhibitors. Resume locking follows
-the user's confirmed preference and current authenticated native state.
+manual locking does not use idle grace or idle inhibitors. The confirmed resume
+preference controls an additional resume-time request. The protected sleep
+handoff locks before sleep regardless of that preference; the current switch
+wording does not explain this, as recorded in audit finding A7.
 
 ## Button and lid policy boundary
 
@@ -102,9 +108,13 @@ editing on authority loss. One per-key write is pending at a time; an Applied
 reply waits for fresh matching same-owner/epoch readback at or above the
 committed revision. Refusal, mismatch, missing readback or owner replacement
 shows an error or uncertainty without replay. Refresh requests readback only.
-The native [idle display stage](../architecture/idle-policy.md) consumes those
-preferences in the session supervisor through an admitted ordinary compositor
-FD. Settings does not dispatch DPMS or share the automatic-lock timer.
+When native-exclusive power is admitted, the native
+[idle display stage](../architecture/idle-policy.md) consumes those preferences
+in the session supervisor through an admitted ordinary compositor FD. The
+installed r32 laptop leaves that composition disabled. The model currently
+reports stored enable/timeout values without an executor receipt; audit finding
+A5 records the resulting saved-versus-effective gap. Settings does not dispatch
+DPMS or share the automatic-lock timer.
 
 The old `power.idleDisplayOffMinutes` key and legacy model remain compatibility
 APIs. A stored v1 value migrates to all three source profiles; an absent value

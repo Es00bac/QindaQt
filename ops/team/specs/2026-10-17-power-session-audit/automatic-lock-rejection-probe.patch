@@ -1,0 +1,39 @@
+--- a/tests/session/native_lock_runtime/tst_native_lock_runtime.cpp
++++ b/tests/session/native_lock_runtime/tst_native_lock_runtime.cpp
+@@ -124,6 +124,7 @@
+ class NativeLockRuntimeTests final : public QObject {
+     Q_OBJECT
+ private Q_SLOTS:
++    void auditRejectedIdleRequestRemainsLatchedUntilInput();
+     void automaticIdleUsesConfirmedTimeoutAndCancelableGrace();
+     void manualLockWorksWhenAutomaticIdleIsDisabled();
+     void automaticLockLeaseDefersIdleButNotManual();
+@@ -135,6 +136,28 @@
+     void selectedLogindResumeUsesConfirmedNativeState();
+     void stoppedRuntimeDoesNotRearmIdleFromSettings();
+ };
++
++void NativeLockRuntimeTests::auditRejectedIdleRequestRemainsLatchedUntilInput() {
++    Fixture f;
++    f.seed(true, false, 0);
++    f.start();
++    f.unlockState();
++    f.idle.setIdle(true);
++    QCOMPARE(f.request.requests, 1);
++    f.request.completed(RequestResult::Rejected);
++    QCOMPARE(f.monitor.state(), LockState::Unlocked);
++    // Confirm current authoritative unlocked state after the rejected request.
++    f.lockTransport.invalidate();
++    f.lockTransport.answer(false, false);
++    f.idle.setIdle(true);
++    QTest::qWait(150);
++    QCOMPARE(f.request.requests, 1);
++    qInfo("AUDIT: rejected automatic lock stays unlocked with one request despite confirmed unlocked state and refreshed idle observation");
++    f.idle.setIdle(false);
++    f.idle.setIdle(true);
++    QCOMPARE(f.request.requests, 2);
++    qInfo("AUDIT: subsequent input is required to rearm the automatic lock cycle");
++}
+
+ void NativeLockRuntimeTests::automaticIdleUsesConfirmedTimeoutAndCancelableGrace() {
+     Fixture f;

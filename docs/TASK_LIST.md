@@ -1,3 +1,13 @@
+## October 17 power/session settings audit completed; repairs open
+
+The [power, battery, screensaver, lock and login audit](wiki/development/power-session-audit-20261017.md)
+records the 65 short sleep cycles, rejected automatic-lock latch, external
+sleep/lock deadline mismatch, absent legacy policy consumers, disabled native
+idle execution, unsupported inhibition and ineffective Wayland login Numlock.
+It distinguishes current defects from the critical-battery ownership gap at
+future native cutover. Battery telemetry looks healthy. Audit only: no runtime
+settings or power transitions changed, and no repair or feature progress claimed.
+
 ## Laptop playback and screensaver frame stalls — 2026-10-17
 
 Controller process inspection blocked the compositor for roughly 450 ms once

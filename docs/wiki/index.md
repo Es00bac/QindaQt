@@ -22,6 +22,10 @@ below remain the source-of-truth links for repository browsers and MkDocs.
 
 ## Start here
 
+- [October 17 power and session settings audit](development/power-session-audit-20261017.md)
+  traces saved settings to active power, idle, lock and login owners, with
+  confirmed defects and a proposed integration order. Repairs remain open.
+
 - [October 17 post-reboot service audit](development/reboot-service-audit-20261017.md)
   records the actual Bluetooth/dictation failures, runtime recoveries, and
   remaining suspend and memory-pressure evidence after the stability release.

@@ -9,6 +9,10 @@ page owns what the person at the keyboard sees and when a PAM conversation
 exists. The decision record is
 [ADR-0382](../adr/0382-start-native-lock-authentication-on-user-input.md).
 
+The [October 17 settings audit](../development/power-session-audit-20261017.md)
+records the native presentation versus legacy wallpaper settings gap. It proposes
+presentation integration while preserving the prompt and PAM rules below.
+
 ## Ready state
 
 The screen locks into a ready state. The credential field is visible, enabled and
