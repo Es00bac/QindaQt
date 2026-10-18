@@ -117,6 +117,15 @@ AppearanceSettingsModel::AppearanceSettingsModel(
     refreshValidationAndPreview();
 }
 
+bool AppearanceSettingsModel::setInstalledThemes(QVector<Themes::ThemeSpec> themes)
+{
+    if (themes.isEmpty()) return false;
+    m_preview = AppearancePreview(std::move(themes));
+    refreshValidationAndPreview();
+    Q_EMIT installedThemesChanged();
+    return true;
+}
+
 void AppearanceSettingsModel::setDecorationDocuments(
     QVector<Themes::DecorationThemeSpec> documents)
 {

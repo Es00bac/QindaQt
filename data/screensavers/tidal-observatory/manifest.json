@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "tidal-observatory",
   "name": "Tidal Observatory",
-  "description": "Quiet orbital ribbons and luminous tides, with live system and display telemetry.",
+  "description": "A lit ceramic-and-brass kinetic observatory with physically aligned satellite orbits, a slow camera drift, and real system and display telemetry.",
   "icon": "preferences-desktop-screensaver",
   "scene": "Scene.qml",
   "lockScreen": true,

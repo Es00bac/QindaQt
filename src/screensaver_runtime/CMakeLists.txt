@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-find_package(Qt6 6.11 REQUIRED COMPONENTS Core Gui Quick Qml)
+find_package(Qt6 6.11 REQUIRED COMPONENTS Core Gui Quick Qml Quick3D)
 qt_add_library(qindaqt_screensaver_runtime STATIC)
 add_library(QindaQt::ScreensaverRuntime ALIAS qindaqt_screensaver_runtime)
 target_sources(qindaqt_screensaver_runtime PRIVATE
@@ -21,8 +21,15 @@ qt_add_executable(qindaqt-screensaver runner/main.cpp)
 target_link_libraries(qindaqt-screensaver PRIVATE QindaQt::ScreensaverRuntime)
 qindaqt_enable_warnings(qindaqt-screensaver)
 install(TARGETS qindaqt-screensaver RUNTIME DESTINATION "${KDE_INSTALL_BINDIR}" COMPONENT Shell)
-install(DIRECTORY "${PROJECT_SOURCE_DIR}/data/screensavers/"
+install(DIRECTORY "${PROJECT_SOURCE_DIR}/data/screensavers/tidal-observatory"
     DESTINATION "${KDE_INSTALL_DATADIR}/qindaqt/screensavers" COMPONENT Shell)
+# AGENT-GUARD: the city paintings/camera study are not the requested finished
+# anime. Ordinary packages must not advertise that prototype as delivery.
+option(QINDAQT_INSTALL_NEON_STUDY "Install unfinished Neon Confluence artwork study for developer QA" OFF)
+if(QINDAQT_INSTALL_NEON_STUDY)
+    install(DIRECTORY "${PROJECT_SOURCE_DIR}/data/screensavers/neon-confluence"
+        DESTINATION "${KDE_INSTALL_DATADIR}/qindaqt/screensavers" COMPONENT Shell)
+endif()
 if(BUILD_TESTING)
     qt_add_executable(qindaqt-private-screensaver runner/main.cpp)
     target_compile_definitions(qindaqt-private-screensaver PRIVATE QINDAQT_PRIVATE_SAVER_FIXTURE)

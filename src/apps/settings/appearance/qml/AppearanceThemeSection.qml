@@ -13,6 +13,7 @@ import QindaQt.SettingsApp.Appearance 1.0
 ColumnLayout {
     id: root
 
+    property var themeWorkbench: null
     required property var appearanceSettings
     property var windowDecorationSettings: null
     required property bool editorBusy
@@ -75,6 +76,20 @@ ColumnLayout {
         Layout.fillWidth: true
         title: qsTr("Theme")
         description: ""
+    }
+
+    Button {
+        objectName: "customizePersonalTheme"
+        Layout.fillWidth: true
+        visible: root.themeWorkbench !== null
+        text: qsTr("Customize a personal copy…")
+        available: root.appearanceSettings.canEdit && !root.editorBusy
+        onClicked: root.themeWorkbench.beginCopy(root.appearanceSettings.resolvedThemeId)
+    }
+    Loader {
+        Layout.fillWidth: true
+        active: root.themeWorkbench !== null && root.themeWorkbench.active
+        sourceComponent: ThemeWorkbenchSection { workbench: root.themeWorkbench; busy: root.editorBusy }
     }
 
     Flow {

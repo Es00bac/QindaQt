@@ -2,7 +2,13 @@
 #include <qindaqt/apps/settings_power/source_power_settings.h>
 #include "power_settings_test_support.h"
 #include "../../../support/settings_client_fixture.h"
+#include <qindaqt/apps/settings_appearance/appearance_qml_composition.h>
+#include <qindaqt/themes/theme_loader.h>
+#include <QQmlComponent>
+#include <QQuickView>
+#include <QQuickItem>
 #include <QFile>
+#include <functional>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -42,6 +48,37 @@ struct Fixture {
 class SourcePowerSettingsTests final : public QObject {
   Q_OBJECT
 private Q_SLOTS:
+  void nativeRuleControlsLoadAndWriteThroughTheConfirmedModel() {
+    Fixture f; QQuickView view;
+    view.engine()->addImportPath(QStringLiteral(QINDAQT_QML_IMPORT_PATH));
+    QString error;
+    auto *tokens = Apps::SettingsAppearance::ensureTokenFacade(*view.engine(), &error);
+    QVERIFY2(tokens, qPrintable(error));
+    const auto theme = Themes::ThemeLoader::fromFile(QStringLiteral(QINDAQT_SOURCE_DIR "/data/themes/qinda-dark.json"));
+    QVERIFY(theme.ok); QVERIFY(tokens->publish(theme.theme, {}, &error));
+    QQmlComponent component(view.engine(), QUrl::fromLocalFile(QStringLiteral(QINDAQT_SOURCE_DIR "/src/apps/settings/power/qml/PowerSourceRulesSection.qml")));
+    QTRY_VERIFY(component.status() != QQmlComponent::Loading);
+    QVERIFY2(component.isReady(), qPrintable(component.errorString()));
+    std::unique_ptr<QObject> object(component.createWithInitialProperties({
+        {QStringLiteral("policy"), QVariant::fromValue<QObject *>(&f.model)}, {QStringLiteral("lidPresent"), true}}));
+    QVERIFY2(object, qPrintable(component.errorString()));
+    auto *item = qobject_cast<QQuickItem *>(object.get()); QVERIFY(item);
+    item->setParentItem(view.contentItem()); item->setWidth(800);
+    view.resize(800, 900); view.show(); QCoreApplication::processEvents();
+    std::function<QQuickItem *(QQuickItem *, const QString &)> find = [&find](QQuickItem *at, const QString &name) -> QQuickItem * {
+      if (at->objectName() == name) return at;
+      for (auto *child : at->childItems()) if (auto *result = find(child, name)) return result;
+      return nullptr;
+    };
+    auto *mode = find(item, QStringLiteral("powerSleepMode_battery")); QVERIFY(mode); QVERIFY(mode->isEnabled());
+    QCOMPARE(mode->property("currentIndex").toInt(), 0);
+    QVERIFY(QMetaObject::invokeMethod(mode, "activated", Q_ARG(int, 1)));
+    QTRY_COMPARE(f.transport.commits.size(), 1);
+    QCOMPARE(f.transport.commits.first().operations.first().toMap().value("key").toString(), QStringLiteral("power.sleep.battery.mode"));
+    QCOMPARE(f.transport.commits.first().operations.first().toMap().value("value").toString(), QStringLiteral("suspend-then-hibernate"));
+    QTRY_VERIFY(!mode->isEnabled());
+    Q_EMIT f.transport.ownerChanged(QString{}); QTRY_VERIFY(!mode->isEnabled());
+  }
   void sourceRulesAreExplicitAndNeverInventExecution() {
     Fixture f;
     QCOMPARE(f.model.sourceRows().size(), 3);
@@ -90,5 +127,5 @@ private Q_SLOTS:
     QTest::qWait(80); QCOMPARE(f.transport.commits.size(), 1);
   }
 };
-QTEST_GUILESS_MAIN(SourcePowerSettingsTests)
+QTEST_MAIN(SourcePowerSettingsTests)
 #include "tst_source_power_settings.moc"

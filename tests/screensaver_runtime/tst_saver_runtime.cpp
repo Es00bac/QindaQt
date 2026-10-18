@@ -5,6 +5,7 @@
 #include <qindaqt/screensaver_runtime/saver_configuration.h>
 #include <qindaqt/services/settings_client/settings_client.h>
 #include <QtTest>
+#include <limits>
 using namespace QindaQt;
 using namespace Screensaver;
 using namespace Tests;
@@ -38,6 +39,14 @@ private Q_SLOTS:
     QVERIFY(DisplayTelemetry::modeReadings(snapshot, "eDP-1").isEmpty());
     snapshot.outputs[0] = output; snapshot.outputs[0].enabled = false;
     QVERIFY(DisplayTelemetry::modeReadings(snapshot, "eDP-1").isEmpty());
+  }
+  void bufferUsesTheActualWindowAndFractionalScale() {
+    const auto buffer = DisplayTelemetry::bufferReadings({1280,720}, 1.25);
+    QCOMPARE(buffer.value("bufferWidth").toInt(), 1600); QCOMPARE(buffer.value("bufferHeight").toInt(), 900);
+    QCOMPARE(buffer.value("renderScale").toDouble(), 1.25);
+    QVERIFY(DisplayTelemetry::bufferReadings({}, 1.25).isEmpty());
+    QVERIFY(DisplayTelemetry::bufferReadings({1280,720}, 0).isEmpty());
+    QVERIFY(DisplayTelemetry::bufferReadings({1280,720}, std::numeric_limits<double>::infinity()).isEmpty());
   }
   void clockWaitsForRealFramesAndCoalesces() {
     FrameClock clock; QSignalSpy ticks(&clock, &FrameClock::advanced);

@@ -61,7 +61,7 @@ class AppearanceSettingsModel final : public QObject {
                    NOTIFY draftChanged)
     Q_PROPERTY(QVariantMap fieldErrors READ fieldErrors NOTIFY draftChanged)
     Q_PROPERTY(QVariantList installedIconThemes READ installedIconThemes CONSTANT)
-    Q_PROPERTY(QVariantList installedThemes READ installedThemes CONSTANT)
+    Q_PROPERTY(QVariantList installedThemes READ installedThemes NOTIFY installedThemesChanged)
     Q_PROPERTY(QVariantList bundledWallpapers READ bundledWallpapers CONSTANT)
     Q_PROPERTY(QObject *userWallpaperCatalog READ userWallpaperCatalog CONSTANT)
     Q_PROPERTY(QStringList installedMonospaceFamilies READ installedMonospaceFamilies CONSTANT)
@@ -167,6 +167,9 @@ public:
 
     // Replaces the decoration document catalog. Construction loads the
     // standard directories; tests and focused compositions inject their own.
+    // Replaces loader-valid definition data without changing the user's draft
+    // or saving preferences. Composition owns catalog watching and diagnostics.
+    bool setInstalledThemes(QVector<Themes::ThemeSpec> themes);
     void setDecorationDocuments(QVector<Themes::DecorationThemeSpec> documents);
 
     // Coerces and stores one draft field. Returns false without changing the
@@ -201,6 +204,7 @@ public:
                                                const QString &desktop) const;
 
 Q_SIGNALS:
+    void installedThemesChanged();
     void stateChanged();
     void draftChanged();
     void previewChanged();

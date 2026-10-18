@@ -33,6 +33,7 @@ T.ApplicationWindow {
     required property var quietingSettings
     required property var quietingSchedule
     property var applicationPolicies: null
+    property var themeWorkbench: null
     required property var appearanceSettings
     property var inputSettings: InputRouteComposition
     // AGENT-CONTRACT: InputShortcutRow -> InputShortcutsSection -> InputPage
@@ -338,6 +339,7 @@ T.ApplicationWindow {
             windowDecorationSettings: root.windowDecorationSettings
             navigation: root.navigation
             onCloseRequested: root.close()
+            themeWorkbench: root.themeWorkbench
         }
     }
 

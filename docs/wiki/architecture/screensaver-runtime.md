@@ -73,10 +73,12 @@ inventory. See the public headers for threading/lifetime contracts.
 
 DisplayTelemetry belongs to a view. Physical mode, refresh and output scale
 come from a current public Display1 snapshot joined to the exact Qt connector.
-Qt render-buffer dimensions and rounded render DPR remain separately labeled,
-as does measured render FPS. On this laptop Qt reports a 3072×1728 buffer at
-DPR 2 for the 1920×1080 panel at output scale 1.25; multiplying Qt size by DPR
-cannot establish the monitor mode. Missing Display1 authority shows unknown
+The actual view buffer dimensions and effective window DPR remain separately labeled,
+as does measured render FPS. On this laptop QScreen reports DPR 2 for the 1920×1080 panel at output scale
+1.25, but a 1280×720 window actually renders/captures 1600×900 at effective DPR
+1.25. Multiplying QScreen size by its rounded DPR establishes neither the
+monitor mode nor the window buffer. The candidate uses window size and
+QQuickWindow::effectiveDevicePixelRatio for the buffer. Missing Display1 authority shows unknown
 mode data, never the buffer masquerading as physical resolution.
 Offscreen fixtures have synthetic QScreen dimensions; those are not laptop mode
 evidence. Frame swaps are rendering measurements, not proof of physical output
@@ -113,3 +115,26 @@ and measure frame pacing on the target Wayland renderer. Native greeter UI and
 nested role/input tests must continue to protect authentication independently
 of art. Source tests and offscreen screenshots alone cannot certify suspend,
 hibernate, real-output smoothness or finished anime quality.
+
+## Unlocked playback admission
+
+The desktop-controls launcher now borrows public Power1 truth and an
+asynchronous SaverActivityGate. The current Session1/ScreenSaver owner quorum
+provides the unlocked readback; an active edge retires older inactive replies.
+Lost/unknown ownership, relevant shared idle leases and preparation for sleep
+withdraw playback and its relaunch timer. Inactive edges require fresh readback.
+No blocking GetActive call or periodic healthy-state probe remains in the idle
+callback. This is admission for passive visuals, never a protected lock receipt.
+Native compositor protection and greeter authentication remain authoritative.
+
+The Tidal Observatory candidate now uses bounded Quick 3D geometry with static
+marbling, rigid ring/satellite poses and restrained camera motion. It has no
+postprocess stack, shadow maps, screen blur or independent animation timer.
+Its renderer/dependency/performance qualification is pending; the former sparse
+Quick outline study is superseded, not accepted artwork.
+
+[ADR-0406](../adr/0406-render-the-kinetic-observatory-with-bounded-3d.md) requires
+Qt Quick 3D through the distribution package. The unfinished Neon painting/
+camera study is excluded from ordinary installs; the explicit developer-only
+`QINDAQT_INSTALL_NEON_STUDY` switch defaults off. Original city wallpaper assets
+and the usable theme are independent of the still-open animation acceptance.

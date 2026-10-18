@@ -7,6 +7,9 @@
 #include <QDir>
 #include <QIcon>
 #include <QScopeGuard>
+#include <QSaveFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <qindaqt/app_appearance/application_appearance_controller.h>
 #include <qindaqt/services/settings_client/settings_client.h>
 #include <qindaqt/services/settings_client/settings_transport.h>
@@ -69,6 +72,7 @@ class ApplicationAppearanceControllerTest final : public QObject {
 private slots:
   void snapshotUpdatesInvalidRetainsAndSystemRefreshes();
   void explicitOverrideIgnoresSettings();
+  void sameIdDefinitionReloadsAndMalformedEditRetains();
   void explicitPaletteStillHonorsReadability();
   void confirmedIconThemeUpdatesAndOwnerLossRetains();
 };
@@ -120,6 +124,25 @@ void ApplicationAppearanceControllerTest::
   transport.reply(QStringLiteral("qinda-light"), QStringLiteral("sepia"), 4);
   QCOMPARE(controller.themeId(), QStringLiteral("qinda-dark"));
   QCOMPARE(changes.count(), 2);
+}
+
+void ApplicationAppearanceControllerTest::sameIdDefinitionReloadsAndMalformedEditRetains() {
+  QTemporaryDir root; QVERIFY(root.isValid());
+  QFile original(QStringLiteral(QINDAQT_SOURCE_DIR "/data/themes/qinda-dark.json")); QVERIFY(original.open(QIODevice::ReadOnly));
+  auto document = QJsonDocument::fromJson(original.readAll()).object();
+  const auto path = root.filePath("qinda-dark.json");
+  const auto write = [&path](const QByteArray &data) { QSaveFile file(path); return file.open(QIODevice::WriteOnly) && file.write(data) == data.size() && file.commit(); };
+  QVERIFY(write(QJsonDocument(document).toJson()));
+  FakeTransport transport; SettingsClient client(transport, {QStringLiteral("appearance.theme"), QStringLiteral("appearance.colorScheme")});
+  ApplicationAppearanceController controller(client, {root.path()}, QStringLiteral("qinda-dark"));
+  QSignalSpy changed(&controller, &ApplicationAppearanceController::appearanceChanged);
+  auto colors = document.value("colors").toObject(); colors["accent"] = "#92ddba"; document["colors"] = colors;
+  QVERIFY(write(QJsonDocument(document).toJson()));
+  QTRY_COMPARE(controller.theme().colors.value("accent"), QColor("#92ddba"));
+  QCOMPARE(controller.themeId(), QStringLiteral("qinda-dark")); const auto count = changed.size();
+  QVERIFY(write("{broken")); QTRY_VERIFY(!controller.lastError().isEmpty());
+  QCOMPARE(controller.theme().colors.value("accent"), QColor("#92ddba"));
+  QTest::qWait(250); QCOMPARE(changed.size(), count);
 }
 
 void ApplicationAppearanceControllerTest::explicitOverrideIgnoresSettings() {

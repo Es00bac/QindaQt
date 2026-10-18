@@ -31,3 +31,9 @@ render pacing and actual video cadence require separate measurements. Live probe
 results can validate fields, not certify animation quality.
 
 See [Screensaver runtime](../architecture/screensaver-runtime.md).
+
+Live windowed QA also establishes that rounded QScreen DPR is not a buffer
+receipt. DisplayTelemetry uses QQuickWindow's actual size/effective DPR for
+view-buffer readings, and Display1's exact connector/current mode for the
+physical monitor. The private schema preview has no Display1 owner and
+correctly shows unknown physical mode rather than inventing it from Qt.

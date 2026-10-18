@@ -21,6 +21,7 @@ class DisplayTelemetry final : public QObject {
 public:
   explicit DisplayTelemetry(QQuickWindow &window, DisplayClient::Client *display = nullptr);
   QVariantMap readings() const;
+  static QVariantMap bufferReadings(QSize windowSize, qreal effectiveDevicePixelRatio);
   static QVariantMap modeReadings(const Display::Snapshot &snapshot, const QString &connector);
 Q_SIGNALS:
   void changed();

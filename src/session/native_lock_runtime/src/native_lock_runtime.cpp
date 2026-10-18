@@ -172,6 +172,9 @@ bool Runtime::requestManualLock() {
   if (m_state.state() == LockState::Locked || m_state.state() == LockState::Locking) return true;
   return acquireForReason(QStringLiteral("manual"));
 }
+bool Runtime::requestSuspend(std::function<void()> dispatch) {
+  return requestSuspend(std::move(dispatch), 15000);
+}
 bool Runtime::requestSuspend(std::function<void()> dispatch, int protectionDeadlineMs) {
   if (!m_started || !dispatch || m_suspendDispatch ||
       protectionDeadlineMs < 1 || protectionDeadlineMs > 15000) return false;

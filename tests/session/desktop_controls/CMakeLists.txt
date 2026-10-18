@@ -218,3 +218,12 @@ qt_add_executable(qindaqt_screensaver_manifest_tests tst_screensaver_manifest.cp
 target_link_libraries(qindaqt_screensaver_manifest_tests PRIVATE QindaQt::DesktopControls Qt6::Test)
 qindaqt_enable_warnings(qindaqt_screensaver_manifest_tests)
 add_test(NAME qindaqt.screensaver-manifest COMMAND qindaqt_screensaver_manifest_tests)
+
+if(TARGET QindaQt::DesktopControlsProduction)
+    qt_add_executable(qindaqt_saver_activity_gate_tests tst_saver_activity_gate.cpp)
+    target_link_libraries(qindaqt_saver_activity_gate_tests PRIVATE QindaQt::DesktopControlsProduction Qt6::Test)
+    target_compile_definitions(qindaqt_saver_activity_gate_tests PRIVATE QINDAQT_DBUS_DAEMON_EXECUTABLE="${QINDAQT_DBUS_DAEMON_EXECUTABLE}")
+    qindaqt_enable_warnings(qindaqt_saver_activity_gate_tests)
+    add_test(NAME qindaqt.saver-activity-gate COMMAND qindaqt_saver_activity_gate_tests)
+    set_tests_properties(qindaqt.saver-activity-gate PROPERTIES LABELS "screensaver;power;dbus" TIMEOUT 20)
+endif()

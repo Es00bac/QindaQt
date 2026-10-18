@@ -39,6 +39,8 @@ public:
 Q_SIGNALS:
   void changed();
 private:
+  QVariantMap displayValues() const;
+  QVariantMap m_lastConfirmed;
   Power::PowerClient &m_power;
   Services::SettingsClient::SettingsClient &m_settings;
   Services::SettingsClient::ConfirmedValueWriter m_writer;

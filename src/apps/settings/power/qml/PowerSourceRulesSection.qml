@@ -209,7 +209,7 @@ ColumnLayout {
         onActivated: index => root.policy.setCriticalAction(choices[index].value)
     }
     RowLayout {
-        visible: root.policy.available && root.policy.criticalRules.action !== "none"
+        visible: typeof root.policy.criticalRules.action === "string" && root.policy.criticalRules.action !== "none"
         Layout.fillWidth: true
         Label { Layout.fillWidth: true; text: qsTr("Warning countdown (seconds)") }
         T.SpinBox {

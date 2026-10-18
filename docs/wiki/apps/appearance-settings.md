@@ -344,3 +344,27 @@ KDecoration adapter, including authored extent, opacity, radius and tab width;
 it does not approximate the window as a full-width rectangle.
 
 The preview clips final decoration painting to the floating-point frame minus the client rectangle, matching KWin composition. Rounded title materials cannot extend below the client seam; side and bottom borders remain in the decoration region.
+
+## Personal theme workbench
+
+The candidate [ADR-0403](../adr/0403-edit-personal-themes-and-reload-valid-definitions.md)
+adds **Customize a personal copy…**. It edits named palette colors, panel/dock,
+popup, menu, container, window and desktop-icon materials/radii, and the four
+shared motion timings/easings. Complete theme JSON is also editable and must
+validate before replacing the draft. The original stays intact. Independent
+icon families, window/container documents and full-width/BeOS geometry remain
+with the existing Appearance controls.
+
+**Save and preview personal theme** writes a validated copy under the user data
+`qindaqt/themes` directory and selects it in the ordinary draft. Apply activates
+that selection. Saving a personal theme already in use updates it live. Unknown
+fields, malformed colors, excessive sizes and invalid metrics cannot replace
+the valid editor draft; failed readback is not reported saved. Window/container
+documents can override frame materials, and accessibility contrast/reduced
+transparency still constrain the published result.
+
+File notifications refresh existing application and shell definitions. A
+malformed runtime edit retains the complete last good catalog. This is
+event-driven, with a bounded debounce and no per-frame directory scanning.
+The new native and rendered gates are pending on the current candidate build;
+this section does not claim the editor is installed yet.

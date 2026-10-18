@@ -180,8 +180,11 @@ set_tests_properties(qindaqt.settings-power-installed-route PROPERTIES
 
 qt_add_executable(qindaqt_source_power_settings_tests tst_source_power_settings.cpp power_settings_test_support.h
     "${PROJECT_SOURCE_DIR}/tests/support/settings_client_fixture.h")
-target_link_libraries(qindaqt_source_power_settings_tests PRIVATE qindaqt_settings_power Qt6::Test)
+target_link_libraries(qindaqt_source_power_settings_tests PRIVATE qindaqt_settings_power qindaqt_settings_appearance QindaQt::TokensQml Qt6::Quick Qt6::Test)
+add_dependencies(qindaqt_source_power_settings_tests qindaqt_tokens_qmlplugin qindaqt_controls_qmlplugin qindaqt_settings_power_qmlplugin)
+target_compile_definitions(qindaqt_source_power_settings_tests PRIVATE QINDAQT_QML_IMPORT_PATH="${CMAKE_BINARY_DIR}/qml")
 target_compile_definitions(qindaqt_source_power_settings_tests PRIVATE QINDAQT_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 qindaqt_enable_warnings(qindaqt_source_power_settings_tests)
 add_test(NAME qindaqt.settings-source-power-rules COMMAND qindaqt_source_power_settings_tests)
-set_tests_properties(qindaqt.settings-source-power-rules PROPERTIES LABELS "settings;power;model" TIMEOUT 20)
+set_tests_properties(qindaqt.settings-source-power-rules PROPERTIES LABELS "settings;power;model;offscreen" TIMEOUT 20
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_FATAL_WARNINGS=1;DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent;DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent")

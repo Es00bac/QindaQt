@@ -2,7 +2,8 @@
 #include <qindaqt/app_appearance/application_appearance_controller.h>
 
 #include <qindaqt/services/settings_client/settings_client.h>
-#include <qindaqt/themes/theme_loader.h>
+#include <qindaqt/themes/live_theme_catalog.h>
+#include <algorithm>
 #include <qindaqt/themes/icon_theme_catalog.h>
 #include <QIcon>
 
@@ -20,25 +21,6 @@ namespace {
 constexpr auto ThemeKey = "appearance.theme";
 constexpr auto SchemeKey = "appearance.colorScheme";
 
-Themes::LoadResult loadTheme(const QString &id,
-                             const QStringList &directories) {
-  static const QRegularExpression safeId(
-      QStringLiteral("^[a-z0-9][a-z0-9-]{0,63}$"));
-  if (!safeId.match(id).hasMatch()) {
-    return {.ok = false,
-            .theme = {},
-            .error = QStringLiteral("Invalid theme identifier")};
-  }
-  for (const QString &directory : directories) {
-    const QString path = QDir(directory).filePath(id + QStringLiteral(".json"));
-    if (QFileInfo::exists(path)) {
-      return Themes::ThemeLoader::fromFile(path);
-    }
-  }
-  return {.ok = false,
-          .theme = {},
-          .error = QStringLiteral("Theme '%1' was not found").arg(id)};
-}
 } // namespace
 
 QStringList standardDecorationDirectories(const QString &explicitDirectory) {
@@ -61,6 +43,8 @@ QStringList standardThemeDirectories(const QString &explicitDirectory) {
   if (!explicitDirectory.isEmpty()) {
     result.append(QFileInfo(explicitDirectory).absoluteFilePath());
   }
+  result.append(QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation))
+                    .filePath(QStringLiteral("qindaqt/themes")));
   result.append(QStandardPaths::locateAll(QStandardPaths::GenericDataLocation,
                                           QStringLiteral("qindaqt/themes"),
                                           QStandardPaths::LocateDirectory));
@@ -80,25 +64,21 @@ ApplicationAppearanceController::ApplicationAppearanceController(
       m_explicitThemeOverride(std::move(explicitThemeOverride)) {
   if (QGuiApplication::styleHints())
     m_platformScheme = QGuiApplication::styleHints()->colorScheme();
-  for (const QString &directory : std::as_const(m_themeDirectories)) {
-    const QFileInfoList entries = QDir(directory).entryInfoList(
-        {QStringLiteral("*.json")}, QDir::Files, QDir::Name);
-    for (const QFileInfo &entry : entries) {
-      const auto loaded =
-          Themes::ThemeLoader::fromFile(entry.absoluteFilePath());
-      if (!loaded.ok)
-        continue;
-      bool duplicate = false;
-      for (const auto &known : std::as_const(m_installedThemes)) {
-        if (known.id == loaded.theme.id) {
-          duplicate = true;
-          break;
-        }
+  m_catalog = new Themes::LiveThemeCatalog(m_themeDirectories, this);
+  m_installedThemes = m_catalog->themes();
+  m_lastError = m_catalog->error();
+  connect(m_catalog, &Themes::LiveThemeCatalog::changed, this, [this] {
+    m_installedThemes = m_catalog->themes();
+    if (!m_explicitThemeOverride.isEmpty() || !m_settings.snapshot()) {
+      QString error;
+      if (!selectTheme(m_explicitThemeOverride.isEmpty() ? m_theme.id : m_explicitThemeOverride, &error)) {
+        m_lastError = error; Q_EMIT errorChanged();
       }
-      if (!duplicate)
-        m_installedThemes.append(loaded.theme);
-    }
-  }
+    } else applySnapshot();
+  });
+  connect(m_catalog, &Themes::LiveThemeCatalog::errorChanged, this, [this] {
+    m_lastError = m_catalog->error(); Q_EMIT errorChanged();
+  });
   QString error;
   const QString initial = m_explicitThemeOverride.isEmpty()
                               ? std::move(fallbackThemeId)
@@ -121,21 +101,24 @@ ApplicationAppearanceController::ApplicationAppearanceController(
 
 bool ApplicationAppearanceController::selectTheme(const QString &themeId,
                                                   QString *error) {
-  const auto loaded = loadTheme(themeId, m_themeDirectories);
-  if (!loaded.ok) {
-    if (error)
-      *error = loaded.error;
+  const auto selected = std::find_if(m_installedThemes.cbegin(), m_installedThemes.cend(),
+      [&themeId](const auto &theme) { return theme.id == themeId; });
+  if (selected == m_installedThemes.cend()) {
+    if (error) *error = QStringLiteral("Theme '%1' was not found").arg(themeId);
     return false;
   }
-  if (loaded.theme.id == m_theme.id) {
-    if (applyIconTheme()) emit appearanceChanged();
-    return true;
-  }
-  m_theme = loaded.theme;
-  m_authoredIconTheme = loaded.theme.iconTheme;
-  applyIconTheme();
-  if (!m_fontFamily.isEmpty()) m_theme.fontFamily = m_fontFamily;
-  if (!m_monoFontFamily.isEmpty()) m_theme.monoFontFamily = m_monoFontFamily;
+  // AGENT-GUARD: compare the complete effective definition, including user
+  // fonts/icons, not only its id. Same-id file edits must repaint; identical
+  // preference feedback must not publish another palette generation.
+  auto next = *selected;
+  m_authoredIconTheme = next.iconTheme;
+  next.iconTheme = Themes::resolveIconTheme(m_iconPreference, m_authoredIconTheme,
+                                           Themes::standardIconThemeRoots());
+  if (!m_fontFamily.isEmpty()) next.fontFamily = m_fontFamily;
+  if (!m_monoFontFamily.isEmpty()) next.monoFontFamily = m_monoFontFamily;
+  if (QIcon::themeName() != next.iconTheme) QIcon::setThemeName(next.iconTheme);
+  if (next.toVariantMap() == m_theme.toVariantMap()) return true;
+  m_theme = std::move(next);
   emit appearanceChanged();
   return true;
 }
@@ -208,9 +191,9 @@ void ApplicationAppearanceController::applySnapshot() {
     return;
   QString error;
   if (selectTheme(resolved->id, &error)) {
-    if (!m_lastError.isEmpty()) {
-      m_lastError.clear();
-      emit errorChanged();
+    const auto catalogError = m_catalog->error();
+    if (m_lastError != catalogError) {
+      m_lastError = catalogError; emit errorChanged();
     }
     return;
   }

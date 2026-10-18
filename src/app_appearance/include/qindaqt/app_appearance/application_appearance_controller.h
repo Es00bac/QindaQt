@@ -9,6 +9,8 @@
 #include <QObject>
 #include <QStringList>
 
+namespace QindaQt::Themes { class LiveThemeCatalog; }
+
 namespace QindaQt::DesignTokens {
 class TokenFacade;
 }
@@ -22,7 +24,8 @@ namespace QindaQt::AppAppearance {
 // theme. The SettingsClient is borrowed and must outlive this GUI-thread
 // controller. Owner loss retains the last validated theme; malformed or
 // missing theme identifiers never replace it. System follows live platform
-// color-scheme changes; resolving to the current id emits nothing, which also
+// color-scheme changes and validated file-definition reloads. An unchanged
+// effective definition emits nothing, which also
 // prevents palette publication from feeding back into another update.
 class ApplicationAppearanceController final : public QObject {
   Q_OBJECT
@@ -67,6 +70,7 @@ private:
   Services::SettingsClient::SettingsClient &m_settings;
   QStringList m_themeDirectories;
   QVector<Themes::ThemeSpec> m_installedThemes;
+  Themes::LiveThemeCatalog *m_catalog = nullptr; // QObject-owned validated file definitions
   QString m_explicitThemeOverride;
   Themes::ThemeSpec m_theme;
   QString m_lastError;

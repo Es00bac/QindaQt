@@ -19,6 +19,7 @@ ShellAppearanceBridge::ShellAppearanceBridge(
     bool themeLockedByCli, QObject *parent)
     : QObject(parent), m_settings(settings), m_themes(themes), m_tokens(tokens),
       m_themeLockedByCli(themeLockedByCli) {
+  connect(&m_themes, &Themes::ThemeCatalog::itemsChanged, this, &ShellAppearanceBridge::applySnapshot);
   connect(&m_settings,
           &Services::SettingsClient::SettingsClient::snapshotChanged, this,
           &ShellAppearanceBridge::applySnapshot);

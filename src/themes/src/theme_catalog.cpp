@@ -123,6 +123,26 @@ bool ThemeCatalog::loadDirectories(const QStringList &paths, QString *error,
     return true;
 }
 
+bool ThemeCatalog::replaceValidatedThemes(QVector<ThemeSpec> themes)
+{
+    if (themes.isEmpty()) return false;
+    QSet<QString> ids;
+    for (const auto &theme : themes) {
+        if (theme.id.isEmpty() || ids.contains(theme.id)) return false;
+        ids.insert(theme.id);
+    }
+    bool equal = themes.size() == m_themes.size();
+    if (equal) for (qsizetype i = 0; i < themes.size(); ++i)
+        if (themes.at(i).toVariantMap() != m_themes.at(i).toVariantMap()) { equal = false; break; }
+    if (equal) return true;
+    const auto selected = current().value(QStringLiteral("id")).toString();
+    m_themes = std::move(themes); m_currentIndex = 0;
+    for (qsizetype i = 0; i < m_themes.size(); ++i)
+        if (m_themes.at(i).id == selected) { m_currentIndex = int(i); break; }
+    Q_EMIT itemsChanged(); Q_EMIT currentChanged();
+    return true;
+}
+
 bool ThemeCatalog::selectById(const QString &id)
 {
     for (int index = 0; index < m_themes.size(); ++index) {

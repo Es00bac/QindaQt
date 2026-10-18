@@ -48,13 +48,17 @@ QString label(const QString &source) {
 SourcePowerSettings::SourcePowerSettings(Power::PowerClient &power,
     Services::SettingsClient::SettingsClient &settings, QObject *parent)
     : QObject(parent), m_power(power), m_settings(settings), m_writer(settings) {
-  connect(&settings, &Services::SettingsClient::SettingsClient::snapshotChanged, this, &SourcePowerSettings::changed);
+  connect(&settings, &Services::SettingsClient::SettingsClient::snapshotChanged, this, [this] {
+    if (available()) m_lastConfirmed = m_settings.snapshot()->values;
+    Q_EMIT changed();
+  });
   connect(&settings, &Services::SettingsClient::SettingsClient::stateChanged, this, &SourcePowerSettings::changed);
   connect(&settings, &Services::SettingsClient::SettingsClient::ownerChanged, this, &SourcePowerSettings::changed);
   connect(&m_writer, &Services::SettingsClient::ConfirmedValueWriter::changed, this, &SourcePowerSettings::changed);
   connect(&power, &Power::PowerClient::snapshotChanged, this, &SourcePowerSettings::changed);
   connect(&power, &Power::PowerClient::stateChanged, this, &SourcePowerSettings::changed);
   connect(&power, &Power::PowerClient::idleInhibitorStateChanged, this, &SourcePowerSettings::changed);
+  if (available()) m_lastConfirmed = m_settings.snapshot()->values;
 }
 QStringList SourcePowerSettings::scopedKeys() {
   QStringList keys{ProfileEnabled, CriticalAction, CriticalSeconds};
@@ -73,9 +77,12 @@ bool SourcePowerSettings::available() const {
   return action.metaType() == QMetaType::fromType<QString>() && CriticalActions.contains(action.toString()) &&
       valid({{}, {}, {}, Field::Seconds}, seconds) && seconds.toInt() >= 5 && seconds.toInt() <= 300;
 }
+QVariantMap SourcePowerSettings::displayValues() const {
+  return available() ? m_settings.snapshot()->values : m_lastConfirmed;
+}
 QVariantMap SourcePowerSettings::criticalRules() const {
-  if (!available()) return {};
-  const auto &v = m_settings.snapshot()->values;
+  const auto v = displayValues();
+  if (v.isEmpty()) return {};
   return {{QStringLiteral("action"), v.value(CriticalAction)}, {QStringLiteral("seconds"), v.value(CriticalSeconds)}};
 }
 bool SourcePowerSettings::nativeIdleReady() const {
@@ -83,7 +90,7 @@ bool SourcePowerSettings::nativeIdleReady() const {
       && m_power.hasIdleInhibitorState() && m_power.supportedIdleInhibitorScopes().toInt() == 7;
 }
 bool SourcePowerSettings::profilesEnabled() const {
-  return available() && m_settings.snapshot()->values.value(ProfileEnabled).toBool();
+  return displayValues().value(ProfileEnabled).toBool();
 }
 QVariantList SourcePowerSettings::sourceRows() const {
   QVariantList rows;
@@ -92,12 +99,12 @@ QVariantList SourcePowerSettings::sourceRows() const {
     const auto source = Session::IdlePolicy::selectPowerSourceProfile(m_power.snapshot());
     if (source) active = Session::IdlePolicy::powerSourceProfileKey(*source);
   }
-  const bool confirmed = available();
+  const bool confirmed = available(); const auto values = displayValues();
   for (const auto &source : Sources) {
     QVariantMap row{{QStringLiteral("source"), source}, {QStringLiteral("label"), label(source)},
       {QStringLiteral("active"), source == active}, {QStringLiteral("confirmed"), confirmed}};
-    if (confirmed) for (const auto &field : Fields)
-      row.insert(field.name, m_settings.snapshot()->values.value(field.key.arg(source)));
+    if (!values.isEmpty()) for (const auto &field : Fields)
+      row.insert(field.name, values.value(field.key.arg(source)));
     rows << row;
   }
   return rows;

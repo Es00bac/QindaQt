@@ -3,7 +3,8 @@
 qt_add_library(qindaqt_settings_power STATIC)
 target_sources(
     qindaqt_settings_power
-    PRIVATE power_settings_model.cpp power_settings_projection.cpp
+    PRIVATE include/qindaqt/apps/settings_power/source_power_settings.h
+            power_settings_model.cpp power_settings_projection.cpp
             idle_display_settings.cpp source_idle_display_settings.cpp source_power_settings.cpp lid_power_button_settings.cpp
             external_display_brightness_model.cpp
     PUBLIC

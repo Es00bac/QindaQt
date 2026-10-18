@@ -99,6 +99,8 @@ if(TARGET KF6::GlobalAccel AND TARGET KF6::IdleTime)
             production/kglobal_accel_registrar.h
             production/screensaver_launcher.cpp
             production/screensaver_launcher.h
+            production/saver_activity_gate.h
+            production/saver_activity_gate.cpp
     )
     target_include_directories(
         qindaqt_desktop_controls_production PUBLIC production)
@@ -106,6 +108,7 @@ if(TARGET KF6::GlobalAccel AND TARGET KF6::IdleTime)
         qindaqt_desktop_controls_production
         PUBLIC
             QindaQt::DesktopControls
+            QindaQt::PowerClient QindaQt::RecoveryBackoff
             KF6::GlobalAccel
             KF6::IdleTime
             Qt6::Core

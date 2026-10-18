@@ -605,5 +605,7 @@ nav:
       - "ADR-0400: Discover packaged screensaver scenes and options": adr/0400-discover-packaged-saver-scenes-and-options.md
       - "ADR-0401: Gate native power ownership on real consumers": adr/0401-gate-native-power-ownership-on-real-consumers.md
       - "ADR-0402: Select decoration shape independently": adr/0402-select-decoration-shape-independently.md
+      - "ADR-0403: Edit personal themes and reload valid definitions": adr/0403-edit-personal-themes-and-reload-valid-definitions.md
       - "ADR-0404: Sample aggregate telemetry off the render thread": adr/0404-sample-aggregate-telemetry-off-the-render-thread.md
       - "ADR-0405: Confirm single-value preferences after readback": adr/0405-confirm-single-value-preferences-after-readback.md
+      - "ADR-0406: Render the kinetic observatory with bounded 3D": adr/0406-render-the-kinetic-observatory-with-bounded-3d.md

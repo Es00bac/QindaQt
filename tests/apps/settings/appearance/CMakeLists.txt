@@ -213,3 +213,12 @@ qindaqt_enable_warnings(qindaqt_appearance_window_silhouette_tests)
 add_test(NAME qindaqt.appearance-window-silhouette COMMAND qindaqt_appearance_window_silhouette_tests)
 set_tests_properties(qindaqt.appearance-window-silhouette PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_QPA_PLATFORMTHEME=generic")
+
+qt_add_executable(qindaqt_theme_workbench_tests tst_theme_workbench.cpp)
+target_link_libraries(qindaqt_theme_workbench_tests PRIVATE qindaqt_settings_appearance Qt6::Quick Qt6::Test)
+target_compile_definitions(qindaqt_theme_workbench_tests PRIVATE QINDAQT_SOURCE_DIR="${PROJECT_SOURCE_DIR}" QINDAQT_QML_IMPORT_PATH="${CMAKE_BINARY_DIR}/qml")
+add_dependencies(qindaqt_theme_workbench_tests qindaqt_tokens_qmlplugin qindaqt_controls_qmlplugin qindaqt_settings_appearance_qmlplugin)
+qindaqt_enable_warnings(qindaqt_theme_workbench_tests)
+add_test(NAME qindaqt.theme-workbench COMMAND qindaqt_theme_workbench_tests)
+set_tests_properties(qindaqt.theme-workbench PROPERTIES TIMEOUT 30 LABELS "appearance;settings;offscreen"
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_FATAL_WARNINGS=1;DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent;DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent")
