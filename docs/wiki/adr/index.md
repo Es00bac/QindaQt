@@ -453,3 +453,5 @@ integration retains every accepted decision in numeric order.
 - [ADR-0402: Select decoration shape independently](0402-select-decoration-shape-independently.md)
 - [ADR-0404: Sample aggregate telemetry off the render thread](0404-sample-aggregate-telemetry-off-the-render-thread.md)
 - [ADR-0405: Confirm single-value preferences after readback](0405-confirm-single-value-preferences-after-readback.md)
+
+- [ADR-0407: Author native animation with bounded scores and painted cels](0407-author-native-animation-with-bounded-scores-and-painted-cels.md)

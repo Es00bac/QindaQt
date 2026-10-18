@@ -5,6 +5,9 @@ Item {
     property var environment: null
     readonly property var config: environment ? environment.configuration : null
     readonly property real elapsed: environment ? environment.clock.seconds : 0
+    readonly property var instrumentMount: sceneLoader.status === Loader.Ready && sceneLoader.item
+        && "telemetryMount" in sceneLoader.item && sceneLoader.item.telemetryMount
+        ? sceneLoader.item.telemetryMount : root
     Rectangle { anchors.fill: parent; color: "#080f1a" }
     Loader {
         id: sceneLoader
@@ -20,15 +23,18 @@ Item {
         }
     }
     TelemetryPanel {
+        parent: root.instrumentMount
+        embedded: parent !== root
         visible: root.environment && root.environment.telemetryRequired
         readings: root.environment ? root.environment.telemetry.readings : ({})
         fresh: root.environment ? root.environment.telemetry.fresh : false
         display: typeof saverDisplay !== "undefined" ? saverDisplay.readings : ({})
         compact: root.config && root.config.values.hudDensity === "compact"
         anchors.left: parent.left
-        anchors.bottom: parent.bottom
-        anchors.margins: Math.max(20, Math.min(root.width, root.height) * 0.035)
-        width: Math.min(510, root.width - 40)
+        anchors.bottom: embedded ? undefined : parent.bottom
+        anchors.top: embedded ? parent.top : undefined
+        anchors.margins: embedded ? 0 : Math.max(20, Math.min(root.width, root.height) * 0.035)
+        width: embedded ? parent.width : Math.min(510, root.width - 40)
     }
     Text {
         anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 28

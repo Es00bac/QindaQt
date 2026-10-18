@@ -166,6 +166,7 @@ nav:
       - KWin upgrades: development/kwin-upgrades.md
       - Settings install checkpoint: development/install-checkpoint.md
       - Testing harness: development/testing-harness.md
+      - Screensaver authoring: development/screensaver-authoring.md
       - Native session lock: architecture/native-session-lock.md
       - Lock greeter lifecycle: architecture/lock-greeter.md
       - Compositor attachment and idle: architecture/compositor-attachment.md
@@ -609,3 +610,4 @@ nav:
       - "ADR-0404: Sample aggregate telemetry off the render thread": adr/0404-sample-aggregate-telemetry-off-the-render-thread.md
       - "ADR-0405: Confirm single-value preferences after readback": adr/0405-confirm-single-value-preferences-after-readback.md
       - "ADR-0406: Render the kinetic observatory with bounded 3D": adr/0406-render-the-kinetic-observatory-with-bounded-3d.md
+      - "ADR-0407: Author native animation with bounded scores and painted cels": adr/0407-author-native-animation-with-bounded-scores-and-painted-cels.md

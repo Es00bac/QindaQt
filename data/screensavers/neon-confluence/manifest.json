@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "neon-confluence",
   "name": "Neon Confluence",
-  "description": "Five illustrated city settings: night market, commuter bridge, rooftop workshop, transit atrium and the last train. Live system and display telemetry.",
+  "description": "Unfinished production study: a native painted market handover with required live system and display instruments. Excluded from ordinary installation pending animation review.",
   "icon": "preferences-desktop-screensaver",
   "scene": "Scene.qml",
   "lockScreen": true,
@@ -17,7 +17,7 @@
         "balanced",
         "smooth"
       ],
-      "default": "balanced"
+      "default": "smooth"
     },
     {
       "key": "hudDensity",
@@ -28,34 +28,6 @@
         "full"
       ],
       "default": "full"
-    },
-    {
-      "key": "sceneSeconds",
-      "label": "Seconds per setting",
-      "type": "integer",
-      "minimum": 20,
-      "maximum": 180,
-      "default": 45
-    },
-    {
-      "key": "setting",
-      "label": "Setting",
-      "type": "choice",
-      "choices": [
-        "cycle",
-        "market",
-        "bridge",
-        "rooftop",
-        "terminal",
-        "last-train"
-      ],
-      "default": "cycle"
-    },
-    {
-      "key": "rain",
-      "label": "Atmospheric rain",
-      "type": "boolean",
-      "default": true
     }
   ]
 }

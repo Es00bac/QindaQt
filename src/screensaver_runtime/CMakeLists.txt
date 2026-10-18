@@ -9,7 +9,7 @@ target_sources(qindaqt_screensaver_runtime PRIVATE
     include/qindaqt/screensaver_runtime/frame_clock.h
     include/qindaqt/screensaver_runtime/display_telemetry.h
     include/qindaqt/screensaver_runtime/saver_environment.h)
-target_link_libraries(qindaqt_screensaver_runtime PUBLIC QindaQt::DesktopControls
+target_link_libraries(qindaqt_screensaver_runtime PUBLIC QindaQt::DesktopControls QindaQt::ScreensaverAnimation
     QindaQt::SettingsClient QindaQt::DisplayClient QindaQt::SystemTelemetry Qt6::Core Qt6::Gui Qt6::Quick Qt6::Qml)
 qt_add_resources(qindaqt_screensaver_runtime saver_surface PREFIX "/qindaqt/savers"
     BASE qml FILES qml/SaverSurface.qml qml/TelemetryPanel.qml qml/RunnerSurface.qml)
@@ -23,9 +23,9 @@ qindaqt_enable_warnings(qindaqt-screensaver)
 install(TARGETS qindaqt-screensaver RUNTIME DESTINATION "${KDE_INSTALL_BINDIR}" COMPONENT Shell)
 install(DIRECTORY "${PROJECT_SOURCE_DIR}/data/screensavers/tidal-observatory"
     DESTINATION "${KDE_INSTALL_DATADIR}/qindaqt/screensavers" COMPONENT Shell)
-# AGENT-GUARD: the city paintings/camera study are not the requested finished
-# anime. Ordinary packages must not advertise that prototype as delivery.
-option(QINDAQT_INSTALL_NEON_STUDY "Install unfinished Neon Confluence artwork study for developer QA" OFF)
+# AGENT-GUARD: the painted production study is not the requested finished
+# anime sequence. Ordinary packages must not advertise it as delivery.
+option(QINDAQT_INSTALL_NEON_STUDY "Install unfinished Neon Confluence production study for developer QA" OFF)
 if(QINDAQT_INSTALL_NEON_STUDY)
     install(DIRECTORY "${PROJECT_SOURCE_DIR}/data/screensavers/neon-confluence"
         DESTINATION "${KDE_INSTALL_DATADIR}/qindaqt/screensavers" COMPONENT Shell)

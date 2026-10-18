@@ -1,0 +1,106 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import "qrc:/qindaqt/savers" as Saver
+Rectangle {
+    id: root
+    color: "#101720"
+    property var doc: studioDocument
+    property bool guides: false
+    property bool showTelemetry: true
+    property bool onion: false
+    property real referenceOpacity: 0
+    ColumnLayout {
+        anchors.fill: parent; anchors.margins: 14; spacing: 10
+        RowLayout {
+            Label { text: "SAVER STUDIO"; color: "#7dd8cb"; font.letterSpacing: 3; font.bold: true }
+            Label { text: root.doc.score.shot.id + "  /  " + root.doc.score.shot.name; color: "#e5e9e4"; Layout.fillWidth: true }
+            CheckBox { text: "Rig guides"; checked: root.guides; onToggled: root.guides = checked }
+            CheckBox { text: "Telemetry"; checked: root.showTelemetry; onToggled: root.showTelemetry = checked }
+            CheckBox { text: "Onion skin"; onToggled: { root.doc.playing = false; root.onion = checked } }
+            CheckBox { text: "Reference"; enabled: studioReference.toString().length > 0; onToggled: root.referenceOpacity = checked ? 0.5 : 0 }
+            Button { text: root.doc.modified ? "Save score *" : "Saved"; enabled: root.doc.modified; onClicked: root.doc.save() }
+        }
+        Rectangle {
+            Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 300; color: "#050a10"; clip: true
+            Item {
+                id: frame
+                objectName: "animationFrame"
+                anchors.centerIn: parent
+                width: Math.min(parent.width, parent.height * 16 / 9); height: width * 9 / 16
+                Loader {
+                    id: scene
+                    anchors.fill: parent; source: studioEnvironment.scene
+                    onLoaded: {
+                        item.seconds = Qt.binding(function() { return root.doc.seconds })
+                        item.reducedMotion = false
+                        item.configuration = ({quality: "smooth", hudDensity: "compact", setting: "cycle", rain: true})
+                        if ("scoreOverride" in item) item.scoreOverride = root.doc.score
+                        if ("showGuides" in item) item.showGuides = Qt.binding(function() { return root.guides })
+                    }
+                }
+                Saver.TelemetryPanel {
+                    readonly property var instrument: scene.item && "telemetryMount" in scene.item ? scene.item.telemetryMount : frame
+                    parent: instrument
+                    embedded: parent !== frame
+                    visible: root.showTelemetry
+                    anchors.left: parent.left; anchors.bottom: embedded ? undefined : parent.bottom
+                    anchors.top: embedded ? parent.top : undefined; anchors.margins: embedded ? 0 : 20
+                    width: embedded ? parent.width : Math.min(460, frame.width * 0.42); compact: false
+                    readings: studioEnvironment.telemetry.readings; fresh: studioEnvironment.telemetry.fresh
+                    display: saverDisplay.readings
+                }
+                Repeater {
+                    model: root.onion ? [root.doc.previousScore,root.doc.followingScore] : []
+                    delegate: Loader {
+                        required property var modelData
+                        anchors.fill: parent; source: studioEnvironment.scene; opacity: 0.24
+                        onLoaded: {
+                            item.scoreOverride = modelData
+                            item.reducedMotion = false
+                            if ("onionSkin" in item) item.onionSkin = true
+                        }
+                    }
+                }
+                Image { anchors.fill: parent; source: studioReference; fillMode: Image.PreserveAspectFit; opacity: root.referenceOpacity; asynchronous: true }
+                Rectangle { anchors.fill: parent; color: "transparent"; border.width: 1; border.color: "#43525c" }
+            }
+        }
+        RowLayout {
+            Button { text: root.doc.playing ? "Pause" : "Play"; onClicked: root.doc.playing = !root.doc.playing }
+            Button { text: "−1 cel"; onClicked: root.doc.step(-1) }
+            Button { text: "+1 cel"; onClicked: root.doc.step(1) }
+            Slider { id: scrub; Layout.fillWidth: true; from: 0; to: root.doc.score.duration; value: root.doc.seconds % Math.max(0.01, to); onMoved: root.doc.seek(value) }
+            Label { text: root.doc.seconds.toFixed(3) + " s"; color: "#d0ddd8"; Layout.preferredWidth: 90 }
+        }
+        RowLayout {
+            ComboBox { id: shots; Layout.preferredWidth: 330; model: root.doc.shots; currentIndex: root.doc.score.shotIndex; onActivated: root.doc.selectShot(currentIndex) }
+            ComboBox { id: track; Layout.fillWidth: true; model: root.doc.tracks }
+            TextField { id: value; Layout.preferredWidth: 100; text: root.doc.value(track.currentText).toFixed(3); selectByMouse: true }
+            ComboBox { id: easing; model: ["smooth", "linear", "hold", "in", "out"]; Layout.preferredWidth: 105 }
+            Button { text: "Set key"; onClicked: root.doc.key(track.currentText, Number(value.text), easing.currentText) }
+            Button { text: "Delete key"; onClicked: root.doc.removeKey(track.currentText) }
+            Button { text: "JSON"; onClicked: { json.text = root.doc.text; editor.open() } }
+        }
+        Label { text: root.doc.error || "Space: play/pause · Left/Right: one drawn cel · Drag timeline to inspect contacts. Changes remain in memory until saved."; color: root.doc.error ? "#f2a597" : "#9aafa9"; Layout.fillWidth: true; wrapMode: Text.Wrap }
+    }
+    Shortcut { sequence: "Space"; onActivated: root.doc.playing = !root.doc.playing }
+    Shortcut { sequence: "Left"; onActivated: root.doc.step(-1) }
+    Shortcut { sequence: "Right"; onActivated: root.doc.step(1) }
+    Shortcut { sequences: [StandardKey.Save]; onActivated: root.doc.save() }
+    Dialog {
+        id: editor; title: "Animation score · validated local JSON"; anchors.centerIn: parent
+        width: Math.min(1000, root.width - 40); height: root.height - 80; modal: true
+        ColumnLayout {
+            anchors.fill: parent
+            ScrollView { Layout.fillWidth: true; Layout.fillHeight: true
+                TextArea { id: json; font.family: "monospace"; font.pixelSize: 12; selectByMouse: true; wrapMode: TextEdit.NoWrap }
+            }
+            Label { text: root.doc.error; color: "#f2a597"; wrapMode: Text.Wrap; Layout.fillWidth: true }
+            RowLayout { Button { text: "Validate and preview"; onClicked: { if (root.doc.replaceText(json.text)) editor.close() } }
+                Button { text: "Cancel"; onClicked: editor.close() }
+            }
+        }
+    }
+}

@@ -1,0 +1,115 @@
+{
+  "reference": "docs/art/neon-confluence/keys/M02.png",
+  "method": "Built-in still image generation/editing for original painted drawing assets. Native code authors motion, exposure, compositing and required live telemetry. No generated movie.",
+  "status": "First market shot production study; complete sequence is unaccepted and excluded from ordinary install.",
+  "assets": [
+    {
+      "file": "data/screensavers/neon-confluence/painted/market-clean.png",
+      "sha256": "d191eacb0c3534050dfca331edb70b6a91e47e2a11ccdc10154210e6aa6d07f9",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/painted/nao-bust.png",
+      "sha256": "892aee0d274abd7570b989781be7dd5933725041a15c963ff7616c358ca829f8",
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/painted/nao-cels.png",
+      "sha256": "7e6f9c8483aaf3f3ed3386d1c4e465f669df6da9dbd44a2ac7d53571471e778d",
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/painted/nao-closed.png",
+      "sha256": "245b3d1294ea0c7a09d9b2b0defd89e4c8370a1541d3b8042898d899ffbd7d8a",
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/painted/nao-grateful.png",
+      "sha256": "495dde2aa747b5fee00b66420e8ce01d1c6c4ac93d21426683b632a7115c69b5",
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/painted/nao-half.png",
+      "sha256": "acdf081b66a956752d9a1cb9c101c9d94a4fd5dadceaafe22a0b80e73c820ca9",
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/painted/terminal.png",
+      "sha256": "69b58f88a44cc91f7bcf749c52c5bef9f94f5878d4a969c88f39d637d80e354a",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/painted/vendor-bust.png",
+      "sha256": "11a2402d849c43b97e179db393c1c7b7c55a485ac7f246f1aa77bec03522f76c",
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/painted/vendor-cels.png",
+      "sha256": "12db6914457391b144d984bde3360b23ed26a01a9ed0bb84a0e97cf84e1a14c8",
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/painted/vendor-closed.png",
+      "sha256": "c28d4b4491b7e6ac546d35376067a62f21a23ee9883ca4bad1bbdd644656e58d",
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/painted/vendor-half.png",
+      "sha256": "0b50de34582a3d86221828a8ca2976b91000a9ed6031f5cd74ba4d51bce90717",
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "data/screensavers/neon-confluence/painted/vendor-upper.png",
+      "sha256": "622ef01baaa1481019d3e9e158782709caa0ead698c0e9d35d5707f2ebf17aef",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA"
+    }
+  ]
+}

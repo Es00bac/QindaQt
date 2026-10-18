@@ -82,15 +82,14 @@ QQuickWindow::effectiveDevicePixelRatio for the buffer. Missing Display1 authori
 mode data, never the buffer masquerading as physical resolution.
 Offscreen fixtures have synthetic QScreen dimensions; those are not laptop mode
 evidence. Frame swaps are rendering measurements, not proof of physical output
-presentation or smooth decoded video. FrameClock is one rate-capped coalesced
+presentation or smooth animation. FrameClock is one rate-capped coalesced
 shot after actual swaps, so compositor frame suppression naturally stops scene
 animation. Telemetry and scene animation have independent rates.
 
 ## Artwork and acceptance
 
 Tidal Observatory uses bounded Quick geometry. Neon Confluence's five original
-city keys define its setting and theme. Its current camera/weather prototype is
-**not accepted as the final anime animation**. Directed cuts, acting, convincing
+city keys define its setting and theme. Its earlier camera/weather and primitive vector treatments did not meet animation acceptance. The current painted market production study is **not the finished sequence**. Directed cuts, acting, convincing
 character/environment movement, stable visual continuity and smooth playback
 are explicit requirements. The detailed shot plan and original key prompts are
 in `docs/art/neon-confluence/direction.md` and
@@ -134,7 +133,11 @@ Its renderer/dependency/performance qualification is pending; the former sparse
 Quick outline study is superseded, not accepted artwork.
 
 [ADR-0406](../adr/0406-render-the-kinetic-observatory-with-bounded-3d.md) requires
-Qt Quick 3D through the distribution package. The unfinished Neon painting/
-camera study is excluded from ordinary installs; the explicit developer-only
+Qt Quick 3D through the distribution package. The unfinished Neon production
+study is excluded from ordinary installs; the explicit developer-only
 `QINDAQT_INSTALL_NEON_STUDY` switch defaults off. Original city wallpaper assets
 and the usable theme are independent of the still-open animation acceptance.
+
+## Native animation authoring
+
+[Screensaver authoring](../development/screensaver-authoring.md) and [ADR-0407](../adr/0407-author-native-animation-with-bounded-scores-and-painted-cels.md) define the passive bounded score, painted cels and local workbench. The current Neon production study is one painted six-second market handover, not sixteen completed cuts. The native scene can expose a `telemetryMount` Quick item for a drawn instrument housing; the shared host still owns the mandatory telemetry panel, data/freshness and compact/full policy. Embedded font scaling preserves readability under scene transforms. Other scenes retain the ordinary host panel. No authentication/input authority enters scene code. The Neon default-off installation/quality gate remains in force.

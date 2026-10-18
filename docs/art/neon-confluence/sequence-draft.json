@@ -1,0 +1,2042 @@
+{
+  "schemaVersion": 1,
+  "cadence": 24,
+  "shots": [
+    {
+      "id": "M01",
+      "scene": "market",
+      "name": "Under the viaduct",
+      "duration": 9,
+      "tracks": {
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              960,
+              "linear"
+            ],
+            [
+              9,
+              965
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              540,
+              "linear"
+            ],
+            [
+              9,
+              542
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "smooth"
+            ],
+            [
+              9,
+              1.025
+            ]
+          ]
+        },
+        "nao.reach": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              3.0,
+              0,
+              "smooth"
+            ],
+            [
+              6.2,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "nao.nod": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              4,
+              0,
+              "smooth"
+            ],
+            [
+              6,
+              7,
+              "smooth"
+            ],
+            [
+              8,
+              4
+            ]
+          ]
+        },
+        "nao.eyes": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ],
+            [
+              5.2,
+              1,
+              "linear"
+            ],
+            [
+              5.283,
+              0,
+              "linear"
+            ],
+            [
+              5.408,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "vendor.nod": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              4,
+              "smooth"
+            ],
+            [
+              2,
+              9,
+              "hold"
+            ],
+            [
+              5,
+              9,
+              "smooth"
+            ],
+            [
+              7,
+              1
+            ]
+          ]
+        },
+        "vendor.eyes": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ],
+            [
+              2.7,
+              1,
+              "linear"
+            ],
+            [
+              2.7830000000000004,
+              0,
+              "linear"
+            ],
+            [
+              2.9080000000000004,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "bowl.transfer": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "vendor.release": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "M02",
+      "scene": "market",
+      "name": "A careful hand",
+      "duration": 6,
+      "tracks": {
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1020,
+              "linear"
+            ],
+            [
+              6,
+              1018
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              612,
+              "linear"
+            ],
+            [
+              6,
+              615
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.6,
+              "smooth"
+            ],
+            [
+              6,
+              1.63
+            ]
+          ]
+        },
+        "nao.reach": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "bowl.transfer": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              0.65,
+              0,
+              "smooth"
+            ],
+            [
+              4.8,
+              0.65,
+              "hold"
+            ]
+          ]
+        },
+        "vendor.release": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              3.8,
+              0,
+              "smooth"
+            ],
+            [
+              5.8,
+              0.22
+            ]
+          ]
+        },
+        "nao.smile": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              3.2,
+              0,
+              "smooth"
+            ],
+            [
+              4.1,
+              1
+            ]
+          ]
+        },
+        "nao.nod": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              4,
+              "smooth"
+            ],
+            [
+              2,
+              6,
+              "smooth"
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        },
+        "nao.eyes": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ],
+            [
+              2.6,
+              1,
+              "linear"
+            ],
+            [
+              2.6830000000000003,
+              0,
+              "linear"
+            ],
+            [
+              2.8080000000000003,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "vendor.nod": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1,
+              "smooth"
+            ],
+            [
+              3,
+              6,
+              "smooth"
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "M03",
+      "scene": "market",
+      "name": "Warmth, transferred",
+      "duration": 4,
+      "tracks": {
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1012,
+              "linear"
+            ],
+            [
+              4,
+              1067
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              703,
+              "linear"
+            ],
+            [
+              4,
+              718
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              2.85,
+              "smooth"
+            ],
+            [
+              4,
+              2.8
+            ]
+          ]
+        },
+        "nao.reach": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "bowl.transfer": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0.65,
+              "smooth"
+            ],
+            [
+              2.3,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "vendor.release": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0.22,
+              "smooth"
+            ],
+            [
+              2.1,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "nao.smile": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "nao.nod": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              2
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "M04",
+      "scene": "market",
+      "name": "The city carries on",
+      "duration": 6,
+      "tracks": {
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1070,
+              "linear"
+            ],
+            [
+              6,
+              1130
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              570,
+              "linear"
+            ],
+            [
+              6,
+              570
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.15,
+              "smooth"
+            ],
+            [
+              6,
+              1.13
+            ]
+          ]
+        },
+        "nao.reach": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "bowl.transfer": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "vendor.release": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "nao.smile": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "nao.nod": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              2,
+              "smooth"
+            ],
+            [
+              3,
+              -2
+            ]
+          ]
+        },
+        "cart.cross": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              1,
+              0,
+              "linear"
+            ],
+            [
+              6,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "B01",
+      "scene": "bridge",
+      "name": "Crossing levels",
+      "duration": 10,
+      "tracks": {
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              990,
+              "linear"
+            ],
+            [
+              10,
+              1160
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              560,
+              "linear"
+            ],
+            [
+              10,
+              560
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "smooth"
+            ],
+            [
+              10,
+              1.02
+            ]
+          ]
+        },
+        "ren.x": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              650,
+              "linear"
+            ],
+            [
+              10,
+              1293.8
+            ]
+          ]
+        },
+        "ren.eyes": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ],
+            [
+              4.1,
+              1,
+              "linear"
+            ],
+            [
+              4.183,
+              0,
+              "linear"
+            ],
+            [
+              4.308,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "ren.look": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "B02",
+      "scene": "bridge",
+      "name": "Terraces out of reach",
+      "duration": 6,
+      "tracks": {
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1130,
+              "linear"
+            ],
+            [
+              6,
+              1516
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              576,
+              "linear"
+            ],
+            [
+              6,
+              576
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.8,
+              "smooth"
+            ],
+            [
+              6,
+              1.8
+            ]
+          ]
+        },
+        "ren.x": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1130,
+              "linear"
+            ],
+            [
+              6,
+              1516.28
+            ]
+          ]
+        },
+        "ren.look": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              0.8,
+              0,
+              "smooth"
+            ],
+            [
+              1.4,
+              1,
+              "hold"
+            ],
+            [
+              3.9,
+              1,
+              "smooth"
+            ],
+            [
+              4.6,
+              0
+            ]
+          ]
+        },
+        "ren.nod": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              1.2,
+              0,
+              "smooth"
+            ],
+            [
+              2.1,
+              -7,
+              "hold"
+            ],
+            [
+              3.9,
+              -7,
+              "smooth"
+            ],
+            [
+              5,
+              0
+            ]
+          ]
+        },
+        "ren.eyes": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ],
+            [
+              4.7,
+              1,
+              "linear"
+            ],
+            [
+              4.783,
+              0,
+              "linear"
+            ],
+            [
+              4.908,
+              1,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "B03",
+      "scene": "bridge",
+      "name": "A thousand separate cities",
+      "duration": 8,
+      "tracks": {
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1000,
+              "linear"
+            ],
+            [
+              8,
+              1040
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              410,
+              "linear"
+            ],
+            [
+              8,
+              390
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.12,
+              "smooth"
+            ],
+            [
+              8,
+              1.17
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "R01",
+      "scene": "rooftop",
+      "name": "Something worth repairing",
+      "duration": 9,
+      "tracks": {
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1060,
+              "linear"
+            ],
+            [
+              9,
+              1080
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              580,
+              "linear"
+            ],
+            [
+              9,
+              580
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "smooth"
+            ],
+            [
+              9,
+              1.04
+            ]
+          ]
+        },
+        "nao.connect": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "nao.nod": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              8,
+              "hold"
+            ],
+            [
+              4,
+              8,
+              "smooth"
+            ],
+            [
+              6,
+              13
+            ]
+          ]
+        },
+        "nao.eyes": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ],
+            [
+              3.8,
+              1,
+              "linear"
+            ],
+            [
+              3.883,
+              0,
+              "linear"
+            ],
+            [
+              4.008,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "ren.eyes": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ],
+            [
+              6.2,
+              1,
+              "linear"
+            ],
+            [
+              6.283,
+              0,
+              "linear"
+            ],
+            [
+              6.408,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "drone.lift": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "drone.spin": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "R02",
+      "scene": "rooftop",
+      "name": "One last connection",
+      "duration": 6,
+      "tracks": {
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1140,
+              "linear"
+            ],
+            [
+              6,
+              1148
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              745,
+              "linear"
+            ],
+            [
+              6,
+              735
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.9,
+              "smooth"
+            ],
+            [
+              6,
+              1.94
+            ]
+          ]
+        },
+        "nao.connect": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              0.6,
+              0,
+              "smooth"
+            ],
+            [
+              2.4,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "nao.nod": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              13,
+              "hold"
+            ],
+            [
+              2.5,
+              13,
+              "smooth"
+            ],
+            [
+              3.6,
+              5
+            ]
+          ]
+        },
+        "nao.smile": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              3.4,
+              0,
+              "smooth"
+            ],
+            [
+              4.5,
+              1
+            ]
+          ]
+        },
+        "nao.eyes": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ],
+            [
+              3.5,
+              1,
+              "linear"
+            ],
+            [
+              3.583,
+              0,
+              "linear"
+            ],
+            [
+              3.708,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "drone.spin": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              3.1,
+              0,
+              "in"
+            ],
+            [
+              6,
+              360
+            ]
+          ]
+        },
+        "drone.lift": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "R03",
+      "scene": "rooftop",
+      "name": "A small thing takes flight",
+      "duration": 7,
+      "tracks": {
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1210,
+              "linear"
+            ],
+            [
+              7,
+              1210
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              700,
+              "linear"
+            ],
+            [
+              7,
+              610
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.35,
+              "smooth"
+            ],
+            [
+              7,
+              1.3
+            ]
+          ]
+        },
+        "nao.connect": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ],
+            [
+              0.6,
+              1,
+              "smooth"
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        },
+        "drone.spin": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              360,
+              "linear"
+            ],
+            [
+              7,
+              5400
+            ]
+          ]
+        },
+        "drone.lift": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              0.8,
+              0,
+              "in"
+            ],
+            [
+              2.2,
+              47,
+              "out"
+            ],
+            [
+              4.5,
+              180,
+              "smooth"
+            ],
+            [
+              7,
+              195
+            ]
+          ]
+        },
+        "drone.roll": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              1,
+              0,
+              "out"
+            ],
+            [
+              2.1,
+              -4,
+              "smooth"
+            ],
+            [
+              3.3,
+              2,
+              "smooth"
+            ],
+            [
+              4.6,
+              0
+            ]
+          ]
+        },
+        "cat.turn": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              0.4,
+              0,
+              "smooth"
+            ],
+            [
+              1.2,
+              -13
+            ]
+          ]
+        },
+        "ren.nod": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              1.3,
+              0,
+              "smooth"
+            ],
+            [
+              2.1,
+              -6
+            ]
+          ]
+        },
+        "nao.smile": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "T01",
+      "scene": "terminal",
+      "name": "Between departures",
+      "duration": 10,
+      "tracks": {
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1040,
+              "linear"
+            ],
+            [
+              10,
+              1040
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              555,
+              "linear"
+            ],
+            [
+              10,
+              555
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "smooth"
+            ],
+            [
+              10,
+              1.04
+            ]
+          ]
+        },
+        "synth.look": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              5,
+              0,
+              "smooth"
+            ],
+            [
+              7,
+              -0.8
+            ]
+          ]
+        },
+        "synth.eyes": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ],
+            [
+              3.4,
+              1,
+              "linear"
+            ],
+            [
+              3.483,
+              0,
+              "linear"
+            ],
+            [
+              3.608,
+              1,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "T02",
+      "scene": "terminal",
+      "name": "The paper remembers",
+      "duration": 6,
+      "tracks": {
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1160,
+              "linear"
+            ],
+            [
+              6,
+              1160
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              600,
+              "linear"
+            ],
+            [
+              6,
+              600
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.85,
+              "smooth"
+            ],
+            [
+              6,
+              1.88
+            ]
+          ]
+        },
+        "synth.look": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              -0.8,
+              "hold"
+            ],
+            [
+              1.4,
+              -0.8,
+              "smooth"
+            ],
+            [
+              2.1,
+              0.25
+            ]
+          ]
+        },
+        "synth.nod": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              2,
+              0,
+              "smooth"
+            ],
+            [
+              3.2,
+              4
+            ]
+          ]
+        },
+        "synth.smile": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              2.8,
+              0,
+              "smooth"
+            ],
+            [
+              3.6,
+              0.65,
+              "hold"
+            ],
+            [
+              4,
+              0.65,
+              "smooth"
+            ],
+            [
+              4.7,
+              0
+            ]
+          ]
+        },
+        "synth.eyes": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ],
+            [
+              1.8,
+              1,
+              "linear"
+            ],
+            [
+              1.883,
+              0,
+              "linear"
+            ],
+            [
+              2.008,
+              1,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "L01",
+      "scene": "last-train",
+      "name": "The city goes home",
+      "duration": 10,
+      "tracks": {
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1040,
+              "linear"
+            ],
+            [
+              10,
+              1040
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              570,
+              "linear"
+            ],
+            [
+              10,
+              570
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "smooth"
+            ],
+            [
+              10,
+              1.03
+            ]
+          ]
+        },
+        "synth.look": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "synth.nod": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "synth.eyes": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ],
+            [
+              6.1,
+              1,
+              "linear"
+            ],
+            [
+              6.183,
+              0,
+              "linear"
+            ],
+            [
+              6.308,
+              1,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "L02",
+      "scene": "last-train",
+      "name": "A shared horizon",
+      "duration": 6,
+      "tracks": {
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1370,
+              "linear"
+            ],
+            [
+              6,
+              1370
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              682,
+              "linear"
+            ],
+            [
+              6,
+              674
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.65,
+              "smooth"
+            ],
+            [
+              6,
+              1.68
+            ]
+          ]
+        },
+        "synth.look": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              0.65,
+              0,
+              "smooth"
+            ],
+            [
+              1.3,
+              1
+            ]
+          ]
+        },
+        "synth.nod": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              1.2,
+              0,
+              "smooth"
+            ],
+            [
+              2.4,
+              -5,
+              "hold"
+            ],
+            [
+              3.8,
+              -5,
+              "smooth"
+            ],
+            [
+              4.7,
+              1
+            ]
+          ]
+        },
+        "synth.smile": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              3.9,
+              0,
+              "smooth"
+            ],
+            [
+              4.6,
+              1
+            ]
+          ]
+        },
+        "synth.eyes": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ],
+            [
+              3.4,
+              1,
+              "linear"
+            ],
+            [
+              3.483,
+              0,
+              "linear"
+            ],
+            [
+              3.608,
+              1,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "L03",
+      "scene": "last-train",
+      "name": "Harbour lights",
+      "duration": 9,
+      "tracks": {
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1030,
+              "linear"
+            ],
+            [
+              9,
+              1070
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              460,
+              "linear"
+            ],
+            [
+              9,
+              450
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.24,
+              "smooth"
+            ],
+            [
+              9,
+              1.26
+            ]
+          ]
+        },
+        "synth.look": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "synth.smile": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "synth.nod": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "P01",
+      "scene": "market",
+      "name": "Another bowl, another night",
+      "duration": 6,
+      "tracks": {
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              960,
+              "linear"
+            ],
+            [
+              6,
+              960
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              540,
+              "linear"
+            ],
+            [
+              6,
+              540
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.01,
+              "smooth"
+            ],
+            [
+              6,
+              1
+            ]
+          ]
+        },
+        "nao.reach": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "bowl.transfer": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "vendor.release": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "vendor.nod": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              8,
+              "smooth"
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        },
+        "cart.cross": {
+          "clock": "cel",
+          "keys": [
+            [
+              0,
+              0.65,
+              "linear"
+            ],
+            [
+              3,
+              1,
+              "hold"
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

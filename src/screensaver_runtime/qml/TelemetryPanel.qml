@@ -8,6 +8,9 @@ Rectangle {
     property var display: ({})
     property bool compact: false
     property bool fresh: false
+    property bool embedded: false
+    readonly property bool painted: embedded && parent && "painted" in parent && parent.painted
+    property real fontScale: embedded && parent && "fontScale" in parent ? Math.max(1,Math.min(2,parent.fontScale)) : 1
     readonly property var gpu: readings.gpus && readings.gpus.length ? readings.gpus[0] : ({})
     readonly property var disk: readings.disks && readings.disks.length ? readings.disks[0] : ({})
     function number(value, unit, decimals) {
@@ -20,23 +23,23 @@ Rectangle {
         while (value >= 1024 && i < units.length - 1) { value /= 1024; ++i }
         return value.toFixed(i > 1 ? 1 : 0) + " " + units[i]
     }
-    color: "#e5101925"; radius: 6
-    border.width: 1; border.color: "#53647a"
-    implicitHeight: content.implicitHeight + 30
+    color: painted ? "transparent" : embedded ? "#0d252f" : "#e5101925"; radius: embedded ? 2 : 6
+    border.width: painted ? 0 : 1; border.color: embedded ? "#496a6b" : "#53647a"
+    implicitHeight: content.implicitHeight + (embedded ? 20 : 30)
     Accessible.role: Accessible.Pane
     Accessible.name: qsTr("Live system and display telemetry")
     Rectangle { x: 0; y: 12; width: 3; height: 28; color: "#75e6d7" }
     ColumnLayout {
-        id: content; anchors.fill: parent; anchors.margins: 15; spacing: 9
+        id: content; anchors.fill: parent; anchors.margins: root.embedded ? 10 : 15; spacing: root.embedded ? 4 : 9
         RowLayout {
             Layout.fillWidth: true
             Text { text: root.fresh ? "SYSTEM / LIVE" : Object.keys(root.readings).length ? "SYSTEM / STALE" : "SYSTEM / SAMPLING"
-                color: root.fresh ? "#85f0de" : "#f1c793"; font.family: "monospace"; font.pixelSize: 11; font.letterSpacing: 2 }
+                color: root.fresh ? "#85f0de" : "#f1c793"; font.family: "monospace"; font.pixelSize: 11 * root.fontScale; font.letterSpacing: 2 }
             Item { Layout.fillWidth: true }
             Text { text: root.number(root.readings.sampleCostMicroseconds / 1000, " ms sample", 1); color: "#a7bacd"; font.family: "monospace"; font.pixelSize: 10 }
         }
         GridLayout {
-            Layout.fillWidth: true; columns: 4; columnSpacing: 14; rowSpacing: 8
+            Layout.fillWidth: true; columns: 4; columnSpacing: 14; rowSpacing: root.embedded ? 4 : 8
             Repeater {
                 model: [
                     ["CPU", root.number(root.readings.cpuUsagePercent, "%") + " · " + root.number(root.readings.cpuTemperatureCelsius, "°C")],
@@ -49,13 +52,13 @@ Rectangle {
                 delegate: RowLayout {
                     required property var modelData
                     Layout.columnSpan: 2; Layout.fillWidth: true; spacing: 9
-                    Text { text: modelData[0]; color: "#9aadc3"; font.family: "monospace"; font.pixelSize: 10; Layout.preferredWidth: 41 }
-                    Text { text: modelData[1]; color: "#edf4f6"; font.family: "monospace"; font.pixelSize: 11; Layout.fillWidth: true; elide: Text.ElideRight }
+                    Text { text: modelData[0]; color: "#9aadc3"; font.family: "monospace"; font.pixelSize: 10 * root.fontScale; Layout.preferredWidth: 41 * root.fontScale }
+                    Text { text: modelData[1]; color: "#edf4f6"; font.family: "monospace"; font.pixelSize: 11 * root.fontScale; Layout.fillWidth: true; elide: Text.ElideRight }
                 }
             }
         }
         Shape {
-            visible: !root.compact; Layout.fillWidth: true; Layout.preferredHeight: 26
+            visible: !root.compact; Layout.fillWidth: true; Layout.preferredHeight: root.embedded ? 18 : 26
             ShapePath {
                 strokeColor: "#75e6d7"; strokeWidth: 1.3; fillColor: "transparent"
                 PathPolyline {
@@ -72,22 +75,22 @@ Rectangle {
         Text {
             visible: !root.compact; Layout.fillWidth: true
             text: (root.disk.name || "DISK") + "  R " + root.bytes(root.disk.readBytesPerSecond) + "/s  W " + root.bytes(root.disk.writeBytesPerSecond) + "/s"
-            color: "#b9c6d8"; font.family: "monospace"; font.pixelSize: 10; elide: Text.ElideRight
+            color: "#b9c6d8"; font.family: "monospace"; font.pixelSize: 10 * root.fontScale; elide: Text.ElideRight
         }
         Text {
             visible: !root.compact; Layout.fillWidth: true
             text: "CPU0 " + root.number(root.readings.cpuFrequencyMHz, " MHz") + "  ·  " + (root.readings.batteryState || "POWER —")
-            color: "#b9c6d8"; font.family: "monospace"; font.pixelSize: 10; elide: Text.ElideRight
+            color: "#b9c6d8"; font.family: "monospace"; font.pixelSize: 10 * root.fontScale; elide: Text.ElideRight
         }
         Rectangle { Layout.fillWidth: true; height: 1; color: "#394656" }
         Text {
-            Layout.fillWidth: true; color: "#bdccd9"; font.family: "monospace"; font.pixelSize: 10; elide: Text.ElideRight
+            Layout.fillWidth: true; color: "#bdccd9"; font.family: "monospace"; font.pixelSize: 10 * root.fontScale; elide: Text.ElideRight
             text: (root.display.name || "DISPLAY") + "  " + root.number(root.display.width, "") + "×" + root.number(root.display.height, "")
                 + "  " + root.number(root.display.refreshHertz, " Hz", 1) + "  /  " + root.number(root.display.renderFramesPerSecond, " fps", 1)
                 + "  ·  " + root.number(root.display.scale, "×", 2)
         }
         Text {
-            visible: !root.compact; Layout.fillWidth: true; color: "#9aadc0"; font.family: "monospace"; font.pixelSize: 10
+            visible: !root.compact; Layout.fillWidth: true; color: "#9aadc0"; font.family: "monospace"; font.pixelSize: 10 * root.fontScale
             text: "RENDER BUFFER  " + root.number(root.display.bufferWidth, "") + "×" + root.number(root.display.bufferHeight, "")
                 + "  ·  DPR " + root.number(root.display.renderScale, "", 2)
         }

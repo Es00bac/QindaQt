@@ -3,6 +3,7 @@
 #include <qindaqt/screensaver_runtime/saver_configuration.h>
 #include <qindaqt/screensaver_runtime/frame_clock.h>
 #include <qindaqt/screensaver_runtime/display_telemetry.h>
+#include <qindaqt/screensaver_animation/score.h>
 #include <qindaqt/platform/system_telemetry/system_telemetry.h>
 #include <qindaqt/services/settings_client/qt_settings_transport.h>
 #include <qindaqt/services/settings_client/settings_client.h>
@@ -33,6 +34,7 @@ public:
 };
 SaverEnvironment::SaverEnvironment(QObject *parent) : QObject(parent), d(std::make_unique<Private>()) {
   initializeSaverResources();
+  Animation::registerTypes();
   connect(&d->configuration, &SaverConfiguration::changed, this, &SaverEnvironment::reconcile);
   QString error;
   if (!d->settings.start(&error)) qWarning("screensaver settings unavailable: %s", qPrintable(error));

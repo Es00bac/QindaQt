@@ -267,5 +267,6 @@ endif()
 add_subdirectory(platform/system_telemetry)
 
 if(TARGET QindaQt::ScreensaverRuntime)
+    add_subdirectory(screensaver_animation)
     add_subdirectory(screensaver_runtime)
 endif()

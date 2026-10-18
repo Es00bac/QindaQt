@@ -567,3 +567,5 @@ definition lifecycle shared by application appearance, shell and Settings
 ([ADR-0403](../adr/0403-edit-personal-themes-and-reload-valid-definitions.md)).
 Personal theme files are user appearance data, not Settings service storage,
 executable plugins or trusted screensaver packages.
+
+| `src/screensaver_animation` | Passive bounded shot/pose evaluation and painted-cel graphics; noninstalled local authoring tool | Qt Core/QML/Quick, build-time ShaderTools; consumes host time. No telemetry, authentication, settings authority, process launch or media decoder. See [native authoring](../development/screensaver-authoring.md) |

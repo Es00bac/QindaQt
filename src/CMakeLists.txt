@@ -76,6 +76,7 @@ add_subdirectory(session/powerdevil_idle)
 add_subdirectory(session/powerdevil_lid)
 add_subdirectory(session/powerdevil_profile)
 add_subdirectory(session)
+add_subdirectory(screensaver_animation)
 add_subdirectory(screensaver_runtime)
 # The Settings appearance route projects preview tokens into the QPalette
 # that ordinary Qt applications receive, so the platform-theme palette

@@ -46,7 +46,7 @@ The live monitor may be compact but never absent.
 | P01 | 6 | 35 mm market threshold | Transitional breath: ordinary pedestrians clear the frame and reveal the vendor preparing another bowl. Distinct hand action from M01, no obvious reversal. | Motion-matched loop entrance to M01. |
 
 Durations are editorial targets, not a license to stretch short clips or hold
-paintings. Adjust cuts for good acting and verified footage; do not manufacture
+paintings. Adjust cuts for good acting and verified animation; do not manufacture
 slow motion to meet this table. Normal playback speed is the primary review.
 
 ## Motion and editorial gates
@@ -63,19 +63,22 @@ slow motion to meet this table. Normal playback speed is the primary review.
 - Animation master cadence is 24 fps; display presentation must have measured
   stable pacing on this laptop. Do not frame-interpolate away drawn timing unless
   a shot benefits and passes normal-speed review without ghosting or rubber motion.
-- No empty black flash, stale texture, decoder hitch or hard audio pop between
-  shots or at the loop. Decoder stalls must be measured, not hidden in average FPS.
+- No empty black flash, stale drawing, scene-allocation hitch or hard audio pop between
+  shots or at the loop. Frame stalls must be measured, not hidden in average FPS.
 - Review wide, medium and insert shots full-screen with the telemetry overlay.
   Typography cannot cover the action or become illegible against a bright cut.
 - Audio is optional and separately controlled; no sound in the native locker.
   The final picture sequence must work silently.
 
-## Current capability and evidence
+## Native authoring contract
 
-Built-in image generation produced five 1672×941 background keys. These are not
-4K film frames and are not animated masters. No video rendering account is
-connected. Runway was discovered as an available, unconnected integration;
-its current models, credits and costs have not yet been inspected. No paid
-render is authorized merely by suggesting that connection. The local host,
-telemetry, theme and power integration can be verified independently while
-animation remains an open acceptance gate.
+The saver is authored and rendered locally in Qt Quick. It is not a video player
+and has no video-generation dependency. A reusable shot/pose document and native
+workbench supply frame stepping, scrubbing, key editing and camera review.
+Static painted keys establish the art direction; actual characters, props,
+environment motion and cuts must be animated by the implementation. Runtime
+posing consumes the shared host clock and has no independent scene timer.
+
+Built-in image generation previously produced five 1672×941 background keys;
+those are not 4K frames or animated masters. Finished native animation remains
+an explicit visual and pacing gate rather than a claim established by stills.
