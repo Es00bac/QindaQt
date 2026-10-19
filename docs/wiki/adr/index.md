@@ -462,3 +462,4 @@ integration retains every accepted decision in numeric order.
 - [ADR-0412: Review native animation with a clean readiness-gated preview](0412-review-native-animation-with-a-clean-readiness-gated-preview.md)
 - [ADR-0413: Direct registered limb motion and coherent exposure inspection](0413-direct-registered-limb-motion-and-coherent-exposure-inspection.md)
 - [ADR-0414: Reuse painted parts with parented joints and facial exposures](0414-reuse-painted-parts-with-parented-joints-and-facial-exposures.md)
+- [ADR-0415: Bend registered limbs with canonical attachment art](0415-bend-registered-limbs-with-canonical-attachment-art.md)

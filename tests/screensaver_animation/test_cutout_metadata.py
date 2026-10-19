@@ -48,4 +48,26 @@ class CutoutMetadataTests(unittest.TestCase):
         with self.assertRaises(ValueError):index.cutout(self.rig,6)
 
 
+class RegisteredJointMetadataTests(unittest.TestCase):
+    def setUp(self):
+        scene=json.loads((index.PACKAGE/'city/scenes.json').read_text())[0]
+        self.actor=copy.deepcopy(next(a for p in scene['layouts'] if p['id']=='hands'
+                                    for a in p['performances'] if a['name']=='Cook hand'))
+
+    def test_registered_release_drawings_remain_valid(self):
+        index.performance(self.actor,22)
+
+    def test_transition_cannot_have_zero_width(self):
+        self.actor['deformation']['transition']=[0,0,-10,10]
+        with self.assertRaises(ValueError):index.performance(self.actor,22)
+
+    def test_joint_pivot_must_be_finite(self):
+        self.actor['deformation']['pivot']=[float('nan'),0]
+        with self.assertRaises(ValueError):index.performance(self.actor,22)
+
+    def test_local_bend_cannot_also_replace_a_face_region(self):
+        self.actor['animatedRegion']=[0,0,50,50]
+        with self.assertRaises(ValueError):index.performance(self.actor,22)
+
+
 if __name__=='__main__':unittest.main()

@@ -43,13 +43,23 @@ It keeps one canonical Nao drawing and a fixed camera. Joint masks reuse that
 texture; eyes/mouth remain children of the head, and the wrist follows the elbow.
 Existing score tracks direct the small movements and facial exposure sheets
 choose registered crops. A painted underlap prevents a crack at the neck.
-The main edit remains unchanged and the study remains unfinished art.
+The study remains separate from the main edit and remains unfinished art.
 See [ADR-0414](../adr/0414-reuse-painted-parts-with-parented-joints-and-facial-exposures.md)
 for the bounded source format. Edit these masks/pivots/patches in
 `city/scenes.json` and run `python3 tools/build-neon-scene-index.py`; the existing
 track editor supplies timing. No separate rig editor or image regeneration is
 needed for each frame. Native GPU inspection must check seams and normal-speed
 acting; software geometry tests do not qualify texture-fill appearance.
+
+For a small soft attachment bend, a level can instead supply `deformation` with
+a registered pin-space pivot, X/Y transition intervals, and a `channels.bend`
+score track. An optional X replacement interval retains the canonical drawing
+outside the changing hand. This keeps the cuff's ink stable while exposing a
+finger-release drawing; its crop/scale registration cannot move the elbow.
+Angles are limited to±10 degrees. Software uses ordinary cels and reduced motion
+disables bending. These fields are authored in `city/scenes.json`; the existing
+track editor supplies their timing. See
+[ADR-0415](../adr/0415-bend-registered-limbs-with-canonical-attachment-art.md).
 
 Build the noninstalled developer tool through the configured source build:
 

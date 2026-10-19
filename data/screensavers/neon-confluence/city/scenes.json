@@ -520,9 +520,23 @@
             ],
             "layer": "front",
             "channels": {
-              "x": "contact.cook.x",
-              "y": "contact.cook.y",
-              "rotation": "contact.cook.angle"
+              "bend": "contact.cook.bend"
+            },
+            "deformation": {
+              "pivot": [
+                -305,
+                3
+              ],
+              "transition": [
+                -310,
+                -110,
+                -160,
+                -60
+              ],
+              "replacement": [
+                -60,
+                20
+              ]
             }
           },
           {

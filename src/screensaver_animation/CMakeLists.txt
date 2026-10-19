@@ -10,7 +10,8 @@ qt_add_resources(qindaqt_screensaver_animation animation_surfaces PREFIX "/qinda
     BASE qml FILES qml/PaintedBust.qml qml/PaintedLevel.qml qml/ProjectedSurface.qml qml/LivingPlate.qml)
 qt_add_shaders(qindaqt_screensaver_animation animation_shaders
     PREFIX "/qindaqt/animation/shaders" BASE shaders BATCHABLE
-    FILES shaders/painted_bust.vert shaders/painted_bust.frag shaders/living_plate.frag)
+    FILES shaders/painted_bust.vert shaders/painted_bust.frag shaders/painted_joint.vert
+    shaders/painted_joint.frag shaders/living_plate.frag)
 target_compile_features(qindaqt_screensaver_animation PUBLIC cxx_std_20)
 qindaqt_enable_warnings(qindaqt_screensaver_animation)
 install(TARGETS qindaqt_screensaver_animation EXPORT QindaQtTargets FILE_SET HEADERS

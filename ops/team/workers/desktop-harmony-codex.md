@@ -1,7 +1,7 @@
 # Desktop harmony Codex
 
 - Role: Owner-directed power/session and appearance implementer
-- Status: working — owner freshly requested process critiques and a much faster reusable-layer animation method; verifying and preserving the native layered proof; full production remains open
+- Status: working — owner freshly requested process critiques and a much faster reusable-layer animation method; repairing kitchen withdrawal and camera creep using the preserved layered method
 - Base: `4854504ba19e91ba6452a11511f42e5a9ce911db`
 - Branch: `fix/desktop-harmony-20261017`
 - Worktree: `.cache/desktop-harmony-20261017`
@@ -9,6 +9,10 @@
 - Execution: current session; owner explicitly requested Astra Max and Opus 5.5 Max critiques on 2026-10-18; no other model workers authorized
 
 ## Updates
+
+- 2026-10-19T02:03:18Z — Main kitchen now holds all4 compositions; registered local forearm bend replaces the400px whole-arm slide. Canonical cuff/forearm ink survives drawn hand replacement via registered texture compositing; seven native frames inspected, two sleeve regions max1/255 channel change, no pixels over2. Rebuilt all affected consumers;12 focused tests pass29.04s, including10 metadata cases. Separate native Vulkan1920x1080 run0–23.901s records1389 intervals, p9517.565ms,max28.796ms,0over50ms, no capture/compile. Final docs/commit/qinda sync pending; no artistic/installation acceptance, new PNGs or model workers.
+
+- 2026-10-19T01:39:59Z — Source934dd33febd249736d4f30e2aaac73a1cf5efe8a is pushed and exact qinda feature checkout fast-forwarded; its consumer build and5 focused tests8.83s pass. Continuing the owner-directed motion repair: rejected a whole-layer elbow rotation that swung cloth across the CRT, and a hard cutout that cracked at the cuff. A bounded local mesh bend leaves cuff pixels fixed and preserves the existing registered finger-release cels. Native prototype looked seam-free in inspected frames. Wiring this into PaintedLevel and removing the four kitchen camera creeps; source candidate/build in progress. No new artwork or model workers.
 
 - 2026-10-19T01:25:17Z — Final repaired six-second study completed a20.5s interactive native Vulkan1920x1080 run:1165 measured intervals, p9517.887ms, max24.597ms, none over50ms. Source hashes and report receipt saved. Five focused CTests pass15.77s;6 metadata cases included;600-document link check and strict docs pass. Main35-cut edit and49 PNGs remain unchanged. Preparing source-only commit/push and exact qinda checkout alignment; no artistic/installation acceptance or extra models.
 

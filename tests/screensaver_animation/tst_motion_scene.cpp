@@ -10,6 +10,7 @@
 #include <QQuickView>
 #include <QQuickItem>
 #include <QSet>
+#include <QVector4D>
 #include <QtTest>
 #include <memory>
 #include <cmath>
@@ -35,6 +36,33 @@ QVariantMap readings() {
 class MotionSceneTests : public QObject {
   Q_OBJECT
 private Q_SLOTS:
+  void localJointStaysInRegisteredPinSpaceAcrossReplacementDrawings() {
+    QindaQt::Animation::registerTypes(); QQuickView view;
+    view.setSource(QUrl::fromLocalFile(QStringLiteral(CONFLUENCE_SOURCE "/city/DrawingPerformance.qml")));
+    QCOMPARE(view.status(),QQuickView::Ready); auto *root=view.rootObject(); QVERIFY(root);
+    const QVariantMap first{{"crop",QVariantList{0,0,200,300}},{"pin",QVariantList{50,75}},{"scale",1.1}};
+    const QVariantMap second{{"crop",QVariantList{200,0,200,300}},{"pin",QVariantList{55,80}},{"scale",1.2}};
+    root->setProperty("performance",QVariantMap{{"name","Bend fixture"},{"source","01-night-kitchen.png"},
+      {"x",200.0},{"y",300.0},{"scale",.5},{"cels",QVariantList{first,second}},
+      {"exposures",QVariantList{QVariantList{0,0},QVariantList{24,1}}},
+      {"channels",QVariantMap{{"bend","elbow.bend"}}},
+      {"deformation",QVariantMap{{"pivot",QVariantList{-30,10}},{"transition",QVariantList{-40,20,-50,10}}}}});
+    view.show(); QTRY_VERIFY_WITH_TIMEOUT(root->property("ready").toBool(),3000);
+    root->setProperty("pose",QVariantMap{{"elbow.bend",25.0}});
+    auto *level=root->findChild<QQuickItem *>("acting.drawings"); QVERIFY(level);
+    auto *bend=level->findChild<QQuickItem *>("drawing.bend"); QVERIFY(bend);
+    QCOMPARE(level->property("joint").value<QVector4D>(),QVector4D(-30,10,10,1));
+    for (const double seconds:{0.0,1.0}) {
+      root->setProperty("seconds",seconds); QCoreApplication::processEvents();
+      const auto bounds=bend->property("currentRect").value<QVector4D>();
+      QVERIFY(std::abs(double(bounds.x())-(seconds==0 ? -55.0 : -66.0))<.001);
+      const QPointF pixel(-30-bend->x(),10-bend->y());
+      QVERIFY(QLineF(bend->mapToItem(root,pixel),QPointF(185,305)).length()<.001);
+    }
+    root->setProperty("reducedMotion",true); QCoreApplication::processEvents();
+    QCOMPARE(level->property("joint").value<QVector4D>(),QVector4D(-30,10,0,0));
+    QVERIFY(!level->property("bending").toBool());
+  }
   void frozenExposurePreviewUsesTheSameSpatialPoseAndReportsAnUnmappedFrame() {
     QindaQt::Animation::registerTypes(); QQuickView view; view.resize(1280,720);
     view.setResizeMode(QQuickView::SizeRootObjectToView);
@@ -61,7 +89,7 @@ private Q_SLOTS:
     QVERIFY(map(shot->property("actingPose")).isEmpty());
     root->setProperty("performancePreviewSeconds",-1.0);
     QVERIFY(root->property("performancePreviewError").toString().isEmpty());
-    QVERIFY(map(shot->property("actingPose")).contains("contact.cook.x"));
+    QVERIFY(map(shot->property("actingPose")).contains("contact.cook.bend"));
   }
   void rigidMotionPreservesTheRegisteredContactPin() {
     QindaQt::Animation::registerTypes(); QQmlEngine engine;

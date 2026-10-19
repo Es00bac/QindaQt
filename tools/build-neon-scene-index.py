@@ -52,8 +52,15 @@ def performance(action, duration):
     if action.get('cutout'):
         cutout(action['cutout'],duration)
     channels=action.get('channels',{})
-    if not isinstance(channels,dict) or any(k not in ('x','y','scale','rotation') or not isinstance(v,str) or not re.fullmatch(r'[a-zA-Z0-9_.-]{1,80}',v) for k,v in channels.items()):
+    if not isinstance(channels,dict) or any(k not in ('x','y','scale','rotation','bend') or not isinstance(v,str) or not re.fullmatch(r'[a-zA-Z0-9_.-]{1,80}',v) for k,v in channels.items()):
         raise ValueError('Invalid bounded performer channel mapping')
+    if action.get('deformation'):
+        d=action['deformation']; pivot=d['pivot']; transition=d['transition']
+        if action.get('cutout') or action.get('animatedRegion') or len(pivot)!=2 or len(transition)!=4 or not finite(pivot+transition) or not transition[0]<transition[1] or not transition[2]<transition[3]:
+            raise ValueError('Invalid or conflicting local joint deformation')
+        replacement=d.get('replacement',[-10000,-9999])
+        if len(replacement)!=2 or not finite(replacement) or not replacement[0]<replacement[1]:
+            raise ValueError('Invalid registered drawing replacement interval')
     if not finite([action.get('rotation',0)]) or abs(action.get('rotation',0))>180:
         raise ValueError('Invalid performer orientation')
     cels, sheet = action['cels'], action['exposures']

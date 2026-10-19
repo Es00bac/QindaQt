@@ -1,3 +1,19 @@
+## Kitchen attachment/camera repair — source candidate, 2026-10-18
+
+The kitchen now holds its four camera compositions and replaces the cook's
+whole-arm slide with a bounded registered forearm bend. Hand-only drawing
+replacement preserves the canonical cuff/forearm ink and the live CRT remains
+unobscured. [ADR-0415](wiki/adr/0415-bend-registered-limbs-with-canonical-attachment-art.md)
+records the passive rendering/metadata contract and software fallback.
+All affected consumers build;12 focused saver/animation/telemetry CTests pass
+(29.04s), including10 authoring rejection/validity cases. Seven native GPU frames
+pass readiness and two sleeve regions differ by at most one8-bit channel value
+across release. A separate uncaptured Vulkan1920x1080 run covers0–23.901s:
+1389 intervals, p9517.565ms, max28.796ms, none over50ms. Source hashes and bounded
+receipts are in `docs/art/neon-confluence/kitchen-joint-preview-20261019.json`.
+These are continuity/rendering repairs, not twenty finished animated settings,
+whole-edit pacing, artistic acceptance, main integration or ordinary installation.
+
 ## Native layered animation study — source candidate, 2026-10-18
 
 A separate six-second fixed-camera acknowledgement study reuses canonical art

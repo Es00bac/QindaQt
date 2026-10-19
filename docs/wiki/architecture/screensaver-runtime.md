@@ -177,6 +177,11 @@ art with parented neck/elbow/wrist joints and separate eye/mouth patches.
 defines its bounded scene-owned metadata and readiness/reduced-motion contracts.
 This alternate score does not advance completion of the main edit or count as
 another completed setting.
+The main kitchen also replaces whole-arm sliding with a bounded registered
+forearm bend and hand-only drawing replacement, preserving the canonical cuff.
+Its four camera compositions now hold. The optional passive painted-level
+extension and software/reduced-motion behavior are in
+[ADR-0415](../adr/0415-bend-registered-limbs-with-canonical-attachment-art.md).
 Equipment now has six authored instrument designs with a dedicated long-strip
 reflow. The runtime equipment-display choice can override the authored design;
 phosphor remains configurable and telemetry remains required. Host CPU traces,

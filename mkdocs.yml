@@ -618,3 +618,4 @@ nav:
       - "ADR-0412: Review native animation with a clean readiness-gated preview": adr/0412-review-native-animation-with-a-clean-readiness-gated-preview.md
       - "ADR-0413: Direct registered limb motion and coherent exposure inspection": adr/0413-direct-registered-limb-motion-and-coherent-exposure-inspection.md
       - "ADR-0414: Reuse painted parts with parented joints and facial exposures": adr/0414-reuse-painted-parts-with-parented-joints-and-facial-exposures.md
+      - "ADR-0415: Bend registered limbs with canonical attachment art": adr/0415-bend-registered-limbs-with-canonical-attachment-art.md

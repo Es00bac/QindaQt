@@ -43,6 +43,14 @@ Item {
         drawingCount: root.performance && !root.performance.cutout ? root.performance.cels.length : 1
         cels: root.performance && root.performance.cutout ? [] : root.registeredCels
         drawing: root.drawing
+        joint: root.performance && root.performance.deformation
+            ? Qt.vector4d(root.performance.deformation.pivot[0],root.performance.deformation.pivot[1],
+                Math.max(-10,Math.min(10,root.motion("bend",0))),root.reducedMotion ? 0 : 1) : Qt.vector4d(0,0,0,0)
+        jointTransition: root.performance && root.performance.deformation
+            ? Qt.vector4d(root.performance.deformation.transition[0],root.performance.deformation.transition[1],
+                root.performance.deformation.transition[2],root.performance.deformation.transition[3]) : Qt.vector4d(0,1,0,1)
+        jointReplacement: root.performance && root.performance.deformation && root.performance.deformation.replacement
+            ? Qt.vector2d(root.performance.deformation.replacement[0],root.performance.deformation.replacement[1]) : Qt.vector2d(-10000,-9999)
         animatedRegion: root.performance && root.performance.animatedRegion
             ? Qt.rect(root.performance.animatedRegion[0],root.performance.animatedRegion[1],root.performance.animatedRegion[2],root.performance.animatedRegion[3]) : Qt.rect(0,0,0,0)
         x: root.performance ? root.performance.x+root.motion("x",0) : 0

@@ -1,0 +1,72 @@
+{
+  "baseCommit": "934dd33febd249736d4f30e2aaac73a1cf5efe8a",
+  "dateUtc": "2026-10-19",
+  "scope": "Private native Vulkan1920x1080 playback from0 through23.901s, covering the22s kitchen and the beginning of the next setting. No concurrent capture or compilation. Not whole294s qualification, physical scanout or artistic acceptance.",
+  "exitCode": 0,
+  "observedVulkanSwapchain": [
+    1920,
+    1080
+  ],
+  "rawReportSha256": "f9a1550c1d8899e21d6705bc0c46314162e2bfb0f1be44d8385c9239c7c2913e",
+  "sourceSha256": {
+    "data/screensavers/neon-confluence/city/DrawingPerformance.qml": "7dc903f428a451a205be58715e4d6e643933dc78dc84283a495efb9cafd7976a",
+    "data/screensavers/neon-confluence/city/scenes.json": "83d9112c46e74c45bd0208ecaa273d43dd4d9fa81ae32ef0a824779fe29a695e",
+    "data/screensavers/neon-confluence/city/SceneIndex.js": "196dca742afc7f2c1a96eb287091ca4bcded149d30d11eb2d91a18baec703ad0",
+    "data/screensavers/neon-confluence/score.json": "8c0c110461a65ae9770827a6fd92d0e5c3c3ad9f42d8ca0d7b6f521a38713a4c",
+    "src/screensaver_animation/qml/PaintedLevel.qml": "3e70537f5fed069800176e3674af889172f92b073cdfdbf79f6eebc616b58a34",
+    "src/screensaver_animation/shaders/painted_joint.vert": "3cc568b1fe9afc7447be5ce3bd0d8dd882c205829aca46cc8e8721a85b98eb86",
+    "src/screensaver_animation/shaders/painted_joint.frag": "4c6022de5a304b89fc33131a37eecbd258b2b611b0e2dcff76ea371b245e176e",
+    "src/screensaver_animation/CMakeLists.txt": "cac31568149773b40752803bc6b9349ec5b612d6270fdd65a066a6a4be21ae58"
+  },
+  "report": {
+    "firstSequenceSeconds": 0,
+    "intervalsOver50ms": 0,
+    "lastSequenceSeconds": 23.901,
+    "longIntervals": [],
+    "maxMilliseconds": 28.795947,
+    "meanMilliseconds": 16.670990550755963,
+    "measurementLimited": false,
+    "p95Milliseconds": 17.565066,
+    "renderer": "Vulkan",
+    "reviewCaptureEnabled": false,
+    "sampleLimit": 40000,
+    "samples": 1389,
+    "scope": "First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency",
+    "warmupExcludedMilliseconds": 750
+  },
+  "continuityInspection": {
+    "frames": [
+      298,
+      347
+    ],
+    "scope": "Read-only RGB comparison of static sleeve regions across registered finger replacement and local bending; excludes live CRT. Not an artistic-acceptance metric.",
+    "regions": [
+      {
+        "rect": [
+          20,
+          520,
+          70,
+          80
+        ],
+        "meanChannelDifference": 0.0076,
+        "maxChannelDifference": 1,
+        "pixelsOverTwo": 0
+      },
+      {
+        "rect": [
+          40,
+          400,
+          80,
+          70
+        ],
+        "meanChannelDifference": 0.0052,
+        "maxChannelDifference": 1,
+        "pixelsOverTwo": 0
+      }
+    ],
+    "frameSha256": {
+      "frame-00298.png": "b243fd06af02ba613c6f1bf2664b0458cef1d5dc893948b8ac1654e2744900df",
+      "frame-00347.png": "d3ae8455b630df7add0a497422d64dabb3f10dea88ac97fc7b9f67560342b47a"
+    }
+  }
+}

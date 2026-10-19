@@ -95,7 +95,7 @@ expression/breath transform. A painted neck underlap repairs the visible crack
 found in the first native frame pass. No new PNGs were generated or edited.
 
 This is six seconds of source study, not six accepted seconds or twenty finished
-animated settings. The main35-cut edit is unchanged. The process now iterates
+animated settings. That study did not replace the main35-cut edit. The process now iterates
 one normal-speed gesture, inspects seams/contact, and commissions a targeted
 missing drawing only when transforms cannot express the required silhouette or
 perspective. It does not regenerate whole people for fractional motion, add a
@@ -104,3 +104,12 @@ new rig editor, or rerun unrelated suites after every frame adjustment.
 The reusable format, launch command and focused checks are documented in the
 [authoring contract](../../wiki/development/screensaver-authoring.md) and
 [ADR-0414](../../wiki/adr/0414-reuse-painted-parts-with-parented-joints-and-facial-exposures.md).
+
+The subsequent main-edit repair removes the four kitchen camera creeps and
+the cook's400-pixel arm slide. A local registered mesh bend keeps the cuff
+attached while the hand withdraws. Only the hand region consumes the existing
+release drawing; the original sleeve/forearm ink is retained. Two native sleeve
+regions now differ by at most one8-bit channel value across the release, while
+the hand moves. This is a continuity repair, not completed acting or quality
+acceptance. The source format and renderer limits are recorded in
+[ADR-0415](../../wiki/adr/0415-bend-registered-limbs-with-canonical-attachment-art.md).

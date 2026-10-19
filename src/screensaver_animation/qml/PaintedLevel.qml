@@ -13,6 +13,11 @@ Item {
     property var cels: []
     property bool dissolve: false
     property rect animatedRegion: Qt.rect(0,0,0,0)
+    // Optional local soft-joint bend: registered pin-space pivot, degrees,
+    // enabled flag; X/Y transition intervals leave the attachment untouched.
+    property vector4d joint: Qt.vector4d(0,0,0,0)
+    property vector4d jointTransition: Qt.vector4d(0,1,0,1)
+    property vector2d jointReplacement: Qt.vector2d(-10000,-9999)
     readonly property bool regionRequested: animatedRegion.width>0 && animatedRegion.height>0
     readonly property bool regionRegistered: {
         if (!regionRequested) return true
@@ -24,6 +29,7 @@ Item {
         return true
     }
     readonly property bool patching: regionRequested && regionRegistered && GraphicsInfo.api !== GraphicsInfo.Software
+    readonly property bool bending: joint.w>0.5 && !patching && GraphicsInfo.api !== GraphicsInfo.Software
     property int loadRevision: 0
     readonly property int boundedCount: Math.max(1,Math.min(64,drawingCount))
     readonly property int boundedColumns: Math.max(1,Math.min(64,columns))
@@ -66,7 +72,7 @@ Item {
             source: cel.source || level.source
             sourceClipRect: Qt.rect(crop[0],crop[1],width,height)
             asynchronous: true; cache: false; smooth: true
-            visible: !level.patching && opacity > 0
+            visible: !level.patching && !level.bending && opacity > 0
             opacity: index === level.exposed ? 1-level.fraction
                 : level.dissolve && index === (level.exposed+1) % level.boundedCount ? level.fraction : 0
             onStatusChanged: level.loadRevision++
@@ -76,6 +82,26 @@ Item {
         id: textures
         readonly property var base: { level.loadRevision; return drawings.itemAt(0) }
         readonly property var current: { level.loadRevision; return drawings.itemAt(level.exposed) }
+    }
+    ShaderEffect {
+        id: bend
+        objectName: "drawing.bend"
+        visible: level.bending && level.ready
+        function bounds(image) { return image ? Qt.vector4d(image.x,image.y,image.width*image.scale,image.height*image.scale) : Qt.vector4d(0,0,1,1) }
+        x: Math.min(baseRect.x,currentRect.x); y: Math.min(baseRect.y,currentRect.y)
+        width: Math.max(baseRect.x+baseRect.z,currentRect.x+currentRect.z)-x
+        height: Math.max(baseRect.y+baseRect.w,currentRect.y+currentRect.w)-y
+        mesh: Qt.size(64,40)
+        property var baseImage: textures.base
+        property var currentImage: textures.current
+        property vector4d joint: level.joint
+        property vector4d transition: level.jointTransition
+        property vector4d baseRect: bounds(textures.base)
+        property vector4d currentRect: bounds(textures.current)
+        property vector4d canvas: Qt.vector4d(x,y,width,height)
+        property vector2d replacement: level.jointReplacement
+        vertexShader: "qrc:/qindaqt/animation/shaders/painted_joint.vert.qsb"
+        fragmentShader: "qrc:/qindaqt/animation/shaders/painted_joint.frag.qsb"
     }
     ShaderEffect {
         visible: level.patching && level.ready

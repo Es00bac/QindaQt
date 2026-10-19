@@ -59,5 +59,9 @@ speed review remain necessary: these contracts cannot certify convincing acting
 or high-budget anime quality. A source mask cannot supply unseen anatomy or a
 new perspective; those still need targeted drawings.
 
+Subsequent [ADR-0415](0415-bend-registered-limbs-with-canonical-attachment-art.md)
+updates the main kitchen's withdrawal and camera holds. The six-second study
+remains a separate alternate score, without advancing accepted-scene counts.
+
 See [screensaver authoring](../development/screensaver-authoring.md) and
 [Qt ShapePath texture fills](https://doc.qt.io/qt-6/qml-qtquick-shapes-shapepath.html#fillItem-prop).
