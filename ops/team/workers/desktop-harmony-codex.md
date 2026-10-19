@@ -1,7 +1,7 @@
 # Desktop harmony Codex
 
 - Role: Owner-directed power/session and appearance implementer
-- Status: working — owner-directed 3D mannequin blocking and reusable illustrated actions across settings; source-only authoring and animation candidate
+- Status: working — production frozen; preserving the layer-repair checkpoint and coordinating freshly requested Astra/Opus5.5 process critiques and research
 - Base: `4854504ba19e91ba6452a11511f42e5a9ce911db`
 - Branch: `fix/desktop-harmony-20261017`
 - Worktree: `.cache/desktop-harmony-20261017`
@@ -9,6 +9,12 @@
 - Execution: current session; owner explicitly requested Astra Max and Opus 5.5 Max critiques on 2026-10-18; no other model workers authorized
 
 ## Updates
+
+- 2026-10-19T06:15:57Z — Owner freshly requested stepping back, research and exactly Astra/Opus5.5 advice; critic work is newly authorized for this specific review, no further model workers. Production frozen.15 focused suites32.40s and603-doc/strict17.80s pass; isolated24-view native pacing3012 intervals,p9517.310ms,max27.167ms,0over50ms. Ordinary preview exited139 with no receipt: FAILED, not qualified. Most acting/camera matching remains unfinished. Preparing exact preserved checkpoint and read-only review worktrees.
+
+- 2026-10-19T04:46:38Z — Main alley no longer uses rejected Nao walk. New registered people-mask composition and composite/environment/people inspection are implemented; first native Vulkan alley composite/isolated-people/empty-environment captures succeed.16 empty environment assets generated with original source characters retained; remaining three in progress. Found headless driver body in foreground and distant people surviving several generated plates; explicitly correcting before marking separation. Original camera/scale retained, no artistic or finished-animation acceptance claimed.
+
+- 2026-10-19T03:56:05Z — Exact source282dff2e0bdff4340fc0244edffc0b671e638635 is preserved on the hub; qinda clean/FF, affected consumers build0 and14 tests23.33s pass. Owner immediately rejected background-baked people, mixed styles and inaccurate perspective/scale. This art remains rejected. Prioritizing clean environment plates, explicit people layers for every physical person, original-style character art and scene-camera calibration before expanding movement. No fresh model workers authorized.
 
 - 2026-10-19T03:50:49Z — Final retained-atlas source passes14 focused CTests31.37s,602-document link/navigation validation and strict docs18.06s. Final native three-frame review includes ground contact shadows. Separate uncaptured main-edit entry/exit92–116.139s records1404 intervals,p9517.482ms,max29.171ms,0over50ms. Qinda isolated checkout is clean at the prior candidate; preserving and qualifying the new exact source there next. No installation, artistic acceptance, finished20-scene claim or fresh model jobs.
 

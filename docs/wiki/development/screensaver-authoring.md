@@ -70,10 +70,63 @@ references, not the playback path. A new4×4 sheet can be converted with
 Portage Pillow/NumPy/Potrace provide that optional conversion. No image, video
 or model service is required during playback.
 
-The main laundry setting now has this walker beside the original cat and live
-appliance monitor. It remains a rough performance requiring artistic review.
+The owner rejected this figure's style, scale and scene-camera match. It is now
+isolated in the `walk-reference` layout, reached only by `walk-study.json`, and
+absent from the main laundry edit. It remains a rough, unmatched reference.
 [ADR-0416](../adr/0416-use-mannequin-blocking-for-reusable-screen-art.md) records
 the passive renderer, source format, cache choice and measured limitations.
+
+### People and environment inspection
+
+The main20 settings now separate their physical people from the environment.
+`city/scenes.json` supplies `people` entries with a unique name, unchanged PNG
+source, closed SVG silhouette and composition depth. They use the source's exact
+canvas coordinates and scale. Multiple people share one decoded source texture;
+they do not each decode another full-canvas image. `foregroundMask` can remove
+the driver from cab equipment, and `foregroundSubject: "person"` places a held
+object with its owner during inspection. Existing drawn levels use `subject`
+(`person`, `animal` or `prop`). Portraits, ads, statues and inert spare parts are
+props, distinct from physical people.
+
+The Studio selector shows **Composite**, **Environment** or **People**. Preview
+restores the composite. A local24-view review includes every setting and kitchen
+variation:
+
+```sh
+build/harmony/src/screensaver_animation/qindaqt-saver-studio \
+  --package "$PWD/data/screensavers/neon-confluence" \
+  --score people-study.json --inspect-layers environment
+```
+
+Use `--inspect-layers people` to inspect edges. Combine the option with a new
+`--filmstrip` directory and `--frames` for native offline captures. This is an
+authoring facility; the installed saver retains its mandatory scene telemetry.
+
+An optional read-only local edge suggestion uses the original art:
+
+```sh
+python3 tools/refine-neon-people.py --scene 07-laundry-alley \
+  --person seated-cyborg --margin 6
+```
+
+Existing Portage Qt6/OpenCV development packages and `g++` are required. The
+helper compiles into ignored `build/neon-people-masks`, writes no source image
+or catalogue, and prints suggested SVG metadata. `--margin 0` traces the authored
+seed directly. Original seed paths are retained in `city/people/outline-seeds.json`.
+Review a proposed path in the native renderer before replacing a catalogue path
+and regenerating the index. The metadata validator refuses independent scaling,
+duplicate names, malformed/unbounded paths and a person source reused as its
+environment. Clean/foreground rasters permit at most1px rounding; people sources
+must retain the original canvas exactly.
+
+Separation does not finish the drawing or performance. Some masks contain visible
+occluding scenery/prop fragments; refine them and add hidden underlap art before
+moving limbs. Most people still hold. `peopleReview: "separated"` records the
+environment-isolation check, not animated/artistic acceptance. The new camera
+must be matched to real scene landmarks and floor levels before new3D-driven
+motion enters the main edit. [ADR-0417](../adr/0417-separate-people-from-scene-environments.md)
+records this boundary. Exact prompts and source hashes are retained under
+`docs/art/neon-confluence/people-separation-20261019.json`.
 
 ### Painted and cutout workbench
 

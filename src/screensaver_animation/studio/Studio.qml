@@ -11,6 +11,7 @@ Rectangle {
     property bool guides: false
     property bool showTelemetry: true
     property bool onion: false
+    property string artworkLayers: "all"
     property real referenceOpacity: 0
     property bool production: false
     property bool chromeVisible: true
@@ -20,7 +21,7 @@ Rectangle {
         return !!focus && ("cursorPosition" in focus || "editText" in focus)
     }
     onChromeVisibleChanged: {
-        if (!chromeVisible) { showTelemetry=true; guides=false; onion=false; referenceOpacity=0 }
+        if (!chromeVisible) { showTelemetry=true; guides=false; onion=false; referenceOpacity=0; artworkLayers="all" }
     }
     function startIfReady() {
         if (playWhenReady && frame.assetsReady) { playWhenReady=false; doc.playing=true }
@@ -42,6 +43,13 @@ Rectangle {
             CheckBox { text: "Rig guides"; checked: root.guides; onToggled: root.guides = checked }
             CheckBox { text: "Telemetry"; checked: root.showTelemetry; onToggled: root.showTelemetry = checked }
             CheckBox { text: "Onion skin"; checked: root.onion; onToggled: { root.doc.playing = false; root.onion = checked } }
+            ComboBox {
+                objectName: "artworkLayerInspection"
+                model: ["Composite", "Environment", "People"]
+                currentIndex: ["all","environment","people"].indexOf(root.artworkLayers)
+                onActivated: { root.doc.playing=false; root.artworkLayers=["all","environment","people"][currentIndex] }
+                Accessible.name: "Inspect artwork layers"
+            }
             CheckBox { text: "Reference"; checked: root.referenceOpacity>0; enabled: studioReference.toString().length > 0; onToggled: root.referenceOpacity = checked ? 0.5 : 0 }
             Button { text: root.doc.modified ? "Save score *" : "Saved"; enabled: root.doc.modified; onClicked: root.doc.save() }
             Button { text: "Drawings"; checkable: true; checked: root.production; visible: studioArtwork.available; onToggled: root.production=checked }
@@ -72,6 +80,8 @@ Rectangle {
                         if ("catalogueOverride" in item) item.catalogueOverride = Qt.binding(function() { return studioArtwork.available ? studioArtwork.assets : null })
                         if ("performancePreviewSeconds" in item) item.performancePreviewSeconds = Qt.binding(function() { return root.production ? productionPanel.previewSeconds : -1 })
                         if ("showGuides" in item) item.showGuides = Qt.binding(function() { return root.guides })
+                        if ("artworkLayers" in item) item.artworkLayers = Qt.binding(function() { return root.artworkLayers })
+                        else if (root.artworkLayers!=="all") throw new Error("This scene does not expose artwork layer inspection")
                         if ("telemetryReadings" in item) item.telemetryReadings = Qt.binding(function() { return studioEnvironment.telemetry.readings })
                         if ("displayReadings" in item) item.displayReadings = Qt.binding(function() { return saverDisplay.readings })
                         if ("telemetryFresh" in item) item.telemetryFresh = Qt.binding(function() { return studioEnvironment.telemetry.fresh })

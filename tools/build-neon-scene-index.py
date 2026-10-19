@@ -8,6 +8,7 @@ import re
 import struct
 import sys
 from neon_vector_assets import validate_walker
+from neon_people_assets import validate_people
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / 'data/screensavers/neon-confluence'
@@ -128,6 +129,7 @@ def cutout(rig,duration):
 
 
 def picture(row, duration):
+    validate_people(row,image_size)
     validate_walker(row.get('walker'),PACKAGE/'city')
     if row.get('instrument','crt') not in ('crt','trace','meters','dispatch','matrix','banks'):
         raise ValueError('Unknown scene instrument design')
@@ -138,8 +140,8 @@ def picture(row, duration):
     if len(canvas)!=2 or not finite(canvas) or any(abs(canvas[i]-[width,height][i])>1 for i in range(2)):
         raise ValueError('Canvas must retain source image registration')
     plane(row['corners'],*canvas)
-    if 'clean' in row and image_size(row['clean']) != (width,height):
-        raise ValueError('Clean plate must retain source registration')
+    if 'clean' in row and any(abs(image_size(row['clean'])[i]-[width,height][i])>1 for i in range(2)):
+        raise ValueError('Clean plate must retain source registration (at most1px raster rounding)')
     if row.get('foregroundImage'):
         size=image_size(row['foregroundImage'])
         if any(abs(size[i]-[width,height][i])>1 for i in range(2)):

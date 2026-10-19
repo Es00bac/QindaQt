@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "purpose": "Physical people separated from scene environment art; not finished animation or artistic acceptance.",
+  "generator": "built-in image_gen",
+  "generatedImages": [
+    {
+      "input": "02-implant-clinic.png",
+      "inputSha256": "afd52f5524eb47d1107a9b5c046b835bf3040d1e7d858cc1043836a5b3c1a30a",
+      "output": "people/02-environment.png",
+      "outputSha256": "4019af856f53c43603aa7f893ae6aa8a0427d7300bbdd835a4910d04296c384a",
+      "generatorOutputFilename": "exec-d0fb913d-e255-4e89-a5b9-20a5690dbaaf.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: character-free anime environment plate for a native layered screensaver.\nEdit target: 02-implant-clinic.png. Remove the reclining woman (including hair, exposed limbs, clothes and lap blanket) and the standing cybernetic clinician with their head optics and both working hands. Retain the empty reclining medical chair, instrument tools on trays, hanging fluid bag, medical light, CRT and all room architecture. Reconstruct the chair cushion and room behind them. Printed anatomical drawings on the wall may remain; no physical people.\nInvariants: exactly preserve this original camera, canvas bounds and registration (1672x941), perspective, architecture, object placement, scale, dark detailed inked/painted anime style, rain, palette and illumination. Change only the removed physical people and reconstruct their hidden environment. This is a clean background for compositing the ORIGINAL separately masked characters back in their original positions. Do not redesign the setting, change viewing angle, add objects, add people, UI, decorative text or borders."
+    },
+    {
+      "input": "04-last-tram.png",
+      "inputSha256": "008e55cd21561cae4a77f5502e38415ade19a03fcf71c0707693778d186a0d4c",
+      "output": "people/04-environment.png",
+      "outputSha256": "1cd2ff71374826ed7d0e8bdc50b0bcc4f9a54a1ff5e8e5f01c0e8d1c33b12c15",
+      "generatorOutputFilename": "exec-1798d969-1020-4dc3-8fe5-c40410260ddc.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: character-free anime environment plate for a native layered screensaver.\nEdit target: 04-last-tram.png. Remove ALL passengers, including the large black-haired woman with red scarf in front, the sleeping man opposite, the standing backpack wearer, seated passengers behind him and every distant passenger in the aisle. Retain the empty tram seats, metal rails and poles in front of the people, hanging straps, ceiling lights, doors, blank CRT, windows, and exact rainy city view. Reconstruct empty seat upholstery, windows and aisle behind them. Absolutely no physical passengers, faces, silhouettes or reflections of people remain.\nInvariants: exactly preserve this original camera, canvas bounds and registration (1672x941), perspective, architecture, object placement, scale, dark detailed inked/painted anime style, rain, palette and illumination. Change only the removed physical people and reconstruct their hidden environment. This is a clean background for compositing the ORIGINAL separately masked characters back in their original positions. Do not redesign the setting, change viewing angle, add objects, add people, UI, decorative text or borders."
+    },
+    {
+      "input": "05-rooftop-repair.png",
+      "inputSha256": "6a666ce9f31484f61160e4998ccb717e0d6a6c54abb0002ea5443489a9dfab0e",
+      "output": "people/05-environment.png",
+      "outputSha256": "4bd4117b4c7e68cd1950010f822164a8ef0fd225bb86512f43a133bc0946508a",
+      "generatorOutputFilename": "exec-cd168432-161e-4f1a-96c1-7e6c7205dc11.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: character-free anime environment plate for a native layered screensaver.\nEdit target: 05-rooftop-repair.png. Remove the crouching black-haired mechanic completely, including body, head, hands, clothes and worn backpack. Preserve every piece of equipment being repaired, the pipes, machinery, hard-sided cases, railings, tools, floor grates, large dish, blank CRT and rainy city background. Reconstruct the rooftop and distant structures previously occluded by the mechanic. No person, human silhouette or body parts.\nInvariants: exactly preserve this original camera, canvas bounds and registration (1672x941), perspective, architecture, object placement, scale, dark detailed inked/painted anime style, rain, palette and illumination. Change only the removed physical people and reconstruct their hidden environment. This is a clean background for compositing the ORIGINAL separately masked characters back in their original positions. Do not redesign the setting, change viewing angle, add objects, add people, UI, decorative text or borders."
+    },
+    {
+      "input": "07-laundry-alley-clean.png",
+      "inputSha256": "fca56d7795ddcdb9b0aab8121c4fab119e1cecdcf7e217902406e4d645a98b7c",
+      "output": "people/07-environment.png",
+      "outputSha256": "ca041a0f8bbe6e98f81f524c5ee13f5a6bb63d0187c838930a1da7edcdd499fc",
+      "generatorOutputFilename": "exec-0ac3ca9a-67b8-447f-9a3f-6232a8a5d3f8.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: production anime background environment plate, character-free, 1672 by 941 composition.\nEdit target: the attached rainy cyberpunk laundry-alley painting. Remove ALL physical people from this picture: the large seated black-haired cyborg man in the foreground, the small person on the high bridge, and every tiny standing/walking pedestrian in the middle and far distance. This must be a genuinely empty environment plate for separately layered anime animation.\nReconstruct the environment naturally where those people were: the low wet concrete steps, narrow vertical wall/pipes behind the seated man, dark alley beyond the bridges and stairways. Keep the foreground stainless pet bowl, floor, CRT cabinet and its blank glass, laundromat windows/machines, hanging laundry, little ceramic cat ornament, overhead bridges, rain, pipes, neon city, reflections and original detailed painted/inked anime lighting. Do not replace the man with a statue or silhouette; no people or human shapes anywhere.\nInvariants: preserve the exact original camera, image bounds, vanishing points, architecture, placement, perspective, scale, restrained anime ink/shading style and warm-left/cool-right lighting. Do not redesign or add objects; this is removal/inpainting for an animation layout, not a new composition. Keep original environment details unchanged outside the people silhouettes as closely as possible. No characters, crowds, floating faces, text additions or UI overlays."
+    },
+    {
+      "input": "03-skybridge.png",
+      "inputSha256": "159096f1ce399be1cc521d0f96c481bbd022d7ebe714222824a6d9a8a2aff60c",
+      "output": "people/03-environment.png",
+      "outputSha256": "dae8eaf03f0d6744296566a1ef3e796c7b5091432233d89cb8106f9088655820",
+      "generatorOutputFilename": "exec-4bf3ea92-d14c-4b67-97bd-ada841dd0695.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: completely people-free anime environment plate for animation, with people to be composited separately from the unchanged original artwork.\nEdit target: 03-skybridge.png. Remove all people: the large woman at left, the tall cybernetic man center-right, the man at right, the umbrella carrier and each of the small pedestrians receding along the right walkway. Also remove every tiny physical pedestrian on distant bridge levels. Reconstruct the original wet metal bridge walkway, foreground guardrails and neon city behind them. Keep the blank CRT, flying vehicles, trains, support girders, pipes, lights, floor and all guardrails.\nInvariants: preserve the EXACT original camera, 1672x941 canvas bounds, object registration, perspective, scale, composition, dark detailed painted/inked anime style, palette, lighting and weather. Inpaint ONLY the removed people and their shadows/reflections. Reconstruct the hidden architecture; don't redesign or add objects. No physical people anywhere, including tiny background silhouettes, faces in windows or reflections. No UI, typography, frame or collage."
+    },
+    {
+      "input": "06-flood-pumps.png",
+      "inputSha256": "9480e976fa7c4b75db05d902316f6cb12665de09d5cf00a2072a190ddfdf6645",
+      "output": "people/06-environment.png",
+      "outputSha256": "83d16bd4e2caa806b8dc1ac5f4d385a4890ef5b88f8c9c8202505694f84fdf45",
+      "generatorOutputFilename": "exec-42f589ea-8b57-4527-b462-51a921806ac1.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: completely people-free anime environment plate for animation, with people to be composited separately from the unchanged original artwork.\nEdit target: 06-flood-pumps.png. Remove the foreground yellow-coated cyborg worker entirely, including hair, arms and backpack, AND every tiny distant person on industrial catwalks. Reconstruct the wet metal platform, railings and industrial pipes behind the worker. Keep the pump machinery, water/falls, blank CRT console, lights, architecture and background.\nInvariants: preserve the EXACT original camera, 1672x941 canvas bounds, object registration, perspective, scale, composition, dark detailed painted/inked anime style, palette, lighting and weather. Inpaint ONLY the removed people and their shadows/reflections. Reconstruct the hidden architecture; don't redesign or add objects. No physical people anywhere, including tiny background silhouettes, faces in windows or reflections. No UI, typography, frame or collage."
+    },
+    {
+      "input": "08-android-workshop.png",
+      "inputSha256": "004735bc9abb5c244c25413f8d1af67ae92b2ca4610e1befd131b398acaa65fb",
+      "output": "people/08-environment.png",
+      "outputSha256": "881fe9b87f01f71f4668bd1d72ec00792d2a28d1af3c79db38634979def57170",
+      "generatorOutputFilename": "exec-9effe39e-99b0-4060-8c3e-8a0ddc57136c.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: completely people-free anime environment plate for animation, with people to be composited separately from the unchanged original artwork.\nEdit target: 08-android-workshop.png. Remove the white-haired elderly technician entirely, including head, torso, both working hands, attached prosthetic forearm and held soldering pen; the complete standing black-haired android woman behind the CRT; and ALL distant pedestrians on every outdoor bridge. Preserve the detached white mechanical arm lying horizontally on the workbench, empty technician chair, tools, CRT, lamps, room, shelving, and inert spare heads and disassembled limb components stored on shelves: these are props. Do not leave any standing or seated person.\nInvariants: preserve the EXACT original camera, 1672x941 canvas bounds, object registration, perspective, scale, composition, dark detailed painted/inked anime style, palette, lighting and weather. Inpaint ONLY the removed people and their shadows/reflections. Reconstruct the hidden architecture; don't redesign or add objects. No physical people anywhere, including tiny background silhouettes, faces in windows or reflections. No UI, typography, frame or collage."
+    },
+    {
+      "input": "09-corporate-lift.png",
+      "inputSha256": "ae4c8da3b4d4182dca17b176d5995521de66e1882caabc6d80e9bf82bbd42a57",
+      "output": "people/09-environment.png",
+      "outputSha256": "41c8cf9a887c230c96e5f66908bdb4d1bceceb862325e4f934202f9ca68b91b7",
+      "generatorOutputFilename": "exec-5b7b6fa3-2de2-480c-8c74-2b4c8384f9a1.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: completely people-free anime environment plate for animation, with people to be composited separately from the unchanged original artwork.\nEdit target: 09-corporate-lift.png. Remove both standing people completely: the white-haired woman and her carried briefcase at left, and the white/black android woman on the right. Remove their floor reflections as well. Reconstruct the empty glass/brass elevator interior and black marble floor. Preserve the blank wide CRT, all rails, brass framing, windows and exact dark city outside.\nInvariants: preserve the EXACT original camera, 1672x941 canvas bounds, object registration, perspective, scale, composition, dark detailed painted/inked anime style, palette, lighting and weather. Inpaint ONLY the removed people and their shadows/reflections. Reconstruct the hidden architecture; don't redesign or add objects. No physical people anywhere, including tiny background silhouettes, faces in windows or reflections. No UI, typography, frame or collage."
+    },
+    {
+      "input": "10-container-harbor.png",
+      "inputSha256": "3d3db150a6bc9fed42c8cd08c94862fda0da170093bbad8ef06aa4dd4c975e47",
+      "output": "people/10-environment.png",
+      "outputSha256": "74da7a32a1231d93162537959fbcd8e0a99bcac09c329ed10a146508e5fdee39",
+      "generatorOutputFilename": "exec-f8aa8c04-5908-45bb-96f7-b573895ff829.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: completely people-free anime environment plate for animation; original characters will be layered back separately.\nEdit target: 10-container-harbor.png. Remove the large seated dock crane operator on the left completely, including head, hair, arms, backpack/harness and clothes; and all small dock workers visible on the quay, on the ships and around the vehicles. Reconstruct the operator's empty seat, crane cabin railing, structure and the harbor behind him. Preserve the complete machinery control console, blank screen, cranes, container, ships, vehicles, sea, lights and reflections.\nInvariants: preserve the EXACT original camera, 1672x941 canvas, object registration, perspective, scale, composition, detailed dark inked/painted anime style, palette, illumination and atmosphere. Inpaint ONLY removed people and their shadows/reflections. Reconstruct hidden environment, don't redesign it, change the shot or add objects. Check foreground, middle distance, far distance, windows, railings and reflections for remaining physical people. No UI or text additions, frame or collage."
+    },
+    {
+      "input": "11-arcade.png",
+      "inputSha256": "98034f6c7f63a0a25218697a6b4ff1dc6de87d2fb541bce55e0a2fa0265377aa",
+      "output": "people/11-environment.png",
+      "outputSha256": "df51bc239b0aabe8f1c04d032d5c8c25ca5204ddc4b20c917001f52cef752dda",
+      "generatorOutputFilename": "exec-9e163bd5-7997-462d-b0f5-546c7a16a829.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: completely people-free anime environment plate for animation; original characters will be layered back separately.\nEdit target: 11-arcade.png. Remove EVERY physical person: the large young player in front, the seated man on the far left, the seated cap wearer at the back table, the standing patrons on the ground floor and the group on the upper balcony/stairs, including their bodies and shadows/reflections. Reconstruct empty stools and floor, tabletops and the arcade machines behind them. Keep the arcade cabinet painted artwork/printed faces, joystick, buttons, machines, lights and architecture. No actual person in the room.\nInvariants: preserve the EXACT original camera, 1672x941 canvas, object registration, perspective, scale, composition, detailed dark inked/painted anime style, palette, illumination and atmosphere. Inpaint ONLY removed people and their shadows/reflections. Reconstruct hidden environment, don't redesign it, change the shot or add objects. Check foreground, middle distance, far distance, windows, railings and reflections for remaining physical people. No UI or text additions, frame or collage."
+    },
+    {
+      "input": "12-synth-shrine.png",
+      "inputSha256": "6b41f122bff4232aaa7626ed93d68bc0a1785ec8222dca5a6d27df925977a819",
+      "output": "people/12-environment.png",
+      "outputSha256": "e71a5828a6e0b920ab682cfa4fa1bb27f89054410766f25953652e1db0a068a0",
+      "generatorOutputFilename": "exec-14dd8a1c-0681-4c26-b7fc-3fc8d107a543.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: completely people-free anime environment plate for animation; original characters will be layered back separately.\nEdit target: 12-synth-shrine.png. Remove the kneeling woman on the right completely, including head, body, both hands and her full trailing coat, plus any tiny physical pedestrian outside on elevated walkways. Reconstruct the wet stone shrine steps and city architecture behind her. Keep the shrine's ceramic/metal sculptural masks, printed portraits, offerings, candles, incense, flowers, bowls, blank CRT and all industrial architecture: those inert religious art objects are props.\nInvariants: preserve the EXACT original camera, 1672x941 canvas, object registration, perspective, scale, composition, detailed dark inked/painted anime style, palette, illumination and atmosphere. Inpaint ONLY removed people and their shadows/reflections. Reconstruct hidden environment, don't redesign it, change the shot or add objects. Check foreground, middle distance, far distance, windows, railings and reflections for remaining physical people. No UI or text additions, frame or collage."
+    },
+    {
+      "input": "13-checkpoint.png",
+      "inputSha256": "c187ab9fcae490451ca5601308645a2cffe6e2a1cc569ca1feeb4bc2c902a876",
+      "output": "people/13-environment.png",
+      "outputSha256": "458c93eca851268eae0750b418cc10ca195610761018e90ee01105cbfd6a409b",
+      "generatorOutputFilename": "exec-022d24f9-b009-49cc-b0ff-5e15d257d5be.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: completely people-free anime environment plate for animation; original characters will be layered back separately.\nEdit target: 13-checkpoint.png. Remove ALL physical people: the large foreground man with backpack and worn coat, the female guard inside the booth on the right, the entire queue of travelers on the left and center, every distant person on the upper bridges and stairs, including their shadows/reflections. Reconstruct the empty terminal floor, queue barriers and empty guard booth. Preserve the bag on the conveyor, security robot/drone, blank CRT, booth glass, conveyor, station architecture, lights and the train. No person, crowd silhouette, face or human reflection remains.\nInvariants: preserve the EXACT original camera, 1672x941 canvas, object registration, perspective, scale, composition, detailed dark inked/painted anime style, palette, illumination and atmosphere. Inpaint ONLY removed people and their shadows/reflections. Reconstruct hidden environment, don't redesign it, change the shot or add objects. Check foreground, middle distance, far distance, windows, railings and reflections for remaining physical people. No UI or text additions, frame or collage."
+    },
+    {
+      "input": "14-server-vault.png",
+      "inputSha256": "ab3e30ab1904e97de000f8732b5f5784be281c003e01abaf5eb395975c0cd6bf",
+      "output": "people/14-environment.png",
+      "outputSha256": "12d1a1b214c7e2ccb2ac3694fb4a0d7e4b3f4a9dcb35100d05e24d9449eb7d77",
+      "generatorOutputFilename": "exec-9b360b22-012b-4b0d-9b41-d7d8ee63ce5d.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: completely people-free anime environment plate for animation; original painted people are retained separately.\nEdit target: 14-server-vault.png. Remove the full foreground black-coated cyborg technician on the left, including head, arms, hands and clothing, and ALL distant human silhouettes on every bridge and catwalk. Reconstruct the control equipment, rails and server architecture behind them. Preserve all cooling columns, pipes, vapor, ceiling, cables, blank wide CRT, console, platform and floor.\nInvariants: preserve EXACT original camera and 1672x941 canvas, perspective, object registration, scale, composition, dark detailed painted/inked anime style, colors, lighting and weather. Inpaint only removed physical people and their attached shadows/reflections. Reconstruct hidden environment without redesigning the setting or adding objects. No physical people, silhouettes or human reflections anywhere. No typography additions, UI, frame or collage."
+    },
+    {
+      "input": "15-elevated-platform.png",
+      "inputSha256": "2d6ef554bb5200abab26136b78becebf2f7efaf3dd7bc219a32b33e7d615a925",
+      "output": "people/15-environment.png",
+      "outputSha256": "5c51ab8902c6c394f177dbf79cd0bf0e12202d08ef920adac589f105e1b6b66b",
+      "generatorOutputFilename": "exec-ea5b22d8-1572-4ab9-8b9e-04633c6c8c80.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: completely people-free anime environment plate for animation; original painted people are retained separately.\nEdit target: 15-elevated-platform.png. Remove ALL physical waiting passengers: the large couple in front and their held umbrella, the small people at the far left, the figures down the platform, and every tiny physical pedestrian on distant bridges/streets. Reconstruct the empty wet station platform, seats and architecture where they stood. Keep all printed/holographic advertisement portraits/faces, train, rail track, blank CRT and all permanent station infrastructure.\nInvariants: preserve EXACT original camera and 1672x941 canvas, perspective, object registration, scale, composition, dark detailed painted/inked anime style, colors, lighting and weather. Inpaint only removed physical people and their attached shadows/reflections. Reconstruct hidden environment without redesigning the setting or adding objects. No physical people, silhouettes or human reflections anywhere. No typography additions, UI, frame or collage."
+    },
+    {
+      "input": "16-memory-archive.png",
+      "inputSha256": "0105107dbc80e6b5ca5ffde4ae61b7daf15e1fdfc509d2dd8a2b0a4d43579e4e",
+      "output": "people/16-environment.png",
+      "outputSha256": "485b6e5802cdbde2de931ee9f796821c117fa7c99bd4cd3db6b31faf7ecc88ad",
+      "generatorOutputFilename": "exec-a2b259ca-a5af-499a-8980-732938098f41.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: completely people-free anime environment plate for animation; original painted people are retained separately.\nEdit target: 16-memory-archive.png. Remove the seated black-haired archivist on the left completely, including face, body, both cybernetic hands and the small memory crystal she is holding, AND all physical pedestrians on the distant upper bridge. Reconstruct the empty chair, shelves, reading desk and distant railings behind them. Keep the enormous projected holographic face and the sculpted busts/statues, all library architecture, storage drawers, memory crystals on the desk, lamp and blank CRT. Those representations are props; no actual people remain.\nInvariants: preserve EXACT original camera and 1672x941 canvas, perspective, object registration, scale, composition, dark detailed painted/inked anime style, colors, lighting and weather. Inpaint only removed physical people and their attached shadows/reflections. Reconstruct hidden environment without redesigning the setting or adding objects. No physical people, silhouettes or human reflections anywhere. No typography additions, UI, frame or collage."
+    },
+    {
+      "input": "17-artificial-garden.png",
+      "inputSha256": "10f1747b21feb1609d8f4b196e9efe0a7b56b34fb59bcf0708343f92ffebc941",
+      "output": "people/17-environment.png",
+      "outputSha256": "538d064115cb7abbb9f5c53672616e6e9bbfe436d0ec45a45446d2c478fd9b3c",
+      "generatorOutputFilename": "exec-d90250cb-7447-4053-b77e-a437b2a87de8.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: completely people-free anime environment plate for animation; original painted people are retained separately.\nEdit target: 17-artificial-garden.png. Remove the standing cyborg gardener at center-right completely, including head, torso, trousers and both arms/hands. Reconstruct the pipes, growing beds, greenhouse plants and glass structure behind her. Keep the flowers, all plants, blank CRT, industrial city, catwalks, lights and wet floor. Check for and remove any tiny physical pedestrians in the far industrial background as well.\nInvariants: preserve EXACT original camera and 1672x941 canvas, perspective, object registration, scale, composition, dark detailed painted/inked anime style, colors, lighting and weather. Inpaint only removed physical people and their attached shadows/reflections. Reconstruct hidden environment without redesigning the setting or adding objects. No physical people, silhouettes or human reflections anywhere. No typography additions, UI, frame or collage."
+    },
+    {
+      "input": "18-petrochemical-canal.png",
+      "inputSha256": "9b60f539079361ba97be2c976a65d87de90d1d6e125fbb186d384601472c9619",
+      "output": "people/18-environment.png",
+      "outputSha256": "a09bb1d91b817846fd182125fdc48a2b771471ffa4ec628e9b6e4079c2689ede",
+      "generatorOutputFilename": "exec-a3290b80-5c6f-46c4-a5a9-e9c2149ff475.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: completely people-free anime environment plate for native layered animation.\nEdit target: 18-petrochemical-canal.png. Remove the complete crouching masked cyborg maintenance worker on the left, including head, torso, gloves, prosthetic arms and clothes, AND any tiny physical workers on the industrial bridges and boats. Reconstruct the pipes, valves, dark wall and floor grates behind the worker. Preserve the large rusty foreground pipe (it is not attached to the worker), all machinery, blank CRT panel, barges, canal, refinery, flare, lighting and reflections.\nInvariants: exactly retain the original 1672x941 image bounds, camera, perspective, permanent object placement and scale, composition, dark detailed inked/painted anime style, colors and illumination. Inpaint ONLY removed physical people and their shadows/reflections. Reconstruct hidden environment without redesigning it or adding anything. No actual person, silhouette or human reflection anywhere. No UI, added text, collage or borders."
+    },
+    {
+      "input": "19-pirate-radio.png",
+      "inputSha256": "f15b869383dd1432bf440a232e5f6c06a3d1a63774db5d561688ece7d68e9db3",
+      "output": "people/19-environment.png",
+      "outputSha256": "137d137e8b3ff45543a7f1eadf1937e545f2972640dd567577916572ec16f5ba",
+      "generatorOutputFilename": "exec-26350455-1be9-44de-bd70-21710fdd3363.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: completely people-free anime environment plate for native layered animation.\nEdit target: 19-pirate-radio.png. Remove the full seated black-haired radio presenter in the red jacket, including head, body, both arms/hands and headphones on her neck, PLUS all tiny physical pedestrians on the exterior bridges. Reconstruct the empty chair, desk and equipment behind her. Preserve the wall vinyl record cover showing a woman's printed portrait, the microphone on its boom (a prop), coat hanging over the other chair, tape reels, blank large console display, radios, records, city and rain. No live person or body part remains.\nInvariants: exactly retain the original 1672x941 image bounds, camera, perspective, permanent object placement and scale, composition, dark detailed inked/painted anime style, colors and illumination. Inpaint ONLY removed physical people and their shadows/reflections. Reconstruct hidden environment without redesigning it or adding anything. No actual person, silhouette or human reflection anywhere. No UI, added text, collage or borders."
+    },
+    {
+      "input": "20-control-cab.png",
+      "inputSha256": "6ba4f338edff4121cd43b7bb7c8b4f6b52c9988e696b3330e2ce634faab58bda",
+      "output": "people/20-environment.png",
+      "outputSha256": "4798a617718bc9f11fecc37d393599e2ba84dbd41ae0a2d1d2cb0478b09492c8",
+      "generatorOutputFilename": "exec-d7d83510-4f99-4c6a-a5ba-dfa4827681c6.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: completely people-free anime environment plate for native layered animation.\nEdit target: 20-control-cab.png. Remove the ENTIRE seated driver on the left: head, hair, torso, full jacket, both arms and the cybernetic hand on the lever. Reconstruct the empty train operator's chair, sidewall, windshield, control console and lever behind her. Do not leave a headless body. Also remove any tiny physical people on exterior walkways. Preserve the exact cab structure, blank large monitor, switches, lever machinery, sunrise city, rails and rainy glass.\nInvariants: exactly retain the original 1672x941 image bounds, camera, perspective, permanent object placement and scale, composition, dark detailed inked/painted anime style, colors and illumination. Inpaint ONLY removed physical people and their shadows/reflections. Reconstruct hidden environment without redesigning it or adding anything. No actual person, silhouette or human reflection anywhere. No UI, added text, collage or borders."
+    },
+    {
+      "input": "people/04-environment.png",
+      "inputSha256": "1cd2ff71374826ed7d0e8bdc50b0bcc4f9a54a1ff5e8e5f01c0e8d1c33b12c15",
+      "output": "people/04-environment-v2.png",
+      "outputSha256": "49106a14e3c783c838e128225ef2c38ffc2aca79b14ea7df3c14ae647f82444d",
+      "generatorOutputFilename": "exec-bf31b607-b29d-458f-8a43-e951ca11eea5.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: targeted correction of an animation environment plate; no physical people may be baked into scenery.\nEdit target: people/04-environment.png. There are still small physical pedestrians on the exterior platform seen through the large LEFT train window. Remove every one of those tiny dark standing/walking figures behind the window railing, especially the heads and torsos spaced along the illuminated platform approximately x610\u20131030, y360\u2013450 in this 1672x941 image. Reconstruct the railing, light reflections, architecture and rain behind them. The tram interior is already correctly empty.\nPreserve EVERYTHING else exactly: camera, 1672x941 canvas, painting style, palette, architecture, objects, scale, illumination and composition. Change only the remaining physical people. No new people, object redesign, text or borders."
+    },
+    {
+      "input": "people/10-environment.png",
+      "inputSha256": "74da7a32a1231d93162537959fbcd8e0a99bcac09c329ed10a146508e5fdee39",
+      "output": "people/10-environment-v2.png",
+      "outputSha256": "2089b274224306256f77126c92d9f786bf94a68dfca992b051c3f17a5aee7332",
+      "generatorOutputFilename": "exec-2393c783-b077-4b59-bf6b-f6a7175db55b.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: targeted correction of an animation environment plate; no physical people may be baked into scenery.\nEdit target: people/10-environment.png. There is still a tiny dark walking dock worker near the center of the quay, approximately x870\u2013890, y568\u2013614. Remove that entire person, and any other tiny actual dock workers or human silhouettes on the quay/ships. Reconstruct the wet quay and reflections. Keep all vehicles, crates, crane machinery, lamps and harbor.\nPreserve EVERYTHING else exactly: camera, 1672x941 canvas, painting style, palette, architecture, objects, scale, illumination and composition. Change only the remaining physical people. No new people, object redesign, text or borders."
+    },
+    {
+      "input": "people/16-environment.png",
+      "inputSha256": "485b6e5802cdbde2de931ee9f796821c117fa7c99bd4cd3db6b31faf7ecc88ad",
+      "output": "people/16-environment-v2.png",
+      "outputSha256": "9ec771e2bb3df6fa110a51e024d23c1bf4fdb654a012555fcdae6003bddac4e5",
+      "generatorOutputFilename": "exec-61d3d2eb-3554-4b1b-abd7-b173f481d0bb.png",
+      "prompt": "Use case: precise-object-edit\nAsset type: targeted correction of an animation environment plate; no physical people may be baked into scenery.\nEdit target: people/16-environment.png. There are still actual tiny standing pedestrians on the distant middle library bridge, particularly the standing person next to the inner end of the horizontal bridge around x1060\u20131090, y270\u2013310, and any actual standing/walking human on the library walkways. Remove them entirely and reconstruct the bridge railing. Preserve the large projected face and fixed sculptural busts/statues mounted on high plinths, the enormous library and the already empty desk/chair. No living or android pedestrian should remain.\nPreserve EVERYTHING else exactly: camera, 1672x941 canvas, painting style, palette, architecture, objects, scale, illumination and composition. Change only the remaining physical people. No new people, object redesign, text or borders."
+    }
+  ],
+  "sourceCharacterImages": {
+    "02-implant-clinic.png": "afd52f5524eb47d1107a9b5c046b835bf3040d1e7d858cc1043836a5b3c1a30a",
+    "03-skybridge.png": "159096f1ce399be1cc521d0f96c481bbd022d7ebe714222824a6d9a8a2aff60c",
+    "04-last-tram.png": "008e55cd21561cae4a77f5502e38415ade19a03fcf71c0707693778d186a0d4c",
+    "05-rooftop-repair.png": "6a666ce9f31484f61160e4998ccb717e0d6a6c54abb0002ea5443489a9dfab0e",
+    "06-flood-pumps.png": "9480e976fa7c4b75db05d902316f6cb12665de09d5cf00a2072a190ddfdf6645",
+    "07-laundry-alley-clean.png": "fca56d7795ddcdb9b0aab8121c4fab119e1cecdcf7e217902406e4d645a98b7c",
+    "08-android-workshop.png": "004735bc9abb5c244c25413f8d1af67ae92b2ca4610e1befd131b398acaa65fb",
+    "09-corporate-lift.png": "ae4c8da3b4d4182dca17b176d5995521de66e1882caabc6d80e9bf82bbd42a57",
+    "10-container-harbor.png": "3d3db150a6bc9fed42c8cd08c94862fda0da170093bbad8ef06aa4dd4c975e47",
+    "11-arcade.png": "98034f6c7f63a0a25218697a6b4ff1dc6de87d2fb541bce55e0a2fa0265377aa",
+    "12-synth-shrine.png": "6b41f122bff4232aaa7626ed93d68bc0a1785ec8222dca5a6d27df925977a819",
+    "13-checkpoint.png": "c187ab9fcae490451ca5601308645a2cffe6e2a1cc569ca1feeb4bc2c902a876",
+    "14-server-vault.png": "ab3e30ab1904e97de000f8732b5f5784be281c003e01abaf5eb395975c0cd6bf",
+    "15-elevated-platform.png": "2d6ef554bb5200abab26136b78becebf2f7efaf3dd7bc219a32b33e7d615a925",
+    "16-memory-archive.png": "0105107dbc80e6b5ca5ffde4ae61b7daf15e1fdfc509d2dd8a2b0a4d43579e4e",
+    "17-artificial-garden.png": "10f1747b21feb1609d8f4b196e9efe0a7b56b34fb59bcf0708343f92ffebc941",
+    "18-petrochemical-canal.png": "9b60f539079361ba97be2c976a65d87de90d1d6e125fbb186d384601472c9619",
+    "20-driver-clean.png": "c3b92b5862e4860d0aacb59f7cf550fee4d3ee2e443b23096149f5111893bd6a"
+  },
+  "inspection": {
+    "nativeViews": 24,
+    "modes": [
+      "all",
+      "environment",
+      "people"
+    ],
+    "initialNativeFrames": 72,
+    "notes": [
+      "19 new environment plates plus3 targeted corrections; kitchen keeps existing clean layouts.",
+      "All character source PNGs remain unchanged; silhouettes retain full source-canvas registration.",
+      "Stored people masks include some occluding scenery/held objects and need finer edge/occlusion work before articulated acting.",
+      "The rejected Nao walk is isolated in walk-reference and absent from the main edit.",
+      "No3D scene-camera calibration or finished new performance is claimed.",
+      "Garden source is1672x940; clean output1672x941 uses existing\u00b11px registration rounding tolerance."
+    ]
+  }
+}

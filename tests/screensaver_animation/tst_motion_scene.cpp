@@ -36,6 +36,38 @@ QVariantMap readings() {
 class MotionSceneTests : public QObject {
   Q_OBJECT
 private Q_SLOTS:
+  void peopleStayRegisteredAndShareOneTextureDuringLayerInspection() {
+    QindaQt::Animation::registerTypes(); QQuickView view; view.resize(1280,720);
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.setSource(QUrl::fromLocalFile(QStringLiteral(CONFLUENCE_SOURCE "/Scene.qml"))); view.show();
+    QCOMPARE(view.status(),QQuickView::Ready); auto *root=view.rootObject(); QVERIFY(root);
+    root->setProperty("configuration",QVariantMap{{"setting","03-skybridge"}});
+    root->setProperty("seconds",2.0);
+    QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000);
+    auto *shot=qobject_cast<QQuickItem *>(object(root->property("activeShot"))); QVERIFY(shot);
+    QCOMPARE(shot->property("peopleLayerCount").toInt(),4);
+    QCOMPARE(shot->property("peopleSourceCount").toInt(),1);
+    auto *first=visual(shot,"person.woman-at-rail"),*second=visual(shot,"person.tall-cyborg");
+    QVERIFY(first); QVERIFY(second);
+    auto *texture=object(first->property("sharedTexture")); QVERIFY(texture);
+    QCOMPARE(object(second->property("sharedTexture")),texture);
+    for (const auto mode:{"all","environment","people"}) {
+      root->setProperty("artworkLayers",QString::fromLatin1(mode)); QCoreApplication::processEvents();
+      QCOMPARE(first->isVisible(),QString::fromLatin1(mode)!="environment");
+      QCOMPARE(second->isVisible(),first->isVisible());
+      QCOMPARE(first->position(),QPointF(0,0)); QCOMPARE(first->scale(),1.0); QCOMPARE(first->rotation(),0.0);
+      QVERIFY(root->property("assetsReady").toBool());
+    }
+    root->setProperty("artworkLayers","all");
+    root->setProperty("configuration",QVariantMap{{"setting","20-control-cab"}});
+    QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000);
+    shot=qobject_cast<QQuickItem *>(object(root->property("activeShot"))); QVERIFY(shot);
+    auto *body=visual(shot,"person.driver-body"); QVERIFY(body);
+    root->setProperty("artworkLayers","environment"); QCoreApplication::processEvents();
+    QVERIFY(!body->isVisible()); QVERIFY(root->property("assetsReady").toBool());
+    root->setProperty("artworkLayers","people"); QCoreApplication::processEvents();
+    QVERIFY(body->isVisible());
+  }
   void localJointStaysInRegisteredPinSpaceAcrossReplacementDrawings() {
     QindaQt::Animation::registerTypes(); QQuickView view;
     view.setSource(QUrl::fromLocalFile(QStringLiteral(CONFLUENCE_SOURCE "/city/DrawingPerformance.qml")));

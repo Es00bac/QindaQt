@@ -1,0 +1,1282 @@
+{
+  "schemaVersion": 1,
+  "cadence": 24,
+  "shots": [
+    {
+      "id": "layer-00",
+      "name": "Layer inspection \u00b7 Night kitchen",
+      "scene": "01-night-kitchen",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-01",
+      "name": "Layer inspection \u00b7 Night kitchen",
+      "scene": "01-night-kitchen",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      },
+      "layout": "customer"
+    },
+    {
+      "id": "layer-02",
+      "name": "Layer inspection \u00b7 Night kitchen",
+      "scene": "01-night-kitchen",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      },
+      "layout": "hands"
+    },
+    {
+      "id": "layer-03",
+      "name": "Layer inspection \u00b7 Night kitchen",
+      "scene": "01-night-kitchen",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      },
+      "layout": "settle"
+    },
+    {
+      "id": "layer-04",
+      "name": "Layer inspection \u00b7 Night kitchen",
+      "scene": "01-night-kitchen",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      },
+      "layout": "acknowledgement"
+    },
+    {
+      "id": "layer-05",
+      "name": "Layer inspection \u00b7 After-hours implant clinic",
+      "scene": "02-implant-clinic",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-06",
+      "name": "Layer inspection \u00b7 The workers bridge",
+      "scene": "03-skybridge",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-07",
+      "name": "Layer inspection \u00b7 The last tram",
+      "scene": "04-last-tram",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-08",
+      "name": "Layer inspection \u00b7 Rooftop antenna repair",
+      "scene": "05-rooftop-repair",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-09",
+      "name": "Layer inspection \u00b7 Below the floodline",
+      "scene": "06-flood-pumps",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-10",
+      "name": "Layer inspection \u00b7 Coin laundry at 03:17",
+      "scene": "07-laundry-alley",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-11",
+      "name": "Layer inspection \u00b7 Spare parts for a person",
+      "scene": "08-android-workshop",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-12",
+      "name": "Layer inspection \u00b7 The private lift",
+      "scene": "09-corporate-lift",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-13",
+      "name": "Layer inspection \u00b7 The night freight harbor",
+      "scene": "10-container-harbor",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-14",
+      "name": "Layer inspection \u00b7 The backstreet arcade",
+      "scene": "11-arcade",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-15",
+      "name": "Layer inspection \u00b7 A shrine for discarded gods",
+      "scene": "12-synth-shrine",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-16",
+      "name": "Layer inspection \u00b7 Transit checkpoint",
+      "scene": "13-checkpoint",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-17",
+      "name": "Layer inspection \u00b7 The coolant cathedral",
+      "scene": "14-server-vault",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-18",
+      "name": "Layer inspection \u00b7 Platform above the city",
+      "scene": "15-elevated-platform",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-19",
+      "name": "Layer inspection \u00b7 Public memory archive",
+      "scene": "16-memory-archive",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-20",
+      "name": "Layer inspection \u00b7 The municipal greenhouse",
+      "scene": "17-artificial-garden",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-21",
+      "name": "Layer inspection \u00b7 The refinery canal",
+      "scene": "18-petrochemical-canal",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-22",
+      "name": "Layer inspection \u00b7 Pirate radio above the laundries",
+      "scene": "19-pirate-radio",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "layer-23",
+      "name": "Layer inspection \u00b7 The train before dawn",
+      "scene": "20-control-cab",
+      "duration": 2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

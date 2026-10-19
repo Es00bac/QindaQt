@@ -32,6 +32,9 @@ set_tests_properties(qindaqt.animation-cutout-metadata PROPERTIES LABELS "screen
 add_test(NAME qindaqt.animation-vector-metadata COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/test_vector_cast.py")
 set_tests_properties(qindaqt.animation-vector-metadata PROPERTIES LABELS "screensaver;animation;authoring" TIMEOUT 10)
+add_test(NAME qindaqt.animation-people-metadata COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/test_people_metadata.py")
+set_tests_properties(qindaqt.animation-people-metadata PROPERTIES LABELS "screensaver;animation;authoring" TIMEOUT 10)
 add_test(NAME qindaqt.animation-mannequin-reference COMMAND "${Python3_EXECUTABLE}"
     "${PROJECT_SOURCE_DIR}/tools/neon-motion-reference.py" --check)
 set_tests_properties(qindaqt.animation-mannequin-reference PROPERTIES LABELS "screensaver;animation;authoring;qml" TIMEOUT 30)

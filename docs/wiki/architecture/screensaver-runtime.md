@@ -160,11 +160,22 @@ and the usable theme are independent of the still-open animation acceptance.
 
 [ADR-0416](../adr/0416-use-mannequin-blocking-for-reusable-screen-art.md) adds an
 offline mannequin reference and reusable scene-owned character parts. The
-laundry walk projects baked fixed-length world poses using host time; its
+explicit, owner-rejected `walk-reference` study projects baked fixed-length world poses using host time; its
 root continues across pose cycles. Native playback predecodes painted crops
 or compiled SVG image caches, creates no3D scene and adds no animation timer.
 Inactive scenes create no cast loaders. Decoded-part readiness joins the
 existing scene readiness gate, and reduced motion holds the initial pose.
+
+[ADR-0417](../adr/0417-separate-people-from-scene-environments.md) removes that
+unmatched figure from the main edit and separates original people/crowd pixels
+from clean environments across20 settings. Package-owned SVG masks retain exact
+source-canvas registration and share one decoded texture per source/scene.
+People readiness joins the two-slot residency gate; an optional foreground mask
+separates the driver's body from cab equipment. Held-object grouping and local
+Studio layer inspection do not alter the installed saver's telemetry or cadence
+policy. The optional OpenCV edge helper is offline authoring only. Some masks
+still contain occluding scenery fragments and most characters hold; separation
+is not finished acting, camera calibration or artistic acceptance.
 
 [Screensaver authoring](../development/screensaver-authoring.md),
 [ADR-0407](../adr/0407-author-native-animation-with-bounded-scores-and-painted-cels.md)

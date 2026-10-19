@@ -14,6 +14,7 @@ Item {
     property real performancePreviewSeconds: -1
     property bool showGuides: false
     property bool onionSkin: false
+    property string artworkLayers: "all"
     // AGENT-CONTRACT: SaverSurface/Studio own snapshots, sampling and clocks.
     property var telemetryReadings: ({})
     property var displayReadings: ({})
@@ -144,6 +145,7 @@ Item {
                 actingPose: !current ? ({}) : root.performancePreviewSeconds>=0 ? root.previewPose : root.shownActingPose || ({})
                 ambientSeconds: current ? root.seconds : 0
                 reducedMotion: root.reducedMotion; onionSkin: root.onionSkin
+                artworkLayers: root.artworkLayers
                 activityScale: root.configuration.cityActivity==="quiet" ? 0.55 : 1
                 instrumentColor: root.configuration.instrumentColor==="Amber" ? "#d9b77c"
                     : root.configuration.instrumentColor==="Mint" ? "#a5d9be"

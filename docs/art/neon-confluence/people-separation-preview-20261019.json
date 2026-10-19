@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "sourceHashes": {
+    "data/screensavers/neon-confluence/Scene.qml": "27ff793a813b3a0d88d626279dedaf3fcbb08e44028fe49891eea92c368a0071",
+    "data/screensavers/neon-confluence/city/WorldShot.qml": "87d272d10d9b9737ac2d9f2720144d29a49f0e7fd99fb4799a3dd250ef478e3a",
+    "data/screensavers/neon-confluence/city/MaskedPlate.qml": "38e002d5afc514a82211d1499600e1138200d2f5258d4fd1ec04f4ac3b8285cf",
+    "data/screensavers/neon-confluence/city/scenes.json": "78ba9c8a654e4a409fafe36b61d0d8a7a16db0e18965be11bb62816ab0d0c04a",
+    "data/screensavers/neon-confluence/city/SceneIndex.js": "967b5bcba6128eb202e90c5e3e6b96e8b514aea2998344cae9b4bf24c190e218",
+    "src/screensaver_animation/studio/Studio.qml": "6ab6fcfb4ae3e17b50338e9b5bc00d983545162e14749595ff01e2714d98d25a",
+    "src/screensaver_animation/studio/main.cpp": "7a7e2a3fd574d40e483387acc1e73db43e05f3b0256cab03d94be1f16e127242",
+    "tools/neon_people_assets.py": "458d04beccced615e40139f06d20c5a417154a9765bc0e3e552a7b185ba3d881",
+    "tools/refine-neon-people.cpp": "98347949560cd807aa5f9e5793f7f21fe7bb75d23a96ede7281d293565238a13",
+    "tools/refine-neon-people.py": "6230f119f20e68147b078d965211da3ac41c096d2448d08e599a8142cacf1a18"
+  },
+  "isolatedNativePacing": {
+    "firstSequenceSeconds": 0,
+    "intervalsOver50ms": 0,
+    "lastSequenceSeconds": 50.946,
+    "longIntervals": [],
+    "maxMilliseconds": 27.167095,
+    "meanMilliseconds": 16.668916873505953,
+    "measurementLimited": false,
+    "p95Milliseconds": 17.310454,
+    "renderer": "Vulkan",
+    "reviewCaptureEnabled": false,
+    "sampleLimit": 40000,
+    "samples": 3012,
+    "scope": "First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency",
+    "warmupExcludedMilliseconds": 750
+  },
+  "nativeArtworkReview": {
+    "initialFrames": 72,
+    "views": 24,
+    "modes": [
+      "all",
+      "environment",
+      "people"
+    ],
+    "heldObjectCorrectionFrames": 6,
+    "scope": "Registered masks, environment separation and held-object composition. Most acting holds; not artistic acceptance. Captures precede equivalent foreground texture-sharing change."
+  },
+  "checks": {
+    "focusedCTestSuites": 15,
+    "focusedCTestSeconds": 32.4,
+    "pythonPeopleCases": 6,
+    "markdownDocuments": 603,
+    "strictDocumentationSeconds": 17.8
+  },
+  "ordinaryPreview": {
+    "exitStatus": 139,
+    "result": "segmentation fault; no pacing report written; NOT qualified"
+  },
+  "remaining": [
+    "Ordinary-session crash requires diagnosis.",
+    "Visible masks retain some scenery/prop fragments; refine before articulated acting.",
+    "Scene camera/ground levels have not been matched to3D reference.",
+    "No finished new character performance;20-scene animation and artistic acceptance remain open."
+  ]
+}

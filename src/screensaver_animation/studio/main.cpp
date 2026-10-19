@@ -37,9 +37,13 @@ int main(int argc, char **argv) {
   parser.addOption({"guides", "Include native pose/staging guides in offline review"});
   parser.addOption({"production", "Open the local drawing/exposure and registration panel"});
   parser.addOption({"preview-only", "Clean native full-screen review without editor chrome (Esc returns to editing)"});
+  parser.addOption({"inspect-layers", "Local artwork inspection: all, environment or people", "layers", "all"});
   parser.addOption({"filmstrip", "New directory for offline native frame grabs", "directory"});
   parser.addOption({"frames", "Comma-separated drawn frame numbers for review", "numbers", "0,12,24,36,48,60,72,84,96,108,120,143"});
   parser.process(app);
+  if (!QStringList{QStringLiteral("all"),QStringLiteral("environment"),QStringLiteral("people")}.contains(parser.value("inspect-layers"))) {
+    qCritical("Unknown artwork layer inspection"); return 2;
+  }
   const auto directory = QFileInfo(parser.value("package")).absoluteFilePath();
   const auto parent = QFileInfo(directory).dir().absolutePath();
   QindaQt::Session::DesktopControls::DesktopEntryScreensaverCatalog catalog({}, {parent}, [](const QString &) { return true; });
@@ -73,6 +77,7 @@ int main(int argc, char **argv) {
   if (parser.isSet("guides")) view.rootObject()->setProperty("guides",true);
   if (parser.isSet("production")) view.rootObject()->setProperty("production",true);
   if (parser.isSet("preview-only")) view.rootObject()->setProperty("chromeVisible",false);
+  view.rootObject()->setProperty("artworkLayers",parser.value("inspect-layers"));
   view.resize(1440,1000); view.setTitle(QStringLiteral("Saver Studio · ") + entry->name);
   if (parser.isSet("preview-only")) view.showFullScreen(); else view.show();
   std::unique_ptr<FrameStripCapture> capture;

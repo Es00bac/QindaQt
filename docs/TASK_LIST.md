@@ -1,3 +1,27 @@
+## People-layer repair — frozen WIP, 2026-10-19 UTC
+
+The main20 settings now use separate people/crowd selections over clean
+environments;19 new environment plates and3 targeted corrections are preserved.
+46 registered people/crowd masks retain the original character PNG pixels and
+source canvas; shared textures avoid one full-image decode per person. Studio
+adds composite/environment/people inspection and a24-view review score. The
+unmatched Nao walk is confined to an explicit authoring layout, outside the main
+edit. See [ADR-0417](wiki/adr/0417-separate-people-from-scene-environments.md).
+
+15 focused CTests pass32.40s;603-document links and strict docs17.80s pass.
+72 initial native inspection frames plus6 held-object correction frames exported.
+An uncaptured Vulkan1920x1080 run across all24 review views records3012 frame
+intervals through50.946s: p9517.310ms, max27.167ms, none over50ms. This is isolated
+rendering evidence, not ordinary-session stability. The subsequent ordinary
+preview exited139 (segmentation fault) without its pacing receipt and FAILED.
+
+Most character acting is still held. Masks retain some scenery/prop fragments,
+3D camera matching is unfinished, and no20-scene animation/artistic acceptance
+or ordinary installation is claimed. The owner directed a production stop,
+research and fresh Astra/Opus5.5 advice because elapsed time has not produced
+adequate animation. This checkpoint is preserved for that critique, not accepted
+for integration. Earlier walk claims below describe the superseded candidate.
+
 ## Mannequin reference and reusable walking cast — source candidate, 2026-10-19 UTC
 
 The owner-directed local reference now blocks counter, terminal and walk actions
