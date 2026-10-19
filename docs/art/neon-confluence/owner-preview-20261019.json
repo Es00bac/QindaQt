@@ -1,0 +1,36 @@
+{
+  "commit": "a5a9437d3f73ee02e06a2c6dd5d27df6e4d3049b",
+  "dateUtc": "2026-10-19",
+  "scope": "Bounded interactive owner preview on the laptop Wayland session; native source build, no media playback. Not whole-edit isolated qualification, physical scanout measurement, artistic acceptance, or installed release.",
+  "exitCode": 0,
+  "observedVulkanSwapchain": [
+    1920,
+    1080
+  ],
+  "rawReportSha256": "6332363a69d2ea33a69fc7158ae40f31f533f6b778817fbae70c5670a5ce0e8e",
+  "report": {
+    "firstSequenceSeconds": 0,
+    "intervalsOver50ms": 0,
+    "lastSequenceSeconds": 33.44,
+    "longIntervals": [],
+    "maxMilliseconds": 28.791487,
+    "meanMilliseconds": 16.667736706422,
+    "measurementLimited": false,
+    "p95Milliseconds": 17.866553,
+    "renderer": "Vulkan",
+    "reviewCaptureEnabled": false,
+    "sampleLimit": 40000,
+    "samples": 1962,
+    "scope": "First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency",
+    "warmupExcludedMilliseconds": 750
+  },
+  "qindaConsumerEvidence": {
+    "commit": "a5a9437d3f73ee02e06a2c6dd5d27df6e4d3049b",
+    "isolatedCheckout": true,
+    "buildExitCode": 0,
+    "saverAndGreeterCTestGroups": 11,
+    "ctestExitCode": 0,
+    "ctestSeconds": 22.01,
+    "installed": false
+  }
+}

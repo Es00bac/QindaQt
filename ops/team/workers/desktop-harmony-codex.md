@@ -1,7 +1,7 @@
 # Desktop harmony Codex
 
 - Role: Owner-directed power/session and appearance implementer
-- Status: working — preserving the working native animation/authoring checkpoint and preparing a candid preview after the owner's progress request
+- Status: idle — exact source and native preview checkpoint preserved; animation acceptance and the installed release remain incomplete
 - Base: `4854504ba19e91ba6452a11511f42e5a9ce911db`
 - Branch: `fix/desktop-harmony-20261017`
 - Worktree: `.cache/desktop-harmony-20261017`
@@ -9,6 +9,8 @@
 - Execution: current session; owner explicitly requested Astra Max and Opus 5.5 Max critiques on 2026-10-18; no other model workers authorized
 
 ## Updates
+
+- 2026-10-19T00:27:59Z — Candidatea5a9437d3f73ee02e06a2c6dd5d27df6e4d3049b pushed with exact hub readback; qinda isolated checkout clean/fast-forwarded and consumer build plus11 saver/greeter tests22.01s pass. Bounded laptop owner preview exits0, observed native Vulkan1920x1080;0–33.44s,1962 measured intervals,p9517.867ms,max28.791ms, zero over50ms. No whole-edit, physical-scanout or artistic acceptance inferred. Portable receipt and exact-candidate handoff preserved; posted concrete help offer for independent engineering integration/packaging. No image/model job or production process remains running. Artwork, blank exposure/eye-layer workflow and broader installed release remain OPEN.
 
 - 2026-10-19T00:17:26Z — Current source checkpoint passes ten focused CTests28.46s, five optional numerical tests2.19s, generated-index validation,49 unchanged source hash/prompt checks,599-document links and strict docs17.90s. Native19-frame curated kitchen export succeeds without observed QML errors; inspected response and final handover show the intended views and separated prop/withdrawal. Source/art are still WIP; no blank exposure feature, finished-acting acceptance or installed cutover. Preserving exact commit on qinda, then opening a bounded native owner preview. No further asset generation, external model reviews or delegated work.
 
