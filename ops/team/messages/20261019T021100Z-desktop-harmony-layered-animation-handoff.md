@@ -16,6 +16,14 @@ than sliding the full arm. Canonical cuff/forearm ink survives hand replacement.
 
 Verification at exact production source:
 
+```sh
+cmake --build build/harmony --target qindaqt-saver-studio qindaqt_animation_score_tests qindaqt_scene_residency_tests qindaqt_animation_scene_tests qindaqt_cutout_figure_tests qindaqt_studio_capture_tests qindaqt_production_document_tests qindaqt_saver_runtime_tests qindaqt_saver_presentation_tests qindaqt_saver_cadence_tests qindaqt_system_telemetry_tests -j2
+ctest --test-dir build/harmony --output-on-failure -R '^qindaqt\.(system-telemetry|animation-(score|residency|cutout-figure|cutout-metadata|motion-scene|studio-failure|studio-cut-readiness|production-document)|saver-(runtime|frame-cadence|frame-presentation))$'
+python3 tools/build-neon-scene-index.py --check
+python3 tools/validate-docs
+mkdocs build --strict
+```
+
 - Local consumer build exit0;12 focused animation/saver/Studio/telemetry CTests
   pass29.04s, including10 authoring metadata cases. Qinda consumer build exit0;
   same12 tests pass21.77s. Source trees were clean at the candidate.
