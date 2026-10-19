@@ -427,3 +427,19 @@ workshop uses its original foreground collar to hide the moving neck boundary,
 and its upright glance returns within1.5s. The tram retains the original left
 coat underlap. Prompts/hashes and remaining picture defects are recorded in
 `docs/art/neon-confluence/hour3-drawings-20261019.json`.
+
+The radio view now retains the original painted body, headphones and supporting
+hand through a source-coordinate mask. Only a70x115 eye/mouth patch changes
+for brief listening blinks; the mismatched flat whole-body performance is
+removed from the main edit. One compatible tape reel and required instruments
+continue moving. See `docs/art/neon-confluence/radio-restoration-20261019.json`.
+Other long upward glances now use the short glance-and-return exposure pattern.
+The package is explicitly named **Neon Confluence · Preview**;20 settings and
+limited head/facial motion do not establish the requested film-quality acting.
+
+Frozen source011a523b7 completed a native1920x1080 hardware OpenGL rotation
+through all283s and the loop:21880 frame intervals, four over50ms, max61.01ms.
+Focused cut repeats at120/248/278s had none over50ms, maxima44.14/39.59/40.39ms.
+The locked-desktop offscreen run is presentation evidence, not physical scanout
+or normal-speed artistic acceptance, and precedes the radio/timing correction.
+See `docs/art/neon-confluence/full-rotation-pacing-20261019.json`.

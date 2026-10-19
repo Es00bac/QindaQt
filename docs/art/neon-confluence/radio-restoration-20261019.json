@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "tool": "built-in image_gen",
+  "source": "data/screensavers/neon-confluence/city/19-pirate-radio.png",
+  "sourceSha256": "f15b869383dd1432bf440a232e5f6c06a3d1a63774db5d561688ece7d68e9db3",
+  "prompt": "Precise animation facial patch edit of this exact ORIGINAL dark cyberpunk anime radio room, not a redesign. Preserve the exact1672x941 canvas, every object's camera/scale/position, the woman's identity, head and body pose, hair, hands, headphones and all background pixels. Edit ONLY the visible eye and lips of the adult woman at LEFT: gently CLOSE her visible eye with a natural curved eyelid and lashes, and give her mouth a very subtle relaxed almost-smile. Keep original face contours, cheek shadows, skin texture and warm amber light exactly unchanged. The area of intended change is only her face around original x555..630,y220..325. All pixels elsewhere are registration reference and MUST remain unchanged. This will be cropped as a tiny eyelid/mouth replacement over the original image, so no recentering, scaling, extra accessories or new character artwork. Source has exquisite shaded ink/painterly cel details; retain them exactly. Output one image with same landscape1672x941 framing, no text or watermark.",
+  "asset": "data/screensavers/neon-confluence/city/cast/radio/blink-v1.png",
+  "sha256": "c72d33be7108f6daa675a9a691877a0b31fc46f36ec5902bb96aaf0f0d78645c",
+  "scope": "Restore exact original painted figure using a source-coordinate person mask. Only a70x115 face crop substitutes a blink/soft mouth drawing. Original body, costume, headphones and supporting hand remain canonical. Remove the incompatible flat whole-figure action from the live edit; retain source assets for history. One compatible tape reel continues rotating; the redundant reel behind the restored head is retired. Eight native1920x1080 frames exported; parent inspected0/48.",
+  "acceptance": "Limited facial motion and held body; not full-body acting or final audience acceptance."
+}

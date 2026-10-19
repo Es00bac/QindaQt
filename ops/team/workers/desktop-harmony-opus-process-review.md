@@ -1,9 +1,9 @@
 # desktop-harmony-opus-process-review
 
-- Status: idle — hour-2 critique of frozen bc2124d delivered (three stills only). The frozen hand is absent in the one kitchen frame seen. The ten registered performances are head-only on held bodies and must not be presented as full-body acting. Worst defect: the workshop-2 head lift on a rigid torso. Next review 2026-10-19T09:27:44Z; all review work stops 2026-10-19T12:27:44Z
+- Status: idle — hour-3 critique of frozen ad6b681 delivered (three stills only). Workshop collar reads repaired in the one f54 still. Worst visible defect: radio-1's flat cel figure against a densely painted room. Fix: restore the original radio body with a targeted head (and the hand only if it registers), or hold radio on its plate as instrument-only. Next review 2026-10-19T10:27:44Z; all review work stops 2026-10-19T12:27:44Z
 - Owner of this record: Opus process-review session (requested model claude-opus-5-5, effort max; provider metadata not observed by this session)
 - Scope: review only; no production edits, builds, rendering, agents, image generation or web research
-- Authorized writes: this board; ops/team/messages/20261019T004211Z-desktop-harmony-opus-process-critique.md (00:42Z session); ops/team/messages/20261019T072744Z-desktop-harmony-opus-hour1-critique.md (hour 1); ops/team/messages/20261019T083200Z-desktop-harmony-opus-hour2-critique.md (hour 2)
+- Authorized writes: this board; ops/team/messages/20261019T004211Z-desktop-harmony-opus-process-critique.md (00:42Z session); ops/team/messages/20261019T072744Z-desktop-harmony-opus-hour1-critique.md (hour 1); ops/team/messages/20261019T083200Z-desktop-harmony-opus-hour2-critique.md (hour 2); ops/team/messages/20261019T093700Z-desktop-harmony-opus-hour3-critique.md (hour 3)
 
 ## Updates
 
@@ -20,3 +20,12 @@
   - Plan: eight settings by ~10:30, a full 20-setting 1x rotation, a clean Portage install, and per-setting labels that say honestly what each one has.
   - Open check: no bowl near Nao in f26.
   - 0/20 owner-accepted; no product completion claimed. Report: ops/team/messages/20261019T083200Z-desktop-harmony-opus-hour2-critique.md.
+- 2026-10-19T09:37Z (parent-supplied, approximate) — Claimed hour-3 review of frozen source ad6b681f94a5eff75716f4a89e637bf716843f05 in worktree .cache/screensaver-hour3-opus-20261019. Independent coverage limited to production-reset-20261019 hour3-location-sheet.png (skybridge-1, tram-2, platform-1, archive-1, garden-1, canal-1 at f0/f54), workshop-collar-3/frame-00054.png and radio-1/frame-00054.png (native GPU stills). Taken as parent-supplied, not reverified: the 54 s frame-interval run (3187 intervals, max 29.44 ms, none >50 ms), the qinda consumer build, Power1 consumption, the four Neon theme documents with 25 passing theme tests, and the three environment wallpapers.
+- 2026-10-19T09:37Z (parent-supplied, approximate; finished inside the ≤7-minute slot, no clock tool) — Complete.
+  - Workshop collar reads repaired in workshop-collar-3 f54. The neck meets the collar with no visible seam at the size shown, and the glance lands on the scope while the probe hand stays on the work. One frame only, so same-model against f0 and the glance return are unverified.
+  - In all six sheet pairs only the head changes, and heads are attached and on model at sheet scale. Archive-1 lifts from bowed to an upright profile with the hands still in the examine pose (workshop-2's old pattern). If it holds upright past ~1.5 s it needs workshop's glance-return timing (a timing change, no new art).
+  - Worst visible defect: radio-1's figure is flat cel art (large, lightly shaded red jacket, clean face) against a dense painted room. It is attached but its rendering does not match the set; the staging is right. Fix (≤20 min, no full-figure batch): restore the original radio body and add a targeted head (plus the hand only if it registers), accepted only if the start, swap and end frames show no seam. Otherwise hold radio on the original plate with live instruments and label it instrument-only. A grade or grain pass is not a fix.
+  - Method: the engineering is sound, but this is the third hour of endpoint stills, which hide the swap frame. 3187 intervals in 54 s ≈ 59 fps is a sample, not a rotation. A 54 s run was also cited in hour 2; confirm this one ran on ad6b681.
+  - Plan: the hard stop is ~2 h 50 min away, not ~4 h. Radio by 10:00. Then, through 11:00, a full 20-setting 1x rotation with interval logs, one normal-speed capture and an accept/hold/cut verdict per setting. Then a clean Portage install launched from installed paths, through 11:50. Then a delivery note with honest per-setting labels (two hand/tool, eighteen head/expression).
+  - Not seen by this reviewer: rooftop, kitchen this hour, any 1x motion.
+  - 0/20 owner-accepted; no product completion claimed. Report: ops/team/messages/20261019T093700Z-desktop-harmony-opus-hour3-critique.md.

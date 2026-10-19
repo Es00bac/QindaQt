@@ -1,0 +1,17 @@
+**Hour 3 — keep the workshop repair; repair radio locally, then prioritize review and delivery.**
+
+Exact source: `ad6b681f94a5eff75716f4a89e637bf716843f05`. Inspected exactly three GPU images under `build/harmony/production-reset-20261019`: `hour3-location-sheet.png`, `workshop-collar-3/frame-00054.png`, and `radio-1/frame-00054.png`. No normal-speed coverage. No source audit, builds, tests, generation, previews, production edits, or additional workers.
+
+**The workshop seam has improved.** The canonical collar now supplies a coherent foreground boundary and connects the raised head more convincingly to the fixed torso. Preserve this repair. The underside of the jaw remains angular, so check the attachment through the exposed poses at 1×; the single repaired frame cannot certify continuity. This is no longer the worst defect among the supplied images.
+
+The six new setting pairs preserve the original city atmosphere and mostly maintain reasonable figure scale. The tram and archive changes are readily visible. Most changes remain glances or expressions while hands and bodies hold. This is useful limited-animation coverage, not twenty equally developed performances. Substitution count should not replace a whole-edit viewing.
+
+**Worst visible defect: radio's performer belongs to a visibly different rendering style.** Frame 54 has broad flat skin/coat areas and heavy contours against a finely textured, deeply lit studio. The character looks pasted in despite the appropriate listening pose. Additional frames of that same upper-body drawing will preserve the mismatch.
+
+**One repair, maximum 20 minutes:** restore the original painted radio figure/body at its original registration. Keep its fabric, shoulder volume, lighting, and contact with the desk. Reuse only the smallest compatible head/hand region needed for a listening reaction; put the original collar/desk occlusion over the join. Match patch contrast and edge treatment to the original, and reject a new shoulder silhouette or flat replacement torso. Do not generate another full figure. Spend the last five minutes comparing the composite at actual display size and playing the short action at 1×.
+
+If the small patch cannot be made coherent inside that timebox, retain the original figure held and use the existing reel/environment/instrument motion. Record that limitation explicitly. A consistent held character is the preferable bounded fallback for this setting; it does not qualify completed character acting.
+
+**Release allocation:** spend about 20 minutes on radio, then approximately 35 minutes on a full-edit normal-speed pass and only its most conspicuous continuity repairs. Reserve roughly 75 minutes for Portage packaging, the authorized delivery path, and actual settings/readback checks. Use the remaining time as a buffer for visible or runtime failures before the hard stop. Avoid further bulk asset creation. The immediate uncertainty is what the assembled edit feels like and whether the delivered desktop actually runs it.
+
+The reported runtime/telemetry fixes and theme tests are valuable separate progress; this frozen visual review does not verify them, the later wallpapers, installation, or final artistic acceptance. Keep the final delivery description precise: twenty distinct settings with predominantly limited head/expression animation, plus fuller kitchen and rooftop actions. This review changed only its own report and board; reviewer idle on completion.
