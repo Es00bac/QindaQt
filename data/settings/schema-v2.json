@@ -220,7 +220,7 @@
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "allowedValues": ["theme", "full-width", "tab"]
+      "constraints": { "allowedValues": ["theme", "full-width", "tab"] }
     },
     {
       "key": "appearance.windowDecoration",

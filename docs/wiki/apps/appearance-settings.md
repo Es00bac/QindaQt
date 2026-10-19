@@ -354,6 +354,9 @@ shared motion timings/easings. Complete theme JSON is also editable and must
 validate before replacing the draft. The original stays intact. Independent
 icon families, window/container documents and full-width/BeOS geometry remain
 with the existing Appearance controls.
+The Settings1 schema admits only `theme`, `full-width` and `tab` for window
+title shape. Its enum belongs under `constraints`; a misplaced top-level list
+was ignored by the service and is covered by a bundled-schema rejection test.
 
 **Save and preview personal theme** writes a validated copy under the user data
 `qindaqt/themes` directory and selects it in the ordinary draft. Apply activates
