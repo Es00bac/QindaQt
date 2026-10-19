@@ -169,7 +169,10 @@ existing scene readiness gate, and reduced motion holds the initial pose.
 [ADR-0417](../adr/0417-separate-people-from-scene-environments.md) removes that
 unmatched figure from the main edit and separates original people/crowd pixels
 from clean environments across20 settings. Package-owned SVG masks retain exact
-source-canvas registration and share one decoded texture per source/scene.
+source-canvas registration. Each Shape owns its fill Image provider, with
+immutable source data shared through Qt's URL cache. A replaceable external
+provider can die before Shape polish and crash ordinary scene cuts; the
+provider must outlive its renderer.
 People readiness joins the two-slot residency gate; an optional foreground mask
 separates the driver's body from cab equipment. Held-object grouping and local
 Studio layer inspection do not alter the installed saver's telemetry or cadence

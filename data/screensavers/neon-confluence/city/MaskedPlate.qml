@@ -9,22 +9,25 @@ Item {
     id: root
     property url source
     property string path: ""
-    property bool useSharedTexture: false
-    property Image sharedTexture: null
-    readonly property bool ready: useSharedTexture ? !!sharedTexture && sharedTexture.status===Image.Ready
-        : !source.toString() || texture.status===Image.Ready
-    readonly property bool failed: useSharedTexture ? !!sharedTexture && sharedTexture.status===Image.Error
-        : texture.status===Image.Error
-    Image {
-        id: texture
-        source: root.useSharedTexture ? "" : root.source
-        asynchronous: true; cache: false; visible: false
-    }
+    readonly property bool ready: !source.toString() || texture.status===Image.Ready
+    readonly property bool failed: texture.status===Image.Error
     Shape {
+        objectName: "mask.shape"
         preferredRendererType: Shape.CurveRenderer
+        // AGENT-GUARD: the fill provider must outlive this Shape's renderer.
+        // An external Repeater can delete its Image before the next shape
+        // polish, crashing setFillTextureProvider/derefWindow on a live cut.
+        // Qt's URL pixmap/texture cache shares immutable data; each Shape owns
+        // its provider so scene replacement cannot leave a dangling fill item.
+        Image {
+            id: texture
+            objectName: "mask.fill-provider"
+            source: root.source
+            asynchronous: true; cache: true; visible: false
+        }
         ShapePath {
             strokeColor: "transparent"; fillRule: ShapePath.OddEvenFill
-            fillItem: root.useSharedTexture ? root.sharedTexture : texture
+            fillItem: texture
             PathSvg { path: root.path }
         }
     }

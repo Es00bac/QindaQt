@@ -1,7 +1,7 @@
 # Desktop harmony Codex
 
 - Role: Owner-directed power/session and appearance implementer
-- Status: working — production frozen; preserving the layer-repair checkpoint and coordinating freshly requested Astra/Opus5.5 process critiques and research
+- Status: working — owner six-hour delivery window; finishing visible animation and stability, with explicitly requested hourly Astra/Opus critiques
 - Base: `4854504ba19e91ba6452a11511f42e5a9ce911db`
 - Branch: `fix/desktop-harmony-20261017`
 - Worktree: `.cache/desktop-harmony-20261017`
@@ -9,6 +9,10 @@
 - Execution: current session; owner explicitly requested Astra Max and Opus 5.5 Max critiques on 2026-10-18; no other model workers authorized
 
 ## Updates
+
+- 2026-10-19T06:58:22Z — First requested critiques delivered: Astra direct5-item review, Opus final from supplied evidence after read-heavy timeout, actualclaude-opus-5-5 confirmed. Both demand real pose/ownership changes and bounded production. Ordinary fullscreen SIGSEGV reproduced in QQuickShapeCurveRenderer::setFillTextureProvider/derefWindow; external Image Repeater deletion was causal. Shape-owned providers make old rapid24-view exit-11 become0; focused scene test13.41s and full54s ordinary replay0. The replay still has18 intervals>50ms,max137.97ms: NOT smooth. Telemetry already hasworker; some stalls coincide slowGPU reads. Main handover now has clear supported release; new canonical torso/head4/arm6 replacement assets and response layout have native13-frame candidates, not owner/art acceptance. No additional modelworkers.
+
+- 2026-10-19T06:31:29Z — Owner sets six-hour stop at2026-10-19T12:27:44Z, stop early if finished, and freshly authorizes hourly Astra/Opus critiques for this work. Next round07:27:44Z. Production checkpoint0e69a4dd7 is pushed to qinda hub and its isolated checkout fast-forwarded. First new Opus review timed out300s with no prose/final (actual response modelclaude-opus-5-5); no verdict. Astra pending. Six-second ordinary-window GDB run exits normally; full55s ordinary-fullscreen reproduction running. No spoken updates while owner sleeps.
 
 - 2026-10-19T06:15:57Z — Owner freshly requested stepping back, research and exactly Astra/Opus5.5 advice; critic work is newly authorized for this specific review, no further model workers. Production frozen.15 focused suites32.40s and603-doc/strict17.80s pass; isolated24-view native pacing3012 intervals,p9517.310ms,max27.167ms,0over50ms. Ordinary preview exited139 with no receipt: FAILED, not qualified. Most acting/camera matching remains unfinished. Preparing exact preserved checkpoint and read-only review worktrees.
 

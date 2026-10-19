@@ -49,8 +49,14 @@ private Q_SLOTS:
     QCOMPARE(shot->property("peopleSourceCount").toInt(),1);
     auto *first=visual(shot,"person.woman-at-rail"),*second=visual(shot,"person.tall-cyborg");
     QVERIFY(first); QVERIFY(second);
-    auto *texture=object(first->property("sharedTexture")); QVERIFY(texture);
-    QCOMPARE(object(second->property("sharedTexture")),texture);
+    QCOMPARE(first->property("source"),second->property("source"));
+    for (auto *person:{first,second}) {
+      auto *provider=person->findChild<QQuickItem *>("mask.fill-provider"); QVERIFY(provider);
+      QVERIFY(provider->parentItem());
+      QCOMPARE(provider->parentItem()->objectName(),QStringLiteral("mask.shape"));
+      QCOMPARE(provider->property("source"),person->property("source"));
+      QVERIFY(provider->property("cache").toBool());
+    }
     for (const auto mode:{"all","environment","people"}) {
       root->setProperty("artworkLayers",QString::fromLatin1(mode)); QCoreApplication::processEvents();
       QCOMPARE(first->isVisible(),QString::fromLatin1(mode)!="environment");

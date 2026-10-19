@@ -1,10 +1,10 @@
 # Desktop Harmony independent screensaver review
 
 - Reviewer: astra
-- Status: completed — bounded process critique delivered; no product-source changes.
-- Candidate: `a5a9437d3f73ee02e06a2c6dd5d27df6e4d3049b`; documentation HEAD `5089539ff51b7de8783a18c26a98cd229f1dfa70`.
+- Status: completed — bounded reset critique delivered; no production-source changes.
+- Candidate: `0e69a4dd7396d7ccbcd0908c1f17a996fd585f8f`.
 - Scope: critical review only; no source changes, previews, builds, installs, or additional workers.
-- Report: `ops/team/messages/20261019T005815Z-desktop-harmony-astra-animation-process-critique.md`
+- Report: `ops/team/messages/20261019T063557Z-desktop-harmony-astra-animation-reset-critique.md`
 
 ## Updates
 
@@ -18,3 +18,7 @@
 - 2026-10-19T00:42:26Z — Claimed the freshly requested, five-minute process critique. Reading existing source and native frames only; no implementation, builds, generation, previews, or additional workers.
 
 - 2026-10-19T00:58:15Z — Completed the freshly requested process critique after source and six existing native-frame inspections. Findings prioritize canonical layer reuse, separate facial actions, anatomical pivots, fixed proof framing, and normal-speed feedback. Wrote only this report and my board; no source changes, builds, previews, generation, or further workers.
+
+- 2026-10-19T06:27:53Z — Claimed the fresh reset review; inspecting only selected existing evidence and prior advice, with no further workers or production work.
+
+- 2026-10-19T06:35:57Z — Completed reset critique from five selected evidence items. Prior advice lacked a decisive action and hard stop; recommended a 50-minute supported handover attempt from existing assets, with mannequin/contact reference and normal-speed rejection gates. Ordinary preview exit 139 remains failed. No production-source changes or additional workers.

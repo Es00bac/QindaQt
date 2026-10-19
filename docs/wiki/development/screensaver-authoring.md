@@ -81,7 +81,8 @@ the passive renderer, source format, cache choice and measured limitations.
 The main20 settings now separate their physical people from the environment.
 `city/scenes.json` supplies `people` entries with a unique name, unchanged PNG
 source, closed SVG silhouette and composition depth. They use the source's exact
-canvas coordinates and scale. Multiple people share one decoded source texture;
+canvas coordinates and scale. Each mask owns its Image provider under its Shape; Qt's URL cache shares
+immutable source data. Never borrow a provider from a replaceable Repeater;
 they do not each decode another full-canvas image. `foregroundMask` can remove
 the driver from cab equipment, and `foregroundSubject: "person"` places a held
 object with its owner during inspection. Existing drawn levels use `subject`

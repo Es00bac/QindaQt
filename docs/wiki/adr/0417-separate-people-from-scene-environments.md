@@ -20,9 +20,13 @@ registered texture pixels selected by bounded source-coordinate SVG silhouettes.
 The clean environment has no physical people. Printed portraits, advertisements,
 sculpture and stored disassembled robot components remain environment props.
 
-The scene owns one decoded source texture per people-image URL, shared by its
-silhouette fills and compatible held-object overlays. Texture lifetime follows
-the existing two-slot scene residency. Masks cannot independently rescale,
+Each silhouette Shape owns its Image fill provider as a child. Qt's URL-keyed
+image cache can share immutable source data between people and held objects.
+Do not put providers in a separate scene Repeater: that Repeater can delete an
+Image while a Shape still holds its provider through the next polish, causing
+`QQuickShapeCurveRenderer::setFillTextureProvider` to dereference a dead item
+on an ordinary full-screen scene cut. Provider lifetime must enclose renderer
+lifetime; presentation still uses the existing two-slot scene residency. Masks cannot independently rescale,
 translate or change camera; people, props and live instruments share the layout
 canvas and the directed camera. Clean/foreground raster sizes allow at most one
 pixel of rounding; character textures retain the exact original canvas.
@@ -60,7 +64,7 @@ silhouette. Most people still hold their drawing.
 
 This is a layer repair. High-quality acting, a matched3D stage/camera, additional
 drawn poses and the20-scene animation acceptance remain open. Source/canvas,
-readiness, shared-texture and subject-isolation checks are automated; native
+readiness, provider ownership and subject-isolation checks are automated; native
 captures establish visible composition, and uncaptured playback separately
 measures cadence. Neither a passing test nor a clean environment establishes
 broadcast-quality animation.

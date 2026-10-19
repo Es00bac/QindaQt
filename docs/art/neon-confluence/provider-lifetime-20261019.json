@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "baselineCommit": "0e69a4dd7396d7ccbcd0908c1f17a996fd585f8f",
+  "failure": {
+    "ordinaryPreviewExitStatus": 139,
+    "gdbInferiorSignal": "SIGSEGV",
+    "backtrace": [
+      "QQuickItemPrivate::derefWindow",
+      "QQuickShapeCurveRenderer::setFillTextureProvider",
+      "QQuickShapePrivate::sync",
+      "QQuickWindowPrivate::polishItems"
+    ],
+    "rapid24ViewBaselineExitStatus": -11
+  },
+  "repair": "Each Shape owns its Image provider; immutable URL-keyed data uses Qt image caching. No external replaceable Repeater provider.",
+  "sourceHashes": {
+    "data/screensavers/neon-confluence/city/MaskedPlate.qml": "0d0f39fdefed80becabb50030a2b3a5626c68d04061b88d884d2de2045b77c2d",
+    "data/screensavers/neon-confluence/city/WorldShot.qml": "d8b3a57d49fc8eff671cb9e90e21366f284cb76c8c5e0b1ae8d97d9e51ad765a",
+    "tests/screensaver_animation/tst_motion_scene.cpp": "1658a47f3fe94bf56f288755e0f7966f7928a349ccc5e5ca70d0057481ee5838"
+  },
+  "nativeOrdinaryFullscreen": {
+    "firstSequenceSeconds": 0,
+    "intervalsOver50ms": 18,
+    "lastSequenceSeconds": 53.963,
+    "longIntervals": [
+      {
+        "elapsedMilliseconds": 3568.461172,
+        "intervalMilliseconds": 78.100572,
+        "sequenceSeconds": 3.49,
+        "telemetrySampleMilliseconds": 1.825
+      },
+      {
+        "elapsedMilliseconds": 6092.764855,
+        "intervalMilliseconds": 100.558505,
+        "sequenceSeconds": 5.992,
+        "telemetrySampleMilliseconds": 67.358
+      },
+      {
+        "elapsedMilliseconds": 6134.068072,
+        "intervalMilliseconds": 41.303217,
+        "sequenceSeconds": 6.092,
+        "telemetrySampleMilliseconds": 67.358
+      },
+      {
+        "elapsedMilliseconds": 8567.50752,
+        "intervalMilliseconds": 73.126277,
+        "sequenceSeconds": 8.494,
+        "telemetrySampleMilliseconds": 2.347
+      },
+      {
+        "elapsedMilliseconds": 11133.174719,
+        "intervalMilliseconds": 137.967534,
+        "sequenceSeconds": 10.995,
+        "telemetrySampleMilliseconds": 68.532
+      },
+      {
+        "elapsedMilliseconds": 13567.681174,
+        "intervalMilliseconds": 70.825678,
+        "sequenceSeconds": 13.497,
+        "telemetrySampleMilliseconds": 1.944
+      },
+      {
+        "elapsedMilliseconds": 16133.37494,
+        "intervalMilliseconds": 137.091783,
+        "sequenceSeconds": 15.996,
+        "telemetrySampleMilliseconds": 67.547
+      },
+      {
+        "elapsedMilliseconds": 18567.677134,
+        "intervalMilliseconds": 69.535064,
+        "sequenceSeconds": 18.502,
+        "telemetrySampleMilliseconds": 2.055
+      },
+      {
+        "elapsedMilliseconds": 21131.837405,
+        "intervalMilliseconds": 134.933869,
+        "sequenceSeconds": 20.997,
+        "telemetrySampleMilliseconds": 67.504
+      },
+      {
+        "elapsedMilliseconds": 23567.099259,
+        "intervalMilliseconds": 68.493159,
+        "sequenceSeconds": 23.498,
+        "telemetrySampleMilliseconds": 2.425
+      },
+      {
+        "elapsedMilliseconds": 30817.437701,
+        "intervalMilliseconds": 70.917725,
+        "sequenceSeconds": 30.746,
+        "telemetrySampleMilliseconds": 2.231
+      },
+      {
+        "elapsedMilliseconds": 33321.137319,
+        "intervalMilliseconds": 74.642403,
+        "sequenceSeconds": 33.246,
+        "telemetrySampleMilliseconds": 67.399
+      },
+      {
+        "elapsedMilliseconds": 35817.635012,
+        "intervalMilliseconds": 71.186337,
+        "sequenceSeconds": 35.746,
+        "telemetrySampleMilliseconds": 2.059
+      },
+      {
+        "elapsedMilliseconds": 39318.993718,
+        "intervalMilliseconds": 71.994479,
+        "sequenceSeconds": 39.247,
+        "telemetrySampleMilliseconds": 2.116
+      },
+      {
+        "elapsedMilliseconds": 41817.147248,
+        "intervalMilliseconds": 70.401729,
+        "sequenceSeconds": 41.746,
+        "telemetrySampleMilliseconds": 1.743
+      },
+      {
+        "elapsedMilliseconds": 44320.715475,
+        "intervalMilliseconds": 73.236899,
+        "sequenceSeconds": 44.247,
+        "telemetrySampleMilliseconds": 2.523
+      },
+      {
+        "elapsedMilliseconds": 46817.362262,
+        "intervalMilliseconds": 70.429386,
+        "sequenceSeconds": 46.749,
+        "telemetrySampleMilliseconds": 1.844
+      },
+      {
+        "elapsedMilliseconds": 49321.57288,
+        "intervalMilliseconds": 74.582861,
+        "sequenceSeconds": 49.251,
+        "telemetrySampleMilliseconds": 2.136
+      },
+      {
+        "elapsedMilliseconds": 51817.974304,
+        "intervalMilliseconds": 71.328176,
+        "sequenceSeconds": 51.747,
+        "telemetrySampleMilliseconds": 1.588
+      }
+    ],
+    "maxMilliseconds": 137.967534,
+    "meanMilliseconds": 17.054132951618076,
+    "measurementLimited": false,
+    "p95Milliseconds": 17.740381,
+    "renderer": "Vulkan",
+    "reviewCaptureEnabled": false,
+    "sampleLimit": 40000,
+    "samples": 3121,
+    "scope": "First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency",
+    "warmupExcludedMilliseconds": 750
+  },
+  "rapid24ViewRepair": {
+    "exitStatus": 0,
+    "durationMilliseconds": 18000,
+    "purpose": "lifetime stress; rapid0.25s cuts are not ordinary-edit pacing qualification"
+  },
+  "focusedCTest": {
+    "name": "qindaqt.animation-motion-scene",
+    "exitStatus": 0,
+    "seconds": 13.41
+  },
+  "limits": [
+    "One ordinary24-view run; not the full294s edit or physical scanout.",
+    "Artwork remains a candidate; high-budget quality and20 finished performances are open."
+  ]
+}

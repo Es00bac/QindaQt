@@ -36,7 +36,7 @@ Item {
     property int castRevision: 0
     property int peopleRevision: 0
     readonly property int peopleLayerCount: people.count
-    readonly property int peopleSourceCount: peopleTextures.count
+    readonly property int peopleSourceCount: [...new Set((definition.people || []).map(p=>p.source))].length
     readonly property bool peopleReady: {
         peopleRevision
         for (let i=0;i<people.count;++i) if (!people.itemAt(i) || !people.itemAt(i).ready) return false
@@ -57,14 +57,6 @@ Item {
     }
     function showSubject(subject) {
         return artworkLayers==="all" || (artworkLayers==="people")===(subject==="person")
-    }
-    function peopleTexture(source) {
-        peopleRevision
-        for (let i=0;i<peopleTextures.count;++i) {
-            const item=peopleTextures.itemAt(i)
-            if (item && item.modelData===source) return item
-        }
-        return null
     }
     Image {
         id: plate; anchors.fill: parent
@@ -89,20 +81,6 @@ Item {
         z: 20; visible: !!placement && !root.onionSkin && root.artworkLayers!=="environment"
     }
     Repeater {
-        id: peopleTextures
-        // One decoded original per scene/source, shared by all silhouette fills.
-        // Per-person cache:false Images would multiply full-canvas GPU textures.
-        model: [...new Set((root.definition.people || []).map(p=>p.source))]
-        onItemAdded: root.peopleRevision++
-        onItemRemoved: root.peopleRevision++
-        delegate: Image {
-            required property string modelData
-            visible: false; source: Qt.resolvedUrl(modelData)
-            asynchronous: true; cache: false
-            onStatusChanged: root.peopleRevision++
-        }
-    }
-    Repeater {
         id: people; model: root.definition.people || []
         onItemAdded: root.peopleRevision++
         onItemRemoved: root.peopleRevision++
@@ -110,7 +88,6 @@ Item {
             required property var modelData
             objectName: "person."+modelData.name
             source: Qt.resolvedUrl(modelData.source); path: modelData.path
-            useSharedTexture: true; sharedTexture: root.peopleTexture(modelData.source)
             z: modelData.depth
             visible: !root.onionSkin && root.artworkLayers!=="environment"
             onReadyChanged: root.peopleRevision++
@@ -132,8 +109,6 @@ Item {
     MaskedPlate {
         id: foreground; anchors.fill: parent; z: 10
         source: visible ? Qt.resolvedUrl(root.definition.foregroundImage) : ""
-        useSharedTexture: (root.definition.people || []).some(p=>p.source===root.definition.foregroundImage)
-        sharedTexture: useSharedTexture ? root.peopleTexture(root.definition.foregroundImage) : null
         path: root.definition.foregroundMask || "M 0 0 H "+root.width+" V "+root.height+" H 0 Z"
         visible: !!root.definition.foregroundImage && !root.onionSkin && root.showSubject(root.definition.foregroundSubject || "prop")
     }
