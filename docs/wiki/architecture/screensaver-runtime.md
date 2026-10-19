@@ -171,6 +171,12 @@ The rebuilt kitchen has three separately drawn views, four cuts and a complete
 provisional bowl-transfer sequence. Its exposure sets are specific to the cuts
 that use each view; the return shares the master layout. Staging, drawing
 consistency and normal-speed acting remain under revision.
+An additional six-second, fixed-camera acknowledgement study reuses canonical
+art with parented neck/elbow/wrist joints and separate eye/mouth patches.
+[ADR-0414](../adr/0414-reuse-painted-parts-with-parented-joints-and-facial-exposures.md)
+defines its bounded scene-owned metadata and readiness/reduced-motion contracts.
+This alternate score does not advance completion of the main edit or count as
+another completed setting.
 Equipment now has six authored instrument designs with a dedicated long-strip
 reflow. The runtime equipment-display choice can override the authored design;
 phosphor remains configurable and telemetry remains required. Host CPU traces,

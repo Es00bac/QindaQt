@@ -1,0 +1,35 @@
+{
+  "baseCommit": "5089539ff51b7de8783a18c26a98cd229f1dfa70",
+  "dateUtc": "2026-10-19",
+  "scope": "Separate six-second layered acknowledgement study, repeated in a bounded interactive laptop Wayland preview. Native frameSwapped delivery only; no whole-edit qualification, physical scanout or artistic acceptance.",
+  "exitCode": 0,
+  "observedVulkanSwapchain": [
+    1920,
+    1080
+  ],
+  "rawReportSha256": "0f5b77343092f3bf91224b258a86462060300cf705ff4f7774ebc8e64cf66721",
+  "sourceSha256": {
+    "data/screensavers/neon-confluence/Scene.qml": "5b7d4a52af9d720fcfbfb5cb9468dc8b4399d8bcdbb5ec03b7697542000197c7",
+    "data/screensavers/neon-confluence/city/DrawingPerformance.qml": "f350bf962dec96eb4ee80afe6c0114eb0aec3055a6021017a1676fb4ed303dc8",
+    "data/screensavers/neon-confluence/city/CutoutFigure.qml": "3b3428a71204903c28fcd90680f7d985b8a84038e8782f9ab3f74f0d2e9edc0f",
+    "data/screensavers/neon-confluence/city/scenes.json": "bc951ea3fa99409cecf3cf06256807c2681d1f5e7044837dbaf82e16dc5aef87",
+    "data/screensavers/neon-confluence/city/SceneIndex.js": "d3e878fb75067f76938b16a7fd062250023b4a93c6d83243681e5ed84a7c0f39",
+    "data/screensavers/neon-confluence/acknowledgement.json": "2511a5f1c9fe984d9cf230aa8d6f69197f8869af3af7acefb32e286043353a7a"
+  },
+  "report": {
+    "firstSequenceSeconds": 0,
+    "intervalsOver50ms": 0,
+    "lastSequenceSeconds": 20.164,
+    "longIntervals": [],
+    "maxMilliseconds": 24.596611,
+    "meanMilliseconds": 16.670592413733896,
+    "measurementLimited": false,
+    "p95Milliseconds": 17.887029,
+    "renderer": "Vulkan",
+    "reviewCaptureEnabled": false,
+    "sampleLimit": 40000,
+    "samples": 1165,
+    "scope": "First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency",
+    "warmupExcludedMilliseconds": 750
+  }
+}

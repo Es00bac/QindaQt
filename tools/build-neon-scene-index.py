@@ -49,6 +49,8 @@ def crop(values, size):
 
 
 def performance(action, duration):
+    if action.get('cutout'):
+        cutout(action['cutout'],duration)
     channels=action.get('channels',{})
     if not isinstance(channels,dict) or any(k not in ('x','y','scale','rotation') or not isinstance(v,str) or not re.fullmatch(r'[a-zA-Z0-9_.-]{1,80}',v) for k,v in channels.items()):
         raise ValueError('Invalid bounded performer channel mapping')
@@ -70,6 +72,51 @@ def performance(action, duration):
         previous = frame
     if sheet[0][0] != 0:
         raise ValueError('Drawing performance must start at frame0')
+
+
+def cutout(rig,duration):
+    size=image_size(rig['source'])
+    parts=rig['parts']
+    if not 1<=len(parts)<=8 or len({p['name'] for p in parts})!=len(parts):
+        raise ValueError('Cutout needs1–8 uniquely named parts')
+    cel_count=1
+    for index,part in enumerate(parts):
+        parent=part.get('parent',-1)
+        if type(parent) is not int or not -1<=parent<index:
+            raise ValueError('Cutout parent must precede its child; cycles are refused')
+        for path in [part['path']]+([part['hole']] if 'hole' in part else []):
+            if not isinstance(path,str) or not 1<=len(path)<=4096 or not re.fullmatch(r'[MmLlHhVvCcSsQqTtAaZz0-9eE+.,\s-]+',path):
+                raise ValueError('Invalid bounded cutout path')
+            for value in re.findall(r'[-+]?(?:\d*\.\d+|\d+)(?:[eE][-+]?\d+)?',path):
+                if not math.isfinite(float(value)) or abs(float(value))>8192:
+                    raise ValueError('Cutout path exceeds source coordinate bounds')
+        details=[part]+part.get('patches',[])
+        if len(details)>9:
+            raise ValueError('At most8 facial patches per joint')
+        for detail in details:
+            pin=detail['pivot']
+            if len(pin)!=2 or not finite(pin) or any(not 0<=pin[i]<=size[i] for i in range(2)):
+                raise ValueError('Cutout pivot leaves its source')
+            channel=detail.get('channel','')
+            if channel and (not isinstance(channel,str) or not re.fullmatch(r'[a-zA-Z0-9_.-]{1,80}',channel)):
+                raise ValueError('Invalid cutout motion channel')
+        for patch in part.get('patches',[]):
+            cels=patch['cels']; sheet=patch['exposures']; previous=-1
+            if not 1<=len(cels)<=8 or not 1<=len(sheet)<=256:
+                raise ValueError('Unbounded facial patch')
+            cel_count+=len(cels)
+            for cel in cels:
+                crop(cel['crop'],image_size(cel['source']))
+                if len(cel['at'])!=2 or not finite(cel['at']) or any(abs(v)>8192 for v in cel['at']):
+                    raise ValueError('Invalid facial patch registration')
+            for frame,drawing in sheet:
+                if type(frame) is not int or type(drawing) is not int or not previous<frame<=duration*24 or not 0<=drawing<len(cels):
+                    raise ValueError('Invalid facial exposure sheet')
+                previous=frame
+            if sheet[0][0]!=0:
+                raise ValueError('Facial exposure must start at frame0')
+    if cel_count>64:
+        raise ValueError('Cutout exceeds64 resident drawings')
 
 
 def picture(row, duration):

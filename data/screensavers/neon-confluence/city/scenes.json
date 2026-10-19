@@ -851,6 +851,219 @@
         ],
         "id": "settle",
         "instrument": "crt"
+      },
+      {
+        "id": "acknowledgement",
+        "image": "kitchen/reverse-clean.png",
+        "corners": [
+          [
+            492,
+            140
+          ],
+          [
+            789,
+            148
+          ],
+          [
+            787,
+            354
+          ],
+          [
+            491,
+            352
+          ]
+        ],
+        "effect": "kitchen",
+        "phosphor": "#c7d7aa",
+        "performances": [
+          {
+            "name": "Nao",
+            "source": "kitchen/nao-lift.png",
+            "cels": [
+              {
+                "crop": [
+                  0,
+                  0,
+                  1024,
+                  1536
+                ],
+                "pin": [
+                  0,
+                  0
+                ],
+                "scale": 1
+              }
+            ],
+            "exposures": [
+              [
+                0,
+                0
+              ]
+            ],
+            "x": 900.577675,
+            "y": 72.322575,
+            "scale": 0.8729,
+            "layer": "front",
+            "cutout": {
+              "source": "kitchen/nao-lift.png",
+              "parts": [
+                {
+                  "name": "head",
+                  "path": "M 348 20 H 830 V 260 L 728 259 L 666 255 C 642 266 627 295 609 327 L 590 348 L 565 330 C 552 303 531 289 508 283 L 448 280 L 348 240 Z",
+                  "pivot": [
+                    591,
+                    322
+                  ],
+                  "channel": "ack.head",
+                  "patches": [
+                    {
+                      "name": "eyes",
+                      "pivot": [
+                        515,
+                        180
+                      ],
+                      "cels": [
+                        {
+                          "source": "kitchen/nao-lift.png",
+                          "crop": [
+                            483,
+                            160,
+                            80,
+                            48
+                          ],
+                          "at": [
+                            483,
+                            160
+                          ]
+                        },
+                        {
+                          "source": "kitchen/nao-lift-halfblink.png",
+                          "crop": [
+                            483,
+                            160,
+                            80,
+                            48
+                          ],
+                          "at": [
+                            483.25,
+                            160.25
+                          ]
+                        },
+                        {
+                          "source": "kitchen/nao-lift-blink.png",
+                          "crop": [
+                            483,
+                            160,
+                            80,
+                            48
+                          ],
+                          "at": [
+                            482.75,
+                            160.25
+                          ]
+                        }
+                      ],
+                      "exposures": [
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          10,
+                          0
+                        ],
+                        [
+                          25,
+                          1
+                        ],
+                        [
+                          26,
+                          2
+                        ],
+                        [
+                          28,
+                          1
+                        ],
+                        [
+                          30,
+                          0
+                        ],
+                        [
+                          104,
+                          1
+                        ],
+                        [
+                          105,
+                          2
+                        ],
+                        [
+                          107,
+                          1
+                        ],
+                        [
+                          109,
+                          0
+                        ]
+                      ]
+                    },
+                    {
+                      "name": "mouth",
+                      "pivot": [
+                        463,
+                        231
+                      ],
+                      "channel": "ack.mouth",
+                      "cels": [
+                        {
+                          "source": "kitchen/nao-lift.png",
+                          "crop": [
+                            451,
+                            218,
+                            33,
+                            27
+                          ],
+                          "at": [
+                            451,
+                            218
+                          ]
+                        }
+                      ],
+                      "exposures": [
+                        [
+                          0,
+                          0
+                        ]
+                      ]
+                    }
+                  ],
+                  "hole": "M 348 20 H 830 V 260 L 728 259 L 666 255 C 642 266 627 286 609 310 L 590 328 L 573 313 C 557 294 535 278 508 274 L 448 274 L 348 240 Z"
+                },
+                {
+                  "name": "forearm",
+                  "path": "M 198 486 L 253 487 L 302 513 L 356 541 L 411 567 L 543 600 L 556 637 L 532 679 L 497 677 L 399 636 L 331 611 L 293 600 L 246 577 L 212 548 Z",
+                  "pivot": [
+                    521,
+                    640
+                  ],
+                  "channel": "ack.arm",
+                  "patches": []
+                },
+                {
+                  "name": "wrist",
+                  "parent": 1,
+                  "pivot": [
+                    355,
+                    594
+                  ],
+                  "channel": "ack.wrist",
+                  "path": "M 198 486 L 253 487 L 302 513 L 356 541 L 379 574 L 367 595 L 354 614 L 331 611 L 293 600 L 246 577 L 212 548 Z",
+                  "patches": []
+                }
+              ]
+            }
+          }
+        ],
+        "instrument": "crt"
       }
     ],
     "instrument": "crt"

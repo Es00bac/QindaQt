@@ -52,6 +52,14 @@ Item {
         for (let i=0;i<cast.length;++i) {
             const channels=cast[i].channels || ({})
             for (const field in channels) if (names.indexOf(channels[field])<0) names.push(channels[field])
+            const parts=cast[i].cutout ? cast[i].cutout.parts || [] : []
+            for (let j=0;j<parts.length;++j) {
+                const details=[parts[j]].concat(parts[j].patches || [])
+                for (let k=0;k<details.length;++k) {
+                    const name=details[k].channel
+                    if (name && names.indexOf(name)<0) names.push(name)
+                }
+            }
         }
         return names
     }

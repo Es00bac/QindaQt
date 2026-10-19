@@ -460,3 +460,5 @@ integration retains every accepted decision in numeric order.
 - [ADR-0410: Edit drawing exposures and registration in the local workbench](0410-edit-drawing-exposures-and-registration-in-the-local-workbench.md)
 - [ADR-0411: Follow current power truth and project honest scene instruments](0411-follow-current-power-truth-and-project-honest-scene-instruments.md)
 - [ADR-0412: Review native animation with a clean readiness-gated preview](0412-review-native-animation-with-a-clean-readiness-gated-preview.md)
+- [ADR-0413: Direct registered limb motion and coherent exposure inspection](0413-direct-registered-limb-motion-and-coherent-exposure-inspection.md)
+- [ADR-0414: Reuse painted parts with parented joints and facial exposures](0414-reuse-painted-parts-with-parented-joints-and-facial-exposures.md)

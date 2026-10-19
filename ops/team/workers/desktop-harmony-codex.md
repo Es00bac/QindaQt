@@ -1,7 +1,7 @@
 # Desktop harmony Codex
 
 - Role: Owner-directed power/session and appearance implementer
-- Status: idle — exact source and native preview checkpoint preserved; animation acceptance and the installed release remain incomplete
+- Status: working — owner freshly requested process critiques and a much faster reusable-layer animation method; verifying and preserving the native layered proof; full production remains open
 - Base: `4854504ba19e91ba6452a11511f42e5a9ce911db`
 - Branch: `fix/desktop-harmony-20261017`
 - Worktree: `.cache/desktop-harmony-20261017`
@@ -9,6 +9,14 @@
 - Execution: current session; owner explicitly requested Astra Max and Opus 5.5 Max critiques on 2026-10-18; no other model workers authorized
 
 ## Updates
+
+- 2026-10-19T01:25:17Z — Final repaired six-second study completed a20.5s interactive native Vulkan1920x1080 run:1165 measured intervals, p9517.887ms, max24.597ms, none over50ms. Source hashes and report receipt saved. Five focused CTests pass15.77s;6 metadata cases included;600-document link check and strict docs pass. Main35-cut edit and49 PNGs remain unchanged. Preparing source-only commit/push and exact qinda checkout alignment; no artistic/installation acceptance or extra models.
+
+- 2026-10-19T01:21:13Z — Implemented scene-owned shared-texture part masks, fixed neck/elbow pivots, wrist parenting, registered eye/mouth layers and reduced-motion/readiness behavior. Separate six-second acknowledgement score retains a fixed camera and the real CRT. Native GPU exports exposed/repaired a neck seam via underlap; one8.5s owner preview exited0 with423 measured intervals, max25.79ms, none over50ms (pre-wrist/underlap-final pacing, not artistic acceptance). Focused5 CTests pass15.77s;6 Python metadata cases pass. No new PNG generation, main-edit change, install or additional model workers. Preserving the candidate on qinda next.
+
+- 2026-10-19T01:03:46Z — Astra delivered its 773-word critique; Opus process reached the bounded timeout without a final report (actual response model observed, intermediate findings retained). No critic remains running and no replacement launched. Implementing one native six-second locked-camera cutout proof using canonical Nao art, neck/elbow pivots and registered facial patches. No new generated images or editor expansion. Artistic acceptance remains open.
+
+- 2026-10-19T00:47:13Z — Owner freshly requested another specific process critique, emphasizing much faster/better work, then directed reusable generated layers, separate procedural/drawn eyes/mouths, better framing and natural action timing. Requested only the same two critics again: existing native Astra reviewer plus one isolated claude-opus-5-5/max CLI process with actual model observed in response metadata. No new subordinate workers authorized. Paused asset generation/feature additions during critique; measuring existing blink patches and auditing camera/hold timing for a small proof using cached assets. The exact5089539ff checkpoint remains preserved on qinda. Source/art acceptance remains OPEN.
 
 - 2026-10-19T00:27:59Z — Candidatea5a9437d3f73ee02e06a2c6dd5d27df6e4d3049b pushed with exact hub readback; qinda isolated checkout clean/fast-forwarded and consumer build plus11 saver/greeter tests22.01s pass. Bounded laptop owner preview exits0, observed native Vulkan1920x1080;0–33.44s,1962 measured intervals,p9517.867ms,max28.791ms, zero over50ms. No whole-edit, physical-scanout or artistic acceptance inferred. Portable receipt and exact-candidate handoff preserved; posted concrete help offer for independent engineering integration/packaging. No image/model job or production process remains running. Artwork, blank exposure/eye-layer workflow and broader installed release remain OPEN.
 

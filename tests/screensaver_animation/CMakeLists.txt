@@ -17,7 +17,18 @@ qindaqt_enable_warnings(qindaqt_animation_scene_tests)
 add_test(NAME qindaqt.animation-motion-scene COMMAND qindaqt_animation_scene_tests)
 set_tests_properties(qindaqt.animation-motion-scene PROPERTIES LABELS "screensaver;animation;qml"
     TIMEOUT 30 ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+qt_add_executable(qindaqt_cutout_figure_tests tst_cutout_figure.cpp)
+target_link_libraries(qindaqt_cutout_figure_tests PRIVATE QindaQt::ScreensaverAnimation Qt6::Quick Qt6::Test)
+target_compile_definitions(qindaqt_cutout_figure_tests PRIVATE
+    CONFLUENCE_SOURCE="${PROJECT_SOURCE_DIR}/data/screensavers/neon-confluence")
+qindaqt_enable_warnings(qindaqt_cutout_figure_tests)
+add_test(NAME qindaqt.animation-cutout-figure COMMAND qindaqt_cutout_figure_tests)
+set_tests_properties(qindaqt.animation-cutout-figure PROPERTIES LABELS "screensaver;animation;qml"
+    TIMEOUT 10 ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME qindaqt.animation-cutout-metadata COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/test_cutout_metadata.py")
+set_tests_properties(qindaqt.animation-cutout-metadata PROPERTIES LABELS "screensaver;animation;authoring" TIMEOUT 10)
 add_test(NAME qindaqt.animation-studio-failure COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/studio_failure_case.py" "$<TARGET_FILE:qindaqt-saver-studio>")
 set_tests_properties(qindaqt.animation-studio-failure PROPERTIES LABELS "screensaver;animation;studio" TIMEOUT 30)

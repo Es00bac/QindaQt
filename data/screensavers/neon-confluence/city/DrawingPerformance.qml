@@ -12,7 +12,7 @@ Item {
         const value=pose[performance.channels[field]]
         return typeof value==="number" && isFinite(value) ? value : fallback
     }
-    readonly property bool ready: !performance || drawings.ready
+    readonly property bool ready: !performance || (performance.cutout ? !!figure.item && figure.item.ready : drawings.ready)
     readonly property int frame: Math.max(0,Math.floor(seconds*24+0.000001))
     readonly property var registeredCels: performance ? performance.cels.map(function(cel) {
         const result=Object.assign({},cel)
@@ -38,10 +38,10 @@ Item {
     PaintedLevel {
         id: drawings
         objectName: "acting.drawings"
-        visible: !!root.performance
-        source: root.performance ? Qt.resolvedUrl(root.performance.source) : ""
-        drawingCount: root.performance ? root.performance.cels.length : 1
-        cels: root.registeredCels
+        visible: !!root.performance && !root.performance.cutout
+        source: root.performance && !root.performance.cutout ? Qt.resolvedUrl(root.performance.source) : ""
+        drawingCount: root.performance && !root.performance.cutout ? root.performance.cels.length : 1
+        cels: root.performance && root.performance.cutout ? [] : root.registeredCels
         drawing: root.drawing
         animatedRegion: root.performance && root.performance.animatedRegion
             ? Qt.rect(root.performance.animatedRegion[0],root.performance.animatedRegion[1],root.performance.animatedRegion[2],root.performance.animatedRegion[3]) : Qt.rect(0,0,0,0)
@@ -54,5 +54,20 @@ Item {
         // cel's crop/pin/scale. Moving pixels inside the crop makes contact slip.
         // Solid actor cels hold; never dissolve bodies or use frame interpolation.
         // Registration is authored per drawing. Render cadence cannot retime it.
+    }
+    Loader {
+        id: figure
+        active: !!root.performance && !!root.performance.cutout
+        sourceComponent: Component {
+            CutoutFigure {
+                rig: root.performance.cutout
+                pose: root.pose; reducedMotion: root.reducedMotion; frame: root.frame
+                x: root.performance.x+root.motion("x",0)
+                y: root.performance.y+root.motion("y",0)
+                scale: Math.max(0.05,Math.min(4,root.performance.scale*root.motion("scale",1)))
+                rotation: Math.max(-180,Math.min(180,(root.performance.rotation || 0)+root.motion("rotation",0)))
+                transformOrigin: Item.TopLeft
+            }
+        }
     }
 }

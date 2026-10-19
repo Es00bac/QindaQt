@@ -31,6 +31,26 @@ provenance and candid production status live under `docs/art/neon-confluence/`.
 
 ## Workbench
 
+A separate six-second layered study is available with the same native tool:
+
+```sh
+build/harmony/src/screensaver_animation/qindaqt-saver-studio \
+  --package "$PWD/data/screensavers/neon-confluence" \
+  --score acknowledgement.json --preview-only --play
+```
+
+It keeps one canonical Nao drawing and a fixed camera. Joint masks reuse that
+texture; eyes/mouth remain children of the head, and the wrist follows the elbow.
+Existing score tracks direct the small movements and facial exposure sheets
+choose registered crops. A painted underlap prevents a crack at the neck.
+The main edit remains unchanged and the study remains unfinished art.
+See [ADR-0414](../adr/0414-reuse-painted-parts-with-parented-joints-and-facial-exposures.md)
+for the bounded source format. Edit these masks/pivots/patches in
+`city/scenes.json` and run `python3 tools/build-neon-scene-index.py`; the existing
+track editor supplies timing. No separate rig editor or image regeneration is
+needed for each frame. Native GPU inspection must check seams and normal-speed
+acting; software geometry tests do not qualify texture-fill appearance.
+
 Build the noninstalled developer tool through the configured source build:
 
 ```sh

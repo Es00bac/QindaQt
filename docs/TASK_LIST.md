@@ -1,3 +1,18 @@
+## Native layered animation study — source candidate, 2026-10-18
+
+A separate six-second fixed-camera acknowledgement study reuses canonical art
+with independent eye/mouth patches and parented neck/elbow/wrist motion. It
+keeps real readings in the painted CRT. The new source method, limits and launch
+command are in [screensaver authoring](wiki/development/screensaver-authoring.md)
+and [ADR-0414](wiki/adr/0414-reuse-painted-parts-with-parented-joints-and-facial-exposures.md).
+Five focused CTests pass (15.77s), including six Python metadata cases. Native
+frame review repaired a neck seam; a separate20s interactive Vulkan1920x1080
+preview measured1165 intervals, max24.60ms, none over50ms. The portable receipt is
+`docs/art/neon-confluence/layered-preview-20261019.json` and names source hashes.
+These are source/short-preview results: main35-cut artwork, artistic acceptance,
+ordinary installation and the wider desktop repair/release gates remain open.
+No new artwork generation or whole-character swaps were used for this study.
+
 ## October 17 power/session settings audit completed; repairs open
 
 The [power, battery, screensaver, lock and login audit](wiki/development/power-session-audit-20261017.md)

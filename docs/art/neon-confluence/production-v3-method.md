@@ -67,9 +67,11 @@ overbroad hand candidates stay unexposed. Each drawing is registered against a
 common planted-boot reference. Sparse motion, changing costume/face construction,
 the cook's partly hidden prep and the long response holds still need work.
 
-Two isolated blink candidates are preserved but unexposed. A reusable blank
-exposure/eye-layer workflow is not implemented in this checkpoint. Do not expose
-them as full-body swaps or treat requested pose percentages as measured motion.
+At that checkpoint two isolated blink candidates remained unexposed. The later
+six-second `acknowledgement.json` study exposes only their registered eye crops,
+parented to the canonical head. It does not swap their full bodies. A generic
+blank exposure is still not implemented. Do not treat requested pose percentages
+as measured motion.
 The owner requested a candid progress report after many hours; further image
 generation was stopped while preserving the functional native tooling and
 preparing an inspectable preview. Twenty locations are not twenty finished
@@ -80,3 +82,25 @@ Frozen source384516854 has separate
 full-HD runs contain three intervals over50ms (max69.736ms), not a hitch-free
 result. Focused repeats contain none, without establishing a cause. Subsequent
 art/source changes are not covered by that frozen measurement.
+
+## Reusable-layer proof after the second process critique
+
+The owner directed stable reusable artwork, separately animated eyes/mouths,
+better camera framing and deliberate action timing. The new alternate study
+keeps one Nao drawing, a fixed customer camera and the real CRT. Raw-pixel paths
+partition the original texture into torso, head, forearm and a wrist parented to
+the forearm. Small keyed joint rotations preserve their anchors. Registered
+eyelid crops inherit the head transform; the mouth has a small independent
+expression/breath transform. A painted neck underlap repairs the visible crack
+found in the first native frame pass. No new PNGs were generated or edited.
+
+This is six seconds of source study, not six accepted seconds or twenty finished
+animated settings. The main35-cut edit is unchanged. The process now iterates
+one normal-speed gesture, inspects seams/contact, and commissions a targeted
+missing drawing only when transforms cannot express the required silhouette or
+perspective. It does not regenerate whole people for fractional motion, add a
+new rig editor, or rerun unrelated suites after every frame adjustment.
+
+The reusable format, launch command and focused checks are documented in the
+[authoring contract](../../wiki/development/screensaver-authoring.md) and
+[ADR-0414](../../wiki/adr/0414-reuse-painted-parts-with-parented-joints-and-facial-exposures.md).
