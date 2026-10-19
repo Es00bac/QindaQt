@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "createdUtc": "2026-10-19T09:36:41.561874+00:00",
+  "assets": [
+    {
+      "path": "data/wallpapers/neon-confluence-skyline.png",
+      "source": "data/screensavers/neon-confluence/city/people/03-environment.png",
+      "sha256": "dae8eaf03f0d6744296566a1ef3e796c7b5091432233d89cb8106f9088655820"
+    },
+    {
+      "path": "data/wallpapers/neon-confluence-industrial.png",
+      "source": "data/screensavers/neon-confluence/city/people/05-environment.png",
+      "sha256": "4bd4117b4c7e68cd1950010f822164a8ef0fd225bb86512f43a133bc0946508a"
+    },
+    {
+      "path": "data/wallpapers/neon-confluence-harbor.png",
+      "source": "data/screensavers/neon-confluence/city/people/10-environment.png",
+      "sha256": "74da7a32a1231d93162537959fbcd8e0a99bcac09c329ed10a146508e5fdee39"
+    }
+  ],
+  "origin": "Reuse of existing built-in image_gen clean environment artwork; see people-separation-20261019.json for original generation provenance. No new image generation or alterations.",
+  "themeFamilies": [
+    "qinda-neon-confluence",
+    "qinda-neon-signal"
+  ],
+  "verification": "25 theme documents parse, contrast and round-trip; all shipped profiles resolve a present theme; paired variants and icon families tested."
+}

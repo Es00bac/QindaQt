@@ -107,3 +107,8 @@ owner: third-party packs and images of unclear origin stay out until cleared.
   land, saved-choice removal, accessible names, unplugged-selection fallback.
 - `qindaqt.wallpapers-bundle` and `qindaqt.dev-harness`: the bundle check and
   the import tool.
+
+The bundled Neon Confluence skyline, industrial rooftop and harbor wallpapers
+reuse the separated environment artwork from the native saver. They contain no
+baked character layers; source/hash provenance is recorded in
+`docs/art/neon-confluence/neon-theme-wallpapers-20261019.json`.

@@ -20,6 +20,7 @@ class ThemeTests final : public QObject {
 
 private slots:
     void loadsEveryBuiltInTheme();
+    void everyShippedProfileNamesAnInstalledTheme();
     void requiresSemanticColorTokens();
     void qindaMacosDefinesDecorationFlow();
     void qindaBlissDefinesTheClassicBlueChrome();
@@ -44,7 +45,7 @@ private slots:
 void ThemeTests::loadsEveryBuiltInTheme()
 {
     const auto results = ThemeLoader::fromDirectory(QStringLiteral(QINDAQT_SOURCE_DIR "/data/themes"));
-    QCOMPARE(results.size(), 21);
+    QCOMPARE(results.size(), 25);
     int schemaV2 = 0;
     for (const auto &result : results) {
         QVERIFY2(result.ok, qPrintable(result.error));
@@ -53,8 +54,26 @@ void ThemeTests::loadsEveryBuiltInTheme()
     }
     // ADR-0206: six theming-v2 themes, six schema-v1 originals, four
     // experience themes, two Corner Bar color/radius variants, and the three
-    // dark Corner Bar treatments (ADR-0281).
-    QCOMPARE(schemaV2, 15);
+    // dark Corner Bar treatments (ADR-0281), plus two paired Neon families.
+    QCOMPARE(schemaV2, 19);
+}
+
+void ThemeTests::everyShippedProfileNamesAnInstalledTheme()
+{
+    QSet<QString> installed;
+    const auto themes = ThemeLoader::fromDirectory(QStringLiteral(QINDAQT_SOURCE_DIR "/data/themes"));
+    for (const auto &theme : themes) {
+        QVERIFY2(theme.ok, qPrintable(theme.error));
+        installed.insert(theme.theme.id);
+    }
+    const QDir profiles(QStringLiteral(QINDAQT_SOURCE_DIR "/data/profiles"));
+    for (const auto &file : profiles.entryList({QStringLiteral("*.json")}, QDir::Files)) {
+        QFile source(profiles.filePath(file));
+        QVERIFY(source.open(QIODevice::ReadOnly));
+        const auto document = QJsonDocument::fromJson(source.readAll()).object();
+        const auto theme = document.value(QStringLiteral("defaultTheme")).toString(QStringLiteral("qinda-dark"));
+        QVERIFY2(installed.contains(theme), qPrintable(file + QStringLiteral(" references missing theme ") + theme));
+    }
 }
 
 void ThemeTests::cornerBarVariantsKeepTabBehaviorWithDistinctColorsAndRadii()
@@ -610,6 +629,10 @@ void ThemeTests::everyBuiltInThemeNamesItsIconFamily()
         {QStringLiteral("qinda-glass-light"), QStringLiteral("QindaFacet")},
         {QStringLiteral("qinda-slate"), QStringLiteral("QindaFacet")},
         {QStringLiteral("qinda-marigold-dark"), QStringLiteral("QindaFacet")},
+        {QStringLiteral("qinda-neon-confluence"), QStringLiteral("QindaFacet")},
+        {QStringLiteral("qinda-neon-confluence-day"), QStringLiteral("QindaFacet")},
+        {QStringLiteral("qinda-neon-signal"), QStringLiteral("QindaFacet")},
+        {QStringLiteral("qinda-neon-signal-day"), QStringLiteral("QindaFacet")},
         {QStringLiteral("qinda-graphite"), QStringLiteral("QindaContour")},
         {QStringLiteral("qinda-corner-teal"), QStringLiteral("QindaContour")},
         {QStringLiteral("qinda-paper"), QStringLiteral("QindaCopperplate")},

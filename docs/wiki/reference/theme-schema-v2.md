@@ -81,3 +81,8 @@ themes are Qinda Glass (light and dark), Qinda Slate, Qinda Paper, Qinda
 Aurora, and Qinda Studio. Contrast pairs for every built-in theme remain gated
 by the [design-token](../architecture/design-tokens.md) test, extended with the
 translucent-surface guardrail.
+
+Neon Confluence and Neon Signal add two paired light/dark families using the
+same v2 surface, motion, icon and independent decoration contracts. Their
+materials remain opaque and blur-free; short menu/hover motion and three-pixel
+corners provide the industrial visual treatment without extra rendering passes.
