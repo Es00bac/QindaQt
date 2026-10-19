@@ -58,12 +58,14 @@ Item {
     function showSubject(subject) {
         return artworkLayers==="all" || (artworkLayers==="people")===(subject==="person")
     }
-    Image {
+    LivingPlate {
         id: plate; anchors.fill: parent
-        readonly property bool ready: status===Image.Ready
-        readonly property bool failed: status===Image.Error
         source: root.definition.image ? Qt.resolvedUrl(root.definition.clean || root.definition.image) : ""
-        asynchronous: true; cache: false
+        seconds: root.reducedMotion ? 0 : root.ambientSeconds
+        // AGENT-GUARD: only an inspected open-water patch may move. Legacy
+        // `water` rectangles include housings/people and are not motion masks.
+        waterRegion: root.region("waterMotion")
+        waterStrength: 0.65
         visible: !root.onionSkin && root.artworkLayers!=="people"
     }
     RotatingProps { id: parts; props: root.definition.rotatingProps || []; seconds: root.reducedMotion ? 0 : root.ambientSeconds*root.activityScale; visible: !root.onionSkin && root.artworkLayers!=="people" }

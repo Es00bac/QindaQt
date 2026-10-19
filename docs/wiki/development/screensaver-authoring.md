@@ -407,3 +407,13 @@ For offline GPU inspection while the desktop is locked, set
 `QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl` on the
 Studio filmstrip command. The software backend cannot qualify texture-filled
 people masks. These captures provide visual evidence, not display pacing.
+
+Clinic, flood pumps, laundry, workshop, corporate lift, arcade, harbor, shrine,
+checkpoint and server vault now have independent registered head/expression
+levels. Their matching `*-study.json` files isolate the12s source performances.
+Body selections preserve the original scene coordinates; foreground shoulders,
+hands and collars occlude the replacement where authored. Prompts and hashes:
+`docs/art/neon-confluence/hour2-drawings-20261019.json`. These are limited acting
+candidates, not full-body animation acceptance. Optional `waterMotion` rectangles
+select inspected open water for the existing passive LivingPlate shader; legacy
+`water` bounds are deliberately ignored because they include rigid machinery.
