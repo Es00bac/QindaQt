@@ -82,7 +82,7 @@ Rectangle {
                         if ("showGuides" in item) item.showGuides = Qt.binding(function() { return root.guides })
                         if ("artworkLayers" in item) item.artworkLayers = Qt.binding(function() { return root.artworkLayers })
                         else if (root.artworkLayers!=="all") throw new Error("This scene does not expose artwork layer inspection")
-                        if ("telemetryReadings" in item) item.telemetryReadings = Qt.binding(function() { return studioEnvironment.telemetry.readings })
+                        if ("telemetryReadings" in item) item.telemetryReadings = Qt.binding(function() { return studioEnvironment.readings })
                         if ("displayReadings" in item) item.displayReadings = Qt.binding(function() { return saverDisplay.readings })
                         if ("telemetryFresh" in item) item.telemetryFresh = Qt.binding(function() { return studioEnvironment.telemetry.fresh })
                         if ("telemetryAgeMilliseconds" in item) item.telemetryAgeMilliseconds = Qt.binding(function() { return studioEnvironment.telemetry.sampleAgeMilliseconds })
@@ -97,7 +97,7 @@ Rectangle {
                     anchors.left: parent.left; anchors.bottom: embedded ? undefined : parent.bottom
                     anchors.top: embedded ? parent.top : undefined; anchors.margins: embedded ? 0 : 20
                     width: embedded ? parent.width : Math.min(460, frame.width * 0.42); compact: false
-                    readings: studioEnvironment.telemetry.readings; fresh: studioEnvironment.telemetry.fresh
+                    readings: studioEnvironment.readings; fresh: studioEnvironment.telemetry.fresh
                     sampleAgeMilliseconds: studioEnvironment.telemetry.sampleAgeMilliseconds
                     display: saverDisplay.readings
                 }

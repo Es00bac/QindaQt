@@ -6,6 +6,7 @@ Item {
     property var environment: null
     readonly property var config: environment ? environment.configuration : null
     readonly property real elapsed: environment ? environment.clock.seconds : 0
+    readonly property var readings: environment ? ("readings" in environment ? environment.readings : environment.telemetry.readings) : ({})
     readonly property var instrumentMount: sceneLoader.status === Loader.Ready && sceneLoader.item
         && "telemetryMount" in sceneLoader.item && sceneLoader.item.telemetryMount
         ? sceneLoader.item.telemetryMount : root
@@ -38,7 +39,7 @@ Item {
             if ("configuration" in item) item.configuration = Qt.binding(function() { return root.config ? root.config.values : ({}) })
             if ("seconds" in item) item.seconds = Qt.binding(function() { return root.elapsed })
             if ("reducedMotion" in item) item.reducedMotion = Qt.binding(function() { return !root.config || root.config.reducedMotion })
-            if ("telemetryReadings" in item) item.telemetryReadings = Qt.binding(function() { return root.environment ? root.environment.telemetry.readings : ({}) })
+            if ("telemetryReadings" in item) item.telemetryReadings = Qt.binding(function() { return root.readings })
             if ("telemetryFresh" in item) item.telemetryFresh = Qt.binding(function() { return root.environment ? root.environment.telemetry.fresh : false })
             if ("telemetryAgeMilliseconds" in item) item.telemetryAgeMilliseconds = Qt.binding(function() {
                 const value=root.environment ? root.environment.telemetry.sampleAgeMilliseconds : undefined
@@ -52,7 +53,7 @@ Item {
         parent: root.instrumentMount
         embedded: parent !== root
         visible: root.environment && root.environment.telemetryRequired && !root.sceneTelemetry
-        readings: root.environment ? root.environment.telemetry.readings : ({})
+        readings: root.readings
         fresh: root.environment ? root.environment.telemetry.fresh : false
         sampleAgeMilliseconds: root.environment && typeof root.environment.telemetry.sampleAgeMilliseconds==="number" ? root.environment.telemetry.sampleAgeMilliseconds : -1
         display: typeof saverDisplay !== "undefined" ? saverDisplay.readings : ({})

@@ -3,7 +3,7 @@ find_package(Qt6 6.11 REQUIRED COMPONENTS Core Gui Quick Qml Quick3D)
 qt_add_library(qindaqt_screensaver_runtime STATIC)
 add_library(QindaQt::ScreensaverRuntime ALIAS qindaqt_screensaver_runtime)
 target_sources(qindaqt_screensaver_runtime PRIVATE
-    src/saver_configuration.cpp src/frame_clock.cpp src/frame_cadence.cpp src/frame_cadence_p.h src/display_telemetry.cpp src/saver_environment.cpp
+    src/saver_configuration.cpp src/frame_clock.cpp src/frame_cadence.cpp src/frame_cadence_p.h src/battery_projection.cpp src/battery_projection_p.h src/display_telemetry.cpp src/saver_environment.cpp
     PUBLIC FILE_SET HEADERS BASE_DIRS include FILES
     include/qindaqt/screensaver_runtime/saver_configuration.h
     include/qindaqt/screensaver_runtime/frame_clock.h

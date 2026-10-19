@@ -5,7 +5,7 @@
 namespace QindaQt::Platform::Telemetry {
 class LinuxTelemetryReader::Private {
 public:
-  explicit Private(ReaderRoots r) : roots(std::move(r)), sensors(roots.sys) {}
+  explicit Private(ReaderRoots r) : roots(std::move(r)), sensors(roots.sys,roots.batteryViaSysfs) {}
   ReaderRoots roots;
   SensorReader sensors;
   CounterSample previous;

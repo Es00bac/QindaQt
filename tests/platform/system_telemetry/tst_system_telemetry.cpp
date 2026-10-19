@@ -43,6 +43,13 @@ struct Fixture {
 class TelemetryTests final : public QObject {
   Q_OBJECT
 private Q_SLOTS:
+  void serviceOwnedBatteryDoesNotReadFirmwareSensors() {
+    Fixture f; f.seed(); f.roots.batteryViaSysfs=false;
+    LinuxTelemetryReader reader(f.roots); const auto sample=reader.sample(1000);
+    QVERIFY(!sample.contains("batteryPercent")); QVERIFY(!sample.contains("batteryState"));
+    QVERIFY(!sample.contains("batteryPowerWatts"));
+    QCOMPARE(sample.value("cpuTemperatureCelsius").toDouble(),52.0);
+  }
   void realCounterDeltasAndDeviceBoundaries() {
     Fixture f; f.seed(); LinuxTelemetryReader reader(f.roots);
     const auto first = reader.sample(1000);

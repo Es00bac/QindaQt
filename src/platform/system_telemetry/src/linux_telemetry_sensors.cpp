@@ -17,7 +17,7 @@ void numeric(QVariantMap *map, const QString &key, const QString &path, double d
   }
 }
 }
-SensorReader::SensorReader(const QString &sys) {
+SensorReader::SensorReader(const QString &sys, bool batteryViaSysfs) {
   for (const auto &hw : directories(sys + "/class/hwmon")) {
     const auto dir = sys + "/class/hwmon/" + hw;
     const auto name = readBounded(dir + "/name", 128).trimmed();
@@ -41,7 +41,7 @@ SensorReader::SensorReader(const QString &sys) {
     m_gpus.append({name + QStringLiteral(" · ") + card, dir, temperature});
     if (m_gpus.size() >= 8) break;
   }
-  for (const auto &battery : directories(sys + "/class/power_supply")) {
+  if (batteryViaSysfs) for (const auto &battery : directories(sys + "/class/power_supply")) {
     const auto dir = sys + "/class/power_supply/" + battery;
     if (readBounded(dir + "/type", 128).trimmed() != "Battery" ||
         readBounded(dir + "/scope", 128).trimmed() == "Device") continue;

@@ -474,6 +474,7 @@
             ],
             "layer": "front",
             "channels": {
+              "x": "contact.bowl.x",
               "y": "contact.bowl.y"
             },
             "subject": "prop"
@@ -520,13 +521,16 @@
                 0
               ],
               [
-                305,
+                306,
                 1
               ]
             ],
             "layer": "front",
             "channels": {
-              "bend": "contact.cook.bend"
+              "bend": "contact.cook.bend",
+              "x": "contact.cook.x",
+              "y": "contact.cook.y",
+              "rotation": "contact.cook.angle"
             },
             "deformation": {
               "pivot": [
@@ -638,11 +642,11 @@
                 0
               ],
               [
-                286,
+                292,
                 1
               ],
               [
-                290,
+                296,
                 2
               ]
             ],
@@ -1090,6 +1094,318 @@
                 }
               ]
             },
+            "subject": "person"
+          }
+        ],
+        "instrument": "crt",
+        "peopleReview": "separated",
+        "clean": "kitchen/reverse-clean.png"
+      },
+      {
+        "id": "response",
+        "image": "kitchen/reverse-clean.png",
+        "corners": [
+          [
+            492,
+            140
+          ],
+          [
+            789,
+            148
+          ],
+          [
+            787,
+            354
+          ],
+          [
+            491,
+            352
+          ]
+        ],
+        "effect": "kitchen",
+        "phosphor": "#c7d7aa",
+        "performances": [
+          {
+            "name": "Nao canonical body",
+            "source": "kitchen/response-underlap-v1.png",
+            "cels": [
+              {
+                "crop": [
+                  0,
+                  0,
+                  1024,
+                  1536
+                ],
+                "pin": [
+                  0,
+                  0
+                ],
+                "scale": 1
+              }
+            ],
+            "exposures": [
+              [
+                0,
+                0
+              ]
+            ],
+            "x": 900.577675,
+            "y": 72.322575,
+            "scale": 0.8729,
+            "layer": "front",
+            "cutout": {
+              "source": "kitchen/response-underlap-v1.png",
+              "parts": [
+                {
+                  "name": "head opening",
+                  "path": "M 0 0 Z",
+                  "hole": "M 348 20 H 830 V 260 L 728 259 L 666 255 C 642 266 627 286 609 310 L 590 328 L 573 313 C 557 294 535 278 508 274 L 448 274 L 348 240 Z",
+                  "pivot": [
+                    590,
+                    310
+                  ],
+                  "patches": []
+                }
+              ]
+            },
+            "subject": "person"
+          },
+          {
+            "name": "Nao attention drawings",
+            "source": "kitchen/response-heads-v1.png",
+            "x": 1415.588675,
+            "y": 358.633775,
+            "scale": 0.8729,
+            "cels": [
+              {
+                "source": "kitchen/response-heads-v1.png",
+                "crop": [
+                  0,
+                  0,
+                  627,
+                  627
+                ],
+                "pin": [
+                  300.83,
+                  603.42
+                ],
+                "scale": 0.64
+              },
+              {
+                "source": "kitchen/response-heads-v1.png",
+                "crop": [
+                  627,
+                  0,
+                  627,
+                  627
+                ],
+                "pin": [
+                  336.95,
+                  603.09
+                ],
+                "scale": 0.64
+              },
+              {
+                "source": "kitchen/response-heads-v1.png",
+                "crop": [
+                  0,
+                  627,
+                  627,
+                  627
+                ],
+                "pin": [
+                  362.93,
+                  559.6
+                ],
+                "scale": 0.64
+              },
+              {
+                "source": "kitchen/response-heads-v1.png",
+                "crop": [
+                  627,
+                  627,
+                  627,
+                  627
+                ],
+                "pin": [
+                  263.51,
+                  572.82
+                ],
+                "scale": 0.64
+              }
+            ],
+            "exposures": [
+              [
+                0,
+                0
+              ],
+              [
+                8,
+                1
+              ],
+              [
+                10,
+                2
+              ],
+              [
+                13,
+                3
+              ],
+              [
+                51,
+                2
+              ],
+              [
+                54,
+                1
+              ],
+              [
+                57,
+                0
+              ]
+            ],
+            "layer": "front",
+            "subject": "person"
+          },
+          {
+            "name": "Nao reach drawings",
+            "source": "kitchen/response-arms-v1.png",
+            "x": 1550.888175,
+            "y": 399.660075,
+            "scale": 0.8729,
+            "cels": [
+              {
+                "source": "kitchen/response-arms-v1.png",
+                "crop": [
+                  0,
+                  0,
+                  512,
+                  512
+                ],
+                "pin": [
+                  468,
+                  88
+                ],
+                "scale": 1.15
+              },
+              {
+                "source": "kitchen/response-arms-v1.png",
+                "crop": [
+                  512,
+                  0,
+                  512,
+                  512
+                ],
+                "pin": [
+                  468,
+                  88
+                ],
+                "scale": 1.15
+              },
+              {
+                "source": "kitchen/response-arms-v1.png",
+                "crop": [
+                  1024,
+                  0,
+                  512,
+                  512
+                ],
+                "pin": [
+                  468,
+                  88
+                ],
+                "scale": 1.15
+              },
+              {
+                "source": "kitchen/response-arms-v1.png",
+                "crop": [
+                  0,
+                  512,
+                  512,
+                  512
+                ],
+                "pin": [
+                  468,
+                  88
+                ],
+                "scale": 1.15
+              },
+              {
+                "source": "kitchen/response-arms-v1.png",
+                "crop": [
+                  512,
+                  512,
+                  512,
+                  512
+                ],
+                "pin": [
+                  468,
+                  88
+                ],
+                "scale": 1.15
+              },
+              {
+                "source": "kitchen/response-arms-v1.png",
+                "crop": [
+                  1024,
+                  512,
+                  512,
+                  512
+                ],
+                "pin": [
+                  468,
+                  88
+                ],
+                "scale": 1.15
+              }
+            ],
+            "exposures": [
+              [
+                0,
+                0
+              ],
+              [
+                15,
+                1
+              ],
+              [
+                18,
+                2
+              ],
+              [
+                20,
+                3
+              ],
+              [
+                23,
+                4
+              ],
+              [
+                26,
+                5
+              ],
+              [
+                51,
+                4
+              ],
+              [
+                54,
+                3
+              ],
+              [
+                57,
+                2
+              ],
+              [
+                60,
+                1
+              ],
+              [
+                63,
+                0
+              ]
+            ],
+            "layer": "front",
             "subject": "person"
           }
         ],

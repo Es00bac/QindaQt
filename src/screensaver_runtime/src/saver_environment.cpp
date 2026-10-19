@@ -12,6 +12,7 @@
 #include <qindaqt/services/power_client/power_client.h>
 #include <qindaqt/services/power_client/qt_power_transport.h>
 #include "frame_cadence_p.h"
+#include "battery_projection_p.h"
 #include <QDBusConnection>
 #include <QQuickWindow>
 #include <QQmlContext>
@@ -30,7 +31,7 @@ public:
   Services::SettingsClient::QtSettingsTransport transport;
   Services::SettingsClient::SettingsClient settings;
   SaverConfiguration configuration;
-  Platform::Telemetry::SystemTelemetry telemetry;
+  Platform::Telemetry::SystemTelemetry telemetry{{QStringLiteral("/proc"),QStringLiteral("/sys"),false}};
   FrameClock clock;
   DisplayClient::QtDisplayTransport displayTransport;
   DisplayClient::Client display;
@@ -42,9 +43,10 @@ SaverEnvironment::SaverEnvironment(QObject *parent) : QObject(parent), d(std::ma
   initializeSaverResources();
   Animation::registerTypes();
   connect(&d->configuration, &SaverConfiguration::changed, this, &SaverEnvironment::reconcile);
-  connect(&d->power,&Power::PowerClient::snapshotChanged,this,&SaverEnvironment::updateCadence);
-  connect(&d->power,&Power::PowerClient::stateChanged,this,&SaverEnvironment::updateCadence);
-  connect(&d->telemetry,&Platform::Telemetry::SystemTelemetry::changed,this,&SaverEnvironment::updateCadence);
+  const auto publish=[this] { updateCadence(); Q_EMIT readingsChanged(); };
+  connect(&d->power,&Power::PowerClient::snapshotChanged,this,publish);
+  connect(&d->power,&Power::PowerClient::stateChanged,this,publish);
+  connect(&d->telemetry,&Platform::Telemetry::SystemTelemetry::changed,this,publish);
   QString error;
   if (!d->settings.start(&error)) qWarning("screensaver settings unavailable: %s", qPrintable(error));
   d->display.start();
@@ -66,15 +68,16 @@ void SaverEnvironment::reconcile() {
   if (visibleScene && d->entry.telemetryRequired) d->telemetry.start(); else d->telemetry.stop();
   const bool followPower=visibleScene && !d->configuration.reducedMotion()
       && d->configuration.values().value("quality").toString()=="automatic";
-  if (followPower && d->power.state()==Power::PowerClientState::Stopped) d->power.start();
-  else if (!followPower && d->power.state()!=Power::PowerClientState::Stopped) d->power.stop();
+  const bool readPower=followPower || (visibleScene && d->entry.telemetryRequired);
+  if (readPower && d->power.state()==Power::PowerClientState::Stopped) d->power.start();
+  else if (!readPower && d->power.state()!=Power::PowerClientState::Stopped) d->power.stop();
   updateCadence();
 }
 void SaverEnvironment::updateCadence() {
   const auto quality=d->configuration.values().value("quality","balanced").toString();
   const bool current=d->power.state()==Power::PowerClientState::Ready && d->power.hasSnapshot();
   const auto power=current ? d->power.snapshot() : Power::Snapshot{};
-  const auto battery=d->telemetry.readings().value("batteryState").toString();
+  const auto battery=readings().value("batteryState").toString();
   const int fps=Detail::frameCadence(quality,current ? &power : nullptr,battery,d->telemetry.fresh());
   // A snapshot updates only the cap. Never restart the sampler or reset acting
   // time on a battery/profile edge; FrameClock preserves time while active.
@@ -88,6 +91,11 @@ void SaverEnvironment::attach(QQuickWindow &window) {
 }
 QObject *SaverEnvironment::configuration() const { return &d->configuration; }
 QObject *SaverEnvironment::telemetry() const { return &d->telemetry; }
+QVariantMap SaverEnvironment::readings() const {
+  const bool current=d->power.state()==Power::PowerClientState::Ready && d->power.hasSnapshot();
+  const auto power=current ? d->power.snapshot() : Power::Snapshot{};
+  return Detail::projectPowerBattery(d->telemetry.readings(),current ? &power : nullptr);
+}
 QObject *SaverEnvironment::clock() const { return &d->clock; }
 QUrl SaverEnvironment::scene() const { return d->entry.qmlScene; }
 QString SaverEnvironment::title() const { return d->entry.name; }

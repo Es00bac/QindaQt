@@ -106,19 +106,27 @@ private Q_SLOTS:
     view.setResizeMode(QQuickView::SizeRootObjectToView);
     view.setSource(QUrl::fromLocalFile(QStringLiteral(CONFLUENCE_SOURCE "/Scene.qml"))); view.show();
     QCOMPARE(view.status(),QQuickView::Ready); auto *root=view.rootObject(); QVERIFY(root);
-    root->setProperty("seconds",13.4);
-    QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000);
     auto *score=root->findChild<QindaQt::Animation::Score *>("director.score"); QVERIFY(score);
+    double contactStart=0,contactDuration=0;
+    for (const auto &entry:score->document().value("shots").toArray()) {
+      const auto shot=entry.toObject();
+      if (shot.value("id").toString()==QStringLiteral("NC01-contact")) { contactDuration=shot.value("duration").toDouble(); break; }
+      contactStart+=shot.value("duration").toDouble();
+    }
+    QVERIFY(contactDuration>2.4);
+    const double contactTime=contactStart+2.4;
+    root->setProperty("seconds",contactTime);
+    QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000);
     const auto expected=score->poseAtTrackValue("scene.seconds",12.0); QVERIFY(!expected.isEmpty());
     root->setProperty("performancePreviewSeconds",12.0);
     auto *shot=object(root->property("activeShot")); QVERIFY(shot);
     QCOMPARE(map(shot->property("actingPose")),expected);
     QCOMPARE(shot->property("seconds").toDouble(),12.0);
     QVERIFY(root->property("performancePreviewError").toString().isEmpty());
-    QCOMPARE(root->property("seconds").toDouble(),13.4);
-    root->setProperty("seconds",16.0); QCoreApplication::processEvents();
+    QCOMPARE(root->property("seconds").toDouble(),contactTime);
+    root->setProperty("seconds",contactStart+contactDuration+.5); QCoreApplication::processEvents();
     QVERIFY(!root->property("performancePreviewError").toString().isEmpty());
-    root->setProperty("seconds",13.4); QCoreApplication::processEvents();
+    root->setProperty("seconds",contactTime); QCoreApplication::processEvents();
     QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000);
     QVERIFY(root->property("performancePreviewError").toString().isEmpty());
     shot=object(root->property("activeShot")); QVERIFY(shot);
@@ -236,12 +244,20 @@ private Q_SLOTS:
     const auto scenes=QJsonDocument::fromJson(file.readAll()).array(); QCOMPARE(scenes.size(),20);
     auto *score=root->findChild<QindaQt::Animation::Score *>("director.score"); QVERIFY(score);
     QSet<QString> identities,images; double elapsed=0;
+    QMap<QString,QList<double>> visits;
+    QMap<QString,double> sceneDurations;
+    for (const auto &value:score->document().value("shots").toArray()) {
+      const auto cut=value.toObject(); const auto duration=cut.value("duration").toDouble();
+      visits[cut.value("scene").toString()].append(elapsed+duration/2);
+      sceneDurations[cut.value("scene").toString()]+=duration;
+      elapsed+=duration;
+    }
     auto *stage=root->findChild<QQuickItem *>("director.stage"); QVERIFY(stage);
     for (const auto &value:scenes) {
       const auto scene=value.toObject(); const auto id=scene.value("id").toString();
       identities.insert(id); images.insert(scene.value("image").toString());
-      const double duration=scene.value("duration").toDouble(14);
-      for (const auto t:{elapsed+2,elapsed+duration-2}) {
+      QVERIFY(visits.contains(id));
+      for (const auto t:{visits[id].first(),visits[id].last()}) {
         root->setProperty("seconds",t); QCoreApplication::processEvents();
         QTRY_VERIFY2_WITH_TIMEOUT(root->property("assetsReady").toBool(),qPrintable(root->property("assetStatus").toString()),3000);
         QCOMPARE(root->property("sceneId").toString(),id); QVERIFY(root->property("telemetryEmbedded").toBool());
@@ -257,14 +273,12 @@ private Q_SLOTS:
           QVERIFY(p.x()>=-0.1 && p.x()<=root->width()+0.1 && p.y()>=-0.1 && p.y()<=root->height()+0.1);
         }
       }
-      elapsed+=duration;
     }
     QCOMPARE(identities.size(),20); QCOMPARE(images.size(),20); QCOMPARE(score->duration(),elapsed);
     // Portrait may letterbox the cinema image; it must never crop the live glass.
     for (const QSize size:{QSize(3440,1440),QSize(900,1440)}) {
       view.resize(size); QCoreApplication::processEvents(); QTRY_COMPARE(root->size(),QSizeF(size));
-      double floodStart=0; for (int i=0;i<5;++i) floodStart+=scenes[i].toObject().value("duration").toDouble(14);
-      root->setProperty("seconds",floodStart+2); QCoreApplication::processEvents();
+      root->setProperty("seconds",visits[QStringLiteral("06-flood-pumps")].first()); QCoreApplication::processEvents();
       QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000);
       const auto scene=scenes[5].toObject();
       for (const auto &corner:scene.value("corners").toArray()) {
@@ -274,7 +288,7 @@ private Q_SLOTS:
     }
     root->setProperty("configuration",QVariantMap{{"setting","Night kitchen"},{"cityActivity","quiet"},{"animatedRain",false},{"instrumentColor","Amber"}});
     root->setProperty("seconds",4.0); QCoreApplication::processEvents();
-    QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000); QCOMPARE(score->duration(),scenes[0].toObject().value("duration").toDouble());
+    QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000); QCOMPARE(score->duration(),sceneDurations[scenes[0].toObject().value("id").toString()]);
     QCOMPARE(root->property("sceneId").toString(),QString("01-night-kitchen"));
     auto *shot=visual(root,"scene.01-night-kitchen"); QVERIFY(shot);
     QCOMPARE(shot->property("activityScale").toDouble(),0.55); QVERIFY(!shot->property("raining").toBool());

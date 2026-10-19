@@ -19,7 +19,7 @@ CounterSample readProc(const ReaderRoots &, QVariantMap *values);
 struct GpuPaths { QString name, directory, temperature; };
 class SensorReader final {
 public:
-  explicit SensorReader(const QString &sys);
+  explicit SensorReader(const QString &sys, bool batteryViaSysfs);
   QVariantMap sample() const;
 private:
   QString m_cpuTemperature, m_cpuFrequency, m_battery;

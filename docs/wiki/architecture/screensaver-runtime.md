@@ -64,11 +64,16 @@ accessibility inputs.
 
 SystemTelemetry owns one low-priority worker shared by all outputs, sampling
 aggregate Linux counters at 1 Hz. CPU, RAM/swap, CPU temperature/frequency, DRM
-GPU load/memory/temperature, system battery, default-route network rates and
+GPU load/memory/temperature, default-route network rates and
 physical-disk rates are real readings where available. Missing readings display
 an em dash. A sample older than three seconds is visibly stale. The first rate needs two samples; counter resets, device changes
 and suspend gaps invalidate deltas. A controller battery cannot substitute for
-the laptop battery. The model performs no external network requests or process
+the laptop battery. The saver disables direct battery firmware reads and projects current-owner
+Power1 composite battery values through SaverEnvironment.readings;
+[ADR-0418](../adr/0418-project-saver-battery-from-power-service.md) records the
+measured firmware stalls and authority/lifetime change. Missing Power1 truth
+remains unknown, without falling back to firmware polling.
+The model performs no external network requests or process
 inventory. See the public headers for threading/lifetime contracts.
 `sampleAgeMilliseconds` uses CLOCK_BOOTTIME (including suspend), returns−1
 without a sample and notifies on the existing sampling tick. Optional plain
@@ -80,8 +85,9 @@ adds automatic cadence from current-owner Power1 profile/source truth with fresh
 battery fallback. Profile caps are power-saver24, balanced30 and performance60;
 source fallback is battery24/AC60, with unknown/stale truth30. Quiet24,
 balanced30 and smooth60 are explicit manual overrides. Cap changes preserve
-acting time and sampling cadence. The Power1 reader runs only for an animated
-automatic scene, never controls power, and is process-shared across outputs.
+acting time and sampling cadence. The Power1 reader now also runs for every visible telemetry-required scene,
+including manual quality and reduced motion, to share battery truth. It never
+controls power and is process-shared across outputs.
 Teardown disconnects reconciliation before retiring readers.
 
 DisplayTelemetry belongs to a view. Physical mode, refresh and output scale

@@ -8,6 +8,9 @@ namespace QindaQt::Platform::Telemetry {
 struct ReaderRoots final {
   QString proc = QStringLiteral("/proc");
   QString sys = QStringLiteral("/sys");
+  // Hosts with an authoritative battery service disable direct firmware reads.
+  // Some ACPI capacity reads stall the whole GPU even from a worker thread.
+  bool batteryViaSysfs = true;
 };
 // Blocking aggregate Linux reader: run on a worker, never a UI/render thread.
 // Explicit roots permit offline fixtures;

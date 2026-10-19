@@ -83,7 +83,7 @@ The main20 settings now separate their physical people from the environment.
 source, closed SVG silhouette and composition depth. They use the source's exact
 canvas coordinates and scale. Each mask owns its Image provider under its Shape; Qt's URL cache shares
 immutable source data. Never borrow a provider from a replaceable Repeater;
-they do not each decode another full-canvas image. `foregroundMask` can remove
+cached immutable image data avoids per-mask decoding. `foregroundMask` can remove
 the driver from cab equipment, and `foregroundSubject: "person"` places a held
 object with its owner during inspection. Existing drawn levels use `subject`
 (`person`, `animal` or `prop`). Portraits, ads, statues and inert spare parts are
@@ -382,3 +382,11 @@ source384516854 is preserved in
 21104 intervals over overlapping whole-edit runs, three over50ms, max69.736ms;
 the two focused repeats had none over50ms. No repeatable cause is established.
 Those results do not qualify subsequent changes or establish finished acting.
+
+The kitchen `response` layout uses one stable torso underlap, four registered
+head drawings and six arm drawings through the existing substitution renderer.
+The main attention cut consumes it before the supported bowl handover.
+`response.json` is a six-second authoring study. Source prompts/hashes are in
+`docs/art/neon-confluence/replacement-drawings-20261019.json`. These are candidate
+performances; a generated atlas or native export does not establish artistic
+acceptance.
