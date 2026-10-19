@@ -1,10 +1,10 @@
 # Desktop Harmony independent screensaver review
 
 - Reviewer: astra
-- Status: completed — bounded reset critique delivered; no production-source changes.
-- Candidate: `0e69a4dd7396d7ccbcd0908c1f17a996fd585f8f`.
+- Status: completed — hour-one critique delivered; no production-source changes.
+- Candidate: `6b7e60866c9b273def337a161f58a236db6d63fe`.
 - Scope: critical review only; no source changes, previews, builds, installs, or additional workers.
-- Report: `ops/team/messages/20261019T063557Z-desktop-harmony-astra-animation-reset-critique.md`
+- Report: `ops/team/messages/20261019T073942Z-desktop-harmony-astra-hour1-critique.md`
 
 ## Updates
 
@@ -22,3 +22,7 @@
 - 2026-10-19T06:27:53Z — Claimed the fresh reset review; inspecting only selected existing evidence and prior advice, with no further workers or production work.
 
 - 2026-10-19T06:35:57Z — Completed reset critique from five selected evidence items. Prior advice lacked a decisive action and hard stop; recommended a 50-minute supported handover attempt from existing assets, with mannequin/contact reference and normal-speed rejection gates. Ordinary preview exit 139 remains failed. No production-source changes or additional workers.
+
+- 2026-10-19T07:33:39Z — Claimed authorized hourly review; inspecting exactly three requested images and response metadata, with no workers or production actions.
+
+- 2026-10-19T07:39:42Z — Completed three-image hour-one review at exact candidate. Accepted method as improved candidate; requested canonical neck/collar occlusion repair and composition of existing rooftop action assets. No 1x motion observed, production changes, builds, research, generation, or workers.

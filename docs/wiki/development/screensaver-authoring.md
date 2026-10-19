@@ -384,9 +384,26 @@ the two focused repeats had none over50ms. No repeatable cause is established.
 Those results do not qualify subsequent changes or establish finished acting.
 
 The kitchen `response` layout uses one stable torso underlap, four registered
-head drawings and six arm drawings through the existing substitution renderer.
+head drawings and six mechanical-arm drawings through the existing substitution renderer.
+Six flesh-arm drawings lower the far hand onto the lap; the canonical torso
+occludes the far sleeve while a registered hand crop stays above the lap. A
+canonical foreground collar occludes the moving neck base. The bowl and both
+receiving hands share a short weight dip after the cook releases support.
 The main attention cut consumes it before the supported bowl handover.
 `response.json` is a six-second authoring study. Source prompts/hashes are in
 `docs/art/neon-confluence/replacement-drawings-20261019.json`. These are candidate
 performances; a generated atlas or native export does not establish artistic
 acceptance.
+
+The rooftop mechanic reuses the original scene registration: one masked body
+underlap, six head drawings and six tool-arm drawings. The tool contact stays
+fixed during short ratchet strokes; the worker pauses to look across the city
+and returns to the repair. `rooftop-study.json` isolates that performance.
+Hour-one critique reports and prompts/hashes are preserved with
+`docs/art/neon-confluence/hour1-drawings-20261019.json`. These still-reviewed
+performances remain candidates; most other locations still have held acting.
+
+For offline GPU inspection while the desktop is locked, set
+`QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl` on the
+Studio filmstrip command. The software backend cannot qualify texture-filled
+people masks. These captures provide visual evidence, not display pacing.

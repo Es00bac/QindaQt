@@ -1,3 +1,24 @@
+## Six-hour production checkpoint — in progress, 2026-10-19 UTC
+
+The ordinary-preview crash is repaired: each shape owns its fill provider
+through scene replacement. The new battery projection reads the existing
+Power1 service and avoids a second firmware battery poll. On this laptop,
+the required-telemetry 54s ordinary preview recorded3187 intervals,
+max29.44ms, zero over50ms; the diagnostic firmware read reached65.91ms.
+These bounded results supersede the failed ordinary preview below, without
+claiming physical scanout or whole-edit acceptance. Source receipts and
+ADR0418 record the authority/unknown-value contract.
+
+The11s kitchen edit now has drawn head/arm changes, supported handover,
+foreground collar occlusion and a lowering flesh hand. Rooftop tool strokes
+and a skyline glance reuse a registered body. The first hourly Astra and
+actual claude-opus-5-5 critiques accepted the improved method but rejected
+the kitchen as final picture; subsequent attachment/hand repairs have native
+still evidence only. Cook/receiver hand size remains a caveat. Twenty
+settings exist, most still have held acting, and no finished animation,
+installation or whole-desktop delivery is claimed. Hard stop12:27:44UTC;
+next hourly critique08:27:44UTC.
+
 ## People-layer repair — frozen WIP, 2026-10-19 UTC
 
 The main20 settings now use separate people/crowd selections over clean

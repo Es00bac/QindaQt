@@ -1,7 +1,7 @@
 # Desktop harmony Codex
 
 - Role: Owner-directed power/session and appearance implementer
-- Status: working — owner six-hour delivery window; finishing visible animation and stability, with explicitly requested hourly Astra/Opus critiques
+- Status: working — Repairing reviewed kitchen attachments and composing rooftop action; six-hour stop remains 12:27:44 UTC.
 - Base: `4854504ba19e91ba6452a11511f42e5a9ce911db`
 - Branch: `fix/desktop-harmony-20261017`
 - Worktree: `.cache/desktop-harmony-20261017`
@@ -9,6 +9,8 @@
 - Execution: current session; owner explicitly requested Astra Max and Opus 5.5 Max critiques on 2026-10-18; no other model workers authorized
 
 ## Updates
+
+- 2026-10-19T07:34:35Z — Hour1 frozen6b7e60866 pushed. New Power1 battery projection removes direct saver firmware polling: actual ordinary54s required-telemetry replay3187intervals,max29.44ms,0over50ms; diagnostic sampler-off also0, earlier18stalls andBAT0capacity65.9ms are causal evidence.41-edgeaffectedbuildpasses; platform/cadence/runtime/cutout/peoplechecks pass; finalmotion-scene13.73s after editor-timing fixture repair;604doclinks andstrictpass. Kitchen response4head/6armdrawings is in the11s mainopening, supportedhandover refined. Hour1 Astra andOpus launched~07:30–32UTC againstexact6b7e60866; no otherworkers. Rooftophead/armassetsready, wrongscalebodyv1rejected; correctedfullsceneunderlayv2ready, compositionpending. First13-frame response and13-framehandover candidates exist, no1xartacceptance or20-sceneclaim. Nextcritique08:27:44UTC, hardstop12:27:44UTC.
 
 - 2026-10-19T06:58:22Z — First requested critiques delivered: Astra direct5-item review, Opus final from supplied evidence after read-heavy timeout, actualclaude-opus-5-5 confirmed. Both demand real pose/ownership changes and bounded production. Ordinary fullscreen SIGSEGV reproduced in QQuickShapeCurveRenderer::setFillTextureProvider/derefWindow; external Image Repeater deletion was causal. Shape-owned providers make old rapid24-view exit-11 become0; focused scene test13.41s and full54s ordinary replay0. The replay still has18 intervals>50ms,max137.97ms: NOT smooth. Telemetry already hasworker; some stalls coincide slowGPU reads. Main handover now has clear supported release; new canonical torso/head4/arm6 replacement assets and response layout have native13-frame candidates, not owner/art acceptance. No additional modelworkers.
 
@@ -125,3 +127,5 @@
 - 2026-10-18T22:28:52Z — Final ten-test gate passes27.62s; additional fullscreen/readiness failure gate passes12.78s. Link check598 and strict docs18.76s pass. Native clean preview now directly observes a1920x1080 Vulkan swapchain; previous1918x1055 normal-window result is not relabeled. Automatic observer is inactive for manual/reduced-motion modes, changing caps preserves time, shutdown cannot restart readers, and unknown instrument values/needles remain honest. Saving source/prompt/image checkpoint before isolated uncaptured whole-edit pacing; four new model drawings remain unexposed. No install or audience acceptance.
 
 - 2026-10-18T22:58:54Z — Frozen384516854 full native1920x1080 Vulkan edit coverage completed in six overlapping uncaptured runs,0 through348.805s. About21k presented intervals, three over50ms (max69.736ms); not claimed hitch-free. Focused repeats260–280.068s and299–318.399s had zero over50ms (max46.603/30.905ms), so no repeatable cut failure is established. Peak process PSS167.884MiB. Qinda isolated checkout fast-forwarded clean to exact hub candidate;93-step consumer build, ten saver tests21.02s and greeter UI0.56s pass. Beginning articulated handover artwork with separate prop/limb silhouettes; new transform-channel source changes and four layer candidates are uncommitted WIP, with scale/alpha registration still under inspection. No installed/physical-scanout or artistic acceptance.
+
+- 2026-10-19T07:43:54.770137+00:00 — Hour-one Astra and actual claude-opus-5-5 critiques returned. Method improved, kitchen still rejected as final. Repairing neck occlusion and frozen right hand; rooftop registration export pending. Production scope still incomplete.
