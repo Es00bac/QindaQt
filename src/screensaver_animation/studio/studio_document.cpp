@@ -90,6 +90,11 @@ void StudioDocument::step(int frames) {
   seek((std::floor(m_score.seconds() * cadence + 1e-6) + frames) / cadence);
 }
 double StudioDocument::value(const QString &track) const { return m_score.pose().value(track).toDouble(); }
+QString StudioDocument::trackClock(const QString &track) const {
+  const auto shots=m_score.document().value("shots").toArray();
+  if (m_score.shotIndex()<0 || m_score.shotIndex()>=shots.size()) return "cel";
+  return shots[m_score.shotIndex()].toObject().value("tracks").toObject().value(track).toObject().value("clock").toString("cel");
+}
 bool StudioDocument::replaceShot(const QJsonObject &shot) {
   auto doc = m_score.document(); auto shots = doc.value("shots").toArray();
   const int index = m_score.shotIndex();
@@ -98,7 +103,8 @@ bool StudioDocument::replaceShot(const QJsonObject &shot) {
   if (!m_score.replaceDocument(doc)) { m_error = m_score.error(); Q_EMIT changed(); return false; }
   m_error.clear(); m_modified = true; Q_EMIT changed(); Q_EMIT documentEdited(); Q_EMIT shotChanged(); return true;
 }
-bool StudioDocument::key(const QString &track, double value, const QString &easing) {
+bool StudioDocument::key(const QString &track, double value, const QString &easing, const QString &clock) {
+  if (!clock.isEmpty() && clock!="cel" && clock!="continuous") return false;
   setPlaying(false);
   const auto shots = m_score.document().value("shots").toArray();
   if (m_score.shotIndex() < 0 || m_score.shotIndex() >= shots.size() || !std::isfinite(value)) return false;
@@ -113,7 +119,8 @@ bool StudioDocument::key(const QString &track, double value, const QString &easi
   for (const auto &k : replaced) sorted.push_back(k);
   std::sort(sorted.begin(), sorted.end(), [](const auto &a, const auto &b) { return a.toArray()[0].toDouble() < b.toArray()[0].toDouble(); });
   keys = {}; for (const auto &k : sorted) keys.append(k);
-  if (!row.contains("clock")) row["clock"] = "cel";
+  if (!clock.isEmpty()) row["clock"]=clock;
+  else if (!row.contains("clock")) row["clock"] = "cel";
   row["keys"] = keys; tracks[track] = row; shot["tracks"] = tracks; return replaceShot(shot);
 }
 bool StudioDocument::removeKey(const QString &track) {

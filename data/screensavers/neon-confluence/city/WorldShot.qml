@@ -18,6 +18,7 @@ Item {
     property bool telemetryVisible: true
     property bool onionSkin: false
     property real activityScale: 1
+    property var actingPose: ({})
     property color instrumentColor: "transparent"
     property string instrumentOverride: ""
     readonly property var corners: (definition.corners || []).map(function(p) { return Qt.point(p[0],p[1]) })
@@ -36,7 +37,7 @@ Item {
         return true
     }
     readonly property bool ready: plate.ready && consolePlane.valid && instrument.ready && actor.ready && castReady && parts.ready && hinges.ready && traffic.ready && (!steam.visible || steam.ready) && (!foreground.visible || foreground.ready)
-    readonly property string assetStatus: JSON.stringify({image:definition.image,plate:plate.ready,plane:consolePlane.valid,actor:actor.ready,parts:parts.ready,hinges:hinges.ready,traffic:traffic.ready,foreground:!foreground.visible || foreground.ready,steam:!steam.visible || steam.ready})
+    readonly property string assetStatus: JSON.stringify({image:definition.image,plate:plate.ready,plane:consolePlane.valid,instrument:instrument.ready,actor:actor.ready,cast:castReady,parts:parts.ready,hinges:hinges.ready,traffic:traffic.ready,foreground:!foreground.visible || foreground.ready,steam:!steam.visible || steam.ready})
     width: (definition.canvas || [1672,941])[0]; height: (definition.canvas || [1672,941])[1]
     objectName: "scene."+(definition.id || "pending")
     function region(key) {
@@ -54,7 +55,7 @@ Item {
     RotatingProps { id: parts; props: root.definition.rotatingProps || []; seconds: root.reducedMotion ? 0 : root.ambientSeconds*root.activityScale; visible: !root.onionSkin }
     HingedProps { id: hinges; props: root.definition.hingedProps || []; seconds: root.reducedMotion ? 0 : root.ambientSeconds; visible: !root.onionSkin }
     TravellingProps { id: traffic; props: root.definition.travellingProps || []; seconds: root.reducedMotion ? 0 : root.ambientSeconds*root.activityScale; visible: !root.onionSkin }
-    DrawingPerformance { id: actor; performance: root.definition.action || null; seconds: root.seconds; reducedMotion: root.reducedMotion }
+    DrawingPerformance { id: actor; performance: root.definition.action || null; seconds: root.seconds; reducedMotion: root.reducedMotion; pose: root.actingPose }
     Repeater {
         id: cast; model: root.definition.performances || []
         onItemAdded: root.castRevision++
@@ -62,6 +63,7 @@ Item {
         delegate: DrawingPerformance {
             required property var modelData
             performance: modelData; seconds: root.seconds; reducedMotion: root.reducedMotion
+            pose: root.actingPose
             z: modelData.layer==="front" ? 20 : 0
             onReadyChanged: root.castRevision++
         }

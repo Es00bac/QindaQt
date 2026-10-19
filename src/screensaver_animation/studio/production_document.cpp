@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "production_document.h"
+#include <QRegularExpression>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -124,8 +125,10 @@ QVariantList ProductionDocument::sheet() const {
 QVariantList ProductionDocument::corners() const { return picture().value("corners").toArray().toVariantList(); }
 QVariantMap ProductionDocument::placement() const {
   const auto a=actor(); return {{"x",a.value("x").toDouble()},{"y",a.value("y").toDouble()},
-    {"scale",a.value("scale").toDouble(1)},{"front",a.value("layer").toString()=="front"}};
+    {"scale",a.value("scale").toDouble(1)},{"rotation",a.value("rotation").toDouble()},
+    {"front",a.value("layer").toString()=="front"}};
 }
+QVariantMap ProductionDocument::channels() const { return actor().value("channels").toObject().toVariantMap(); }
 bool ProductionDocument::replacePicture(const QJsonObject &value) {
   if (m_busy || m_sceneIndex<0) return false;
   if (value==picture()) return true;
@@ -167,6 +170,19 @@ bool ProductionDocument::registerDrawing(int drawing,double x,double y,double sc
 bool ProductionDocument::place(double x,double y,double scale,bool front) {
   if (!bounded(x) || !bounded(y) || !bounded(scale) || scale<0.05 || scale>4) return false;
   auto a=actor(); a["x"]=x; a["y"]=y; a["scale"]=scale; a["layer"]=front ? "front" : "behind"; return replaceActor(a);
+}
+bool ProductionDocument::orient(double degrees) {
+  if (!bounded(degrees) || std::abs(degrees)>180) return false;
+  auto a=actor(); a["rotation"]=degrees; return replaceActor(a);
+}
+bool ProductionDocument::bindMotion(const QString &field,const QString &track) {
+  static const QRegularExpression name(QStringLiteral("^[a-zA-Z0-9_.-]{1,80}$"));
+  if ((field!="x" && field!="y" && field!="rotation" && field!="scale") ||
+      (!track.isEmpty() && !name.match(track).hasMatch())) return false;
+  auto a=actor(); auto channels=a.value("channels").toObject();
+  if (track.isEmpty()) channels.remove(field); else channels[field]=track;
+  if (channels.isEmpty()) a.remove("channels"); else a["channels"]=channels;
+  return replaceActor(a);
 }
 bool ProductionDocument::setCorner(int index,double x,double y) {
   auto row=picture(); auto corners=row.value("corners").toArray();

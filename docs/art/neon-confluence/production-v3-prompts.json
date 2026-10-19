@@ -275,5 +275,148 @@
     ],
     "prompt": "Use case: precise-object-edit. ONE full-resolution 1024x1536 transparent animation cel, not an atlas. Image1 is the exact model/registration edit target; image2 is the later endpoint for arm motion only. Keep the adult woman's planted boots, legs, seated pelvis, belt, coat tails, shoulder width and head scale at the same coordinates as image1. Preserve exact black hair/short ponytail, shaved left temple's silver/brass implant construction, oxblood coat's buckles and seams, mechanical LEFT forearm and human RIGHT hand. Premium restrained anime cleanup: precise fine ink and consistent solid amber/cool shadow planes, no painterly blur or gradients smeared across ink. Real transparent alpha, no background, glow, floor or steam, no text. Do not interpolate by dissolving or produce multiple limbs. Draw the 80-percent reach inbetween, approaching but not yet at image2. Mechanical left wrist center approximately (190,500), fingertips around (65,455), palm up. Human right hand fingers around (165,385), hovering above where the bowl will arrive. Torso leans forward THREE degrees from the same anchored pelvis; eyes look left/down, lips closed, attentive. Keep metal forearm panels rigid, the hand's finger joint layout on model and shoulder volume constant. No bowl. Maintain image1's exact lower-body registration; do not lengthen legs or alter coat hem. One clean restrained animation drawing, no smear.",
     "transparent_background": true
+  },
+  {
+    "key": "bowl-layer",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/handover-h1.png"
+    ],
+    "prompt": "Use case: background-extraction / precise animation separation. Image1 is the exact edit target, an original anime handover key. Produce ONE RGBA 1672x941 animation layer on genuine transparency. Keep the selected subject at its EXACT original pixel position, size, angle, ink line weight, amber/cool lighting and colors. Do not recenter, enlarge, reframe, add glow or draw a new composition. Everything except the named subject must become transparent. No text or registration marks. This will be recomposited over the same set and other separately extracted layers, so pixel registration and correct occlusion are essential. Keep ONLY the white ceramic ramen bowl with its two red rim stripes and complete unchanged meal. Remove ALL arms, hands, sleeves and fingers. Carefully reconstruct the small occluded pieces of ceramic behind the fingers, including the lower foot, so the complete bowl has a clean plausible continuous outline. Preserve bowl center, rim ellipse, diameter, height, toppings and red stripe exactly. No steam, shadow, counter or background. The output contains exactly ONE bowl at its existing coordinates, no hands.",
+    "transparent_background": true
+  },
+  {
+    "key": "cook-support-layer",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/handover-h1.png"
+    ],
+    "prompt": "Use case: background-extraction / precise animation separation. Image1 is the exact edit target, an original anime handover key. Produce ONE RGBA 1672x941 animation layer on genuine transparency. Keep the selected subject at its EXACT original pixel position, size, angle, ink line weight, amber/cool lighting and colors. Do not recenter, enlarge, reframe, add glow or draw a new composition. Everything except the named subject must become transparent. No text or registration marks. This will be recomposited over the same set and other separately extracted layers, so pixel registration and correct occlusion are essential. Keep ONLY the old cook's LEFT HUMAN arm entering from the LEFT canvas edge: dark outer sleeve, cream rolled cuff, wrinkled forearm and supporting left hand beneath the bowl. Remove the bowl and both customer arms entirely. Preserve only the hand surfaces actually visible in the source, including the thumb in front of the ceramic; areas where the bowl occludes the hand stay transparent rather than inventing a second palm. Do not move any fingers or wrist. Keep original five-finger anatomy, warm skin detail and sleeve contour. The arm must still enter at the identical cropped left canvas edge.",
+    "transparent_background": true
+  },
+  {
+    "key": "mechanical-support-layer",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/handover-h1.png"
+    ],
+    "prompt": "Use case: background-extraction / precise animation separation. Image1 is the exact edit target, an original anime handover key. Produce ONE RGBA 1672x941 animation layer on genuine transparency. Keep the selected subject at its EXACT original pixel position, size, angle, ink line weight, amber/cool lighting and colors. Do not recenter, enlarge, reframe, add glow or draw a new composition. Everything except the named subject must become transparent. No text or registration marks. This will be recomposited over the same set and other separately extracted layers, so pixel registration and correct occlusion are essential. Keep ONLY the customer's black-and-brass mechanical LEFT hand and forearm entering from the LOWER RIGHT: cupped articulated fingers supporting the bowl, circular brass wrist bearing, black metal forearm and oxblood cuff. Remove bowl, cook's arm and upper right human hand. Preserve the exact visible mechanical anatomy, gold seam construction, reflections, finger silhouette and wrist center. Any fingers hidden behind ceramic stay hidden/transparent. No extra fingers, no extra hand or mechanical fragments. The selected arm stays exactly positioned and cropped at the original right/bottom canvas edges.",
+    "transparent_background": true
+  },
+  {
+    "key": "human-contact-layer",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/handover-h1.png"
+    ],
+    "prompt": "Use case: background-extraction / precise animation separation. Image1 is the exact edit target, an original anime handover key. Produce ONE RGBA 1672x941 animation layer on genuine transparency. Keep the selected subject at its EXACT original pixel position, size, angle, ink line weight, amber/cool lighting and colors. Do not recenter, enlarge, reframe, add glow or draw a new composition. Everything except the named subject must become transparent. No text or registration marks. This will be recomposited over the same set and other separately extracted layers, so pixel registration and correct occlusion are essential. Keep ONLY the customer's HUMAN RIGHT hand and forearm entering from the UPPER RIGHT: oxblood sleeve, skin wrist and fingers gently steadying the bowl's rim. Remove bowl, old cook's arm and black mechanical arm entirely. Preserve the exact relaxed finger contact pose, hand proportions, skin shadow shapes, red cuff and arm entry edge. No disembodied duplicate finger, no drawn bowl fragments. The hand must remain in the identical canvas coordinates; all other pixels transparent.",
+    "transparent_background": true
+  },
+  {
+    "key": "human-contact-grip",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/human-contact-layer.png",
+      "build/harmony/handover-layers-review-2/frame-00290.png"
+    ],
+    "prompt": "Use case: precise animation key cleanup, original Japanese feature-film anime. Image1 is the EDIT TARGET, an isolated adult woman's human right hand and oxblood sleeve on transparency. Image2 is CONTEXT ONLY: the native assembled shot in which she is steadying the right rim of a ramen bowl. Produce one cleaned-up RGBA animation key on real transparency at the SAME canvas size and EXACT registration as image1. Preserve the sleeve, forearm, wrist, hand silhouette, ink and amber/cool cel shading except the finger joints. This is not a redesign. Draw the next subtle finger CONTACT pose: index knuckles flex slightly so its tip rests on the outer lip of a bowl just below it; thumb opposes the index gently on the near side of that rim. Beautiful correct five-finger anatomy, a delicate stabilizing grip rather than a claw. The index fingertip lowers only about 12 source pixels, and its last phalanx changes angle; thumb moves no more than 5px. The wrist and arm remain completely fixed, same pixel positions. No bowl or food or background in output, no labels, no extra hand, no motion streaks. The source is a key for actual locally directed animation; do not recenter, crop, enlarge, add gradients, add painterly noise, or alter the arm to make a new composition. High-end fine anime linework and clean shadow shapes.",
+    "transparent_background": true
+  },
+  {
+    "key": "human-contact-breakdown",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/human-contact-layer.png",
+      "data/screensavers/neon-confluence/city/kitchen/human-contact-grip.png"
+    ],
+    "prompt": "Use case: precise original feature-film anime inbetween. Image1 and image2 are two consecutive isolated animation keys, of the SAME adult woman's human RIGHT hand, oxblood sleeve and forearm. Produce ONE RGBA drawing on real transparency at exactly the same 1672x941 registration as image1. Inbetween only the fingers HALF WAY from image1 to image2: index last joint curls about half the final movement, thumb changes about half the final movement. Preserve exact forearm, sleeve, wrist and palm proportions, placement, all ink seams, cel shadows and amber edge light from image1. Do not average/morph/blend the images: draw a clean anatomically correct inbetween with decisive consistent ink. No new composition, no object or bowl, no backdrop or labels, no enlargement/reframing. Tiny changes localized to finger joints, everything else fixed for local native animation. High-end contemporary Japanese feature animation cleanup, no vector-flat simplification.",
+    "transparent_background": true
+  },
+  {
+    "key": "cook-release-layer",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/cook-support-layer.png"
+    ],
+    "prompt": "Use case: localized animation key edit, original high-end Japanese feature anime. Image1 is the exact transparent-layer target. Produce one RGBA frame at the same 1672x941 registration, keeping this older cook's HUMAN LEFT forearm, white rolled cuff, hand's palm/wrist proportions, weathered skin ink and amber cel shading identical at the same pixel positions. Only alter the distal finger pose: he has just released the weight of a bowl to someone else's hand. His previously lifted cupped fingers ease down and uncurl slightly, thumb relaxes down by about15 pixels, four fingers lengthen/flatten very subtly while retaining their anatomy and perspective. Palm and wrist stay planted in exactly the same source coordinates; no translating the arm. No other arm, no bowl, no scene, no labels, all unoccupied pixels genuinely transparent. This is a subtle release key for hand-drawn animation, not a separately redesigned hand; preserve volume, character and linework.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-eyelead",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png"
+    ],
+    "prompt": "Use case: exact original anime animation key production. Image1 is the seated WAIT key; image2 is the end LIFT key of the same adult cyborg woman Nao. Produce ONE full-resolution 1024x1536 RGBA character drawing on real transparency in image1's exact registration. Preserve her seated pelvis, knees, planted boots, oxblood coat construction, black-and-gold left prosthetic arm, shaved right temple implant, single gold earring, fine contemporary Japanese feature-film ink and amber/cool cel shading. Body proportions and clothing volume must remain consistent; changing head/arm pose must not move her seat or feet. No background, no backdrop haze/halo, no labels, no other character, no scene, no bowl. Do not simplify into vector shapes. This is a hand-drawn inbetween for local native animation; tiny intentional joint movements with stable details, not a new illustration. Draw the FIRST attention beat, only the eye direction and very slight upper eyelid tension change. Head/neck angle remains EXACTLY image1; hands remain EXACTLY resting on lap as image1. Her eyes notice the cook above-left before her head moves. Mouth remains quiet, tired reserve gives way to attention. Every body and face contour except the eye's iris/eyelid stays fixed.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-awaken-25",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png"
+    ],
+    "prompt": "Use case: exact original anime animation key production. Image1 is the seated WAIT key; image2 is the end LIFT key of the same adult cyborg woman Nao. Produce ONE full-resolution 1024x1536 RGBA character drawing on real transparency in image1's exact registration. Preserve her seated pelvis, knees, planted boots, oxblood coat construction, black-and-gold left prosthetic arm, shaved right temple implant, single gold earring, fine contemporary Japanese feature-film ink and amber/cool cel shading. Body proportions and clothing volume must remain consistent; changing head/arm pose must not move her seat or feet. No background, no backdrop haze/halo, no labels, no other character, no scene, no bowl. Do not simplify into vector shapes. This is a hand-drawn inbetween for local native animation; tiny intentional joint movements with stable details, not a new illustration. Draw attention breakdown25% from WAIT toward LIFT. Her eyes already look above-left at the cook. The head has raised only one quarter of the way to image2, chin gently unfolding from the collar. Both hands are still resting on her lap as image1, shoulders still low, pelvis/boots fully fixed. Hair follows the small head rotation with a slight lag in the long fringe. No dramatic expression or smile.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-awaken-50",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png"
+    ],
+    "prompt": "Use case: exact original anime animation key production. Image1 is the seated WAIT key; image2 is the end LIFT key of the same adult cyborg woman Nao. Produce ONE full-resolution 1024x1536 RGBA character drawing on real transparency in image1's exact registration. Preserve her seated pelvis, knees, planted boots, oxblood coat construction, black-and-gold left prosthetic arm, shaved right temple implant, single gold earring, fine contemporary Japanese feature-film ink and amber/cool cel shading. Body proportions and clothing volume must remain consistent; changing head/arm pose must not move her seat or feet. No background, no backdrop haze/halo, no labels, no other character, no scene, no bowl. Do not simplify into vector shapes. This is a hand-drawn inbetween for local native animation; tiny intentional joint movements with stable details, not a new illustration. Draw attention breakdown50% from WAIT toward LIFT. Her face and chin have raised half way toward image2, looking at the cook above-left. Shoulders follow the head a little. The human right wrist just clears her lap by25 source pixels; the mechanical left wrist lifts by20 pixels. Elbows stay near the torso, hands only beginning the lift, nothing near final receiving height. Legs, pelvis and planted boots absolutely fixed to image1. Hair/fringe follows with controlled small overlap.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-awaken-75",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png"
+    ],
+    "prompt": "Use case: exact original anime animation key production. Image1 is the seated WAIT key; image2 is the end LIFT key of the same adult cyborg woman Nao. Produce ONE full-resolution 1024x1536 RGBA character drawing on real transparency in image1's exact registration. Preserve her seated pelvis, knees, planted boots, oxblood coat construction, black-and-gold left prosthetic arm, shaved right temple implant, single gold earring, fine contemporary Japanese feature-film ink and amber/cool cel shading. Body proportions and clothing volume must remain consistent; changing head/arm pose must not move her seat or feet. No background, no backdrop haze/halo, no labels, no other character, no scene, no bowl. Do not simplify into vector shapes. This is a hand-drawn inbetween for local native animation; tiny intentional joint movements with stable details, not a new illustration. Draw attention breakdown75% from WAIT toward LIFT. Head tilt is three quarters to image2, eyes softly attentive above-left. Hands are only half way from lap to image2's lifted positions: left mechanical palm rotating open as elbow flexes, human right hand relaxed near lower ribs. Torso unfolds subtly without relocating pelvis or knees. Boots and seat absolutely fixed to image1. Preserve anatomy, mechanical segment construction and costume volume. No cheerful smile.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-awaken-90",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png"
+    ],
+    "prompt": "Use case: exact original anime animation key production. Image1 is the seated WAIT key; image2 is the end LIFT key of the same adult cyborg woman Nao. Produce ONE full-resolution 1024x1536 RGBA character drawing on real transparency in image1's exact registration. Preserve her seated pelvis, knees, planted boots, oxblood coat construction, black-and-gold left prosthetic arm, shaved right temple implant, single gold earring, fine contemporary Japanese feature-film ink and amber/cool cel shading. Body proportions and clothing volume must remain consistent; changing head/arm pose must not move her seat or feet. No background, no backdrop haze/halo, no labels, no other character, no scene, no bowl. Do not simplify into vector shapes. This is a hand-drawn inbetween for local native animation; tiny intentional joint movements with stable details, not a new illustration. Draw attention breakdown90% from WAIT toward LIFT. Head almost reaches image2 but chin is fractionally lower, eyes looking at the cook above-left. Arms are75% to image2 positions, wrists lagging softly: open mechanical left palm still slightly below the end pose, human right hand relaxed a little below the end pose. A small natural follow-through of fringe and coat sleeve folds, while pelvis, knee shapes, boots and seated placement remain fixed to image1. Subtle, tired, human, not theatrical.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-lift-begin",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-awaken-25.png"
+    ],
+    "prompt": "Edit image1 only: a precisely registered 1024x1536 RGBA original high-end Japanese anime key on true transparency. Keep this adult cyborg woman's head, gaze, neck, torso, seated pelvis, knees, planted boots, coat tails and all their ink/shadows EXACTLY fixed at the source coordinates. No new background, glow, labels or objects. Change ONLY the two arms below the shoulders for a natural beginning of lifting her resting hands from her lap. Same mechanical LEFT forearm and human RIGHT hand, same anatomy, metal joints, coat folds and volume, same amber key/cool rim. The elbows stay close to the body, and the palms start turning upward, not waving. Preserve five fingers and hand proportions. Keep every part outside the arm movement registered, do not reframe or redesign. FIRST small lift, around20% of a receiving gesture: mechanical left wrist rises about45px and moves25px LEFT from source; palm just clears knee, fingers still mostly angled down. Human right wrist rises about45px, hand relaxed, fingers still pointing down. Both hands remain LOW near the thighs. Do not lift them to chest height or complete the action.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-lift-mid",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-awaken-25.png"
+    ],
+    "prompt": "Edit image1 only: a precisely registered 1024x1536 RGBA original high-end Japanese anime key on true transparency. Keep this adult cyborg woman's head, gaze, neck, torso, seated pelvis, knees, planted boots, coat tails and all their ink/shadows EXACTLY fixed at the source coordinates. No new background, glow, labels or objects. Change ONLY the two arms below the shoulders for a natural beginning of lifting her resting hands from her lap. Same mechanical LEFT forearm and human RIGHT hand, same anatomy, metal joints, coat folds and volume, same amber key/cool rim. The elbows stay close to the body, and the palms start turning upward, not waving. Preserve five fingers and hand proportions. Keep every part outside the arm movement registered, do not reframe or redesign. MIDDLE low lift, around45% of a receiving gesture: mechanical left wrist rises95px and moves40px LEFT from source, palm rotating diagonally upward but still near waist/lower abdomen. Human right wrist rises100px with elbow flexed, loose fingers below lower ribs. Both hands are still LOW, well below the chest. This is a transitional gesture, not the final receiving pose.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-lift-late",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-awaken-25.png"
+    ],
+    "prompt": "Edit image1 only: a precisely registered 1024x1536 RGBA original high-end Japanese anime key on true transparency. Keep this adult cyborg woman's head, gaze, neck, torso, seated pelvis, knees, planted boots, coat tails and all their ink/shadows EXACTLY fixed at the source coordinates. No new background, glow, labels or objects. Change ONLY the two arms below the shoulders for a natural beginning of lifting her resting hands from her lap. Same mechanical LEFT forearm and human RIGHT hand, same anatomy, metal joints, coat folds and volume, same amber key/cool rim. The elbows stay close to the body, and the palms start turning upward, not waving. Preserve five fingers and hand proportions. Keep every part outside the arm movement registered, do not reframe or redesign. LATER lift, around65% of a receiving gesture: mechanical left wrist rises135px and moves55px LEFT from source, palm opening toward upper left at waist height. Human right wrist rises145px, relaxed fingers at the lower ribs. Elbows bend naturally; sleeve compression follows elbow. Neither hand has yet reached final chest-height receiving pose. Keep head unchanged.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-lift-halfblink",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png"
+    ],
+    "prompt": "Precise original anime cleanup edit. Image1 is the exact1024x1536 transparent character key. Keep the entire drawing, registration, head angle, hair, temple implant, clothing, lifted hands, anatomy, ink, shading and lighting identical. Only change her visible eye to be half closed, halfway down in the blink. The upper lid lowers over the iris while the brow, cheek, nose and eye corners remain fixed. No smile or other expression change. This will supply only a small eye patch for a real hand-drawn blink over the unchanged local character drawing. No background, labels, extra eyelid or duplicate feature. Genuine RGBA transparency, same full canvas and pixel registration, no reframe or scale change. High-end contemporary Japanese feature-film fine line and cel shadows.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-lift-blink",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png"
+    ],
+    "prompt": "Precise original anime cleanup edit. Image1 is the exact1024x1536 transparent character key. Keep the entire drawing, registration, head angle, hair, temple implant, clothing, lifted hands, anatomy, ink, shading and lighting identical. Only change her visible eye to be fully but gently closed in a natural brief blink, fine elegant upper-lash line. No squeezing the eye or changing emotion; the brow, cheek, nose and eye corners remain fixed. No smile or other expression change. This will supply only a small eye patch for a real hand-drawn blink over the unchanged local character drawing. No background, labels, extra eyelid or duplicate feature. Genuine RGBA transparency, same full canvas and pixel registration, no reframe or scale change. High-end contemporary Japanese feature-film fine line and cel shadows.",
+    "transparent_background": true
   }
 ]

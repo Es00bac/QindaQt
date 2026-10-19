@@ -26,6 +26,13 @@ Item {
     property real pendingSince: 0
     property real shownStageSeconds: 0
     property var shownCamera: ({scale:1,x:0,y:0})
+    property var shownActingPose: null
+    readonly property var previewPose: {
+        score.shotIndex // Track the query's cut/document dependency explicitly.
+        return performancePreviewSeconds>=0 ? score.poseAtTrackValue("scene.seconds",performancePreviewSeconds) : ({})
+    }
+    readonly property string performancePreviewError: performancePreviewSeconds>=0 && Object.keys(previewPose).length===0
+        ? "Frame is outside this cut's continuous acting clock. Use cut time to inspect the directed motion." : ""
     readonly property var score: scoreOverride || authored
     readonly property string selectedSetting: {
         const requested=configuration.setting || "All scenes"
@@ -40,6 +47,14 @@ Item {
     readonly property string requestedKey: keyFor(score.shot) || Catalogue.scenes[0].id+"/"
     readonly property string upcomingKey: reducedMotion ? "" : keyFor(score.upcomingShot)
     readonly property var definition: resolve(requestedKey)
+    readonly property var actingChannelNames: {
+        const cast=(definition.action ? [definition.action] : []).concat(definition.performances || []),names=[]
+        for (let i=0;i<cast.length;++i) {
+            const channels=cast[i].channels || ({})
+            for (const field in channels) if (names.indexOf(channels[field])<0) names.push(channels[field])
+        }
+        return names
+    }
     readonly property var displayedDefinition: resolve(residency.shownKey || requestedKey)
     readonly property int activeSlot: residency.shownSlot
     readonly property var activeShot: { loadRevision; return activeSlot<0 ? null : shots.itemAt(activeSlot) }
@@ -70,6 +85,14 @@ Item {
         shownStageSeconds=reducedMotion ? 0 : channel("scene.seconds",0)
         shownCamera=Framing.frame(width,height,channel("camera.zoom",1),channel("camera.x",canvas[0]/2),
             channel("camera.y",canvas[1]/2),d.corners || [],canvas[0],canvas[1])
+        if (actingChannelNames.length>0) {
+            const values=score.pose,result={}
+            for (let i=0;i<actingChannelNames.length;++i) {
+                const name=actingChannelNames[i],value=values[name]
+                if (typeof value==="number" && isFinite(value)) result[name]=value
+            }
+            shownActingPose=result
+        } else if (shownActingPose!==null) shownActingPose=null
     }
     // Notify callbacks and dependent QML bindings share one signal. Coalesce
     // after their evaluation: a one-shot offline seek must not read the old cut
@@ -110,6 +133,7 @@ Item {
                 readings: root.telemetryReadings; display: root.displayReadings; fresh: root.telemetryFresh
                 sampleAgeMilliseconds: root.telemetryAgeMilliseconds
                 seconds: current ? root.stageSeconds : 0
+                actingPose: !current ? ({}) : root.performancePreviewSeconds>=0 ? root.previewPose : root.shownActingPose || ({})
                 ambientSeconds: current ? root.seconds : 0
                 reducedMotion: root.reducedMotion; onionSkin: root.onionSkin
                 activityScale: root.configuration.cityActivity==="quiet" ? 0.55 : 1

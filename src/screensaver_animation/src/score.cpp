@@ -111,6 +111,29 @@ int Score::shotIndex() const { return d->index; }
 QVariantMap Score::shot() const { return d->shot; }
 QVariantMap Score::upcomingShot() const { return d->upcoming; }
 QVariantMap Score::pose() const { return d->pose; }
+QVariantMap Score::poseAtTrackValue(const QString &name, double value) const {
+  if (!finite(value) || d->index<0 || d->index>=d->shots.size()) return {};
+  const auto &shot=d->shots[d->index];
+  const auto found=std::find_if(shot.tracks.cbegin(),shot.tracks.cend(),
+      [&](const Track &track) { return track.name==name; });
+  if (found==shot.tracks.cend() || found->cel || found->keys.size()<2) return {};
+  const auto &keys=found->keys;
+  const bool increasing=keys.back().value>keys.front().value;
+  for (qsizetype i=1;i<keys.size();++i)
+    if (keys[i-1].easing=="hold" || (increasing ? keys[i].value<=keys[i-1].value : keys[i].value>=keys[i-1].value)) return {};
+  if (value<std::min(keys.front().value,keys.back().value) || value>std::max(keys.front().value,keys.back().value)) return {};
+  double lo=keys.front().time,hi=keys.back().time;
+  for (int i=0;i<40;++i) {
+    const double mid=(lo+hi)/2;
+    if ((sample(*found,mid)<value)==increasing) lo=mid; else hi=mid;
+  }
+  const double time=value==keys.front().value ? keys.front().time
+      : value==keys.back().value ? keys.back().time : (lo+hi)/2;
+  const double cel=std::floor((time+1e-8)*d->cadence)/d->cadence;
+  QVariantMap pose;
+  for (const auto &track:shot.tracks) pose.insert(track.name,sample(track,track.cel ? cel : time));
+  return pose;
+}
 QString Score::error() const { return d->error; }
 bool Score::valid() const { return !d->shots.isEmpty(); }
 QJsonObject Score::document() const { return d->document; }

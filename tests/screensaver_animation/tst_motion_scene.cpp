@@ -35,6 +35,55 @@ QVariantMap readings() {
 class MotionSceneTests : public QObject {
   Q_OBJECT
 private Q_SLOTS:
+  void frozenExposurePreviewUsesTheSameSpatialPoseAndReportsAnUnmappedFrame() {
+    QindaQt::Animation::registerTypes(); QQuickView view; view.resize(1280,720);
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.setSource(QUrl::fromLocalFile(QStringLiteral(CONFLUENCE_SOURCE "/Scene.qml"))); view.show();
+    QCOMPARE(view.status(),QQuickView::Ready); auto *root=view.rootObject(); QVERIFY(root);
+    root->setProperty("seconds",13.4);
+    QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000);
+    auto *score=root->findChild<QindaQt::Animation::Score *>("director.score"); QVERIFY(score);
+    const auto expected=score->poseAtTrackValue("scene.seconds",12.0); QVERIFY(!expected.isEmpty());
+    root->setProperty("performancePreviewSeconds",12.0);
+    auto *shot=object(root->property("activeShot")); QVERIFY(shot);
+    QCOMPARE(map(shot->property("actingPose")),expected);
+    QCOMPARE(shot->property("seconds").toDouble(),12.0);
+    QVERIFY(root->property("performancePreviewError").toString().isEmpty());
+    QCOMPARE(root->property("seconds").toDouble(),13.4);
+    root->setProperty("seconds",16.0); QCoreApplication::processEvents();
+    QVERIFY(!root->property("performancePreviewError").toString().isEmpty());
+    root->setProperty("seconds",13.4); QCoreApplication::processEvents();
+    QTRY_VERIFY_WITH_TIMEOUT(root->property("assetsReady").toBool(),3000);
+    QVERIFY(root->property("performancePreviewError").toString().isEmpty());
+    shot=object(root->property("activeShot")); QVERIFY(shot);
+    root->setProperty("performancePreviewSeconds",3.0);
+    QVERIFY(!root->property("performancePreviewError").toString().isEmpty());
+    QVERIFY(map(shot->property("actingPose")).isEmpty());
+    root->setProperty("performancePreviewSeconds",-1.0);
+    QVERIFY(root->property("performancePreviewError").toString().isEmpty());
+    QVERIFY(map(shot->property("actingPose")).contains("contact.cook.x"));
+  }
+  void rigidMotionPreservesTheRegisteredContactPin() {
+    QindaQt::Animation::registerTypes(); QQmlEngine engine;
+    QQmlComponent component(&engine,QUrl::fromLocalFile(QStringLiteral(CONFLUENCE_SOURCE "/city/DrawingPerformance.qml")));
+    std::unique_ptr<QObject> object(component.create()); QVERIFY2(object,qPrintable(component.errorString()));
+    auto *root=qobject_cast<QQuickItem *>(object.get()); QVERIFY(root);
+    const QVariantMap cel{{"crop",QVariantList{0,0,200,300}},{"pin",QVariantList{50,75}},{"scale",1.1}};
+    const QVariantMap performance{{"name","Contact fixture"},{"source","01-night-kitchen.png"},
+      {"x",200.0},{"y",300.0},{"scale",.5},{"cels",QVariantList{cel}},
+      {"exposures",QVariantList{QVariantList{0,0}}},
+      {"channels",QVariantMap{{"x","hand.x"},{"y","hand.y"},{"rotation","hand.angle"},{"scale","hand.scale"}}}};
+    root->setProperty("performance",performance);
+    root->setProperty("pose",QVariantMap{{"hand.x",20.0},{"hand.y",-10.0},{"hand.angle",30.0},{"hand.scale",1.2}});
+    QTRY_VERIFY_WITH_TIMEOUT(root->property("ready").toBool(),3000);
+    auto *level=root->findChild<QQuickItem *>("acting.drawings"); QVERIFY(level);
+    QQuickItem *image=nullptr;
+    for (auto *child:level->childItems()) if (child->property("sourceClipRect").isValid()) { image=child; break; }
+    QVERIFY(image); QCOMPARE(image->property("sourceClipRect").toRectF(),QRectF(0,0,200,300));
+    QVERIFY(QLineF(image->mapToItem(root,QPointF(50,75)),QPointF(220,290)).length()<.001);
+    root->setProperty("reducedMotion",true);
+    QVERIFY(QLineF(image->mapToItem(root,QPointF(50,75)),QPointF(200,300)).length()<.001);
+  }
   void oneSeekAtAViewBoundaryPresentsThatExactView() {
     QindaQt::Animation::registerTypes(); QQuickView view; view.resize(1280,720);
     view.setResizeMode(QQuickView::SizeRootObjectToView);

@@ -15,6 +15,10 @@ Rectangle {
     property bool production: false
     property bool chromeVisible: true
     property bool playWhenReady: false
+    readonly property bool editingText: {
+        const focus=root.Window.window ? root.Window.window.activeFocusItem : null
+        return !!focus && ("cursorPosition" in focus || "editText" in focus)
+    }
     onChromeVisibleChanged: {
         if (!chromeVisible) { showTelemetry=true; guides=false; onion=false; referenceOpacity=0 }
     }
@@ -108,8 +112,12 @@ Rectangle {
                 color: "#18212b"; Layout.preferredWidth: 410; Layout.fillHeight: true
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 10
-                    ProductionPanel { id: productionPanel; artwork: studioArtwork; Layout.fillWidth: true; Layout.fillHeight: true
+                    ProductionPanel { id: productionPanel; artwork: studioArtwork; trackNames: root.doc.tracks; Layout.fillWidth: true; Layout.fillHeight: true
                         onPreviewSecondsChanged: { if (previewSeconds>=0) root.doc.playing=false }
+                    }
+                    Label {
+                        text: scene.item && "performancePreviewError" in scene.item ? scene.item.performancePreviewError : ""
+                        visible: text.length>0; color: "#f2a597"; wrapMode: Text.Wrap; Layout.fillWidth: true
                     }
                     Label { text: studioArtwork.error; color: "#f2a597"; wrapMode: Text.Wrap; Layout.fillWidth: true; visible: text.length>0 }
                     Button {
@@ -131,18 +139,23 @@ Rectangle {
         RowLayout {
             visible: root.chromeVisible
             ComboBox { id: shots; Layout.preferredWidth: 330; model: root.doc.shots; currentIndex: root.doc.score.shotIndex; onActivated: root.doc.selectShot(currentIndex) }
-            ComboBox { id: track; Layout.fillWidth: true; model: root.doc.tracks }
-            TextField { id: value; Layout.preferredWidth: 100; text: root.doc.value(track.currentText).toFixed(3); selectByMouse: true }
+            ComboBox { id: track; Layout.fillWidth: true; model: root.doc.tracks; editable: true }
+            TextField { id: value; Layout.preferredWidth: 100
+                text: { root.doc.score.pose; return root.doc.value(track.editText.trim()).toFixed(3) }
+                selectByMouse: true; onActiveFocusChanged: { if (activeFocus) root.doc.playing=false } }
+            ComboBox { id: motionClock; model: ["cel","continuous"]; Layout.preferredWidth: 105
+                currentIndex: { root.doc.tracks; return root.doc.trackClock(track.editText.trim())==="continuous" ? 1 : 0 } }
             ComboBox { id: easing; model: ["smooth", "linear", "hold", "in", "out"]; Layout.preferredWidth: 105 }
-            Button { text: "Set key"; onClicked: root.doc.key(track.currentText, Number(value.text), easing.currentText) }
-            Button { text: "Delete key"; onClicked: root.doc.removeKey(track.currentText) }
+            Button { text: "Set key"; onClicked: root.doc.key(track.editText.trim(), Number(value.text), easing.currentText,motionClock.currentText) }
+            Button { text: "Delete key"; onClicked: root.doc.removeKey(track.editText.trim()) }
             Button { text: "JSON"; onClicked: { json.text = root.doc.text; editor.open() } }
         }
         Label { visible: root.chromeVisible; text: root.doc.error || "Space: play/pause · Left/Right: one drawn cel · F11: clean preview · Changes remain in memory until saved."; color: root.doc.error ? "#f2a597" : "#9aafa9"; Layout.fillWidth: true; wrapMode: Text.Wrap }
     }
-    Shortcut { sequence: "Space"; onActivated: root.doc.playing = !root.doc.playing }
-    Shortcut { sequence: "Left"; onActivated: root.doc.step(-1) }
-    Shortcut { sequence: "Right"; onActivated: root.doc.step(1) }
+    // AGENT-GUARD: transport shortcuts must yield to editable track/JSON fields.
+    Shortcut { sequence: "Space"; enabled: !root.editingText; onActivated: root.doc.playing = !root.doc.playing }
+    Shortcut { sequence: "Left"; enabled: !root.editingText; onActivated: root.doc.step(-1) }
+    Shortcut { sequence: "Right"; enabled: !root.editingText; onActivated: root.doc.step(1) }
     Shortcut { sequences: [StandardKey.Save]; onActivated: root.doc.save() }
     Shortcut { sequence: "F11"; onActivated: {
         root.chromeVisible=!root.chromeVisible

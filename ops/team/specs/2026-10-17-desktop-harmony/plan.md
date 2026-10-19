@@ -208,3 +208,27 @@ passes12.78s;598-document links, strict docs18.76s and observed native Vulkan
 1920x1080 swapchain pass. Uncaptured whole-edit pacing is the next gate.
 The four additional full-resolution drawing candidates are preserved but not
 exposed; character consistency/acting and broad artistic acceptance stay open.
+
+### October19 registered performance checkpoint and candid owner report
+
+Frozen384516854 completed native1920x1080 Vulkan whole-edit coverage in six
+overlapping runs:21104 frame-swap intervals, three over50ms, max69.736ms and
+peak process PSS167.884MiB. Two focused repeats had none over50ms. This is not
+hitch-free/physical-scanout or artistic acceptance; portable receipts are in
+`docs/art/neon-confluence/native-pacing-20261018.json`. Exact qinda consumers
+built93 edges with exit0; ten saver checks21.02s and greeter UI0.56s passed.
+
+The new WIP handover separates bowl/arms, uses registered score-owned motion
+and drawn grip/release, and corrects native-inspected food contact/withdrawal.
+The response uses curated full-resolution cels and cuts on action; unstable
+candidate poses remain unexposed. Local tools now bind motion, create named
+tracks with explicit clocks, measure registration, and inspect all channels at
+one frozen drawing time. ADR0413 records their boundaries. The new49-PNG ledger
+is source material, not49 accepted animation drawings or feature completion.
+
+After the owner's many-hours progress question, reported that the code is
+functional but the animation is far behind the requested bar and no daily-use
+release is installed. Stopped new image generation to preserve a working
+checkpoint and prepare a native preview. Twenty locations are not twenty
+finished animated scenes. Blank exposures, the eye-layer workflow, convincing
+ordinary-speed acting and the broader installed power/theme release remain OPEN.

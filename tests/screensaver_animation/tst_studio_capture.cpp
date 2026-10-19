@@ -10,6 +10,19 @@
 class StudioCaptureTests : public QObject {
   Q_OBJECT
 private Q_SLOTS:
+  void newMotionTracksHaveAnExplicitClockAndLaterKeysPreserveIt() {
+    QTemporaryDir temp; QVERIFY(temp.isValid());
+    QFile file(temp.filePath("score.json")); QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write("{\"schemaVersion\":1,\"cadence\":24,\"shots\":[{\"id\":\"held\",\"scene\":\"test\",\"duration\":2,\"tracks\":{}}]}"); file.close();
+    StudioDocument document(file.fileName());
+    QVERIFY(document.key("hand.y",12,"smooth","continuous"));
+    QCOMPARE(document.trackClock("hand.y"),QString("continuous"));
+    document.seek(.5); QVERIFY(document.key("hand.y",22,"out"));
+    QCOMPARE(document.trackClock("hand.y"),QString("continuous"));
+    const auto saved=document.text(); QVERIFY(!document.key("hand.y",40,"linear","network"));
+    QCOMPARE(document.text(),saved); QVERIFY(document.key("hand.y",30,"linear","cel"));
+    QCOMPARE(document.trackClock("hand.y"),QString("cel"));
+  }
   void cleanPreviewKeepsHeldDrawingsAdvancingWithoutATimeLabel() {
     QTemporaryDir temp; QVERIFY(temp.isValid());
     QFile file(temp.filePath("score.json")); QVERIFY(file.open(QIODevice::WriteOnly));

@@ -23,6 +23,7 @@ class ProductionDocument final : public QObject {
   Q_PROPERTY(QVariantList sheet READ sheet NOTIFY changed)
   Q_PROPERTY(QVariantList corners READ corners NOTIFY changed)
   Q_PROPERTY(QVariantMap placement READ placement NOTIFY changed)
+  Q_PROPERTY(QVariantMap channels READ channels NOTIFY changed)
   Q_PROPERTY(int durationFrames READ durationFrames NOTIFY selectionChanged)
 public:
   explicit ProductionDocument(QString package, QString validator, QObject *parent=nullptr);
@@ -32,11 +33,14 @@ public:
   int performer() const; void setPerformer(int value); int durationFrames() const;
   QVariantList drawings() const; QVariantList sheet() const; QVariantList corners() const;
   QVariantMap placement() const;
+  QVariantMap channels() const;
   Q_INVOKABLE void select(const QString &scene, const QString &layout);
   Q_INVOKABLE bool expose(int frame, int drawing);
   Q_INVOKABLE bool removeExposure(int frame);
   Q_INVOKABLE bool registerDrawing(int drawing, double x, double y, double scale);
   Q_INVOKABLE bool place(double x, double y, double scale, bool front);
+  Q_INVOKABLE bool orient(double degrees);
+  Q_INVOKABLE bool bindMotion(const QString &field, const QString &track);
   Q_INVOKABLE bool setCorner(int index, double x, double y);
   Q_INVOKABLE bool save();
 Q_SIGNALS:

@@ -26,7 +26,7 @@ def image_size(name):
 
 
 def finite(values):
-    return all(isinstance(v, (int, float)) and math.isfinite(v) and abs(v) < 100000 for v in values)
+    return all(type(v) in (int, float) and math.isfinite(v) and abs(v) < 100000 for v in values)
 
 
 def plane(q, width, height):
@@ -49,18 +49,23 @@ def crop(values, size):
 
 
 def performance(action, duration):
+    channels=action.get('channels',{})
+    if not isinstance(channels,dict) or any(k not in ('x','y','scale','rotation') or not isinstance(v,str) or not re.fullmatch(r'[a-zA-Z0-9_.-]{1,80}',v) for k,v in channels.items()):
+        raise ValueError('Invalid bounded performer channel mapping')
+    if not finite([action.get('rotation',0)]) or abs(action.get('rotation',0))>180:
+        raise ValueError('Invalid performer orientation')
     cels, sheet = action['cels'], action['exposures']
     if not 1 <= len(cels) <= 64 or not 1 <= len(sheet) <= 256:
         raise ValueError('Unbounded drawing/exposure sheet')
     for cel in cels:
         crop(cel['crop'],image_size(cel.get('source',action.get('source'))))
-        if len(cel['pin']) != 2 or not finite(cel['pin']) or not 0.1 <= cel.get('scale',1) <= 4:
+        if len(cel['pin']) != 2 or not finite(cel['pin']+[cel.get('scale',1)]) or not 0.1 <= cel.get('scale',1) <= 4:
             raise ValueError('Invalid drawing registration')
     if not finite([action['x'],action['y'],action['scale']]) or not 0.05 <= action['scale'] <= 4:
         raise ValueError('Invalid performance placement')
     previous = -1
     for frame, drawing in sheet:
-        if not isinstance(frame,int) or not isinstance(drawing,int) or frame<=previous or frame<0 or frame>duration*24 or not 0<=drawing<len(cels):
+        if type(frame) is not int or type(drawing) is not int or frame<=previous or frame<0 or frame>duration*24 or not 0<=drawing<len(cels):
             raise ValueError('Invalid exposure sheet')
         previous = frame
     if sheet[0][0] != 0:

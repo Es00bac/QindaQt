@@ -34,7 +34,8 @@ public:
   Q_INVOKABLE void selectShot(int index);
   Q_INVOKABLE void step(int frames);
   Q_INVOKABLE double value(const QString &track) const;
-  Q_INVOKABLE bool key(const QString &track, double value, const QString &easing);
+  Q_INVOKABLE QString trackClock(const QString &track) const;
+  Q_INVOKABLE bool key(const QString &track, double value, const QString &easing, const QString &clock={});
   Q_INVOKABLE bool removeKey(const QString &track);
   Q_INVOKABLE bool replaceText(const QString &text);
   Q_INVOKABLE bool save();

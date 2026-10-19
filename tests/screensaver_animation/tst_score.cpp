@@ -22,6 +22,28 @@ QJsonObject document() {
 class ScoreTests : public QObject {
   Q_OBJECT
 private Q_SLOTS:
+  void drawingInspectionSamplesEveryChannelAtTheSameClockWithoutSeeking() {
+    Score score; auto doc=document(); auto shots=doc.value("shots").toArray(); auto first=shots[0].toObject();
+    auto tracks=first.value("tracks").toObject();
+    tracks["scene.seconds"]=QJsonObject{{"clock","continuous"},{"keys",QJsonArray{QJsonArray{0,10,"smooth"},QJsonArray{2,14}}}};
+    first["tracks"]=tracks; shots[0]=first; doc["shots"]=shots; QVERIFY(score.replaceDocument(doc));
+    score.setSeconds(.25); const auto original=score.pose(); QSignalSpy frameSignals(&score,&Score::frameChanged);
+    const auto inspected=score.poseAtTrackValue("scene.seconds",12);
+    QCOMPARE(inspected.value("camera.x").toDouble(),50.0);
+    QCOMPARE(inspected.value("hand.x").toDouble(),50.0);
+    QCOMPARE(inspected.value("grip").toInt(),1);
+    QCOMPARE(score.pose(),original); QCOMPARE(score.seconds(),.25); QCOMPARE(frameSignals.size(),0);
+    QVERIFY(score.poseAtTrackValue("scene.seconds",9).isEmpty());
+    QVERIFY(score.poseAtTrackValue("scene.seconds",std::numeric_limits<double>::quiet_NaN()).isEmpty());
+    QVERIFY(score.poseAtTrackValue("hand.x",50).isEmpty());
+    auto clock=tracks.value("scene.seconds").toObject(); clock["keys"]=QJsonArray{QJsonArray{0,14,"out"},QJsonArray{2,10}};
+    tracks["scene.seconds"]=clock; first["tracks"]=tracks; shots[0]=first; doc["shots"]=shots; QVERIFY(score.replaceDocument(doc));
+    const auto backwards=score.poseAtTrackValue("scene.seconds",11);
+    QVERIFY(std::abs(backwards.value("camera.x").toDouble()-50)<.00001);
+    clock["keys"]=QJsonArray{QJsonArray{0,10,"hold"},QJsonArray{2,14}};
+    tracks["scene.seconds"]=clock; first["tracks"]=tracks; shots[0]=first; doc["shots"]=shots; QVERIFY(score.replaceDocument(doc));
+    QVERIFY(score.poseAtTrackValue("scene.seconds",12).isEmpty());
+  }
   void prefetchFollowsTheEditAndIncludesDistinctViewpoints() {
     Score score; auto doc=document(); auto rows=doc.value("shots").toArray();
     auto first=rows[0].toObject(); first["layout"]="wide"; rows[0]=first;

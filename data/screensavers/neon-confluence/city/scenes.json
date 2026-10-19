@@ -201,18 +201,46 @@
             "scale": 1
           },
           {
-            "source": "kitchen/nao-wake-breakdowns.png",
             "crop": [
-              0,
-              0,
-              512,
-              768
+              59,
+              14,
+              965,
+              1488
             ],
             "pin": [
-              250.0,
-              725.0
+              442.0,
+              1436.5
             ],
-            "scale": 2.0
+            "scale": 0.9975,
+            "source": "kitchen/nao-eyelead.png"
+          },
+          {
+            "crop": [
+              59,
+              39,
+              965,
+              1462
+            ],
+            "pin": [
+              442.0,
+              1411.0
+            ],
+            "scale": 0.9975,
+            "source": "kitchen/nao-awaken-25.png"
+          },
+          {
+            "crop": [
+              59,
+              38,
+              965,
+              1465
+            ],
+            "pin": [
+              442.25,
+              1412.25
+            ],
+            "scale": 0.9975,
+            "source": "kitchen/nao-lift-begin.png"
           }
         ],
         "exposures": [
@@ -221,8 +249,16 @@
             0
           ],
           [
-            128,
+            116,
             1
+          ],
+          [
+            120,
+            2
+          ],
+          [
+            126,
+            3
           ]
         ],
         "x": 1160.0,
@@ -261,130 +297,88 @@
             "source": "kitchen/nao-wake-breakdowns.png",
             "cels": [
               {
-                "source": "kitchen/nao-wake-breakdowns.png",
                 "crop": [
-                  512,
-                  0,
-                  512,
-                  768
+                  59,
+                  33,
+                  965,
+                  1470
                 ],
                 "pin": [
-                  250.0,
-                  725.0
+                  442.25,
+                  1416.75
                 ],
-                "scale": 2.0
+                "scale": 1.0,
+                "source": "kitchen/nao-awaken-50.png"
               },
               {
-                "source": "kitchen/nao-wake-breakdowns.png",
                 "crop": [
-                  0,
-                  768,
-                  512,
-                  768
+                  58,
+                  30,
+                  966,
+                  1473
                 ],
                 "pin": [
-                  250.0,
-                  725.0
+                  442.75,
+                  1419.5
                 ],
-                "scale": 2.0
+                "scale": 1.0,
+                "source": "kitchen/nao-awaken-75.png"
               },
               {
-                "source": "kitchen/nao-wake-breakdowns.png",
                 "crop": [
-                  512,
-                  768,
-                  512,
-                  768
+                  57,
+                  21,
+                  967,
+                  1481
                 ],
                 "pin": [
-                  250.0,
-                  725.0
+                  445.0,
+                  1429.75
                 ],
-                "scale": 2.0
+                "scale": 0.9975,
+                "source": "kitchen/nao-awaken-90.png"
               },
               {
-                "source": "kitchen/nao-lift.png",
                 "crop": [
-                  0,
-                  0,
-                  1024,
-                  1536
+                  60,
+                  35,
+                  948,
+                  1466
                 ],
                 "pin": [
-                  500,
+                  438.25,
+                  1413.25
+                ],
+                "scale": 1.015,
+                "source": "kitchen/nao-lift.png"
+              },
+              {
+                "crop": [
+                  56,
+                  52,
+                  961,
                   1450
                 ],
-                "scale": 1
+                "pin": [
+                  442.0,
+                  1395.25
+                ],
+                "scale": 1.0075,
+                "source": "kitchen/nao-reach-60.png"
               },
               {
-                "source": "kitchen/nao-reach-breakdowns.png",
                 "crop": [
-                  0,
-                  0,
-                  512,
-                  768
+                  19,
+                  55,
+                  995,
+                  1415
                 ],
                 "pin": [
-                  250.0,
-                  725.0
+                  481.5,
+                  1362.0
                 ],
-                "scale": 2.0
-              },
-              {
-                "source": "kitchen/nao-reach-breakdowns.png",
-                "crop": [
-                  512,
-                  0,
-                  512,
-                  768
-                ],
-                "pin": [
-                  250.0,
-                  725.0
-                ],
-                "scale": 2.0
-              },
-              {
-                "source": "kitchen/nao-reach-breakdowns.png",
-                "crop": [
-                  0,
-                  768,
-                  512,
-                  768
-                ],
-                "pin": [
-                  250.0,
-                  725.0
-                ],
-                "scale": 2.0
-              },
-              {
-                "source": "kitchen/nao-reach-breakdowns.png",
-                "crop": [
-                  512,
-                  768,
-                  512,
-                  768
-                ],
-                "pin": [
-                  250.0,
-                  725.0
-                ],
-                "scale": 2.0
-              },
-              {
-                "source": "kitchen/nao-reach.png",
-                "crop": [
-                  0,
-                  0,
-                  1024,
-                  1536
-                ],
-                "pin": [
-                  500,
-                  1450
-                ],
-                "scale": 1
+                "scale": 1.0075,
+                "source": "kitchen/nao-reach-80.png"
               }
             ],
             "exposures": [
@@ -401,28 +395,16 @@
                 2
               ],
               [
-                140,
+                141,
                 3
               ],
               [
-                200,
+                199,
                 4
               ],
               [
-                202,
-                5
-              ],
-              [
                 204,
-                6
-              ],
-              [
-                206,
-                7
-              ],
-              [
-                208,
-                8
+                5
               ]
             ],
             "x": 1335.0,
@@ -458,78 +440,72 @@
         "phosphor": "#c7d7aa",
         "performances": [
           {
-            "name": "Bowl transfer",
-            "source": "kitchen/handover-h0.png",
+            "name": "Bowl",
+            "source": "kitchen/bowl-layer.png",
+            "x": 1020.3,
+            "y": 625.0,
+            "scale": 1.3,
             "cels": [
               {
-                "source": "kitchen/handover-h0.png",
+                "source": "kitchen/bowl-layer.png",
                 "crop": [
-                  0,
-                  0,
-                  1672,
-                  941
+                  510,
+                  299,
+                  733,
+                  406
                 ],
                 "pin": [
-                  801,
-                  460
+                  365,
+                  151
+                ],
+                "scale": 0.67
+              }
+            ],
+            "exposures": [
+              [
+                0,
+                0
+              ]
+            ],
+            "layer": "front",
+            "channels": {
+              "y": "contact.bowl.y"
+            }
+          },
+          {
+            "name": "Cook hand",
+            "source": "kitchen/cook-support-layer.png",
+            "x": 551.0,
+            "y": 709.5,
+            "scale": 1.3,
+            "cels": [
+              {
+                "source": "kitchen/cook-support-layer.png",
+                "crop": [
+                  0,
+                  112,
+                  1064,
+                  629
+                ],
+                "pin": [
+                  500,
+                  388
                 ],
                 "scale": 1
               },
               {
-                "source": "kitchen/handover-h05.png",
                 "crop": [
                   0,
-                  0,
-                  1672,
-                  941
+                  109,
+                  1138,
+                  640
                 ],
                 "pin": [
-                  801,
-                  460
+                  501.75,
+                  391.75
                 ],
-                "scale": 1
-              },
-              {
-                "source": "kitchen/handover-h1.png",
-                "crop": [
-                  0,
-                  0,
-                  1672,
-                  941
-                ],
-                "pin": [
-                  861,
-                  460
-                ],
-                "scale": 0.99
-              },
-              {
-                "source": "kitchen/handover-h2.png",
-                "crop": [
-                  0,
-                  0,
-                  1672,
-                  941
-                ],
-                "pin": [
-                  861,
-                  460
-                ],
-                "scale": 0.99
-              },
-              {
-                "source": "kitchen/handover-h3.png",
-                "crop": [
-                  0,
-                  0,
-                  1671,
-                  941
-                ],
-                "pin": [
-                  880,
-                  460
-                ],
-                "scale": 1.02
+                "scale": 0.9975,
+                "source": "kitchen/cook-release-layer.png"
               }
             ],
             "exposures": [
@@ -538,26 +514,122 @@
                 0
               ],
               [
-                280,
+                305,
+                1
+              ]
+            ],
+            "layer": "front",
+            "channels": {
+              "x": "contact.cook.x",
+              "y": "contact.cook.y",
+              "rotation": "contact.cook.angle"
+            }
+          },
+          {
+            "name": "Mechanical hand",
+            "source": "kitchen/mechanical-support-layer.png",
+            "x": 1526.0,
+            "y": 937.0,
+            "scale": 1.3,
+            "cels": [
+              {
+                "source": "kitchen/mechanical-support-layer.png",
+                "crop": [
+                  826,
+                  437,
+                  845,
+                  504
+                ],
+                "pin": [
+                  424,
+                  213
+                ],
+                "scale": 1
+              }
+            ],
+            "exposures": [
+              [
+                0,
+                0
+              ]
+            ],
+            "layer": "front",
+            "channels": {
+              "x": "contact.mech.x",
+              "y": "contact.mech.y",
+              "rotation": "contact.mech.angle"
+            }
+          },
+          {
+            "name": "Human hand",
+            "source": "kitchen/human-contact-layer.png",
+            "x": 1687.2,
+            "y": 495.0,
+            "scale": 1.3,
+            "cels": [
+              {
+                "source": "kitchen/human-contact-layer.png",
+                "crop": [
+                  919,
+                  160,
+                  753,
+                  428
+                ],
+                "pin": [
+                  431,
+                  165
+                ],
+                "scale": 1
+              },
+              {
+                "crop": [
+                  935,
+                  161,
+                  737,
+                  427
+                ],
+                "pin": [
+                  415.25,
+                  164.25
+                ],
+                "scale": 1.0,
+                "source": "kitchen/human-contact-breakdown.png"
+              },
+              {
+                "crop": [
+                  929,
+                  153,
+                  743,
+                  433
+                ],
+                "pin": [
+                  423.5,
+                  167.5
+                ],
+                "scale": 0.9925,
+                "source": "kitchen/human-contact-grip.png"
+              }
+            ],
+            "exposures": [
+              [
+                0,
+                0
+              ],
+              [
+                286,
                 1
               ],
               [
-                285,
+                290,
                 2
-              ],
-              [
-                306,
-                3
-              ],
-              [
-                310,
-                4
               ]
             ],
-            "x": 1020,
-            "y": 690,
-            "scale": 1.3,
-            "layer": "front"
+            "layer": "front",
+            "channels": {
+              "x": "contact.human.x",
+              "y": "contact.human.y",
+              "rotation": "contact.human.angle"
+            }
           }
         ],
         "instrument": "crt"

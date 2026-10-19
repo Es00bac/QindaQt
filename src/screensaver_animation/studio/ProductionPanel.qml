@@ -5,6 +5,7 @@ import QtQuick.Layouts
 ColumnLayout {
     id: root
     required property var artwork
+    property var trackNames: []
     property real previewSeconds: -1
     property int drawing: 0
     property int frame: 0
@@ -67,7 +68,7 @@ ColumnLayout {
         }
     }
     TabBar { id: tabs; Layout.fillWidth: true
-        TabButton { text: "Register" } TabButton { text: "Place" } TabButton { text: "Glass" }
+        TabButton { text: "Register" } TabButton { text: "Place" } TabButton { text: "Motion" } TabButton { text: "Glass" }
     }
     StackLayout {
         currentIndex: tabs.currentIndex; Layout.fillWidth: true; Layout.fillHeight: true
@@ -119,6 +120,35 @@ ColumnLayout {
             TextField { id: worldScale; text: Number(root.artwork.placement.scale).toFixed(4); placeholderText: "World scale"; Layout.fillWidth: true }
             CheckBox { id: front; text: "In front of counter / foreground"; checked: root.artwork.placement.front }
             Button { text: "Apply placement"; onClicked: root.artwork.place(Number(worldX.text),Number(worldY.text),Number(worldScale.text),front.checked) }
+            Item { Layout.fillHeight: true }
+        }
+        ColumnLayout {
+            Label { text: "Bind this level to score tracks. X/Y are offsets at its pin; rotation is degrees; scale multiplies placement. Key the selected track in the score editor."; color: "#b3c2c0"; wrapMode: Text.Wrap; Layout.fillWidth: true }
+            RowLayout {
+                Label { text: "Base angle"; color: "#c6d6d0" }
+                SpinBox { from: -180; to: 180; editable: true; value: Math.round(root.artwork.placement.rotation || 0)
+                    onValueModified: root.artwork.orient(value) }
+            }
+            Repeater {
+                model: ["x","y","rotation","scale"]
+                delegate: RowLayout {
+                    required property string modelData
+                    Label { text: parent.modelData; color: "#c6d6d0"; Layout.preferredWidth: 56 }
+                    ComboBox {
+                        id: bindingChoice
+                        Layout.fillWidth: true; editable: true
+                        model: {
+                            const names=["— none —"]
+                            for (let i=0;i<root.trackNames.length;++i) names.push(root.trackNames[i])
+                            return names
+                        }
+                        editText: root.artwork.channels[parent.modelData] || ""
+                        onAccepted: root.artwork.bindMotion(parent.modelData,editText.trim())
+                        onActivated: root.artwork.bindMotion(parent.modelData,currentIndex===0 ? "" : currentText)
+                    }
+                    Button { text: "Clear"; onClicked: root.artwork.bindMotion(parent.modelData,"") }
+                }
+            }
             Item { Layout.fillHeight: true }
         }
         ColumnLayout {

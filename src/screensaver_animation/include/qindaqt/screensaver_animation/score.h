@@ -40,6 +40,11 @@ public:
   // selected setting. Empty when the entire edit uses one asset. No I/O.
   QVariantMap upcomingShot() const;
   QVariantMap pose() const;
+  // Nonmutating current-cut query for coherent drawing inspection. The named
+  // clock must be continuous and strictly monotone without held intervals.
+  // Outside its keyed range, missing/ambiguous clocks and nonfinite input
+  // return an empty map. No signals, persistence, I/O or playhead changes.
+  Q_INVOKABLE QVariantMap poseAtTrackValue(const QString &track, double value) const;
   QString error() const;
   bool valid() const;
   // Native authoring seam; does not persist. Validation is atomic and shared

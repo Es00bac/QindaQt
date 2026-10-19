@@ -20,6 +20,7 @@ bool fixture(const QString &root) {
     QJsonObject scene{{"id",id},{"title","Place "+QString::number(i)},{"image",id+".png"},{"duration",8},
       {"corners",QJsonArray{QJsonArray{20,20},QJsonArray{220,20},QJsonArray{220,140},QJsonArray{20,140}}}};
     if (i==1) scene["action"]=QJsonObject{{"name","Actor"},{"source",id+".png"},{"x",100},{"y",100},{"scale",1},
+      {"rotation",-12},{"channels",QJsonObject{{"x","actor.x"},{"rotation","actor.angle"}}},
       {"cels",QJsonArray{QJsonObject{{"crop",QJsonArray{0,0,128,256}},{"pin",QJsonArray{0,0}}},QJsonObject{{"crop",QJsonArray{128,0,128,256}},{"pin",QJsonArray{0,0}}}}},
       {"exposures",QJsonArray{QJsonArray{0,0}}}};
     scenes.append(scene); shots.append(QJsonObject{{"id",id},{"scene",id},{"duration",8},{"tracks",QJsonObject{}}});
@@ -50,6 +51,10 @@ private Q_SLOTS:
     const auto png=QCryptographicHash::hash(read(temp.filePath("city/01-place.png")),QCryptographicHash::Sha256);
     QVERIFY(!doc.removeExposure(0)); QVERIFY(!doc.expose(-1,0)); QVERIFY(!doc.registerDrawing(0,0,0,0));
     QVERIFY(doc.expose(10,1)); QVERIFY(doc.registerDrawing(1,50,70,1.25)); QVERIFY(doc.place(120,140,.7,true));
+    QVERIFY(!doc.bindMotion("opacity","actor.x")); QVERIFY(!doc.bindMotion("x","../invalid"));
+    QVERIFY(!doc.orient(181)); QVERIFY(doc.orient(-24));
+    QVERIFY(doc.bindMotion("x","actor.slide")); QVERIFY(doc.bindMotion("y","actor.drop"));
+    QVERIFY(doc.bindMotion("y",QString{}));
     QCOMPARE(doc.sheet()[0].toMap().value("hold").toInt(),10);
     QVERIFY(doc.setCorner(2,1000,140)); QSignalSpy saved(&doc,&ProductionDocument::saved);
     QVERIFY(doc.save()); QTRY_COMPARE_WITH_TIMEOUT(saved.size(),1,5000); QVERIFY(!saved[0][0].toBool());
@@ -62,6 +67,8 @@ private Q_SLOTS:
     QCOMPARE(restored.value("cels").toArray()[1].toObject().value("pin").toArray(),(QJsonArray{50,70}));
     QCOMPARE(restored.value("cels").toArray()[1].toObject().value("scale").toDouble(),1.25);
     QCOMPARE(restored.value("layer").toString(),QString("front"));
+    QCOMPARE(restored.value("rotation").toInt(),-24);
+    QCOMPARE(restored.value("channels").toObject(),(QJsonObject{{"x","actor.slide"},{"rotation","actor.angle"}}));
     QCOMPARE(read(temp.filePath("score.json")),score);
     QCOMPARE(QCryptographicHash::hash(read(temp.filePath("city/01-place.png")),QCryptographicHash::Sha256),png);
     ProductionDocument reopened(temp.path(),QStringLiteral(PRODUCTION_SCRIPT)); reopened.select("01-place","");

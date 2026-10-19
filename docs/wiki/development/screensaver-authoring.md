@@ -55,6 +55,30 @@ from a frozen exposure preview to the directed score. Hidden drawing panels do
 not load their thumbnails. See
 [ADR-0410](../adr/0410-edit-drawing-exposures-and-registration-in-the-local-workbench.md).
 
+**Motion** binds a level's X/Y, degree rotation or uniform scale multiplier to
+score track names and sets its base orientation. The score track selector is
+editable, with explicit cel/continuous timing for new or deliberately retimed
+tracks. Type a name, set a key, then bind it to the level; binding alone creates
+no key. Frozen exposure inspection queries the current cut's continuous monotone
+`scene.seconds` track so its drawing and spatial pose share one time. An outside
+or ambiguous frame is reported; use the registration pane or return to cut time.
+See [ADR-0413](../adr/0413-direct-registered-limb-motion-and-coherent-exposure-inspection.md).
+
+For a measured registration suggestion, select a stable joint/costume patch:
+
+```sh
+python3 tools/register-animation-drawing.py \
+  --reference data/screensavers/neon-confluence/city/kitchen/human-contact-layer.png \
+  --drawing data/screensavers/neon-confluence/city/kitchen/human-contact-grip.png \
+  --region 1330,275,275,220 --pin 1350,325
+```
+
+This optional offline helper requires Portage-provided Pillow/NumPy, bounds its
+search to64px and10% scale, and emits metadata/error/limit indicators only.
+`--drawing-crop x,y,w,h --initial-scale 2` measures a half-resolution atlas cell.
+Source PNGs are never edited. Exclude moving fingers/cloth from the patch;
+inspect the proposed registration at contact and normal speed before using it.
+
 **Validate and save artwork** validates the in-memory catalogue with the fixed
 repository generator before atomically replacing each of its four known files.
 It refuses an externally changed source and fences edits during validation.
@@ -140,6 +164,12 @@ local time; continuous camera tracks retain it. The evaluator has no independent
 animation loop or source of system readings. Generic saver options remain in the
 root-trusted manifest and confirmed Settings 1 store.
 
+`poseAtTrackValue(name,value)` is a nonmutating current-cut query for coherent
+inspection. Its reference clock must be continuous and strictly monotone with
+no held intervals; outside, missing, ambiguous or nonfinite inputs return an
+empty map. All returned channels share the solved local time and preserve their
+own cel/continuous sampling. No playhead change or signal is emitted.
+
 `upcomingShot` identifies the first following cut with a different scene/layout
 asset, wrapping within the current setting filter; it is empty for one-asset
 sequences. The generated index validates layout references and keys assets by
@@ -169,6 +199,13 @@ warped to imitate breathing or water. Secondary material motion needs its own
 separation or matte and cannot substitute for acting drawings. Every motion must
 still be judged at normal speed. Layouts may declare their actual canvas size;
 the index checks image dimensions, crops, pins and instrument bounds.
+
+Each level may declare static `rotation` and an optional `channels` mapping for
+`x`, `y`, `rotation`, `scale`. X/Y offset its registered world anchor, rotation
+adds degrees, and scale multiplies placement uniformly. Missing values use
+0/0/0/1; reduced motion holds static placement. Keep actual shape changes in
+drawn cels. Separate a rigid prop from moving hands so contact and prop scale
+can be judged independently. Retained pictures also retain their spatial pose.
 
 `ProjectedSurface` maps ordinary Quick content onto a finite four-corner plane.
 The scene accepts host-owned `telemetryReadings`, `displayReadings` and
@@ -207,3 +244,11 @@ Export regressions refuse malformed scores, failed nested scenes and interrupted
 or incomplete artwork loads. These checks guard implementation contracts; they
 cannot establish finished acting. No real sleep, lock or session transition is
 needed to author or inspect a saver.
+
+Run `python3 tests/screensaver_animation/test_drawing_registration.py -v` for
+the optional numerical registration helper. Frozen native full-HD pacing at
+source384516854 is preserved in
+`docs/art/neon-confluence/native-pacing-20261018.json` in the source repository:
+21104 intervals over overlapping whole-edit runs, three over50ms, max69.736ms;
+the two focused repeats had none over50ms. No repeatable cause is established.
+Those results do not qualify subsequent changes or establish finished acting.
