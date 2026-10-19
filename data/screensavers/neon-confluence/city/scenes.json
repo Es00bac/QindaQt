@@ -5260,7 +5260,7 @@
     "foregroundMask": "M 615 517 L 648 480 L 691 496 L 659 545 L 631 553 Z",
     "performances": [
       {
-        "name": "Archivist recalls a face",
+        "name": "Archivist studies a memory · held preview pose",
         "source": "cast/archive/heads-v1.png",
         "x": 480,
         "y": 490,
@@ -5348,38 +5348,6 @@
         "exposures": [
           [
             0,
-            0
-          ],
-          [
-            48,
-            1
-          ],
-          [
-            51,
-            2
-          ],
-          [
-            54,
-            3
-          ],
-          [
-            75,
-            4
-          ],
-          [
-            78,
-            3
-          ],
-          [
-            84,
-            2
-          ],
-          [
-            87,
-            1
-          ],
-          [
-            90,
             0
           ]
         ],

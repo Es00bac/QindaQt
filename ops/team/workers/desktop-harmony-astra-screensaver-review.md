@@ -1,10 +1,10 @@
 # Desktop Harmony independent screensaver review
 
 - Reviewer: astra
-- Status: completed — hour-three critique delivered; idle, no production changes.
-- Candidate: `ad6b681f94a5eff75716f4a89e637bf716843f05`.
+- Status: completed — hour-four critique delivered; idle, no production changes.
+- Candidate: `a8f6b51473eb5f9708e7707da740a4def35552ce`; overlay `f983b12fdd04e703f7431469b728dc3d7bb2041b`.
 - Scope: critical review only; no source changes, previews, builds, installs, or additional workers.
-- Report: `ops/team/messages/20261019T094915Z-desktop-harmony-astra-hour3-critique.md`
+- Report: `ops/team/messages/20261019T104930Z-desktop-harmony-astra-hour4-critique.md`
 
 ## Updates
 
@@ -34,3 +34,7 @@
 - 2026-10-19T09:42:13Z — Claimed authorized hour-three review of exactly three supplied images; no source audit or production actions.
 
 - 2026-10-19T09:49:15Z — Completed exactly-three-image review. Workshop collar improved; requested a 20-minute original-radio-body/local-patch repair with held-figure fallback. Prioritized full-edit 1x review and delivery reserve. No 1x coverage, production edits, audits, tests, builds, generation, previews, or workers. Reviewer idle.
+
+- 2026-10-19T10:40:57Z — Claimed hour-four review: three supplied images and two exact recipe copies only. No workers or production actions.
+
+- 2026-10-19T10:49:30Z — Completed exactly-three-image and two-recipe review. Radio restoration accepted as candidate; archive entry/return needs bounded intermediate-pitch repair. No concrete recipe ownership blocker; proceed to signed contents/ownership and Portage gates. No 1x coverage, production changes, installs, builds, tests, generation, or workers. Reviewer idle.

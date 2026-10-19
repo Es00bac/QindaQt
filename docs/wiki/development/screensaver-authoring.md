@@ -419,9 +419,10 @@ select inspected open water for the existing passive LivingPlate shader; legacy
 `water` bounds are deliberately ignored because they include rigid machinery.
 
 Skybridge, tram, platform, archive, garden and canal now add registered head
-and expression levels. All20 locations have some character substitution,
-including the existing radio/cab performances; this is mostly limited head
-acting, not20 full-body performances. A small six-vehicle alpha atlas supplies
+and expression levels. Nineteen locations retain character substitutions,
+including the existing radio/cab performances; archive holds its bowed reading
+pose after the hourly critique found an abrupt head-pitch jump. This is mostly
+limited head acting, not20 full-body performances. A small six-vehicle alpha atlas supplies
 three outdoor air lanes through the existing travelling-prop renderer. The
 workshop uses its original foreground collar to hide the moving neck boundary,
 and its upright glance returns within1.5s. The tram retains the original left
@@ -438,7 +439,8 @@ The package is explicitly named **Neon Confluence · Preview**;20 settings and
 limited head/facial motion do not establish the requested film-quality acting.
 
 Frozen source011a523b7 completed a native1920x1080 hardware OpenGL rotation
-through all283s and the loop:21880 frame intervals, four over50ms, max61.01ms.
+in six overlapping roughly60s segments spanning all283s and the loop:
+21880 frame intervals in total, four over50ms, max61.01ms.
 Focused cut repeats at120/248/278s had none over50ms, maxima44.14/39.59/40.39ms.
 The locked-desktop offscreen run is presentation evidence, not physical scanout
 or normal-speed artistic acceptance, and precedes the radio/timing correction.

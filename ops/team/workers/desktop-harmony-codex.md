@@ -1,7 +1,7 @@
 # Desktop harmony Codex
 
 - Role: Owner-directed power/session and appearance implementer
-- Status: working — Repairing reviewed kitchen attachments and composing rooftop action; six-hour stop remains 12:27:44 UTC.
+- Status: working — Verifying signed desktop/optional-preview packages and installing through Portage; hard stop 12:27:44 UTC.
 - Base: `4854504ba19e91ba6452a11511f42e5a9ce911db`
 - Branch: `fix/desktop-harmony-20261017`
 - Worktree: `.cache/desktop-harmony-20261017`
@@ -135,3 +135,5 @@
 - 2026-10-19T09:29:55.066832+00:00 — All20 locations now have character substitutions (predominantly head/expression, not full-body acceptance). Native GPU pairs checked across all20; repaired workshop canonical collar and tram coat underlap. Radio flat whole-figure art remains a picture defect. Four Neon theme documents repair the missing profile theme and add paired amber/teal schemes; tests in progress. Beginning full-edit/runtime and Portage delivery boundary with hard stop unchanged.
 
 - 2026-10-19T10:26:29.985009+00:00 — Full283s/loop1920x1080 hardware run completed21880 intervals,4>50ms,max61.01ms; focused repeats0>50ms. Restored original radio figure with a tiny compatible facial blink, removed flat whole-body art and redundant reel; native0/48 inspected. Full Portage r33 candidate compiling on qinda (4840/5405 at10:21), source011a, overlayef809bc. Preview art remains explicitly limited; physical sleep, cutover and display acceptance open. Preparing hour4 independent critique and package gate.
+
+- 2026-10-19T11:01:00Z — Hour4 Astra and Opus agree radio style repaired; archive bowed/upright jump rejected, switching to held reading pose. Full Portage r33 and data-only preview0 packages built successfully; signatures/content/ownership and installed launch still pending. No session restart, physical sleep qualification or film-quality acceptance. Final hourly critique due11:27:44UTC, stop12:27:44UTC.
