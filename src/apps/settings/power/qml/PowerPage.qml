@@ -26,8 +26,8 @@ T.Page {
         ? screenLockSection.firstActionTarget
         : nativeRules.item && nativeRules.item.firstActionTarget !== null
         ? nativeRules.item.firstActionTarget
-        : lidPowerSection.visible && lidPowerSection.firstActionTarget !== null
-        ? lidPowerSection.firstActionTarget
+        : legacyRules.item && legacyRules.item.firstActionTarget !== null
+        ? legacyRules.item.firstActionTarget
         : profileSection.firstActionTarget !== null
         ? profileSection.firstActionTarget
         : brightnessSection.firstActionTarget !== null
@@ -164,11 +164,21 @@ T.Page {
                             }
                         }
                     }
-                    PowerLidPowerButtonSection {
-                        id: lidPowerSection
-                        visible: root.sourcePowerSettings === null
-                        powerSettings: root.powerSettings
-                        lidPolicy: root.powerSettings.lidPolicy
+                    Loader {
+                        id: legacyRules
+                        Layout.fillWidth: true
+                        // AGENT-GUARD: native composition has no legacy lid
+                        // port. Hidden controls still evaluate bindings, so
+                        // retire the component instead of only hiding it.
+                        active: root.sourcePowerSettings === null
+                                && root.powerSettings.lidPolicy !== null
+                        visible: active
+                        sourceComponent: Component {
+                            PowerLidPowerButtonSection {
+                                powerSettings: root.powerSettings
+                                lidPolicy: root.powerSettings.lidPolicy
+                            }
+                        }
                     }
                     PowerIdleDisplaySection {
                         id: idleDisplaySection

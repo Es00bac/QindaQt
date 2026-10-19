@@ -91,6 +91,12 @@ The Sleep lid action uses preferred Sleep1, including suspend-then-hibernate.
 The system handles the lid while that switch is off; the power button remains
 system managed and has no fake native setting.
 
+Native composition supplies no legacy lid-policy port. The compatibility
+lid/button component is loaded only when that port exists and the native
+editor is absent; merely hiding it still evaluated null bindings in the
+installed r33 Power page. A full-page native/null-port regression protects
+this boundary and the legacy page retains its keyboard controls.
+
 `power.profile.enabled`, default false, independently enables source-profile
 holds. Disabled automation preserves the manual base profile even if imported
 AC/performance preferences exist. None and the legacy balanced preference

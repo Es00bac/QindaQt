@@ -178,9 +178,9 @@ add_test(NAME qindaqt.settings-power-installed-route
 set_tests_properties(qindaqt.settings-power-installed-route PROPERTIES
     LABELS "offscreen;settings;power;package" RUN_SERIAL TRUE TIMEOUT 45)
 
-qt_add_executable(qindaqt_source_power_settings_tests tst_source_power_settings.cpp power_settings_test_support.h
+qt_add_executable(qindaqt_source_power_settings_tests tst_source_power_settings.cpp power_settings_test_support.h stub_power_settings_model.h
     "${PROJECT_SOURCE_DIR}/tests/support/settings_client_fixture.h")
-target_link_libraries(qindaqt_source_power_settings_tests PRIVATE qindaqt_settings_power qindaqt_settings_appearance QindaQt::TokensQml Qt6::Quick Qt6::Test)
+target_link_libraries(qindaqt_source_power_settings_tests PRIVATE qindaqt_settings_power qindaqt_settings_appearance QindaQt::TokensQml QindaQt::ShellIcons qindaqt_shell_iconsplugin Qt6::Quick Qt6::Test)
 add_dependencies(qindaqt_source_power_settings_tests qindaqt_tokens_qmlplugin qindaqt_controls_qmlplugin qindaqt_settings_power_qmlplugin)
 target_compile_definitions(qindaqt_source_power_settings_tests PRIVATE QINDAQT_QML_IMPORT_PATH="${CMAKE_BINARY_DIR}/qml")
 target_compile_definitions(qindaqt_source_power_settings_tests PRIVATE QINDAQT_SOURCE_DIR="${PROJECT_SOURCE_DIR}")

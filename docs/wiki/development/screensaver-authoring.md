@@ -22,9 +22,9 @@ and a corner instrument did not satisfy telemetry integrated into the setting.
 Neither is an accepted animation reference.
 
 The current production candidate has twenty distinct painted locations and a
-35-cut, 294-second native edit. Some performances use registered held cels;
-many figures remain held. It is unfinished animation, excluded from ordinary
-packaging pending normal-speed artistic acceptance. Tests and still images do
+35-shot,283-second native edit. Some performances use registered held cels;
+many figures remain held. It is unfinished animation. The ordinary desktop
+excludes it; the explicitly optional preview companion supplies it for review. Tests and still images do
 not establish broadcast quality. [ADR-0408](../adr/0408-place-live-saver-instruments-in-directed-world-scenes.md)
 records its scene-bound instrumentation and asset-pool contracts. Direction,
 provenance and candid production status live under `docs/art/neon-confluence/`.
@@ -272,7 +272,7 @@ Follow the Portage-only installation policy for additional tools.
 `--preview-only --play --quit-after 20000 --report <new-file>` collects native
 frame-swap intervals after750ms of actual ready playback. Collection occurs only
 with a requested report, stops on pause and bounds samples/detailed stalls.
-Overlapping≤60s runs can cover the whole294s edit. Do not combine qualification with
+Overlapping≤60s runs can cover the whole283s edit. Do not combine qualification with
 screenshots, filmstrip export, compilation or unrelated load. Frame swaps are
 not physical scanout latency. A scene must meet both its artistic and pacing
 gates; average FPS alone cannot establish smoothness.
@@ -435,6 +435,8 @@ for brief listening blinks; the mismatched flat whole-body performance is
 removed from the main edit. One compatible tape reel and required instruments
 continue moving. See `docs/art/neon-confluence/radio-restoration-20261019.json`.
 Other long upward glances now use the short glance-and-return exposure pattern.
+Archive now holds cel0 after both hourly critics rejected the abrupt head pitch;
+`docs/art/neon-confluence/archive-held-20261019.json` records that fallback.
 The package is explicitly named **Neon Confluence · Preview**;20 settings and
 limited head/facial motion do not establish the requested film-quality acting.
 

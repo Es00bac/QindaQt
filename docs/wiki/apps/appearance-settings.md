@@ -347,7 +347,7 @@ The preview clips final decoration painting to the floating-point frame minus th
 
 ## Personal theme workbench
 
-The candidate [ADR-0403](../adr/0403-edit-personal-themes-and-reload-valid-definitions.md)
+[ADR-0403](../adr/0403-edit-personal-themes-and-reload-valid-definitions.md)
 adds **Customize a personal copy…**. It edits named palette colors, panel/dock,
 popup, menu, container, window and desktop-icon materials/radii, and the four
 shared motion timings/easings. Complete theme JSON is also editable and must
@@ -366,8 +366,11 @@ transparency still constrain the published result.
 File notifications refresh existing application and shell definitions. A
 malformed runtime edit retains the complete last good catalog. This is
 event-driven, with a bounded debounce and no per-frame directory scanning.
-The new native and rendered gates are pending on the current candidate build;
-this section does not claim the editor is installed yet.
+The workbench is included in the installed desktop r33 package. Open a new
+Settings process to load that executable; the existing compositor and service
+processes adopt the broader appearance changes at the next login. Catalog,
+round-trip and contrast checks do not replace visual acceptance of every
+combination on the physical display.
 
 Neon Confluence and Neon Signal each ship paired dark/light color documents.
 Confluence uses warm amber against deep ink; Signal uses teal against blue

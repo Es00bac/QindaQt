@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include <qindaqt/apps/settings_power/source_power_settings.h>
 #include "power_settings_test_support.h"
+#include "stub_power_settings_model.h"
+#include <qindaqt/apps/settings_power/power_settings_model.h>
 #include "../../../support/settings_client_fixture.h"
 #include <qindaqt/apps/settings_appearance/appearance_qml_composition.h>
 #include <qindaqt/themes/theme_loader.h>
@@ -48,6 +50,37 @@ struct Fixture {
 class SourcePowerSettingsTests final : public QObject {
   Q_OBJECT
 private Q_SLOTS:
+  void nativePageDoesNotConstructAbsentLegacyLidControls() {
+    Fixture f;
+    StubSessionActions actions;
+    StubExternalBrightness externalBrightness;
+    PowerSettingsModel power(f.power, &actions, nullptr, &externalBrightness);
+    StubScreenLockSettings lock;
+    StubIdleDisplaySettings idle;
+    QQuickView view;
+    view.engine()->addImportPath(QStringLiteral(QINDAQT_QML_IMPORT_PATH));
+    QString error;
+    auto *tokens = Apps::SettingsAppearance::ensureTokenFacade(*view.engine(), &error);
+    QVERIFY2(tokens, qPrintable(error));
+    const auto theme = Themes::ThemeLoader::fromFile(QStringLiteral(QINDAQT_SOURCE_DIR "/data/themes/qinda-dark.json"));
+    QVERIFY(theme.ok); QVERIFY(tokens->publish(theme.theme, {}, &error));
+    QSignalSpy warnings(view.engine(), &QQmlEngine::warnings);
+    QQmlComponent component(view.engine(), QUrl::fromLocalFile(QStringLiteral(QINDAQT_SOURCE_DIR "/src/apps/settings/power/qml/PowerPage.qml")));
+    QTRY_VERIFY(component.status() != QQmlComponent::Loading);
+    QVERIFY2(component.isReady(), qPrintable(component.errorString()));
+    std::unique_ptr<QObject> object(component.createWithInitialProperties({
+        {QStringLiteral("powerSettings"), QVariant::fromValue<QObject *>(&power)},
+        {QStringLiteral("sourcePowerSettings"), QVariant::fromValue<QObject *>(&f.model)},
+        {QStringLiteral("screenLockSettings"), QVariant::fromValue<QObject *>(&lock)},
+        {QStringLiteral("idleDisplaySettings"), QVariant::fromValue<QObject *>(&idle)}}));
+    QVERIFY2(object, qPrintable(component.errorString()));
+    auto *item = qobject_cast<QQuickItem *>(object.get()); QVERIFY(item);
+    item->setParentItem(view.contentItem()); item->setSize({800, 900});
+    view.resize(800, 900); view.show(); QCoreApplication::processEvents();
+    QVERIFY2(warnings.isEmpty(), "Native Power page emitted QML binding warnings");
+    QVERIFY(object->findChild<QObject *>(QStringLiteral("powerNativePolicyStatus")));
+    QVERIFY(!object->findChild<QObject *>(QStringLiteral("powerPowerButtonSelector")));
+  }
   void nativeRuleControlsLoadAndWriteThroughTheConfirmedModel() {
     Fixture f; QQuickView view;
     view.engine()->addImportPath(QStringLiteral(QINDAQT_QML_IMPORT_PATH));

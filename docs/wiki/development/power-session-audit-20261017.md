@@ -388,3 +388,21 @@ display-off rules no longer imply a running executor without Power1's current
 complete consumer receipt. The power button remains system managed; no native
 button-control implementation or physical cutover is claimed. These additions
 are awaiting the current focused build.
+
+## Installed source boundary, 2026-10-19
+
+Desktop r33/source011a523b7 is now installed on the laptop through signed
+Portage binaries. It contains the source repairs described above, the native
+source-rule editor, independent title geometry, theme workbench and shared
+saver host. The separately owned Neon preview is an optional data package.
+Focused source and installed-route evidence is recorded in the desktop-harmony
+delivery handoff. Earlier statements about the unmodified r32 installation
+describe the audit baseline.
+
+The active compositor/session was not restarted while the owner slept, so
+installed code and running-session adoption remain distinct. Native-power
+exclusivity is still OFF. Logind retains default lid/button ownership; saved
+native rules and the UI do not manufacture a consumer receipt. Physical
+sleep/resume, short-wake behavior, authentication, critical-battery discharge
+and the native cutover remain open. This installation does not close those
+findings.

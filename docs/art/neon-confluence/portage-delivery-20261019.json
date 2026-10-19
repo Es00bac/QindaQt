@@ -1,0 +1,185 @@
+{
+  "desktopSource": "011a523b713e3a0f54690a1ef27d248a2fbfa46c",
+  "previewSource": "c2d632256907691eb0e8a0d0fb5aa149c74e3dcd",
+  "overlayCommit": "c975614",
+  "host": "laptop",
+  "portageInstallExitStatus": 0,
+  "signatureVerification": {
+    "package": "qindaqt-desktop-0.1.0_pre20261002-r33-1.gpkg.tar",
+    "signatureRequired": true,
+    "signatureVerified": true,
+    "files": 2411,
+    "neonFiles": 0,
+    "metadata": {
+      "CPV": null,
+      "BUILD_ID": null,
+      "repository": "qindaqt\n",
+      "USE": "abi_x86_64 amd64 elibc_glibc kernel_linux\n"
+    },
+    "neonThemes": [
+      "usr/share/qindaqt/themes/qinda-neon-signal-day.json",
+      "usr/share/qindaqt/themes/qinda-neon-confluence.json",
+      "usr/share/qindaqt/themes/qinda-neon-signal.json",
+      "usr/share/qindaqt/themes/qinda-neon-confluence-day.json"
+    ],
+    "neonWallpapers": [
+      "usr/share/qindaqt/wallpapers/neon-confluence-harbor.png",
+      "usr/share/qindaqt/wallpapers/neon-confluence-rooftop.png",
+      "usr/share/qindaqt/wallpapers/neon-confluence-bridge.png",
+      "usr/share/qindaqt/wallpapers/neon-confluence-last-train.png",
+      "usr/share/qindaqt/wallpapers/neon-confluence-industrial.png",
+      "usr/share/qindaqt/wallpapers/neon-confluence-terminal.png",
+      "usr/share/qindaqt/wallpapers/neon-confluence-market.png",
+      "usr/share/qindaqt/wallpapers/neon-confluence-skyline.png"
+    ]
+  },
+  "previewSignatureVerification": {
+    "package": "qindaqt-neon-confluence-preview-0.1.0_p20261019-r1-1.gpkg.tar",
+    "signatureRequired": true,
+    "signatureVerified": true,
+    "files": 248,
+    "allFilesInsideOptionalPreview": true,
+    "scenes": 20,
+    "archiveHeld": true,
+    "scenesSha256": "c70c93a38dd29840e4b276ca229179eac508c450da40626f4b6fa7a2c82d86cc"
+  },
+  "installedReadback": {
+    "recordedUtc": "2026-10-19T11:03:02.656182+00:00",
+    "packages": [
+      {
+        "cpv": "gui-wm/qindaqt-desktop-0.1.0_pre20261002-r33",
+        "regularFiles": 2407,
+        "symlinks": 4,
+        "mismatches": [],
+        "sourceRecipeSha256": "1000b45f33fdf255fef1d2cbf3aa24358a21344ae99efa676ecf442483f5ad19"
+      },
+      {
+        "cpv": "gui-apps/qindaqt-neon-confluence-preview-0.1.0_p20261019-r1",
+        "regularFiles": 248,
+        "symlinks": 0,
+        "mismatches": [],
+        "sourceRecipeSha256": "ff4aa0a707535e1f09df5fc46a2c70e669c6a1ab283637e635e810019d431ada"
+      }
+    ],
+    "scenes": 20,
+    "archiveHeld": true,
+    "manifest": {
+      "schemaVersion": 1,
+      "id": "neon-confluence",
+      "name": "Neon Confluence · Preview",
+      "description": "Native dark cyberpunk production study: twenty distinct city locations, drawn performances and native environment motion. Real system and monitor readings inhabit the painted equipment. Excluded from ordinary installation pending artistic acceptance.",
+      "icon": "preferences-desktop-screensaver",
+      "scene": "Scene.qml",
+      "lockScreen": true,
+      "telemetryRequired": true,
+      "configuration": [
+        {
+          "key": "quality",
+          "label": "Animation rate",
+          "type": "choice",
+          "choices": [
+            "automatic",
+            "quiet",
+            "balanced",
+            "smooth"
+          ],
+          "default": "automatic"
+        },
+        {
+          "key": "setting",
+          "label": "Location",
+          "type": "choice",
+          "choices": [
+            "All scenes",
+            "Night kitchen",
+            "After-hours implant clinic",
+            "The workers bridge",
+            "The last tram",
+            "Rooftop antenna repair",
+            "Below the floodline",
+            "Coin laundry at 03:17",
+            "Spare parts for a person",
+            "The private lift",
+            "The night freight harbor",
+            "The backstreet arcade",
+            "A shrine for discarded gods",
+            "Transit checkpoint",
+            "The coolant cathedral",
+            "Platform above the city",
+            "Public memory archive",
+            "The municipal greenhouse",
+            "The refinery canal",
+            "Pirate radio above the laundries",
+            "The train before dawn"
+          ],
+          "default": "All scenes"
+        },
+        {
+          "key": "animatedRain",
+          "label": "Animate rainfall",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "cityActivity",
+          "label": "City movement",
+          "type": "choice",
+          "choices": [
+            "busy",
+            "quiet"
+          ],
+          "default": "busy"
+        },
+        {
+          "key": "instrumentDesign",
+          "label": "Equipment display",
+          "type": "choice",
+          "choices": [
+            "Scene equipment",
+            "Service CRT",
+            "Trace",
+            "Meters",
+            "Dispatch",
+            "Status board",
+            "Memory banks"
+          ],
+          "default": "Scene equipment"
+        },
+        {
+          "key": "instrumentColor",
+          "label": "Instrument phosphor",
+          "type": "choice",
+          "choices": [
+            "Scene palette",
+            "Amber",
+            "Mint",
+            "Ice"
+          ],
+          "default": "Scene palette"
+        }
+      ]
+    }
+  },
+  "installedRunner": {
+    "startedUtc": "2026-10-19T11:03:28.090588+00:00",
+    "executable": "/usr/bin/qindaqt-screensaver",
+    "arguments": [
+      "--saver",
+      "neon-confluence",
+      "--screensaver"
+    ],
+    "targetDurationSeconds": 300,
+    "scope": "Installed native runner, 20-scene default edit with mandatory telemetry; offscreen hardware OpenGL, no physical scanout or artistic acceptance.",
+    "unexpectedExit": false,
+    "controlledTermination": true,
+    "exitStatus": -15,
+    "elapsedSeconds": 300.06734102699556,
+    "finishedUtc": "2026-10-19T11:08:28.157933+00:00"
+  },
+  "limits": [
+    "The native runner remained alive for300s and was terminated deliberately; -15 is controlled termination, not normal process exit.",
+    "This checks the installed path and hardware offscreen rendering, not physical scanout, normal-speed artistic acceptance, authentication or sleep/resume.",
+    "Current compositor and resident session processes were not restarted.",
+    "Native-power exclusivity remains OFF."
+  ]
+}

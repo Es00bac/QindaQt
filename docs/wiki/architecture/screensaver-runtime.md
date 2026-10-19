@@ -110,8 +110,10 @@ animation. Telemetry and scene animation have independent rates.
 Tidal Observatory uses bounded Quick geometry. The owner rejected Neon
 Confluence's initial camera/weather and vector treatments and its later
 two-setting painted study. The current candidate contains twenty distinct
-painted locations in a 34-cut, 288-second edit. Only four locations have drawn
-performances; most figures remain held. It is **not a finished anime sequence**.
+painted locations in a35-shot,283-second edit. Two locations have hand/tool
+performances, seventeen have limited head/facial substitutions, and archive
+holds its reading pose after an abrupt head turn was rejected. It is
+**not a finished anime sequence**.
 Directed action, stable drawing and material continuity, readable physical
 instruments, purposeful editing and smooth playback remain acceptance gates.
 The current direction, layout prompts and asset ledger are under
@@ -158,8 +160,10 @@ Quick outline study is superseded, not accepted artwork.
 
 [ADR-0406](../adr/0406-render-the-kinetic-observatory-with-bounded-3d.md) requires
 Qt Quick 3D through the distribution package. The unfinished Neon production
-study is excluded from ordinary installs; the explicit developer-only
-`QINDAQT_INSTALL_NEON_STUDY` switch defaults off. Original city wallpaper assets
+study is excluded from the ordinary desktop package. An optional Portage
+`gui-apps/qindaqt-neon-confluence-preview` package owns only its declarative
+saver directory and depends on desktop r33 or newer. The source-tree
+`QINDAQT_INSTALL_NEON_STUDY` switch still defaults off. Original city wallpaper assets
 and the usable theme are independent of the still-open animation acceptance.
 
 ## Native animation authoring
@@ -192,9 +196,9 @@ and [ADR-0408](../adr/0408-place-live-saver-instruments-in-directed-world-scenes
 define passive scores, preloaded drawings, projected instrument planes and the
 local workbench. The owner rejected the former two-setting study, its walk and
 corner housing. The current candidate contains twenty distinct dark city layouts
-and a35-cut/294s edit. These are twenty places, not twenty
-camera crops. Background characters often remain held poses; broader animation
-quality and installation acceptance remain open.
+and a35-shot/283s edit. These are twenty distinct places. Background figures
+often remain held poses; broader animation quality remains open. The optional
+preview is installed on the laptop, with the delivery boundary below.
 The rebuilt kitchen has three separately drawn views, four cuts and a complete
 provisional bowl-transfer sequence. Its exposure sets are specific to the cuts
 that use each view; the return shares the master layout. Staging, drawing
@@ -249,3 +253,24 @@ The choice ceiling is32 entries per option (twenty locations plus All scenes);
 all other manifest/trust/transport bounds remain unchanged. The default-off Neon
 installation gate remains in force. Original still art, engineering checks and
 normal-speed animation acceptance are distinct evidence.
+
+## Laptop delivery on 2026-10-19
+
+Desktop `0.1.0_pre20261002-r33` pins source `011a523b7`; optional preview
+`0.1.0_p20261019-r1` pins `c2d632256`. Both were built and signed by Portage
+on qinda, verified with signatures required, then installed through the
+existing binhost. Desktop owns no Neon scene files; preview owns only its
+248 declarative assets. Installed readback matched all2407 desktop files,
+four symlinks and248 preview files. The catalog name is **Neon Confluence · Preview**.
+
+Open Settings → Screen saver, choose that entry and use Preview. Required
+telemetry remains enabled in every quality mode; location and instrument
+preferences are ordinary confirmed package options. The production launcher
+accepts only installed saver identifiers. This delivery does not restart the
+compositor or current session. New session code is adopted at the next login.
+
+Native-power exclusivity remains OFF, preserving the current logind/manual
+policy until the consumer-receipt and physical resume gates pass. No physical
+suspend, hibernate, lid, authentication or scanout acceptance is implied. The
+artwork remains predominantly limited animation, without owner or film-quality
+acceptance. The six-hour deadline is a stop boundary, not a release criterion.
