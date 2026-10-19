@@ -131,3 +131,5 @@
 - 2026-10-19T07:43:54.770137+00:00 — Hour-one Astra and actual claude-opus-5-5 critiques returned. Method improved, kitchen still rejected as final. Repairing neck occlusion and frozen right hand; rooftop registration export pending. Production scope still incomplete.
 
 - 2026-10-19T08:10:14.411690+00:00 — Preserved24523b60c on qinda. Native GPU clinic and flood-worker frames show registered eyelid/pose changes without scene/person rescaling. Four next head sets in production. Qinda saver/locker/Studio consumer build reached final links; correcting earlier target/remote-name invocation errors, not source defects.
+
+- 2026-10-19T09:29:55.066832+00:00 — All20 locations now have character substitutions (predominantly head/expression, not full-body acceptance). Native GPU pairs checked across all20; repaired workshop canonical collar and tram coat underlap. Radio flat whole-figure art remains a picture defect. Four Neon theme documents repair the missing profile theme and add paired amber/teal schemes; tests in progress. Beginning full-edit/runtime and Portage delivery boundary with hard stop unchanged.

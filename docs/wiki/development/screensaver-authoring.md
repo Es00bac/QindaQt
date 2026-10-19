@@ -417,3 +417,13 @@ hands and collars occlude the replacement where authored. Prompts and hashes:
 candidates, not full-body animation acceptance. Optional `waterMotion` rectangles
 select inspected open water for the existing passive LivingPlate shader; legacy
 `water` bounds are deliberately ignored because they include rigid machinery.
+
+Skybridge, tram, platform, archive, garden and canal now add registered head
+and expression levels. All20 locations have some character substitution,
+including the existing radio/cab performances; this is mostly limited head
+acting, not20 full-body performances. A small six-vehicle alpha atlas supplies
+three outdoor air lanes through the existing travelling-prop renderer. The
+workshop uses its original foreground collar to hide the moving neck boundary,
+and its upright glance returns within1.5s. The tram retains the original left
+coat underlap. Prompts/hashes and remaining picture defects are recorded in
+`docs/art/neon-confluence/hour3-drawings-20261019.json`.
