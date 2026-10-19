@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "status": "source-only unfinished art candidate",
+  "sourceHashes": {
+    "data/screensavers/neon-confluence/city/WorldShot.qml": "6caf0713b3b7fcc2ec9f6cdbde3bf78853f151c175405b7dd63d6f647128fec5",
+    "data/screensavers/neon-confluence/city/SceneIndex.js": "de0246812ae1d9b80ed1a72a78a60039ff98b6dbe3ff1ed6fad5d2162f3210f0",
+    "data/screensavers/neon-confluence/city/scenes.json": "bec3b6a8bed62bacf68c8cda37778234164ac0dd013da583fbf53be097e2ece4",
+    "data/screensavers/neon-confluence/walk-study.json": "ba4a257f9890fdf05f005551efa5aee6c899c1245b194789e9b3703001c84567",
+    "data/screensavers/neon-confluence/city/cast/rig.json": "03b87f157876ef7035f777538d19e32d2e601922b9e76c00e7274e0ae4de803a",
+    "data/screensavers/neon-confluence/city/cast/VectorFigure.qml": "8ff50b53d75d4a0ff4350337fd9acb242c79010e26eadeaa6d12fb55f24a68a6",
+    "data/screensavers/neon-confluence/city/cast/VectorPart.qml": "73db5d3342ba42d38569ee24610886561257cd21393b7388be01cdfbad325722",
+    "data/screensavers/neon-confluence/city/cast/MotionData.js": "194649e438d20dfc13984f14647b71bb8f762b12a59e3289ae04643906cf2d7e",
+    "data/screensavers/neon-confluence/city/cast/RigData.js": "a37b8475c0bd0151c48eeea757dbca86013be8b807cfccb58a311ba4bad4b693",
+    "data/screensavers/neon-confluence/city/cast/walk.json": "866752c249edb310877ef2d2fd082c08d08641538b99d8e4eb1533ab614fcad4",
+    "data/screensavers/neon-confluence/city/cast/ProjectedWalk.qml": "299e82e282f5e1179e33fed9f9007b5516dcdda3da4c951f7dc8fb4f780330d8",
+    "data/screensavers/neon-confluence/city/cast/nao/shin.qml": "e20511f9f922320111c150b547bf3141764df19563e03d582944d0c0b7cde59f",
+    "data/screensavers/neon-confluence/city/cast/nao/human-hand.svg": "3a06ea8d435e3115c09f3909ce5ad00ee63ce6ff0cc0dc95d139bd1d274b0eff",
+    "data/screensavers/neon-confluence/city/cast/nao/human-grip.qml": "92e35d832cb58d4f085a4618b25e981ffd687d05e18bd5c59c2eaf850dbf9ff8",
+    "data/screensavers/neon-confluence/city/cast/nao/mech-forearm.cache.png": "e8ef4ddba0cbf0fa6148bd0cf8d8761ed514e19d80a96d06a492e33b39b5c198",
+    "data/screensavers/neon-confluence/city/cast/nao/mech-upper.cache.png": "0d0ee19659e463753f789941220ac74d411447fd90a65b08c46f4b21491122bc",
+    "data/screensavers/neon-confluence/city/cast/nao/head.qml": "58652ea5ce5106beb24f1a36c148764d9fecbe915a8b45931db33c8bcf542395",
+    "data/screensavers/neon-confluence/city/cast/nao/boot-right.qml": "a5075dc5b4eb6902ef2fc580b67ee93a32cf19947dbdb6e31b71756c582a0497",
+    "data/screensavers/neon-confluence/city/cast/nao/human-hand.qml": "a468dbb4d4d68f389178cdf77e1bbdd92a4d48a708b470960cfb2729b306cfa2",
+    "data/screensavers/neon-confluence/city/cast/nao/torso.qml": "ebf16d82e959bc8f5e114bb4dc91f12337e2e3892d0ae967baf44a1b054fc404",
+    "data/screensavers/neon-confluence/city/cast/nao/boot-left.cache.png": "e77d1b9b43c7a8f955e6cd71576db70d2ee7b4f41062c7a594337e9b4e11bec5",
+    "data/screensavers/neon-confluence/city/cast/nao/mech-hand.qml": "d0fd516c47a10f240e4822b299ccd54006d16ba14049a684f5346532b02090df",
+    "data/screensavers/neon-confluence/city/cast/nao/tails.svg": "4b358293666a9882091abdae07e858bf9f3add4d22f2655078f7e2cab39bbbb4",
+    "data/screensavers/neon-confluence/city/cast/nao/tails.cache.png": "c55a6ac84001f60a050a7a4fd45060d7eb1e6c9293b589e54b74bb688c24f479",
+    "data/screensavers/neon-confluence/city/cast/nao/hair.svg": "46e2f5cea83e5ed9d012aa26086ea41a410a87424107707c345d3eba1e557834",
+    "data/screensavers/neon-confluence/city/cast/nao/head.svg": "a80c65e7831cf7700b191573e4a5ab3b9e7d777be2f49f6c2aeb00bf05f1b7ff",
+    "data/screensavers/neon-confluence/city/cast/nao/human-grip.cache.png": "cf92d1cd3fd714bffed24381846b66c1cf20f1321b96a0bbb69665f35345bd2b",
+    "data/screensavers/neon-confluence/city/cast/nao/mech-grip.qml": "e0d5d15c969aa2c3f151605a7ab85323eac2305028d62bd3efc479373776bfe1",
+    "data/screensavers/neon-confluence/city/cast/nao/hair.cache.png": "6632d5bb45f8b95de0e634488bbcf44b0e6b327a385b575f115df4f65205c705",
+    "data/screensavers/neon-confluence/city/cast/nao/mech-hand.svg": "241ac87e96f42dcdd42cf5e16673a05f2eeb9464bc738aad52a6b42146851771",
+    "data/screensavers/neon-confluence/city/cast/nao/source.png": "2753fcad2f3e1ece30a718ce694387ffb7a4c4884389bfcb3271280b7c38f7f6",
+    "data/screensavers/neon-confluence/city/cast/nao/mech-forearm.svg": "5cd170b840b8b7ca28c942524c8d5948ae1480af63b43dca97cdacb24cd7d929",
+    "data/screensavers/neon-confluence/city/cast/nao/torso.svg": "f30cbf03a17d51d1949502148a569d083425a89fd383e65dd413389a56f43fb8",
+    "data/screensavers/neon-confluence/city/cast/nao/mech-grip.cache.png": "2f4bc68a3eed3f316fc62c0ce7d1f56dc478eb6cde551b9f68d16e2b41fbfbfe",
+    "data/screensavers/neon-confluence/city/cast/nao/torso.cache.png": "6689563929556957dd75e7aa5039cee8c57daba431cff3e41e661308929987b7",
+    "data/screensavers/neon-confluence/city/cast/nao/mech-hand.cache.png": "f5bf5a161eed3a75787988e6cc245c81cd24b66470ce17c90dfbd2008638b645",
+    "data/screensavers/neon-confluence/city/cast/nao/boot-right.svg": "fe2cbd0bbcd2d4c24252d0b871ab93bc4c3c74d78b3441f4e7d4eae80b1262a0",
+    "data/screensavers/neon-confluence/city/cast/nao/mech-upper.qml": "35142386c7a2529dbe2458d500408fdb5b663aa449501868de4d26e9ea2f31e4",
+    "data/screensavers/neon-confluence/city/cast/nao/human-forearm.svg": "387eca198bdb948edb44cf2f3998857483201a308dbfe84333a38a5081345ae8",
+    "data/screensavers/neon-confluence/city/cast/nao/hair.qml": "e79061eed1971baef1ca85e6c79aacf5d43efa55120d81f963657c083ca43925",
+    "data/screensavers/neon-confluence/city/cast/nao/human-grip.svg": "61eeb91a71abb7c3b34797adff29b58cba9129c5b6783d90d48a4990606ef264",
+    "data/screensavers/neon-confluence/city/cast/nao/shin.cache.png": "aba27d5b8cd0ee80ed222f9791a796e1b27430a385fbdd93ed96a1e73348ab38",
+    "data/screensavers/neon-confluence/city/cast/nao/boot-left.qml": "61c993d14ae64cff5e560661b1a134828547d21294afbf1f466ebff365e9754a",
+    "data/screensavers/neon-confluence/city/cast/nao/mech-forearm.qml": "14bf0bfb503abb1b54efb128298650e7e7f38dfc44246e63ec5b638c901739aa",
+    "data/screensavers/neon-confluence/city/cast/nao/human-forearm.qml": "cf214ab56dcd1506ca439580f90bbba99c06cd38ffb71fe46adafd4701c891e5",
+    "data/screensavers/neon-confluence/city/cast/nao/mech-grip.svg": "6760a712316d15b551ccf05c0b4b3acee9101fad11d062090a9f3e23f6415f3b",
+    "data/screensavers/neon-confluence/city/cast/nao/human-upper.qml": "8ca2fea5f4dd4391e258c016094ba81c4cde3a383859a543144aaf15403c94d6",
+    "data/screensavers/neon-confluence/city/cast/nao/thigh.svg": "07636e83f02ea302c075e2a37134fe5ed0775f1ae678925829dbcaaa5d2044f5",
+    "data/screensavers/neon-confluence/city/cast/nao/head.cache.png": "f7271b7fe99f296189223b1a483f40fee9dd405eb4303972b0a35765eb8df694",
+    "data/screensavers/neon-confluence/city/cast/nao/thigh.cache.png": "431bf1564e5dbc37b94645cfa8617a69cf0c1680514903de9a98a55e22c5a63f",
+    "data/screensavers/neon-confluence/city/cast/nao/human-forearm.cache.png": "018286aa6ca8baa000a0dc7b19a5e28ac0ea6023d758bf868992bd8b219ba088",
+    "data/screensavers/neon-confluence/city/cast/nao/human-upper.cache.png": "72a1dcfe0648c1dc9049f49527ada9f72a575218f0a977eea4ce4a5edbeb10f9",
+    "data/screensavers/neon-confluence/city/cast/nao/human-upper.svg": "92f6658d2362f7aefb411df4ef0a821df983b27cf7fd5e2f08b4c127c9846ab7",
+    "data/screensavers/neon-confluence/city/cast/nao/human-hand.cache.png": "911210228c5043d4e15a1776e5b32f297d86b2c71ce527065d498bdf3abc6b3b",
+    "data/screensavers/neon-confluence/city/cast/nao/boot-left.svg": "9a2df481fe0a919951eb80bf2f2393d84b5cb72084922f272dcaf3c8f5bf44ff",
+    "data/screensavers/neon-confluence/city/cast/nao/mech-upper.svg": "6fc3a1b92c5a4e8c3e138233c5179cb56f2ba609b2896b30628f01488a4fd51f",
+    "data/screensavers/neon-confluence/city/cast/nao/tails.qml": "2a2cccc277bb7a9c1e4d43f6eaa67f2dc66dff1c09987ebfb6669a7f39a56d0a",
+    "data/screensavers/neon-confluence/city/cast/nao/shin.svg": "089004f1d37744c02f4229a6224c9c6d7602c94c9eefb8b9918895b2786db40a",
+    "data/screensavers/neon-confluence/city/cast/nao/thigh.qml": "509d2ea1f5433bfb0b2e19bbcf963a67a481d291483048670231f94ef7f3734e",
+    "data/screensavers/neon-confluence/city/cast/nao/boot-right.cache.png": "e7064bb098f0bd5df49d9c1217c50527a611f6535cf49de23045869da3638940"
+  },
+  "reports": [
+    {
+      "artifact": "build/harmony/walk-native-pacing-4.json",
+      "hash": "f4d96f2401ecabda3b665d79ee0c29d60a9c7ed86349b40c9c97aa6514794d23",
+      "scope": "isolated fourteen-second walking study; uncaptured",
+      "report": {
+        "firstSequenceSeconds": 0,
+        "intervalsOver50ms": 0,
+        "lastSequenceSeconds": 15.851,
+        "longIntervals": [],
+        "maxMilliseconds": 28.988787,
+        "meanMilliseconds": 16.659704535320063,
+        "measurementLimited": false,
+        "p95Milliseconds": 18.178088,
+        "renderer": "Vulkan",
+        "reviewCaptureEnabled": false,
+        "sampleLimit": 40000,
+        "samples": 906,
+        "scope": "First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency",
+        "warmupExcludedMilliseconds": 750
+      }
+    },
+    {
+      "artifact": "build/harmony/walk-cut-entry-pacing.json",
+      "hash": "f8c274917a521b5653147ff3f1571dc52a8aa7150ab825da90f91ad7c42c4d50",
+      "scope": "main edit, predecessor through alley and following setting; uncaptured",
+      "report": {
+        "firstSequenceSeconds": 92,
+        "intervalsOver50ms": 0,
+        "lastSequenceSeconds": 116.139,
+        "longIntervals": [],
+        "maxMilliseconds": 29.170864,
+        "meanMilliseconds": 16.66477665883192,
+        "measurementLimited": false,
+        "p95Milliseconds": 17.481511,
+        "renderer": "Vulkan",
+        "reviewCaptureEnabled": false,
+        "sampleLimit": 40000,
+        "samples": 1404,
+        "scope": "First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency",
+        "warmupExcludedMilliseconds": 750
+      }
+    }
+  ],
+  "nativeReviewFrames": [
+    {
+      "artifact": "build/harmony/walk-production-review-5/frame-00144.png",
+      "hash": "37cfc31c803a171a9ab5d71e2a61249005550d74cdd665956075c13b723191c6"
+    },
+    {
+      "artifact": "build/harmony/walk-production-review-5/frame-00192.png",
+      "hash": "cbbc371a8f36191de0da6ab0f4b9acfdcdbbdd0d8d1f04517d492e964da43e24"
+    },
+    {
+      "artifact": "build/harmony/walk-production-review-5/frame-00240.png",
+      "hash": "261864aec189e7611b2a0468eac9387d1a645692ed7cce908fbf898475436ab7"
+    }
+  ],
+  "localChecks": {
+    "affectedConsumerBuildExit": 0,
+    "focusedCtestGroups": 14,
+    "focusedCtestExit": 0,
+    "focusedCtestSeconds": 31.37,
+    "numericalRigAssertions": 2978,
+    "qmlEndpointAssertions": 15,
+    "pythonMetadataCases": 17,
+    "wikiDocuments": 602,
+    "strictMkdocsSeconds": 18.06
+  },
+  "limits": [
+    "One new rough walk; twenty finished animated locations remain open.",
+    "Only the three-quarter walking character is illustrated; counter and terminal blocks and alternate cameras remain 3D references.",
+    "Native frame swaps do not establish physical scanout or artistic quality.",
+    "No ordinary installation or main integration."
+  ]
+}

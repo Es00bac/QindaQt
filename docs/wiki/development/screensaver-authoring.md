@@ -31,6 +31,52 @@ provenance and candid production status live under `docs/art/neon-confluence/`.
 
 ## Workbench
 
+### Mannequin references and reusable cast
+
+The owner-directed local mannequin tool supplies three synchronized cameras,
+scrubbing, counter/terminal/walk blocking and projected pose exports:
+
+```sh
+python3 tools/neon-motion-reference.py --action walk --illustration
+python3 tools/neon-motion-reference.py --check
+python3 tools/neon-motion-reference.py --action walk --export build/harmony/new-walk-reference
+```
+
+`--export` requires a new directory and writes193 poses plus24 SVG guides.
+`--snapshot <new.png> --at 3.3` exports the three-camera reference.
+Qt Quick3D and the `qml` runner come from Portage. Only the three-quarter walk
+currently has illustrated parts; the other actions/cameras remain mannequins.
+They do not establish finished character animation.
+
+The package's `city/cast/rig.json` contains part sources, atlas crops, two
+registration landmarks, joint endpoints and widths. `walk.json` holds baked
+world-space poses and root advance. Both have bounded validators. Edit those
+or the SVG parts, then run:
+
+```sh
+python3 tools/build-neon-vector-cast.py
+python3 tools/build-neon-scene-index.py
+build/harmony/src/screensaver_animation/qindaqt-saver-studio \
+  --package "$PWD/data/screensavers/neon-confluence" \
+  --score walk-study.json --preview-only --play
+```
+
+The default `painted` material uses the immutable generated atlas with native
+crop/transform controls. `vector-cache` uses regenerated512px PNG caches of the
+editable SVGs. This avoids costly runtime contour rendering and first-entry
+framebuffer creation. Generated QML shape files are standalone authoring
+references, not the playback path. A new4×4 sheet can be converted with
+`tools/trace-animation-parts.py --source sheet.png --output <new-directory>`;
+Portage Pillow/NumPy/Potrace provide that optional conversion. No image, video
+or model service is required during playback.
+
+The main laundry setting now has this walker beside the original cat and live
+appliance monitor. It remains a rough performance requiring artistic review.
+[ADR-0416](../adr/0416-use-mannequin-blocking-for-reusable-screen-art.md) records
+the passive renderer, source format, cache choice and measured limitations.
+
+### Painted and cutout workbench
+
 A separate six-second layered study is available with the same native tool:
 
 ```sh

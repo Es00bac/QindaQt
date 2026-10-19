@@ -29,6 +29,12 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_test(NAME qindaqt.animation-cutout-metadata COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/test_cutout_metadata.py")
 set_tests_properties(qindaqt.animation-cutout-metadata PROPERTIES LABELS "screensaver;animation;authoring" TIMEOUT 10)
+add_test(NAME qindaqt.animation-vector-metadata COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/test_vector_cast.py")
+set_tests_properties(qindaqt.animation-vector-metadata PROPERTIES LABELS "screensaver;animation;authoring" TIMEOUT 10)
+add_test(NAME qindaqt.animation-mannequin-reference COMMAND "${Python3_EXECUTABLE}"
+    "${PROJECT_SOURCE_DIR}/tools/neon-motion-reference.py" --check)
+set_tests_properties(qindaqt.animation-mannequin-reference PROPERTIES LABELS "screensaver;animation;authoring;qml" TIMEOUT 30)
 add_test(NAME qindaqt.animation-studio-failure COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/studio_failure_case.py" "$<TARGET_FILE:qindaqt-saver-studio>")
 set_tests_properties(qindaqt.animation-studio-failure PROPERTIES LABELS "screensaver;animation;studio" TIMEOUT 30)

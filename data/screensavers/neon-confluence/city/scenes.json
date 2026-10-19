@@ -1531,7 +1531,21 @@
         7
       ]
     },
-    "instrument": "matrix"
+    "instrument": "matrix",
+    "walker": {
+      "character": "nao",
+      "motion": "walk",
+      "camera": [
+        320,
+        185,
+        600
+      ],
+      "center": [
+        1480,
+        450
+      ],
+      "focal": 1200
+    }
   },
   {
     "id": "08-android-workshop",

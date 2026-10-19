@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Shapes
 import QindaQt.Animation 1.0
 import "../painted" as Painted
+import "cast" as Cast
 Item {
     id: root
     property var definition: ({})
@@ -36,8 +37,8 @@ Item {
         for (let i=0;i<cast.count;++i) if (!cast.itemAt(i) || !cast.itemAt(i).ready) return false
         return true
     }
-    readonly property bool ready: plate.ready && consolePlane.valid && instrument.ready && actor.ready && castReady && parts.ready && hinges.ready && traffic.ready && (!steam.visible || steam.ready) && (!foreground.visible || foreground.ready)
-    readonly property string assetStatus: JSON.stringify({image:definition.image,plate:plate.ready,plane:consolePlane.valid,instrument:instrument.ready,actor:actor.ready,cast:castReady,parts:parts.ready,hinges:hinges.ready,traffic:traffic.ready,foreground:!foreground.visible || foreground.ready,steam:!steam.visible || steam.ready})
+    readonly property bool ready: plate.ready && consolePlane.valid && instrument.ready && actor.ready && walker.ready && castReady && parts.ready && hinges.ready && traffic.ready && (!steam.visible || steam.ready) && (!foreground.visible || foreground.ready)
+    readonly property string assetStatus: JSON.stringify({image:definition.image,plate:plate.ready,plane:consolePlane.valid,instrument:instrument.ready,actor:actor.ready,walker:walker.ready,cast:castReady,parts:parts.ready,hinges:hinges.ready,traffic:traffic.ready,foreground:!foreground.visible || foreground.ready,steam:!steam.visible || steam.ready})
     width: (definition.canvas || [1672,941])[0]; height: (definition.canvas || [1672,941])[1]
     objectName: "scene."+(definition.id || "pending")
     function region(key) {
@@ -56,6 +57,11 @@ Item {
     HingedProps { id: hinges; props: root.definition.hingedProps || []; seconds: root.reducedMotion ? 0 : root.ambientSeconds; visible: !root.onionSkin }
     TravellingProps { id: traffic; props: root.definition.travellingProps || []; seconds: root.reducedMotion ? 0 : root.ambientSeconds*root.activityScale; visible: !root.onionSkin }
     DrawingPerformance { id: actor; performance: root.definition.action || null; seconds: root.seconds; reducedMotion: root.reducedMotion; pose: root.actingPose }
+    Cast.ProjectedWalk {
+        id: walker; placement: root.definition.walker || null
+        seconds: root.seconds; reducedMotion: root.reducedMotion
+        z: 20; visible: !!placement && !root.onionSkin
+    }
     Repeater {
         id: cast; model: root.definition.performances || []
         onItemAdded: root.castRevision++

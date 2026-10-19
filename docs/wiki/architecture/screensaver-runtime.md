@@ -158,6 +158,14 @@ and the usable theme are independent of the still-open animation acceptance.
 
 ## Native animation authoring
 
+[ADR-0416](../adr/0416-use-mannequin-blocking-for-reusable-screen-art.md) adds an
+offline mannequin reference and reusable scene-owned character parts. The
+laundry walk projects baked fixed-length world poses using host time; its
+root continues across pose cycles. Native playback predecodes painted crops
+or compiled SVG image caches, creates no3D scene and adds no animation timer.
+Inactive scenes create no cast loaders. Decoded-part readiness joins the
+existing scene readiness gate, and reduced motion holds the initial pose.
+
 [Screensaver authoring](../development/screensaver-authoring.md),
 [ADR-0407](../adr/0407-author-native-animation-with-bounded-scores-and-painted-cels.md)
 and [ADR-0408](../adr/0408-place-live-saver-instruments-in-directed-world-scenes.md)

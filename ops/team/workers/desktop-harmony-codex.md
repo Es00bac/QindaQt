@@ -1,7 +1,7 @@
 # Desktop harmony Codex
 
 - Role: Owner-directed power/session and appearance implementer
-- Status: working — owner freshly requested process critiques and a much faster reusable-layer animation method; repairing kitchen withdrawal and camera creep using the preserved layered method
+- Status: working — owner-directed 3D mannequin blocking and reusable illustrated actions across settings; source-only authoring and animation candidate
 - Base: `4854504ba19e91ba6452a11511f42e5a9ce911db`
 - Branch: `fix/desktop-harmony-20261017`
 - Worktree: `.cache/desktop-harmony-20261017`
@@ -9,6 +9,14 @@
 - Execution: current session; owner explicitly requested Astra Max and Opus 5.5 Max critiques on 2026-10-18; no other model workers authorized
 
 ## Updates
+
+- 2026-10-19T03:50:49Z — Final retained-atlas source passes14 focused CTests31.37s,602-document link/navigation validation and strict docs18.06s. Final native three-frame review includes ground contact shadows. Separate uncaptured main-edit entry/exit92–116.139s records1404 intervals,p9517.482ms,max29.171ms,0over50ms. Qinda isolated checkout is clean at the prior candidate; preserving and qualifying the new exact source there next. No installation, artistic acceptance, finished20-scene claim or fresh model jobs.
+
+- 2026-10-19T03:36:07Z — Local 3D reference exports three cameras and193 poses/action;2978 kinematic checks and15 native sequence-role endpoint checks pass. One16-cell character sheet plus a targeted correction yielded separate original/SVG parts. Main laundry now borrows baked world motion and retains its real appliance monitor. Direct vector rendering failed (~500ms frames); FBO caching still had repeatable62–65ms entry stalls. Retained painted atlas parts record906 uncaptured native Vulkan1920x1080 intervals through15.851s, p9518.178ms,max28.989ms,0over50ms. Eight GPU frames inspected; one role-conversion stretch fixed. Consumer build and broader checks in progress. Artwork/20-scenes/release remain OPEN.
+
+- 2026-10-19T02:50:58Z — Owner proposed 3D mannequins for rotoscope references. Native QtQuick3D prototype now renders three synchronized cameras, shared bowl contact, terminal gesture and a planted-foot walk;2978 numerical arm/contact/stance checks pass. Inspected six native Vulkan captures. Building projected pose export to drive illustrated layers; no finished-art or screensaver improvement claim from the reference alone. No new model workers, software installs or main integration.
+
+- 2026-10-19T02:38:37Z — Owner rejected full-preview result as one poor animation plus stills, explicitly redirected toward high-quality SVG characters and a faster effective method. Switched focus to reusable native-vector cast and actions across multiple scenes. Qt svgtoqml is already installed; existing Portage potrace on qinda produced a quick trace, rejected for lost facial detail and9864 paths. Drawing clean grouped SVG parts from the canonical character reference instead; no new model/image jobs, installs or product progress claimed.
 
 - 2026-10-19T02:11:49Z — Preserved source candidates934dd33febd249736d4f30e2aaac73a1cf5efe8a and9ac37323b0e455e54559f4e172c2ea887791945f on the qinda hub. Exact qinda feature checkout is clean/aligned; all affected consumers build0 and12 focused CTests pass21.77s there (local29.04s). Native art/delivery evidence remains bounded as recorded; no installation, main integration, artistic acceptance, finished20-scene claim or new model jobs. Handoff posted; no owned animation/review/build process remains running.
 

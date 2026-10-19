@@ -7,6 +7,7 @@ import math
 import re
 import struct
 import sys
+from neon_vector_assets import validate_walker
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / 'data/screensavers/neon-confluence'
@@ -127,6 +128,7 @@ def cutout(rig,duration):
 
 
 def picture(row, duration):
+    validate_walker(row.get('walker'),PACKAGE/'city')
     if row.get('instrument','crt') not in ('crt','trace','meters','dispatch','matrix','banks'):
         raise ValueError('Unknown scene instrument design')
     width, height = image_size(row['image'])

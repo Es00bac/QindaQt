@@ -1,3 +1,27 @@
+## Mannequin reference and reusable walking cast — source candidate, 2026-10-19 UTC
+
+The owner-directed local reference now blocks counter, terminal and walk actions
+from three synchronized cameras and exports193 poses plus SVG guides. One
+separated character sheet supplies editable SVGs and retained painted parts.
+The laundry alley now projects the walk from fixed-length world joints; its
+root continues across pose cycles and the existing live appliance monitor stays
+in the setting. Original painted crops preserve detail and avoid costly runtime
+contour work. See [ADR-0416](wiki/adr/0416-use-mannequin-blocking-for-reusable-screen-art.md)
+and [authoring commands](wiki/development/screensaver-authoring.md).
+
+Local affected consumers build and14 focused CTests pass (31.37s), including17
+Python metadata cases,2978 construction assertions and15 native QML endpoint
+checks. The isolated walk records906 native Vulkan1920x1080 intervals through
+15.851s, max28.989ms, none over50ms. A separate main-edit cut-entry run covers
+92–116.139s:1404 intervals,p9517.482ms,max29.171ms,none over50ms. The failed direct
+vector/FBO approaches remain documented; they are not accepted performance.
+Source/prompt hashes and bounded receipts are in `docs/art/neon-confluence/`.
+
+This is one reusable rough performance. Counter/terminal art, alternate angles,
+cloth/facial acting, twenty finished animated settings, artistic acceptance and
+ordinary installation remain OPEN. Qinda preservation/verification is recorded
+in the exact-candidate handoff; no new model worker or main integration is claimed.
+
 ## Kitchen attachment/camera repair — source candidate, 2026-10-18
 
 The kitchen now holds its four camera compositions and replaces the cook's
