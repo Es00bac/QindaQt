@@ -622,3 +622,4 @@ nav:
       - "ADR-0416: Use mannequin blocking for reusable screen art": adr/0416-use-mannequin-blocking-for-reusable-screen-art.md
       - "ADR-0417: Separate people from scene environments": adr/0417-separate-people-from-scene-environments.md
       - "ADR-0418: Project saver battery readings from the power service": adr/0418-project-saver-battery-from-power-service.md
+      - "0426: DualSense layout and held actions": adr/0426-dualsense-desktop-layout-and-held-actions.md
