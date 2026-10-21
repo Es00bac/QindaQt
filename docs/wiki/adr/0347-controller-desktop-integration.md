@@ -6,6 +6,8 @@
 - Scope: Compositor input, controller preferences and Controllers1
 - Amended by: [ADR-0397](0397-observe-controller-consumers-off-the-compositor-thread.md) moves process observation to one owned worker
 
+- Amended by: [ADR-0426](0426-dualsense-desktop-layout-and-held-actions.md) and [ADR-0427](0427-share-programmable-input-actions-and-controller-layers.md) define programmable DualSense layers and shared macros
+
 ## Context
 
 Controller desktop input must support Xbox, PlayStation, Nintendo and other

@@ -2,6 +2,7 @@
 #include "qindaqt/controllers/controller_runtime.h"
 #include <SDL3/SDL.h>
 #include <QDir>
+#include <QColor>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonArray>
@@ -29,6 +30,8 @@ class ControllerRuntimeTest final : public QObject {
     Q_OBJECT
     SDL_JoystickID m_id = 0;
     SDL_Joystick *m_joystick = nullptr;
+    QList<QString> m_colors;
+    bool m_ledAccepts = true;
     QJsonObject snapshot(ControllerRuntime &runtime) { return QJsonDocument::fromJson(runtime.snapshot().toUtf8()).object(); }
     QString connectedId(ControllerRuntime &runtime) {
         for (const auto &entry : snapshot(runtime).value("controllers").toArray())
@@ -46,7 +49,7 @@ class ControllerRuntimeTest final : public QObject {
 private Q_SLOTS:
     void initTestCase() { QVERIFY2(SDL_InitSubSystem(SDL_INIT_GAMEPAD), SDL_GetError()); }
     void init() {
-        SDL_VirtualJoystickTouchpadDesc touch{}; touch.nfingers = 1;
+        SDL_VirtualJoystickTouchpadDesc touch{}; touch.nfingers = 2;
         SDL_VirtualJoystickSensorDesc sensor{}; sensor.type = SDL_SENSOR_GYRO; sensor.rate = 60;
         SDL_VirtualJoystickDesc desc; SDL_INIT_INTERFACE(&desc);
         desc.type = SDL_JOYSTICK_TYPE_GAMEPAD; desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
@@ -54,6 +57,12 @@ private Q_SLOTS:
         desc.button_mask = (1u << SDL_GAMEPAD_BUTTON_COUNT) - 1;
         desc.vendor_id = 0x054c; desc.product_id = 0x0ce6; desc.name = "QindaQt virtual DualSense";
         desc.ntouchpads = 1; desc.touchpads = &touch; desc.nsensors = 1; desc.sensors = &sensor;
+        m_colors.clear(); m_ledAccepts = true;
+        desc.userdata = this;
+        desc.SetLED = [](void *data, Uint8 r, Uint8 g, Uint8 b) {
+            auto *self = static_cast<ControllerRuntimeTest *>(data);
+            self->m_colors.append(QColor(r, g, b).name().toUpper()); return self->m_ledAccepts;
+        };
         desc.SetSensorsEnabled = [](void *, bool) { return true; };
         m_id = SDL_AttachVirtualJoystick(&desc); QVERIFY2(m_id != 0, SDL_GetError());
         m_joystick = SDL_OpenJoystick(m_id); QVERIFY(m_joystick);
@@ -63,9 +72,18 @@ private Q_SLOTS:
     }
     void cleanup() { SDL_CloseJoystick(m_joystick); m_joystick = nullptr; SDL_DetachVirtualJoystick(m_id); }
     void cleanupTestCase() { SDL_QuitSubSystem(SDL_INIT_GAMEPAD); }
+    void startupAndMalformedProfilesNeverReplaceTheSavedFile() {
+        QTemporaryDir dir; Sink sink; QDir().mkpath(dir.filePath("proc")); const auto path = dir.filePath("controllers.json");
+        QFile file(path); QVERIFY(file.open(QIODevice::WriteOnly)); file.write("{broken"); file.close();
+        ControllerRuntime runtime(sink, path, nullptr, {dir.filePath("proc"), true});
+        QVERIFY(!snapshot(runtime).value("ready").toBool());
+        QVERIFY(!QJsonDocument::fromJson(runtime.apply("default:dualsense", "{}", 1).toUtf8()).object().value("ok").toBool());
+        runtime.start(); runtime.tick(); QVERIFY(!snapshot(runtime).value("ready").toBool()); QVERIFY(connectedId(runtime).isEmpty());
+        QVERIFY(file.open(QIODevice::ReadOnly)); QCOMPARE(file.readAll(), QByteArray("{broken"));
+    }
     void dictationAndHeldButtonSuppression() {
         QTemporaryDir dir; Sink sink; QDir().mkpath(dir.filePath("proc"));
-        ControllerRuntime runtime(sink, dir.filePath("controllers.json"), nullptr, {dir.filePath("proc")});
+        ControllerRuntime runtime(sink, dir.filePath("controllers.json"), nullptr, {dir.filePath("proc"), true});
         runtime.start(); QTRY_COMPARE(connectedReason(runtime), "active");
         button(SDL_GAMEPAD_BUTTON_SOUTH, true, runtime);
         QVERIFY(!sink.held.isEmpty()); QCOMPARE(sink.events.last().first, "dictate");
@@ -78,26 +96,26 @@ private Q_SLOTS:
     }
     void dualSenseButtonsTriggersAndReset() {
         QTemporaryDir dir; Sink sink; QDir().mkpath(dir.filePath("proc"));
-        ControllerRuntime runtime(sink, dir.filePath("controllers.json"), nullptr, {dir.filePath("proc")});
+        ControllerRuntime runtime(sink, dir.filePath("controllers.json"), nullptr, {dir.filePath("proc"), true});
         runtime.start(); QTRY_COMPARE(connectedReason(runtime), "active");
         const auto id = connectedId(runtime); QVERIFY(!id.isEmpty());
         const QMap<SDL_GamepadButton, QString> actions{
-            {SDL_GAMEPAD_BUTTON_BACK, "back"}, {SDL_GAMEPAD_BUTTON_START, "back"},
+            {SDL_GAMEPAD_BUTTON_START, "back"},
             {SDL_GAMEPAD_BUTTON_GUIDE, "launcher"}, {SDL_GAMEPAD_BUTTON_DPAD_UP, "shortcut"},
             {SDL_GAMEPAD_BUTTON_DPAD_LEFT, "shortcut"}, {SDL_GAMEPAD_BUTTON_DPAD_RIGHT, "shortcut"},
             {SDL_GAMEPAD_BUTTON_DPAD_DOWN, "accept"}, {SDL_GAMEPAD_BUTTON_LEFT_STICK, "previous-window"},
             {SDL_GAMEPAD_BUTTON_RIGHT_STICK, "next-window"}, {SDL_GAMEPAD_BUTTON_NORTH, "maximize"},
             {SDL_GAMEPAD_BUTTON_EAST, "overview"}, {SDL_GAMEPAD_BUTTON_WEST, "voice-command"},
-            {SDL_GAMEPAD_BUTTON_SOUTH, "dictate"}, {SDL_GAMEPAD_BUTTON_MISC1, "none"},
+            {SDL_GAMEPAD_BUTTON_SOUTH, "dictate"},
             {SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, "right-click"}, {SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, "left-click"}};
         for (auto it = actions.begin(); it != actions.end(); ++it) {
             button(it.key(), true, runtime); QCOMPARE(sink.events.last().first, it.value());
             button(it.key(), false, runtime);
         }
         QVERIFY(SDL_SetJoystickVirtualAxis(m_joystick, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, 32767)); runtime.tick();
-        QCOMPARE(sink.events.last().first, "left-click-meta-shift");
+        QCOMPARE(sink.events.last().first, "combination");
         QVERIFY(SDL_SetJoystickVirtualAxis(m_joystick, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, 32767)); runtime.tick();
-        QCOMPARE(sink.events.last().first, "right-click-meta-shift");
+        QCOMPARE(sink.events.last().first, "combination");
         QVERIFY(SDL_SetJoystickVirtualAxis(m_joystick, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, -32768));
         QVERIFY(SDL_SetJoystickVirtualAxis(m_joystick, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, -32768)); runtime.tick();
         auto revision = snapshot(runtime).value("revision").toString().toULongLong();
@@ -109,10 +127,12 @@ private Q_SLOTS:
     }
     void touchpadTogglesGyroOncePerPressAndPersists() {
         QTemporaryDir dir; Sink sink; QDir().mkpath(dir.filePath("proc"));
-        ControllerRuntime runtime(sink, dir.filePath("controllers.json"), nullptr, {dir.filePath("proc")});
+        ControllerRuntime runtime(sink, dir.filePath("controllers.json"), nullptr, {dir.filePath("proc"), true});
         runtime.start(); QTRY_COMPARE(connectedReason(runtime), "active");
         const auto id = connectedId(runtime);
         auto revision = snapshot(runtime).value("revision").toString().toULongLong();
+        QVERIFY(QJsonDocument::fromJson(runtime.apply(id, "{\"bindings\":{\"touchpad\":{\"action\":\"toggle-gyro\"}}}", revision).toUtf8()).object().value("ok").toBool());
+        runtime.tick(); revision = snapshot(runtime).value("revision").toString().toULongLong();
         button(SDL_GAMEPAD_BUTTON_TOUCHPAD, true, runtime);
         QCOMPARE(snapshot(runtime).value("revision").toString().toULongLong(), revision + 1);
         QVERIFY(sink.events.isEmpty());
@@ -138,9 +158,11 @@ private Q_SLOTS:
     void failedGyroSaveKeepsConfirmedPreference() {
         QTemporaryDir dir; Sink sink; QDir().mkpath(dir.filePath("proc"));
         const auto path = dir.filePath("controllers.json");
-        ControllerRuntime runtime(sink, path, nullptr, {dir.filePath("proc")});
+        ControllerRuntime runtime(sink, path, nullptr, {dir.filePath("proc"), true});
         runtime.start(); QTRY_COMPARE(connectedReason(runtime), "active");
         const auto id = connectedId(runtime);
+        const auto revision = snapshot(runtime).value("revision").toString().toULongLong();
+        QVERIFY(QJsonDocument::fromJson(runtime.apply(id, "{\"bindings\":{\"touchpad\":{\"action\":\"toggle-gyro\"}}}", revision).toUtf8()).object().value("ok").toBool()); runtime.tick();
         QVERIFY(QFile::remove(path)); QVERIFY(QDir().mkdir(path));
         button(SDL_GAMEPAD_BUTTON_TOUCHPAD, true, runtime);
         QCOMPARE(snapshot(runtime).value("error").toString(), "config-unsaved");
@@ -155,9 +177,70 @@ private Q_SLOTS:
         QVERIFY(readback.load(reason)); QVERIFY(readback.profile(id).gyro);
         QVERIFY(snapshot(runtime).value("error").toString().isEmpty());
     }
+    void profileSwitchReleasesOldButtonsUpdatesLedAndPersistsOnce() {
+        QTemporaryDir dir; Sink sink; QDir().mkpath(dir.filePath("proc")); QString reason;
+        const auto path = dir.filePath("controllers.json");
+        auto profile = defaultProfile(); activePage(profile).bindings["misc1"] = {"next-page"};
+        auto second = activePage(profile); second.id = "work"; second.name = "Work"; second.color = "#A83DFF";
+        second.bindings["south"] = {"text", {}, {}, {}, {}, "Text block"}; profile.pages.append(second);
+        ProfileStore store(path); store.set("default:dualsense", profile); QVERIFY(store.save(reason));
+        ControllerRuntime runtime(sink, path, nullptr, {dir.filePath("proc"), true}); runtime.start();
+        QTRY_COMPARE(connectedReason(runtime), "active"); const auto id = connectedId(runtime);
+        QCOMPARE(m_colors.last(), "#287DFF");
+        button(SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, true, runtime); QVERIFY(!sink.held.isEmpty());
+        button(SDL_GAMEPAD_BUTTON_MISC1, true, runtime); QVERIFY(sink.held.isEmpty());
+        QCOMPARE(m_colors.last(), "#A83DFF"); const auto count = m_colors.size();
+        ProfileStore readback(path); QVERIFY(readback.load(reason)); QCOMPARE(readback.profile(id).activePage, "work");
+        runtime.tick(); runtime.tick(); QCOMPARE(m_colors.size(), count);
+        QCOMPARE(connectedReason(runtime), "release-controls");
+        button(SDL_GAMEPAD_BUTTON_MISC1, false, runtime); QCOMPARE(connectedReason(runtime), "release-controls");
+        button(SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, false, runtime); QCOMPARE(connectedReason(runtime), "active");
+        button(SDL_GAMEPAD_BUTTON_SOUTH, true, runtime); QCOMPARE(sink.events.last().first, "text");
+        button(SDL_GAMEPAD_BUTTON_SOUTH, false, runtime);
+        button(SDL_GAMEPAD_BUTTON_MISC1, true, runtime); QCOMPARE(m_colors.last(), "#287DFF");
+        QVERIFY(readback.load(reason)); QCOMPARE(readback.profile(id).activePage, "main");
+    }
+    void failedPageSaveKeepsMapAndColorAndLedFailureKeepsBindings() {
+        QTemporaryDir dir; Sink sink; QDir().mkpath(dir.filePath("proc")); QString reason;
+        const auto path = dir.filePath("controllers.json");
+        auto profile = defaultProfile(); activePage(profile).bindings["misc1"] = {"next-page"};
+        auto second = activePage(profile); second.id = "work"; second.color = "#24D16B"; profile.pages.append(second);
+        ProfileStore store(path); store.set("default:dualsense", profile); QVERIFY(store.save(reason));
+        ControllerRuntime runtime(sink, path, nullptr, {dir.filePath("proc"), true}); runtime.start();
+        QTRY_COMPARE(connectedReason(runtime), "active"); const auto id = connectedId(runtime);
+        const auto count = m_colors.size(); QVERIFY(QFile::remove(path)); QVERIFY(QDir().mkdir(path));
+        button(SDL_GAMEPAD_BUTTON_MISC1, true, runtime); QCOMPARE(snapshot(runtime).value("error").toString(), "config-unsaved");
+        QCOMPARE(m_colors.size(), count); QVERIFY(QDir().rmdir(path));
+        button(SDL_GAMEPAD_BUTTON_MISC1, false, runtime); m_ledAccepts = false;
+        button(SDL_GAMEPAD_BUTTON_MISC1, true, runtime);
+        ProfileStore readback(path); QVERIFY(readback.load(reason)); QCOMPARE(readback.profile(id).activePage, "work");
+        bool reported = false;
+        for (const auto &entry : snapshot(runtime).value("controllers").toArray())
+            if (entry.toObject().value("id").toString() == id) reported = entry.toObject().value("ledStatus").toString() == "failed";
+        QVERIFY(reported);
+    }
+    void touchContactEnablesGyroWithoutSavingAndClickRemainsLeftMouse() {
+        QTemporaryDir dir; Sink sink; QDir().mkpath(dir.filePath("proc"));
+        ControllerRuntime runtime(sink, dir.filePath("controllers.json"), nullptr, {dir.filePath("proc"), true}); runtime.start();
+        QTRY_COMPARE(connectedReason(runtime), "active"); const auto id = connectedId(runtime);
+        QVERIFY(SDL_SetJoystickVirtualTouchpad(m_joystick, 0, 0, true, .3f, .4f, 1.f)); runtime.tick();
+        const auto before = sink.moves.size(); const float values[3]{0, 1, 0};
+        QVERIFY(SDL_SendJoystickVirtualSensorData(m_joystick, SDL_SENSOR_GYRO, 1, values, 3)); QTest::qWait(20); runtime.tick();
+        QVERIFY(sink.moves.size() > before); QVERIFY(sink.events.isEmpty());
+        button(SDL_GAMEPAD_BUTTON_TOUCHPAD, true, runtime); QCOMPARE(sink.events.last().first, "left-click");
+        button(SDL_GAMEPAD_BUTTON_TOUCHPAD, false, runtime);
+        const auto transfer = sink.moves.size();
+        QVERIFY(SDL_SetJoystickVirtualTouchpad(m_joystick, 0, 1, true, .8f, .8f, 1.f));
+        QVERIFY(SDL_SetJoystickVirtualTouchpad(m_joystick, 0, 0, false, .3f, .4f, 0.f)); runtime.tick();
+        for (qsizetype i = transfer; i < sink.moves.size(); ++i) QVERIFY(sink.moves[i].manhattanLength() < 100);
+        const auto continued = sink.moves.size(); QTest::qWait(20); runtime.tick(); QVERIFY(sink.moves.size() > continued);
+        QVERIFY(SDL_SetJoystickVirtualTouchpad(m_joystick, 0, 1, false, .8f, .8f, 0.f)); runtime.tick();
+        const auto stopped = sink.moves.size(); QTest::qWait(20); runtime.tick(); QCOMPARE(sink.moves.size(), stopped);
+        ProfileStore readback(dir.filePath("controllers.json")); QString reason; QVERIFY(readback.load(reason)); QVERIFY(!readback.profile(id).gyro);
+    }
     void steamStartupClosesDesktopInput() {
         QTemporaryDir dir; Sink sink; QDir().mkpath(dir.filePath("proc"));
-        ControllerRuntime runtime(sink, dir.filePath("controllers.json"), nullptr, {dir.filePath("proc")});
+        ControllerRuntime runtime(sink, dir.filePath("controllers.json"), nullptr, {dir.filePath("proc"), true});
         runtime.start(); QTRY_COMPARE(connectedReason(runtime), "active");
         button(SDL_GAMEPAD_BUTTON_SOUTH, true, runtime); QVERIFY(!sink.held.isEmpty());
         QDir().mkpath(dir.filePath("proc/42/fd")); QFile comm(dir.filePath("proc/42/comm"));
@@ -174,12 +257,12 @@ private Q_SLOTS:
     }
     void stickTouchpadAndGyro() {
         QTemporaryDir dir; Sink sink; QDir().mkpath(dir.filePath("proc"));
-        ControllerRuntime runtime(sink, dir.filePath("controllers.json"), nullptr, {dir.filePath("proc")});
+        ControllerRuntime runtime(sink, dir.filePath("controllers.json"), nullptr, {dir.filePath("proc"), true});
         runtime.start(); QTRY_COMPARE(connectedReason(runtime), "active");
         const auto id = connectedId(runtime); QVERIFY(!id.isEmpty());
-        QVERIFY(SDL_SetJoystickVirtualAxis(m_joystick, SDL_GAMEPAD_AXIS_LEFTX, 22000));
+        QVERIFY(SDL_SetJoystickVirtualAxis(m_joystick, SDL_GAMEPAD_AXIS_RIGHTX, 22000));
         QTest::qWait(20); runtime.tick(); QVERIFY(!sink.moves.isEmpty());
-        QVERIFY(SDL_SetJoystickVirtualAxis(m_joystick, SDL_GAMEPAD_AXIS_LEFTX, 0)); runtime.tick();
+        QVERIFY(SDL_SetJoystickVirtualAxis(m_joystick, SDL_GAMEPAD_AXIS_RIGHTX, 0)); runtime.tick();
         QVERIFY(SDL_SetJoystickVirtualTouchpad(m_joystick, 0, 0, true, 0.2f, 0.2f, 1)); runtime.tick();
         const auto count = sink.moves.size();
         QVERIFY(SDL_SetJoystickVirtualTouchpad(m_joystick, 0, 0, true, 0.3f, 0.2f, 1)); runtime.tick();

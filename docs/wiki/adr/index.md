@@ -467,3 +467,5 @@ integration retains every accepted decision in numeric order.
 - [ADR-0417: Separate people from scene environments](0417-separate-people-from-scene-environments.md)
 - [ADR-0418: Project saver battery readings from the power service](0418-project-saver-battery-from-power-service.md)
 - [ADR-0426: DualSense desktop layout and held actions](0426-dualsense-desktop-layout-and-held-actions.md) — Accepted separate family defaults, persistent gyro toggle, voice commands and ordered Meta+Shift mouse holds.
+
+- [ADR-0427: Share programmable input actions and controller layers](0427-share-programmable-input-actions-and-controller-layers.md) — Accepted shared macros, held layers, contact gyro and fullscreen-media desktop control.
