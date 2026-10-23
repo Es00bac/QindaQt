@@ -279,4 +279,4 @@ The user explicitly authorized the qinda-top install; the earlier package
 hold no longer applies to this outcome. Preserve the current session until
 the user logs out. The shared delivery catalog is independent of this
 targeted package update. Package and installed evidence are recorded in the
-[delivery thread](../../../ops/team/messages/container-identity/20261023-package-claim.md).
+`ops/team/messages/container-identity/20261023-package-claim.md` delivery thread.
