@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include "../applet_capture_fixture.h"
 #include "power_applet_controller.h"
 #include "../icon_resolution_test_fixture.h"
 
@@ -162,6 +163,7 @@ void PowerAppletQmlTests::compiledAppletSupportsKeyboardAndAccessibility()
     Power::PowerClient client(&transport);
     StubSessionActions sessionActions;
     PowerAppletController controller(&client, true, true, &sessionActions);
+    controller.setSettingsLaunch([] { return true; });
     publishReady(client, transport);
 
     QQmlEngine engine;
@@ -211,6 +213,7 @@ void PowerAppletQmlTests::compiledAppletSupportsKeyboardAndAccessibility()
     QVERIFY(popup != nullptr);
     QTRY_VERIFY(popup->property("opened").toBool());
     QVERIFY(popupContent(root) != nullptr);
+    QVERIFY(captureApplet(popupContent(root), QStringLiteral("power")));
     QVERIFY(popupContent(root)->window() != &window);
     QVERIFY(popup->property("height").toReal() > window.height());
 
@@ -265,9 +268,39 @@ void PowerAppletQmlTests::compiledAppletSupportsKeyboardAndAccessibility()
                           QStringLiteral("applied")));
     QTRY_VERIFY(!controller.operationPending());
 
+    QPointer<QQuickItem> retainedSlider = slider;
+    auto *popupWindow = popupContent(root)->window();
+    const auto point = [slider](qreal fraction) {
+        return slider->mapToScene(QPointF(slider->width() * fraction,
+                                         slider->height() / 2)).toPoint();
+    };
+    const auto beforeDrag = transport.operations.size();
+    QTest::mousePress(popupWindow, Qt::LeftButton, Qt::NoModifier, point(0.4));
+    QTest::mouseMove(popupWindow, point(0.65));
+    QVERIFY(slider->property("gestureActive").toBool());
+    QCOMPARE(popupWindow->mouseGrabberItem(), slider);
+    const auto heldValue = slider->property("value").toReal();
+    transport.invalidate(kOwner, 11, 3);
+    transport.reply(transport.fetches.constLast(), powerClientSnapshot(11, 3));
+    QCoreApplication::processEvents();
+    QVERIFY(retainedSlider);
+    QCOMPARE(visualItemsNamed(popupContent(root), QStringLiteral("powerAppletKeyboardSlider")).first(),
+             retainedSlider.data());
+    QCOMPARE(slider->property("value").toReal(), heldValue);
+    QCOMPARE(transport.operations.size(), beforeDrag);
+    QTest::mouseRelease(popupWindow, Qt::LeftButton, Qt::NoModifier, point(0.65));
+    QTRY_COMPARE(transport.operations.size(), beforeDrag + 1);
+    QCOMPARE(transport.operations.constLast().request.kind, Power::OperationKind::SetKeyboardBrightness);
+    auto dragResult = powerClientResult(transport.operations.constLast(),
+        Power::OperationStatus::Succeeded, QStringLiteral("applied"));
+    dragResult.initiatingRevision = 3;
+    dragResult.observedRevision = 3;
+    transport.finish(transport.operations.constLast(), dragResult);
+    QTRY_VERIFY(!controller.operationPending());
+
     powerSaver->forceActiveFocus();
     QTest::keyClick(QGuiApplication::focusWindow(), Qt::Key_Space);
-    QTRY_COMPARE(transport.operations.size(), 2);
+    QTRY_COMPARE(transport.operations.size(), 3);
     QCOMPARE(transport.operations.constLast().request.kind,
              Power::OperationKind::SetProfile);
     QCOMPARE(transport.operations.constLast().request.profileId,
@@ -394,10 +427,11 @@ void PowerAppletQmlTests::peripheralInventoryScrollsAndPreservesLaptopSummary()
 
     const auto rows=visualItemsNamed(popupContent(root),QStringLiteral("powerAppletPeripheralRow"));
     QCOMPARE(rows.size(),64);
-    auto *scroll=popupContent(root);
+    auto *scroll = root->findChild<QQuickItem *>(QStringLiteral("powerAppletScroll"));
+    QVERIFY(scroll);
     QVERIFY(popup->property("height").toReal()<=600);
     QVERIFY(scroll->property("contentHeight").toReal()>scroll->height());
-    auto *flickable=scroll->property("contentItem").value<QQuickItem *>();
+    auto *flickable = scroll;
     QVERIFY(flickable);
     flickable->setProperty("contentY",flickable->property("contentHeight").toReal()-flickable->height());
     QTRY_VERIFY(flickable->property("contentY").toReal()>0);

@@ -262,3 +262,21 @@ restart, route interaction, or logout/login was performed. The evidence here
 is a read-only system audit, generated-script containment checks, and focused
 checkpoint tests; no live Settings route, radio, network route, speaker, or
 post-login claim is made.
+
+## Container and compact applet delivery (r43)
+
+The October 23 delivery uses the installed Harmony source base `645fb4dfc`
+with the container/tab identity and compact applet changes from main
+`b783f312a`. It retains policy-aware Sleep and explicit alternative sleep
+modes, Neon/appearance content, and the existing PIC and Settings dialog
+lifetime packaging patches. A full Portage image builds from that combined
+source, avoiding mixed core/header/plugin revisions. The KWin fork remains
+`6.6.6_p1-r7`. Audio1, OBS and their saved configuration remain on the
+installed baseline. This package does not activate the pending main-branch
+EQ repair. The new shell and compositor load at the next user login.
+
+The user explicitly authorized the qinda-top install; the earlier package
+hold no longer applies to this outcome. Preserve the current session until
+the user logs out. The shared delivery catalog is independent of this
+targeted package update. Package and installed evidence are recorded in the
+[delivery thread](../../../ops/team/messages/container-identity/20261023-package-claim.md).

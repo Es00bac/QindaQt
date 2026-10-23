@@ -625,3 +625,4 @@ nav:
       - "ADR-0418: Project saver battery readings from the power service": adr/0418-project-saver-battery-from-power-service.md
       - "0426: DualSense layout and held actions": adr/0426-dualsense-desktop-layout-and-held-actions.md
       - "ADR-0427: Share programmable input actions and controller layers": adr/0427-share-programmable-input-actions-and-controller-layers.md
+      - "0429: Container and tab identity": adr/0429-container-and-tab-identity.md

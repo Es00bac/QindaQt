@@ -469,3 +469,5 @@ integration retains every accepted decision in numeric order.
 - [ADR-0426: DualSense desktop layout and held actions](0426-dualsense-desktop-layout-and-held-actions.md) — Accepted separate family defaults, persistent gyro toggle, voice commands and ordered Meta+Shift mouse holds.
 
 - [ADR-0427: Share programmable input actions and controller layers](0427-share-programmable-input-actions-and-controller-layers.md) — Accepted shared macros, held layers, contact gyro and fullscreen-media desktop control.
+
+- [ADR-0429: Give containers and tabs their own identity](0429-container-and-tab-identity.md) — Accepted container names and accents in taskbar/Alt+Tab and durable numbered, renameable pages.
