@@ -1,3 +1,13 @@
+## October 23 — Container identity and compact applets installed on qinda-top
+
+Desktop r43, source `3ae099948`, is installed through signed Portage delivery.
+All 2,422 installed file/symlink hashes, modes and targets match the image.
+The packaged compositor smoke and focused Power compatibility checks pass.
+Desktop and service processes remain running; the next user logout/login loads
+the updated shell/compositor. This preserves the Harmony/input and Audio1
+baseline and does not complete main's separate October 21 Audio1/EQ queue.
+See the [installed handoff](../ops/team/messages/container-identity/20261023-installed.md).
+
 ## Six-hour production checkpoint — in progress, 2026-10-19 UTC
 
 The ordinary-preview crash is repaired: each shape owns its fill provider

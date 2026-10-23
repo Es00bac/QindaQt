@@ -280,3 +280,9 @@ hold no longer applies to this outcome. Preserve the current session until
 the user logs out. The shared delivery catalog is independent of this
 targeted package update. Package and installed evidence are recorded in the
 `ops/team/messages/container-identity/20261023-package-claim.md` delivery thread.
+
+The r43 update is now Portage-installed on qinda-top. The signed package and
+contained compositor smoke pass, and all 2,422 installed files/symlinks match
+the image. Desktop/service processes were preserved. The next user login
+loads the new shell/compositor. Exact evidence is recorded in
+`ops/team/messages/container-identity/20261023-installed.md`.
