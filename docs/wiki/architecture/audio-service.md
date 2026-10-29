@@ -1,5 +1,91 @@
 # Audio service
 
+## October 29 stability repair
+
+The installed r42/r43 desktop packages still contain the earlier Audio1 worker
+and client. Their source pins omit the October 21 rack/refusal, meter-lineage
+and coordinator-revision repairs below. Source integration alone does not
+establish installed repair. Both hosts' services were running without recorded
+Audio1 or shell coredumps at this investigation's start.
+
+The virtual-strip recovery resumes the preserved October 21 implementation.
+A bound raw sink proxy removed by PipeWire queues recovery outside protocol
+dispatch; it is retired before the declaration recreates exactly one sink.
+Repeated destruction is spaced by two seconds. A never-bound refused creation
+does not retry on graph events, and core teardown cancels pending recovery.
+The private-graph regression destroys the sink twice and checks a new serial,
+unchanged epoch, one endpoint and a rebound console strip each time.
+
+Internal meter streams are excluded by the current meter streams' bound node
+IDs, never by a name prefix. On the installed laptop nine meters occupied the
+application stream list, hiding real applications behind the applet's eight-row
+limit. Public devices and external streams retain their existing visibility.
+
+Metering, recording and VBAN share a private, allocation-free F32 stereo buffer
+view. It validates planes and chunk pointers, honors the modulo offset and
+wrapped region, bounds size by mapped capacity and keeps whole stereo frames.
+VBAN playback bounds its full-width requested frame count before narrowing.
+Recording and VBAN ring overflow retains complete stereo frames, so a dropped
+half-frame cannot swap the channels of later audio.
+These fix source-confirmed out-of-bounds/null-dereference hazards; no recorded
+Audio1 crash was attributed to such a buffer.
+
+The [display writer](display-writer.md#asynchronous-and-owner-fencing) also had
+a blocking Wayland notifier inside Settings. A Settings core confirmed the
+blocked GUI thread; this can freeze the Audio page independently of Audio1.
+
+## 2026-10-21 rack refusal heap growth
+
+The installed service's anonymous heap grew about 310 kB each time an
+ordinary client playback stream appeared and disappeared, with no new
+mappings, descriptors or threads. In a private PipeWire graph the growth
+needed one condition: a strip rack (ADR-0179) that PipeWire refuses.
+
+Two defects combined. `processingModuleArguments` linked every rack block
+as `<block>:Output -> <block>:Input`, but PipeWire's builtin biquads name
+their ports `In`/`Out`; only the LADSPA plugins use `Input`/`Output`. Every
+strip rack with the equalizer on was refused (`parse_link: unknown input
+port eq_low:Input`), so that strip silently stayed unprocessed. The worker
+then retried the refused load on every rebuild, and rebuild runs on each
+graph event: about three times per client stream for each racked strip.
+PipeWire 1.6.8's filter-graph leaks the nodes it has already loaded when it
+refuses a graph (`spa/plugins/filter-graph/filter-graph.c` `impl_init`
+returns after a `load_graph` failure without `graph_free`), 48–110 kB per
+attempt depending on the blocks enabled.
+
+The rack now links each block by its own ports. A refused strip or bus rack
+is remembered with its exact arguments (`ModuleRefusals`) and attempted
+again only when its declaration changes, when it is withdrawn and declared
+again (its device came back), or when the core is replaced. A plugin
+installed while the service runs is therefore picked up on the next rack
+change or reconnect, not on the next graph event.
+
+Evidence: `qindaqt.audio-wireplumber-rack-churn` runs the real backend and
+coordinator against a private graph and churns 40 measured `pw-cat` clients
+after 10 warm-up ones. On the old worker both rows grew 624–638 kB per
+stream; with the fix, 22–404 B per stream over ten runs, under an 8 kB
+bound. One row proves an equalizer rack now loads; the other forces a
+refusal with an empty `LADSPA_PATH` and proves it is attempted once.
+`qindaqt.audio-module-refusals` pins the retry policy and
+`qindaqt.audio-processing` pins the port names. The upstream filter-graph leak
+itself remains in PipeWire; one refused declaration now costs it once. The same
+churn method then measured the loopback paths, with PipeWire's loopback module
+removed from the backend's module path. Refused legacy sends and virtual-bus
+loopbacks grew nothing measurable (under 0.5 kB per stream) and logged nothing,
+but were retried on every rebuild; an incoming VBAN stream whose UDP port was
+busy, or whose route loopback was refused, was retried and logged on every
+graph event, about four warnings per client stream. Sends, virtual-bus
+loopbacks and VBAN streams now keep the same once-per-declaration memory, and
+every refused rack, send or bus loopback is logged once (`Audio1: PipeWire
+refused ...`). A VBAN stream that failed to start is tried again when it is
+re-enabled or retargeted, or with the next core.
+`qindaqt.audio-wireplumber-refusal-churn` proves both: one warning per refused
+declaration over 35 client streams (formerly 107 and 194), and exactly one more
+after a re-enable. This private-graph evidence does not qualify physical
+devices. The live console that showed the leak racks `strip.virtual.1` with
+only the equalizer on, its low shelf at about +15 dB; that rack now loads, so
+after install the boost is heard for the first time.
+
 ## 2026-09-19 endpoint lifetime diagnosis
 
 At base `01e919f6`, send and rack modules register a PipeWire destroy listener
@@ -242,12 +328,21 @@ signal carries no graph data and only prompts a fetch. The client subscribes to
 the current unique owner rather than the well-known name, rejects late replies,
 coalesces invalidations while a fetch is active, and rejects older epochs,
 regressing revisions, equal-revision content contradictions, and malformed
-snapshots before publication. Public mutation results are always queued until
-after the request ID returns; stop cancels undelivered results except for one
-queued `client-stopped` uncertainty for a still-dispatched mutation, and object
-destruction safely drops that queued delivery. An accepted new epoch immediately
-makes any dispatched mutation uncertain; a delayed old-epoch result cannot
-restore success and is never replayed.
+snapshots before publication. Meter readings are not part of that content: the
+service folds `Levels` into the snapshot it serves without a new revision, so a
+same-revision refetch whose only difference is `Strip.level`/`Bus.level` is a
+duplicate (ADR-0174's 2026-10-21 addendum). The coordinator owns the public
+revision: a console change publishes as a revision of its own that no backend
+snapshot carries, so backend values are fenced against the last accepted
+backend revision instead, and a graph change after a console change still
+publishes, as the next public revision. Until 2026-10-21 the fence compared the
+backend's revision with the public one and silently dropped the backend's next
+snapshots after every fader move. Public mutation results are always queued
+until after the request ID returns; stop cancels undelivered results except for
+one queued `client-stopped` uncertainty for a still-dispatched mutation, and
+object destruction safely drops that queued delivery. An accepted new epoch
+immediately makes any dispatched mutation uncertain; a delayed old-epoch result
+cannot restore success and is never replayed.
 
 ## WirePlumber integration
 
