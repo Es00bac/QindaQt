@@ -355,9 +355,12 @@ void AppletInstanceResolverTests::stockProfilesPlaceOneResolvedLauncher()
                  QStringLiteral(QINDAQT_SOURCE_DIR "/data/profiles"), &error),
              qPrintable(error));
     // One stock profile per distinct feel: Classic Taskbar, Centered Taskbar,
-    // Minimal, Menu and Dock, XFCE, Unity, GNOME overview, NeXT dock, Corner
-    // Bar, Program Groups (ADR-0268), and the QindaQt signature layout.
-    QCOMPARE(profiles.profiles().size(), 11);
+    // Minimal, Menu and Dock, its vertical-shelf variant (neon-confluence-shelf),
+    // a macOS-style global menu and dock, XFCE, Unity, GNOME overview, NeXT
+    // dock, Corner Bar, Program Groups (ADR-0268), and the QindaQt signature
+    // layout. This package branch ships two more stock profiles
+    // (macos-inspired, neon-confluence-shelf) than main's baseline count.
+    QCOMPARE(profiles.profiles().size(), 13);
 
     for (const auto &profile : profiles.profiles()) {
         // AGENT-NOTE: the menu slot is the launcher by default, but the Bliss
@@ -568,7 +571,9 @@ void AppletInstanceResolverTests::globalMenuUsesLeastAuthorityAndStockTopPanels(
             ++enabledFamilies;
         }
     }
-    QCOMPARE(enabledFamilies, 3);
+    // This package branch's two extra stock profiles (macos-inspired,
+    // neon-confluence-shelf) both opt into the global menu workflow.
+    QCOMPARE(enabledFamilies, 5);
 }
 
 void AppletInstanceResolverTests::globalMenuResolvesOnVerticalPanelsWithLeastAuthority()
@@ -709,7 +714,9 @@ void AppletInstanceResolverTests::agentUsageResolvesBesideStatusAcrossAllProfile
         QCOMPARE(count, 1);
         ++hosted;
     }
-    QCOMPARE(hosted, 11);
+    // hosted counts one Agent Usage placement per stock profile; this
+    // package branch ships 13, not main's 11 (see stockProfilesPlaceOneResolvedLauncher).
+    QCOMPARE(hosted, 13);
 }
 
 void AppletInstanceResolverTests::firewallAppletResolvesWithSecurityReadOnly()
