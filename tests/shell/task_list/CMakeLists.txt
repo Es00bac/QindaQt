@@ -562,6 +562,11 @@ if(TARGET qindaqt-shell)
         task_list_operation_test_support.h
         "${task_list_boundary_source_root}/src/shell/runtime/tasklistappletcomposition.cpp"
         "${task_list_boundary_source_root}/src/shell/runtime/tasklistappletcomposition.h"
+        # AGENT-GUARD: the composition calls taskWindowFacts() (ADR-0440), which
+        # lives in the shell executable's sources, not a library; compiling the
+        # composition here without it leaves an undefined reference.
+        "${task_list_boundary_source_root}/src/shell/runtime/taskwindowfacts.cpp"
+        "${task_list_boundary_source_root}/src/shell/runtime/taskwindowfacts.h"
     )
     target_include_directories(
         qindaqt_task_list_applet_composition_private_bus_tests

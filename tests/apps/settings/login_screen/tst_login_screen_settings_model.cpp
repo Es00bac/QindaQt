@@ -27,7 +27,12 @@ public:
   explicit FakeWriter(QString targetFile) : m_targetFile(std::move(targetFile)) {}
 
   void write(const SddmOwnedChangeSet &changes) override {
-    payloads.append(changes);
+    // AGENT-NOTE: grow, then copy-assign. GCC 15 at -O3 reports
+    // QList::append's moved temporary of a disengaged std::optional<QString>
+    // as maybe-uninitialized, which -Werror turns into a failed release build
+    // (same false positive as kwiniconchippresenter.cpp).
+    payloads.resize(payloads.size() + 1);
+    payloads.last() = changes;
     m_inFlight = true;
   }
   [[nodiscard]] bool writeInFlight() const override { return m_inFlight; }
