@@ -393,9 +393,10 @@ void DecorationPainterTests::paintsFlatButtonsAndLeftCaptions()
 void DecorationPainterTests::preferenceTokensAndContainerStylesRoundTrip()
 {
     const auto keys = ChromePreferences::settingsKeys();
-    // The eight arrangement keys, the eleven title-bar options (ADR-0264) and
-    // the container title layout (ADR-0281).
-    QCOMPARE(keys.size(), 20);
+    // The eight arrangement keys, the eleven title-bar options (ADR-0264),
+    // the container title layout (ADR-0281) and the window title shape
+    // (ADR-0402).
+    QCOMPARE(keys.size(), 21);
     const ChromePreferences defaults;
     for (const QString &key : keys) {
         const auto allowed = ChromePreferences::tokens(key);

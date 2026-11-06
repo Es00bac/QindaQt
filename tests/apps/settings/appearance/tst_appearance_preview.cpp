@@ -188,10 +188,11 @@ void AppearancePreviewTests::userDirectoryMergesWithoutHidingBuiltIns()
          QStringLiteral(QINDAQT_SOURCE_DIR "/data/themes")},
         &error);
     QVERIFY2(merged.has_value(), qPrintable(error));
-    // Six schema v1 themes, the six schema v2 themes (ADR-0206) and the four
-    // desktop-experience themes (ADR-0268); the user copy of qinda-macos
-    // shadows the shipped one, never duplicates it.
-    QCOMPARE(merged->size(), 21);
+    // The 21 themes before the Harmony line (schema v1/v2, ADR-0206, and the
+    // desktop-experience themes, ADR-0268) plus the four paired Neon themes
+    // (qinda-neon-confluence, qinda-neon-signal and their day variants); the
+    // user copy of qinda-macos shadows the shipped one, never duplicates it.
+    QCOMPARE(merged->size(), 25);
     QSet<QString> ids;
     for (const ThemeSpec &theme : *merged) {
         ids.insert(theme.id);
