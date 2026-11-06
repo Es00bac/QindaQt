@@ -3,19 +3,17 @@
 #include "qindaqt/controllers/game_priority.h"
 #include "game_priority_observer_p.h"
 #include "button_layers_p.h"
+#include "node_watch_p.h"
 #include <SDL3/SDL.h>
 #include <QCryptographicHash>
 #include <QElapsedTimer>
 #include <QJsonArray>
 #include <QJsonDocument>
-#include <QSocketNotifier>
 #include <QTimer>
 #include <QColor>
 #include <optional>
 #include <map>
 #include <cmath>
-#include <sys/inotify.h>
-#include <unistd.h>
 
 namespace QindaQt::Controllers {
 namespace {
@@ -79,21 +77,17 @@ public:
         QObject::connect(&sample, &QTimer::timeout, &q, &ControllerRuntime::tick);
         priority.setInterval(1000);
         QObject::connect(&priority, &QTimer::timeout, &q, [this] { refreshPriority(false); });
-        fd = inotify_init1(IN_CLOEXEC | IN_NONBLOCK);
-        if (fd >= 0) {
-            notifier = std::make_unique<QSocketNotifier>(fd, QSocketNotifier::Read);
-            QObject::connect(notifier.get(), &QSocketNotifier::activated, &q, [this] {
-                alignas(inotify_event) char data[8192];
-                while (::read(fd, data, sizeof(data)) > 0) {}
-                q.refreshPriority();
-            });
-        }
+        QObject::connect(&nodes, &NodeWatch::activity, &q, [this] { q.refreshPriority(); });
         elapsed.start();
     }
-    ~Private() { close(); if (fd >= 0) ::close(fd); }
+    ~Private() { close(); }
     void refreshPriority(bool invalidate) {
         QSet<QString> paths;
         for (const auto &[id, device] : devices) { Q_UNUSED(id); for (const auto &path : device.paths) paths.insert(path); }
+        // AGENT-NOTE: discovery, removal and every periodic poll re-assert the
+        // watches, so a node recreated by a reconnect is watched again within
+        // one poll even if its add raced the kernel creating the node.
+        nodes.track(paths);
         observer.refresh(std::move(paths), invalidate);
     }
     void bump() { ++revision; Q_EMIT q.changed(revision); }
@@ -163,9 +157,7 @@ public:
     void close() {
         for (auto &[instance, device] : devices) { Q_UNUSED(instance); release(device); if (device.pad) SDL_CloseGamepad(device.pad); }
         devices.clear();
-        for (int watch : watches) inotify_rm_watch(fd, watch);
-        watches.clear();
-        watchedPaths.clear();
+        nodes.track({});
         if (initialized) SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
         initialized = false;
     }
@@ -216,11 +208,8 @@ public:
                 store.save(error);
             }
             dev.paths = controllerDevicePaths(SDL_GetGamepadVendor(pad), SDL_GetGamepadProduct(pad), QString::fromUtf8(SDL_GetGamepadPath(pad)), sysRoot, devRoot);
-            for (const auto &path : dev.paths) if (!watchedPaths.contains(path) && fd >= 0) {
-                const int watch = inotify_add_watch(fd, path.toUtf8().constData(), IN_OPEN | IN_CLOSE_WRITE | IN_CLOSE_NOWRITE | IN_DELETE_SELF);
-                if (watch >= 0) { watches.append(watch); watchedPaths.insert(path); }
-            }
             devices.emplace(ids[i], std::move(dev));
+            // Watches the new device's nodes before the scan starts.
             q.refreshPriority();
             bump();
         }
@@ -323,10 +312,7 @@ public:
     bool initialized = false, context = true, priorityReady = false, configReady = false, virtualOnly = false;
     QString sysRoot, devRoot;
     QString contextReason, error;
-    int fd = -1;
-    QList<int> watches;
-    QSet<QString> watchedPaths;
-    std::unique_ptr<QSocketNotifier> notifier;
+    NodeWatch nodes;
 };
 ControllerRuntime::ControllerRuntime(InputSink &sink, QString path, QObject *parent, RuntimeEnvironment environment)
     : QObject(parent), d(std::make_unique<Private>(*this, sink, std::move(path), std::move(environment))) {}
