@@ -150,9 +150,10 @@ default it to `qindaqt-session`, which starts the notification host and shell,
 provisions their private presentation token through separate one-shot inherited
 descriptors, and keeps the token only in supervisor memory. When the installed
 sibling `qindaqt-network-secret-agent` exists, the supervisor also starts it as
-a readiness-independent child; one unexpected exit consumes its sole restart
-without affecting either essential child. The same optional one-restart
-treatment starts the installed sibling `qindaqt-desktop-controls` — the
+a readiness-independent child; every unexpected exit is followed by a paced
+restart (1 s doubling to 30 s, no limit; [ADR-0445](../adr/0445-recover-every-session-component-without-ending-the-session.md))
+without affecting either essential child. The same treatment starts the
+installed sibling `qindaqt-desktop-controls` — the
 [desktop controls](desktop-controls.md) media-key, screenshot, polkit-agent,
 and idle display-off helper — and `qindaqt-polkit-agent`, the session's own polkit
 authentication agent ([ADR-0290](../adr/0290-native-polkit-agent-and-single-agent-rule.md)),
@@ -176,9 +177,19 @@ fresh descriptor containing the same token, the same direct KWin PID, and the
 same profile/theme arguments. Retry delays use paced exponential backoff from
 one second to a 30-second cap, and reset only after a 30-second stable shell
 run. Failed launches and repeated shell exits keep the host and compositor
-session alive while retries continue. Host exit, explicit stop, or supervisor
-and compositor death ends the complete session. This contract is recorded in
-[ADR-0103](../adr/0103-paced-shell-recovery.md). Because
+session alive while retries continue. A shell that is alive but hung is treated
+as a crash: the supervisor starts it with a private datagram descriptor
+(`--liveness-fd`, `--liveness-interval-ms`) that the shell pings from its GUI
+thread every 10 s, and silence for 45 s (180 s before the first ping) sends
+SIGABRT, then SIGKILL after 15 s, and the replacement starts as above
+(`--no-shell-liveness` turns the check off for a debugger session). The lock is
+unaffected: the compositor owns it and a replacement shell starts with lock
+state Unknown. A host exit is recovered the same way,
+independently of the shell, with the same token (ADR-0445). Only an explicit
+stop or logout, or supervisor and compositor death, ends the complete session.
+This contract is recorded in
+[ADR-0103](../adr/0103-paced-shell-recovery.md) and
+[ADR-0445](../adr/0445-recover-every-session-component-without-ending-the-session.md). Because
 KWin directly launches this supervisor, it arms a kernel parent-death signal,
 race-checks and validates the direct parent PID, and passes the value to the
 shell with the presentation descriptor. Host and shell also die with their

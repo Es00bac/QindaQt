@@ -2,8 +2,10 @@
 [Unit]
 Description=QindaQt native Secret Service
 PartOf=graphical-session.target
-StartLimitIntervalSec=30
-StartLimitBurst=3
+# AGENT-CONTRACT (ADR-0445): never parked in "failed" by a start limit (this
+# unit had 3 starts in 30 s, after which a crashed Secret Service stayed down
+# for the rest of the login). The restart delay backs off instead.
+StartLimitIntervalSec=0
 
 [Service]
 Type=dbus
@@ -17,6 +19,10 @@ NoNewPrivileges=yes
 RestrictAddressFamilies=AF_UNIX
 Restart=on-failure
 RestartSec=2
+# AGENT-CONTRACT (ADR-0445): a crash loop is paced (2 s growing to 30 s), not
+# abandoned; pinned by qindaqt.unit-recovery-policy.
+RestartSteps=4
+RestartMaxDelaySec=30s
 
 [Install]
 WantedBy=graphical-session.target

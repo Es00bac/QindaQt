@@ -75,7 +75,7 @@ qt_add_executable(qindaqt-night-light-service app/main.cpp)
 target_link_libraries(qindaqt-night-light-service
     PRIVATE QindaQt::NightLightScheduleService QindaQt::NightLight
             QindaQt::SettingsClient QindaQt::DisplayClient QindaQt::RecoveryBackoff
-            Qt6::Core Qt6::DBus)
+            QindaQt::ServiceWatchdog Qt6::Core Qt6::DBus)
 qindaqt_enable_warnings(qindaqt-night-light-service)
 
 configure_file(data/org.qindaqt.NightLight.service.in

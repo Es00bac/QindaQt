@@ -130,6 +130,7 @@ if(TARGET KF6::GlobalAccel AND TARGET KF6::IdleTime)
             QindaQt::NetworkQtTransport
             QindaQt::PowerService
             QindaQt::SettingsClient
+            QindaQt::ServiceWatchdog
             QindaQt::TabletDevices
             Qt6::Core
             Qt6::Gui

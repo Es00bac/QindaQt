@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "qindaqt/services/settings_service/resident_settings_service.h"
 #include "qindaqt/settings/settings_schema.h"
+#include <qindaqt/platform/service_watchdog/systemd_watchdog.h>
+#include <qindaqt/platform/service_watchdog/bus_loss_exit.h>
 
 #include <QCoreApplication>
 #include <QDir>
@@ -36,10 +38,7 @@ int main(int argc, char **argv)
     // epoch. A disconnected process cannot reconnect without retaining stale
     // repository authority, so it must exit and let D-Bus activate a fresh
     // process. See ADR-0012 and the process-level private-daemon regression.
-    if (!sessionBus.connect(
-            QString(), QStringLiteral("/org/freedesktop/DBus/Local"),
-            QStringLiteral("org.freedesktop.DBus.Local"), QStringLiteral("Disconnected"),
-            &application, SLOT(quit()))) {
+    if (!QindaQt::Platform::ServiceWatchdog::exitOnBusLoss(&application, sessionBus)) {
         std::fprintf(stderr,
                      "qindaqt-settings-service: cannot observe session-bus disconnect\n");
         return 3;
@@ -77,5 +76,11 @@ int main(int argc, char **argv)
         std::fprintf(stderr, "qindaqt-settings-service: ignored-user-override: %s: %s: %s\n",
                      qPrintable(storage), qPrintable(issue.key), qPrintable(issue.message));
     }
+    // AGENT-CONTRACT (ADR-0445): with WatchdogSec= in this service's unit,
+    // systemd restarts the service when this event loop stops pinging, so a
+    // hung main thread ends in a restart instead of a silent dead service.
+    // Inert without systemd's watchdog contract (activation without a unit,
+    // tests). Keep it on the thread that serves the D-Bus requests.
+    QindaQt::Platform::ServiceWatchdog::SystemdWatchdog::engage(&application);
     return application.exec();
 }

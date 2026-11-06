@@ -111,14 +111,16 @@ if(NOT supervisor_source MATCHES "m_xembedTrayProxy->start\\(")
          "[Install] section in its unit either, the proxy would ship and never "
          "run — the exact defect this check exists for.")
 endif()
+# ADR-0445: the abnormal-end path (finishSession) is gone -- neither essential
+# child ends the session any more -- so stop() is the one place that releases
+# these singletons, and it must not lose them.
 foreach(required_stop "m_xembedTrayProxy->stop\\(" "m_globalShortcutDaemon->stop\\(")
     string(REGEX MATCHALL "${required_stop}" stop_matches "${supervisor_source}")
     list(LENGTH stop_matches stop_count)
-    if(stop_count LESS 2)
+    if(stop_count LESS 1)
         list(APPEND violations
-             "${supervisor}: ${required_stop} appears ${stop_count} time(s); "
-             "both the orderly stop() and the abnormal finishSession() paths "
-             "must stop it. Each of these children owns a session singleton "
+             "${supervisor}: ${required_stop} is never called; stop() must "
+             "stop it. Each of these children owns a session singleton "
              "(the tray selection, KGlobalAccel's bus name), so a survivor "
              "makes the NEXT session quietly wrong.")
     endif()

@@ -21,6 +21,9 @@ private slots:
     void rejectsInvalidCompositorProcessIds();
     void rejectsRepeatedTrustOptions();
     void validatesDevelopmentEvidencePredecessor();
+    void acceptsTheSupervisorLivenessChannel();
+    void rejectsInvalidLivenessValues_data();
+    void rejectsInvalidLivenessValues();
 };
 
 void RuntimeOptionsTests::acceptsStandaloneShellModes()
@@ -175,6 +178,65 @@ void RuntimeOptionsTests::validatesDevelopmentEvidencePredecessor()
          QStringLiteral("--development-evidence-predecessor-pid"),
          QStringLiteral("1")});
     QVERIFY(!invalid.options.has_value());
+}
+
+void RuntimeOptionsTests::acceptsTheSupervisorLivenessChannel()
+{
+    // ADR-0445: the supervisor's hang detection hands the shell a datagram
+    // descriptor and the ping interval. Absent, the shell runs unwatched.
+    const auto absent = parseRuntimeOptions({QStringLiteral("qindaqt-shell")});
+    QVERIFY2(absent.options.has_value(), qPrintable(absent.error));
+    QCOMPARE(absent.options->livenessDescriptor, -1);
+
+    const auto defaulted = parseRuntimeOptions(
+        {QStringLiteral("qindaqt-shell"), QStringLiteral("--liveness-fd"), QStringLiteral("9")});
+    QVERIFY2(defaulted.options.has_value(), qPrintable(defaulted.error));
+    QCOMPARE(defaulted.options->livenessDescriptor, 9);
+    QCOMPARE(defaulted.options->livenessIntervalMilliseconds, 10'000);
+
+    const auto explicitInterval = parseRuntimeOptions(
+        {QStringLiteral("qindaqt-shell"), QStringLiteral("--liveness-fd"), QStringLiteral("9"),
+         QStringLiteral("--liveness-interval-ms"), QStringLiteral("50")});
+    QVERIFY2(explicitInterval.options.has_value(), qPrintable(explicitInterval.error));
+    QCOMPARE(explicitInterval.options->livenessIntervalMilliseconds, 50);
+
+    // It is independent of the notification authority bundle.
+    const auto withBundle = parseRuntimeOptions(
+        {QStringLiteral("qindaqt-shell"), QStringLiteral("--presentation-token-fd"),
+         QStringLiteral("8"), QStringLiteral("--compositor-pid"), QStringLiteral("4242"),
+         QStringLiteral("--liveness-fd"), QStringLiteral("9")});
+    QVERIFY2(withBundle.options.has_value(), qPrintable(withBundle.error));
+    QCOMPARE(withBundle.options->presentationTokenDescriptor, 8);
+    QCOMPARE(withBundle.options->livenessDescriptor, 9);
+}
+
+void RuntimeOptionsTests::rejectsInvalidLivenessValues_data()
+{
+    QTest::addColumn<QStringList>("arguments");
+    const QString shell = QStringLiteral("qindaqt-shell");
+    QTest::newRow("descriptor below 3")
+        << QStringList{shell, QStringLiteral("--liveness-fd"), QStringLiteral("2")};
+    QTest::newRow("descriptor not a number")
+        << QStringList{shell, QStringLiteral("--liveness-fd"), QStringLiteral("fd")};
+    QTest::newRow("interval without descriptor")
+        << QStringList{shell, QStringLiteral("--liveness-interval-ms"), QStringLiteral("50")};
+    QTest::newRow("interval too small")
+        << QStringList{shell, QStringLiteral("--liveness-fd"), QStringLiteral("9"),
+                       QStringLiteral("--liveness-interval-ms"), QStringLiteral("5")};
+    QTest::newRow("interval too large")
+        << QStringList{shell, QStringLiteral("--liveness-fd"), QStringLiteral("9"),
+                       QStringLiteral("--liveness-interval-ms"), QStringLiteral("60001")};
+    QTest::newRow("repeated descriptor")
+        << QStringList{shell, QStringLiteral("--liveness-fd"), QStringLiteral("9"),
+                       QStringLiteral("--liveness-fd"), QStringLiteral("10")};
+}
+
+void RuntimeOptionsTests::rejectsInvalidLivenessValues()
+{
+    QFETCH(QStringList, arguments);
+    const auto parsed = parseRuntimeOptions(arguments);
+    QVERIFY(!parsed.options.has_value());
+    QVERIFY(!parsed.error.isEmpty());
 }
 
 QTEST_GUILESS_MAIN(RuntimeOptionsTests)

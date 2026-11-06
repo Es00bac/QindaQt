@@ -18,9 +18,12 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
         "${QINDAQT_SOURCE_ROOT}/src/session_supervisor/src/keyring_session_lifetime.h"
         "${QINDAQT_SOURCE_ROOT}/src/session_supervisor/src/session_optional_child.cpp"
         "${QINDAQT_SOURCE_ROOT}/src/session_supervisor/include/qindaqt/session_supervisor/session_optional_child.h"
-        "${QINDAQT_SOURCE_ROOT}/src/session_supervisor/src/supervised_process_launcher.cpp")
+        "${QINDAQT_SOURCE_ROOT}/src/session_supervisor/src/supervised_process_launcher.cpp"
+        # OptionalSessionChild paces its restarts with the shared backoff (ADR-0445).
+        "${QINDAQT_SOURCE_ROOT}/src/platform/recovery_backoff/src/recovery_backoff.cpp")
     target_include_directories(qindaqt_keyring_lifetime_support PUBLIC
-        "${QINDAQT_SOURCE_ROOT}/src/session_supervisor/include")
+        "${QINDAQT_SOURCE_ROOT}/src/session_supervisor/include"
+        "${QINDAQT_SOURCE_ROOT}/src/platform/recovery_backoff/include")
     target_link_libraries(qindaqt_keyring_lifetime_support PUBLIC Qt6::Core Qt6::DBus)
     add_library(QindaQt::SessionSupervisorSupport ALIAS qindaqt_keyring_lifetime_support)
     qindaqt_enable_warnings(qindaqt_keyring_lifetime_support)

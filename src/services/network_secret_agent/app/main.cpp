@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <qindaqt/platform/service_watchdog/bus_loss_exit.h>
 #include <qindaqt/design_tokens/token_facade.h>
 #include <qindaqt/services/network_secret_agent/qml_prompt_presenter.h>
 #include <qindaqt/services/network_secret_agent/resident_secret_agent.h>
@@ -73,10 +74,7 @@ bool publishTokens(QQmlEngine &engine, QString *error) {
 }
 
 void bindBusLifetime(QDBusConnection connection, QObject &receiver) {
-  (void)connection.connect({}, QStringLiteral("/org/freedesktop/DBus/Local"),
-                           QStringLiteral("org.freedesktop.DBus.Local"),
-                           QStringLiteral("Disconnected"), &receiver,
-                           SLOT(quit()));
+  (void)QindaQt::Platform::ServiceWatchdog::exitOnBusLoss(&receiver, connection);
 }
 
 } // namespace

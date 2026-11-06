@@ -1,6 +1,9 @@
 [Unit]
 Description=QindaLink phone companion service
 Documentation=https://qindaqt.org/
+# AGENT-CONTRACT (ADR-0445): never parked in "failed" by systemd's start limit
+# (5 starts in 10 s). The restart delay backs off instead; see below.
+StartLimitIntervalSec=0
 
 [Service]
 Type=dbus
@@ -14,6 +17,10 @@ Restart=on-failure
 # default control-group, which would kill it on every restart).
 KillMode=process
 RestartSec=2s
+# AGENT-CONTRACT (ADR-0445): a crash loop is paced (2 s growing to 30 s), not
+# abandoned; pinned by qindaqt.unit-recovery-policy.
+RestartSteps=4
+RestartMaxDelaySec=30s
 # AGENT-NOTE: Type=dbus on the QindaQt private session bus waits out
 # TimeoutStartSec before D-Bus activation takes over; see
 # qindaqt-bluetooth-service.service and ADR-0170. Same bound here.

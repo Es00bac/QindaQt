@@ -1,6 +1,9 @@
 [Unit]
 Description=QindaQt Settings1 service
 Documentation=https://qindaqt.org/
+# AGENT-CONTRACT (ADR-0445): never parked in "failed" by systemd's start limit
+# (5 starts in 10 s). The restart delay backs off instead; see below.
+StartLimitIntervalSec=0
 
 [Service]
 Type=dbus
@@ -8,6 +11,14 @@ BusName=org.qindaqt.Settings1
 ExecStart=@CMAKE_INSTALL_FULL_BINDIR@/qindaqt-settings-service
 Restart=on-failure
 RestartSec=1s
+# AGENT-CONTRACT (ADR-0445): a crash loop is paced (1 s doubling to 30 s), not
+# abandoned, and a hung main loop is killed and restarted. The process pings
+# from its event loop (qindaqt_service_watchdog); the invariants are pinned by
+# qindaqt.unit-recovery-policy.
+RestartSteps=5
+RestartMaxDelaySec=30s
+WatchdogSec=60s
+NotifyAccess=main
 # AGENT-NOTE (ADR-0379): Settings1 used to be spawned by D-Bus activation into
 # dbus.service's own cgroup. dbus.service has OOMPolicy=stop, so one OOM kill
 # there stopped the whole session bus on 2026-10-02. This unit gives Settings1

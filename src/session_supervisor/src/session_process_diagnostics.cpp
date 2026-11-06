@@ -10,10 +10,10 @@ qint64 SessionProcessSupervisor::removableMediaProcessId() const noexcept
 }
 bool SessionProcessSupervisor::isRunning() const noexcept
 {
-    // A missing shell is a recoverable interval. The notification host keeps
-    // the session's authenticated service resident while the retry timer
-    // paces a replacement.
-    return m_running && m_host.state() != QProcess::NotRunning;
+    // A missing shell or a missing notification host is a recoverable
+    // interval (ADR-0103, ADR-0445): the session stays alive while the retry
+    // timer paces a replacement.
+    return m_running;
 }
 
 bool SessionProcessSupervisor::canLogout() const noexcept
@@ -37,15 +37,19 @@ qint64 SessionProcessSupervisor::shellProcessId() const noexcept
 
 int SessionProcessSupervisor::shellRestartCount() const noexcept { return m_shellRestartCount; }
 
+int SessionProcessSupervisor::notificationHostRestartCount() const noexcept
+{
+    return m_hostRestartCount;
+}
+
 qint64 SessionProcessSupervisor::networkSecretAgentProcessId() const noexcept
 {
-    return m_networkSecretAgent.state() == QProcess::NotRunning
-        ? 0 : m_networkSecretAgentProcessId;
+    return m_networkSecretAgent->processId();
 }
 
 int SessionProcessSupervisor::networkSecretAgentRestartCount() const noexcept
 {
-    return m_networkSecretAgentRestartCount;
+    return m_networkSecretAgent->restartCount();
 }
 
 qint64 SessionProcessSupervisor::desktopControlsProcessId() const noexcept

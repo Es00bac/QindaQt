@@ -26,7 +26,7 @@ set_target_properties(qindaqt_settings_service PROPERTIES CXX_EXTENSIONS OFF)
 qindaqt_enable_warnings(qindaqt_settings_service)
 
 qt_add_executable(qindaqt-settings-service src/main.cpp)
-target_link_libraries(qindaqt-settings-service PRIVATE QindaQt::SettingsService Qt6::Core Qt6::DBus)
+target_link_libraries(qindaqt-settings-service PRIVATE QindaQt::SettingsService QindaQt::ServiceWatchdog Qt6::Core Qt6::DBus)
 target_compile_definitions(
     qindaqt-settings-service
     PRIVATE

@@ -30,6 +30,10 @@ target_sources(
         src/tokenized_process_launcher.cpp
         src/session_process_diagnostics.cpp
         src/session_process_supervisor.cpp
+        src/shell_liveness.cpp
+        src/shell_liveness.h
+        src/shell_liveness_monitor.cpp
+        src/shell_liveness_monitor.h
         src/session_autostart_runner.cpp
         src/session_autostart_runner.h
         src/session_service.cpp
@@ -50,6 +54,7 @@ target_sources(
             include/qindaqt/session_supervisor/tokenized_process_launcher.h
             include/qindaqt/session_supervisor/session_process_supervisor.h
             include/qindaqt/session_supervisor/session_service.h
+            include/qindaqt/session_supervisor/shell_liveness_policy.h
 )
 # sd-bus reaches the systemd user manager's private control endpoint, which
 # is not a message bus and never answers Hello (see systemd_manager_port.h).
@@ -58,7 +63,7 @@ pkg_check_modules(libsystemd REQUIRED IMPORTED_TARGET libsystemd)
 
 target_link_libraries(
     qindaqt_session_supervisor_support
-    PUBLIC QindaQt::DisplayPower QindaQt::NotificationPresentationProtocol QindaQt::SessionAutostart Qt6::Core Qt6::DBus QindaQt::IdlePolicy QindaQt::DesktopControls QindaQt::NativeSleep QindaQt::NativeLockRuntime QindaQt::NativeLockService QindaQt::SessionLockState QindaQt::CompositorAttachment QindaQt::IdleObservation QindaQt::LockPreferences QindaQt::PowerClient QindaQt::SettingsClient
+    PUBLIC QindaQt::DisplayPower QindaQt::NotificationPresentationProtocol QindaQt::RecoveryBackoff QindaQt::SessionAutostart Qt6::Core Qt6::DBus QindaQt::IdlePolicy QindaQt::DesktopControls QindaQt::NativeSleep QindaQt::NativeLockRuntime QindaQt::NativeLockService QindaQt::SessionLockState QindaQt::CompositorAttachment QindaQt::IdleObservation QindaQt::LockPreferences QindaQt::PowerClient QindaQt::SettingsClient
     PRIVATE PkgConfig::libsystemd QindaQt::CompositorNames
 )
 target_compile_features(qindaqt_session_supervisor_support PUBLIC cxx_std_20)

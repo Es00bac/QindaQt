@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // qindaqt-link-service: owns the QindaLink identity, trust store, loopback
 // TLS listener and ADB tunnels, and exports org.qindaqt.Link1.
+#include <qindaqt/platform/service_watchdog/bus_loss_exit.h>
 #include <qindaqt/services/link_adb/adb_runner.h>
 #include <qindaqt/services/link_notifications/fdo_phone_presenter.h>
 #include <qindaqt/services/link_notifications/process_reply_launcher.h>
@@ -124,8 +125,7 @@ int main(int argc, char **argv)
 
     QDBusConnection bus = QDBusConnection::sessionBus();
     // Exit when the constructing bus goes away; reconnecting would resume with stale state.
-    bus.connect(QString{}, QStringLiteral("/org/freedesktop/DBus/Local"), QStringLiteral("org.freedesktop.DBus.Local"),
-                QStringLiteral("Disconnected"), &app, SLOT(quit()));
+    (void)QindaQt::Platform::ServiceWatchdog::exitOnBusLoss(&app, bus);
 
     std::unique_ptr<PairingPresenter> presenter;
     if (!parser.isSet(noNotify)) {

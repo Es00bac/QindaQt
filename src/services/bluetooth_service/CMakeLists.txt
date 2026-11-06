@@ -43,6 +43,7 @@ target_link_libraries(
         QindaQt::BluetoothModel
         QindaQt::BluezAdapter
         QindaQt::BluetoothRadioClient
+        QindaQt::ServiceWatchdog
         Qt6::Core
         Qt6::DBus
 )

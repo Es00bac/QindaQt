@@ -23,7 +23,7 @@ interface version.
 
 Both methods resolve the caller's session-bus credential PID for every call
 and compare it with the supervisor's live shell PID. No unique name or PID is
-cached across the supervisor's one allowed shell replacement. An unrelated,
+cached across the supervisor's shell replacements. An unrelated,
 retired, or non-D-Bus caller receives
 `org.qindaqt.Session1.Error.Unauthorized`. `Logout` additionally returns
 `org.qindaqt.Session1.Error.Unavailable` after shutdown has begun or either

@@ -56,7 +56,8 @@ neither ([ADR-0215](../adr/0215-the-idle-screensaver-is-decoration-not-a-lock.md
 ## Process and module boundary
 
 One bounded `qindaqt-desktop-controls` process, started by the
-`qindaqt-session` supervisor as an optional one-restart child after the
+`qindaqt-session` supervisor as an optional child, restarted without limit
+on a paced schedule ([ADR-0445](../adr/0445-recover-every-session-component-without-ending-the-session.md)), after the
 shell (the compositor's `org.kde.kglobalaccel` and the session bus are
 therefore already alive). Absence of the executable is skipped, never fatal;
 the session remains usable without it.
@@ -303,7 +304,7 @@ nothing, an unknown token never becoming a program name, clamped minutes, and
 one signal per real change) and catalog discovery rules (attestation, the
 launch contract, system directories only, reserved-token refusal); the retained screenshot launcher helper against a fixture;
 notifier wire shape and replaces-id reuse against a private
-`dbus-run-session` fake; supervisor optional-child startup, one-restart budget,
+`dbus-run-session` fake; supervisor optional-child startup, unlimited paced restart,
 and skip-on-absence; the Settings Power model and page behavior for the
 new section; and `BatteryNotificationPolicy`'s crossing-edge logic (fires
 once into Low, replaces with Critical and raises urgency, resets on recovery,

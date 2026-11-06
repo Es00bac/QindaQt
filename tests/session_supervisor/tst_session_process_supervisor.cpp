@@ -109,18 +109,12 @@ private slots:
     void supervisorDeathTerminatesATokenizedChild();
     void buildsTheExactNonSecretShellArguments();
     void supervisorKeepsResidentHostAcrossRepeatedShellCrashes();
-    void supervisorDoesNotRestartShellAfterHostExit();
     void supervisorRestartsShellOnceWithoutRestartingHost();
     void supervisorResetsBackoffAfterStableShellRun();
     void supervisorStopsDuringShellRestartDelayWithoutRespawn();
     void supervisorKeepsSessionAliveWhenReplacementLaunchFails();
     void supervisorRollsBackWhenTheSecondChildCannotStart();
     void session1AuthenticatesShellAndStopsChildrenInOrder();
-    void optionalSecretAgentRestartsOnceWithoutBlockingSession();
-    void optionalWelcomeStartsAfterShellAndDoesNotRestart();
-    void optionalDesktopControlsAndPolkitAgentRestartOnceWithoutBlockingSession();
-    void missingOptionalHelpersAreSkippedWithoutFailingTheSession();
-    void optionalChildRestartBudgetResetsForANewSession();
     void session1DescriptorMatchesTheFixedSurface();
 };
 
@@ -243,32 +237,6 @@ void SessionProcessSupervisorTests::supervisorKeepsResidentHostAcrossRepeatedShe
     }
     QCOMPARE(finished.size(), 0);
     supervisor.stop();
-}
-
-void SessionProcessSupervisorTests::supervisorDoesNotRestartShellAfterHostExit()
-{
-    auto options = privateSessionOptions();
-    options.notificationHostExecutable = QStringLiteral(QINDAQT_SESSION_TOKEN_CHILD_HELPER);
-    options.shellExecutable = QStringLiteral(QINDAQT_SESSION_TOKEN_CHILD_HELPER);
-    options.profileId = QStringLiteral("test-hold-shell");
-    options.compositorProcessId = 42'424;
-    SessionSupervisor::SessionProcessSupervisor supervisor(std::move(options));
-    QSignalSpy restarted(&supervisor, &SessionSupervisor::SessionProcessSupervisor::shellRestarted);
-    QSignalSpy finished(&supervisor, &SessionSupervisor::SessionProcessSupervisor::finished);
-    QString error;
-    QVERIFY2(supervisor.start(&error), qPrintable(error));
-    const qint64 hostProcessId = supervisor.notificationHostProcessId();
-    QVERIFY(hostProcessId > 1);
-
-    QCOMPARE(::kill(static_cast<pid_t>(hostProcessId), SIGTERM), 0);
-    QTRY_COMPARE_WITH_TIMEOUT(finished.size(), 1, 5'000);
-    QCOMPARE(restarted.size(), 0);
-    QCOMPARE(supervisor.shellRestartCount(), 0);
-    QVERIFY(finished.constFirst().at(1).toString().contains(
-        QStringLiteral("notification host exited")));
-    QVERIFY(!supervisor.isRunning());
-    QCOMPARE(supervisor.notificationHostProcessId(), 0);
-    QCOMPARE(supervisor.shellProcessId(), 0);
 }
 
 void SessionProcessSupervisorTests::supervisorRestartsShellOnceWithoutRestartingHost()
@@ -459,137 +427,6 @@ void SessionProcessSupervisorTests::session1AuthenticatesShellAndStopsChildrenIn
     QVERIFY(!supervisor.canLogout());
 }
 
-void SessionProcessSupervisorTests::optionalSecretAgentRestartsOnceWithoutBlockingSession()
-{
-    qunsetenv("QINDAQT_TEST_PLAIN_CHILD_MILLISECONDS");
-    auto options = privateSessionOptions();
-    options.notificationHostExecutable =
-        QStringLiteral(QINDAQT_SESSION_TOKEN_CHILD_HELPER);
-    options.shellExecutable = QStringLiteral(QINDAQT_SESSION_TOKEN_CHILD_HELPER);
-    options.networkSecretAgentExecutable =
-        QStringLiteral(QINDAQT_SESSION_PLAIN_CHILD_HELPER);
-    options.profileId = QStringLiteral("test-hold-shell");
-    options.compositorProcessId = 42'424;
-    SessionSupervisor::SessionProcessSupervisor supervisor(std::move(options));
-    QSignalSpy restarted(
-        &supervisor,
-        &SessionSupervisor::SessionProcessSupervisor::networkSecretAgentRestarted);
-    QSignalSpy finished(&supervisor,
-                        &SessionSupervisor::SessionProcessSupervisor::finished);
-    QString error;
-    QVERIFY2(supervisor.start(&error), qPrintable(error));
-    QVERIFY(supervisor.isRunning());
-    QTRY_COMPARE_WITH_TIMEOUT(restarted.size(), 1, 5'000);
-    QTRY_COMPARE_WITH_TIMEOUT(supervisor.networkSecretAgentProcessId(), qint64(0),
-                              5'000);
-    QCOMPARE(supervisor.networkSecretAgentRestartCount(), 1);
-    QCOMPARE(finished.size(), 0);
-    QVERIFY(supervisor.isRunning());
-    supervisor.stop();
-}
-
-void SessionProcessSupervisorTests::optionalWelcomeStartsAfterShellAndDoesNotRestart()
-{
-    qputenv("QINDAQT_TEST_PLAIN_CHILD_MILLISECONDS", QByteArrayLiteral("30000"));
-    const auto environmentGuard = qScopeGuard([] {
-        qunsetenv("QINDAQT_TEST_PLAIN_CHILD_MILLISECONDS");
-    });
-    auto options = privateSessionOptions();
-    options.notificationHostExecutable =
-        QStringLiteral(QINDAQT_SESSION_TOKEN_CHILD_HELPER);
-    options.shellExecutable = QStringLiteral(QINDAQT_SESSION_TOKEN_CHILD_HELPER);
-    options.networkSecretAgentExecutable.clear();
-    options.welcomeExecutable = QStringLiteral(QINDAQT_SESSION_PLAIN_CHILD_HELPER);
-    options.profileId = QStringLiteral("test-hold-shell");
-    options.compositorProcessId = 42'424;
-    SessionSupervisor::SessionProcessSupervisor supervisor(std::move(options));
-    QSignalSpy finished(&supervisor,
-                        &SessionSupervisor::SessionProcessSupervisor::finished);
-    QString error;
-    QVERIFY2(supervisor.start(&error), qPrintable(error));
-    QVERIFY(supervisor.shellProcessId() > 1);
-    QTRY_VERIFY_WITH_TIMEOUT(supervisor.welcomeProcessId() > 1, 5'000);
-
-    const qint64 welcomeProcessId = supervisor.welcomeProcessId();
-    QFile argumentsFile(QStringLiteral("/proc/%1/cmdline").arg(welcomeProcessId));
-    QVERIFY(argumentsFile.open(QIODevice::ReadOnly));
-    const QByteArray arguments = argumentsFile.readAll();
-    QVERIFY(arguments.contains("--first-launch"));
-
-    QCOMPARE(::kill(static_cast<pid_t>(welcomeProcessId), SIGTERM), 0);
-    QTRY_COMPARE_WITH_TIMEOUT(supervisor.welcomeProcessId(), qint64(0), 5'000);
-    QTest::qWait(100);
-    QCOMPARE(supervisor.welcomeProcessId(), qint64(0));
-    QVERIFY(supervisor.isRunning());
-    QCOMPARE(finished.size(), 0);
-    supervisor.stop();
-}
-
-void SessionProcessSupervisorTests::optionalDesktopControlsAndPolkitAgentRestartOnceWithoutBlockingSession()
-{
-    qunsetenv("QINDAQT_TEST_PLAIN_CHILD_MILLISECONDS");
-    auto options = privateSessionOptions();
-    options.notificationHostExecutable =
-        QStringLiteral(QINDAQT_SESSION_TOKEN_CHILD_HELPER);
-    options.shellExecutable = QStringLiteral(QINDAQT_SESSION_TOKEN_CHILD_HELPER);
-    options.networkSecretAgentExecutable.clear();
-    options.desktopControlsExecutable =
-        QStringLiteral(QINDAQT_SESSION_PLAIN_CHILD_HELPER);
-    options.polkitAgentExecutable =
-        QStringLiteral(QINDAQT_SESSION_PLAIN_CHILD_HELPER);
-    options.profileId = QStringLiteral("test-hold-shell");
-    options.compositorProcessId = 42'424;
-    SessionSupervisor::SessionProcessSupervisor supervisor(std::move(options));
-    QSignalSpy desktopControlsRestarted(
-        &supervisor,
-        &SessionSupervisor::SessionProcessSupervisor::desktopControlsRestarted);
-    QSignalSpy polkitAgentRestarted(
-        &supervisor,
-        &SessionSupervisor::SessionProcessSupervisor::polkitAgentRestarted);
-    QSignalSpy finished(&supervisor,
-                        &SessionSupervisor::SessionProcessSupervisor::finished);
-    QString error;
-    QVERIFY2(supervisor.start(&error), qPrintable(error));
-    QVERIFY(supervisor.isRunning());
-    QTRY_COMPARE_WITH_TIMEOUT(desktopControlsRestarted.size(), 1, 5'000);
-    QTRY_COMPARE_WITH_TIMEOUT(polkitAgentRestarted.size(), 1, 5'000);
-    QTRY_COMPARE_WITH_TIMEOUT(supervisor.desktopControlsProcessId(), qint64(0),
-                              5'000);
-    QTRY_COMPARE_WITH_TIMEOUT(supervisor.polkitAgentProcessId(), qint64(0),
-                              5'000);
-    QCOMPARE(supervisor.desktopControlsRestartCount(), 1);
-    QCOMPARE(supervisor.polkitAgentRestartCount(), 1);
-    QCOMPARE(finished.size(), 0);
-    QVERIFY(supervisor.isRunning());
-    supervisor.stop();
-}
-
-void SessionProcessSupervisorTests::missingOptionalHelpersAreSkippedWithoutFailingTheSession()
-{
-    auto options = privateSessionOptions();
-    options.notificationHostExecutable =
-        QStringLiteral(QINDAQT_SESSION_TOKEN_CHILD_HELPER);
-    options.shellExecutable = QStringLiteral(QINDAQT_SESSION_TOKEN_CHILD_HELPER);
-    options.networkSecretAgentExecutable.clear();
-    options.desktopControlsExecutable =
-        QStringLiteral("/nonexistent/qindaqt-desktop-controls");
-    options.polkitAgentExecutable.clear();
-    options.profileId = QStringLiteral("test-hold-shell");
-    options.compositorProcessId = 42'424;
-    SessionSupervisor::SessionProcessSupervisor supervisor(std::move(options));
-    QSignalSpy finished(&supervisor,
-                        &SessionSupervisor::SessionProcessSupervisor::finished);
-    QString error;
-    QVERIFY2(supervisor.start(&error), qPrintable(error));
-    QVERIFY(supervisor.isRunning());
-    QCOMPARE(supervisor.desktopControlsProcessId(), qint64(0));
-    QCOMPARE(supervisor.polkitAgentProcessId(), qint64(0));
-    QCOMPARE(supervisor.desktopControlsRestartCount(), 0);
-    QCOMPARE(supervisor.polkitAgentRestartCount(), 0);
-    QCOMPARE(finished.size(), 0);
-    supervisor.stop();
-}
-
 void SessionProcessSupervisorTests::session1DescriptorMatchesTheFixedSurface()
 {
     QFile descriptor(QStringLiteral(QINDAQT_SESSION1_XML));
@@ -599,45 +436,6 @@ void SessionProcessSupervisorTests::session1DescriptorMatchesTheFixedSurface()
     QCOMPARE(xml.count("method name=\"CanLogout\""), 1);
     QCOMPARE(xml.count("method name=\"Logout\""), 1);
     QCOMPARE(xml.count("direction=\"out\""), 1);
-}
-
-void SessionProcessSupervisorTests::optionalChildRestartBudgetResetsForANewSession()
-{
-    qunsetenv("QINDAQT_TEST_PLAIN_CHILD_MILLISECONDS");
-    auto options = privateSessionOptions();
-    options.notificationHostExecutable =
-        QStringLiteral(QINDAQT_SESSION_TOKEN_CHILD_HELPER);
-    options.shellExecutable = QStringLiteral(QINDAQT_SESSION_TOKEN_CHILD_HELPER);
-    options.networkSecretAgentExecutable.clear();
-    options.desktopControlsExecutable =
-        QStringLiteral(QINDAQT_SESSION_PLAIN_CHILD_HELPER);
-    options.polkitAgentExecutable.clear();
-    options.profileId = QStringLiteral("test-hold-shell");
-    options.compositorProcessId = 42'424;
-    SessionSupervisor::SessionProcessSupervisor supervisor(std::move(options));
-    QSignalSpy restarted(
-        &supervisor,
-        &SessionSupervisor::SessionProcessSupervisor::desktopControlsRestarted);
-    QString error;
-    QVERIFY2(supervisor.start(&error), qPrintable(error));
-    // Session one: the short-lived helper dies once, is restarted once, then
-    // dies for good. The budget is spent.
-    QTRY_COMPARE_WITH_TIMEOUT(restarted.size(), 1, 5'000);
-    QTRY_COMPARE_WITH_TIMEOUT(supervisor.desktopControlsProcessId(), qint64(0),
-                              5'000);
-    QCOMPARE(supervisor.desktopControlsRestartCount(), 1);
-    QVERIFY(supervisor.isRunning());
-    supervisor.stop();
-
-    // Session two: the same supervisor object must grant a fresh budget.
-    QVERIFY2(supervisor.start(&error), qPrintable(error));
-    QVERIFY(supervisor.isRunning());
-    QTRY_COMPARE_WITH_TIMEOUT(restarted.size(), 2, 5'000);
-    QTRY_COMPARE_WITH_TIMEOUT(supervisor.desktopControlsProcessId(), qint64(0),
-                              5'000);
-    QCOMPARE(supervisor.desktopControlsRestartCount(), 1);
-    QVERIFY(supervisor.isRunning());
-    supervisor.stop();
 }
 
 QTEST_GUILESS_MAIN(SessionProcessSupervisorTests)

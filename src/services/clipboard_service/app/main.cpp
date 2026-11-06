@@ -2,6 +2,8 @@
 
 #include <qindaqt/services/clipboard_service/resident_clipboard_service.h>
 #include <qindaqt/services/clipboard_wayland_adapter/production_clipboard_wayland_adapter.h>
+#include <qindaqt/platform/service_watchdog/systemd_watchdog.h>
+#include <qindaqt/platform/service_watchdog/bus_loss_exit.h>
 #include <qindaqt/services/settings_client/qt_settings_transport.h>
 #include <qindaqt/services/settings_client/settings_client.h>
 
@@ -28,9 +30,7 @@ int main(int argc, char **argv)
         qCritical("Clipboard1 requires a connected session bus");
         return 1;
     }
-    if (!bus.connect(QString{}, QStringLiteral("/org/freedesktop/DBus/Local"),
-                     QStringLiteral("org.freedesktop.DBus.Local"),
-                     QStringLiteral("Disconnected"), &application, SLOT(quit()))) {
+    if (!QindaQt::Platform::ServiceWatchdog::exitOnBusLoss(&application, bus)) {
         qCritical("Clipboard1 could not bind constructing-bus lifetime");
         return 1;
     }
@@ -103,5 +103,11 @@ int main(int argc, char **argv)
         service.stop();
         lockObserver.stop();
     });
+    // AGENT-CONTRACT (ADR-0445): with WatchdogSec= in this service's unit,
+    // systemd restarts the service when this event loop stops pinging, so a
+    // hung main thread ends in a restart instead of a silent dead service.
+    // Inert without systemd's watchdog contract (activation without a unit,
+    // tests). Keep it on the thread that serves the D-Bus requests.
+    QindaQt::Platform::ServiceWatchdog::SystemdWatchdog::engage(&application);
     return QCoreApplication::exec();
 }

@@ -55,6 +55,7 @@ target_link_libraries(
     qindaqt-network-secret-agent
     PRIVATE
         QindaQt::NetworkSecretAgent
+        QindaQt::ServiceWatchdog
         QindaQt::DesignTokens
         QindaQt::TokensQml
         qindaqt_themes

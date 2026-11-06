@@ -212,9 +212,13 @@ one-shot descriptors containing the retained token and the same KWin PID.
 Retries use paced exponential backoff from one second to a 30-second cap and
 reset after a 30-second stable shell run. The host releases the former
 presenter's unique-name binding, so every replacement must authenticate
-normally. Failed launches and repeated shell exits do not end the session;
-notification-host exit, explicit stop, and supervisor or KWin death still do.
-See [ADR-0103](../adr/0103-paced-shell-recovery.md).
+normally. Failed launches and repeated shell exits do not end the session.
+A host exit does not end it either ([ADR-0445](../adr/0445-recover-every-session-component-without-ending-the-session.md)):
+the supervisor starts a replacement host on the same schedule with a fresh
+descriptor holding the same token, the running shell sees the owner change and
+re-registers, and only the host's in-memory records are lost. Explicit stop and
+supervisor or KWin death end the session. See
+[ADR-0103](../adr/0103-paced-shell-recovery.md).
 
 Only the descriptor number and non-secret PID appear in shell arguments; the
 token never enters argv, environment, a persistent file, a signal, or

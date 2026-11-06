@@ -61,12 +61,11 @@ int main(int argc, char **argv)
     if (!listener.registerListener(subject, QStringLiteral("/org/qindaqt/PolkitAgent"))) {
         // AGENT-CONTRACT: exit code 2 means "another agent already holds
         // this session's polkit registration." session_process_supervisor's
-        // OptionalSessionChild gives this child exactly one restart before
-        // giving up for the rest of the supervised session (see the
-        // AGENT-NOTE at its m_polkitAgent->start() call site) -- a second
-        // exit(2) in a row therefore ends this child quietly rather than
-        // looping, and the session continues without an authentication
-        // agent rather than fighting the one that is already registered.
+        // OptionalSessionChild restarts every exit on a paced schedule
+        // (ADR-0445: 1 s doubling to 30 s), so a standing conflict costs one
+        // short-lived process every 30 s at worst, never a tight loop, and the
+        // agent takes over by itself once the other one goes away (see the
+        // AGENT-NOTE at the m_polkitAgent->start() call site).
         std::fprintf(stderr,
                      "qindaqt-polkit-agent: could not register with polkitd for this "
                      "session (another agent is already registered)\n");

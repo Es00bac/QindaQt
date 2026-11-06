@@ -65,7 +65,7 @@ install(
 qt_add_executable(qindaqt-xembed-tray-proxy app/main.cpp)
 target_link_libraries(
     qindaqt-xembed-tray-proxy
-    PRIVATE QindaQt::XEmbedTrayProxy Qt6::Core Qt6::DBus
+    PRIVATE QindaQt::XEmbedTrayProxy QindaQt::ServiceWatchdog Qt6::Core Qt6::DBus
 )
 target_compile_definitions(
     qindaqt-xembed-tray-proxy PRIVATE QINDAQT_VERSION="${PROJECT_VERSION}"

@@ -36,15 +36,21 @@ private Q_SLOTS:
         QVERIFY(roles.indexOf(QStringLiteral("removable-media")) < roles.indexOf(QStringLiteral("notification-host")));
         qunsetenv("QINDAQT_TEST_PLAIN_CHILD_MILLISECONDS");
     }
-    void abnormalSessionEndStopsWatcher() {
+    void logoutStopsWatcherAndAHostCrashDoesNot() {
         qputenv("QINDAQT_TEST_PLAIN_CHILD_MILLISECONDS", "80000");
         auto value = options(); value.removableMediaExecutable = QStringLiteral(QINDAQT_SESSION_PLAIN_CHILD_HELPER);
         SessionProcessSupervisor supervisor(value); QSignalSpy finished(&supervisor, &SessionProcessSupervisor::finished);
         QString error; QVERIFY2(supervisor.start(&error), qPrintable(error));
         QTRY_VERIFY(supervisor.removableMediaProcessId() > 1);
         const auto watcher = supervisor.removableMediaProcessId();
-        QCOMPARE(::kill(static_cast<pid_t>(supervisor.notificationHostProcessId()), SIGKILL), 0);
-        QTRY_COMPARE(finished.size(), 1); QCOMPARE(supervisor.removableMediaProcessId(), qint64(0));
+        // ADR-0445: a crashed notification host is replaced and no longer ends
+        // the session, so the watcher keeps running; logout stops it.
+        const auto host = supervisor.notificationHostProcessId();
+        QCOMPARE(::kill(static_cast<pid_t>(host), SIGKILL), 0);
+        QTRY_VERIFY_WITH_TIMEOUT(supervisor.notificationHostProcessId() > 1 && supervisor.notificationHostProcessId() != host, 5000);
+        QCOMPARE(finished.size(), 0); QCOMPARE(supervisor.removableMediaProcessId(), watcher);
+        supervisor.requestLogout();
+        QCOMPARE(finished.size(), 1); QCOMPARE(supervisor.removableMediaProcessId(), qint64(0));
         QCOMPARE(::kill(static_cast<pid_t>(watcher), 0), -1); QCOMPARE(errno, ESRCH);
         qunsetenv("QINDAQT_TEST_PLAIN_CHILD_MILLISECONDS");
     }

@@ -2,6 +2,8 @@
 
 #include <qindaqt/services/audio_service/resident_audio_service.h>
 #include <qindaqt/services/audio_service/wireplumber_audio_backend.h>
+#include <qindaqt/platform/service_watchdog/systemd_watchdog.h>
+#include <qindaqt/platform/service_watchdog/bus_loss_exit.h>
 
 #include <QtCore/QCoreApplication>
 #include <QtCore/QLoggingCategory>
@@ -22,10 +24,7 @@ int main(int argc, char **argv)
     // AGENT-GUARD: This activated process belongs to exactly the bus that
     // constructed it. Bus replacement must terminate the process; reconnecting
     // would expose stale backend/epoch state under a new authority lineage.
-    if (!sessionConnection.connect(
-            QString{}, QStringLiteral("/org/freedesktop/DBus/Local"),
-            QStringLiteral("org.freedesktop.DBus.Local"),
-            QStringLiteral("Disconnected"), &application, SLOT(quit()))) {
+    if (!QindaQt::Platform::ServiceWatchdog::exitOnBusLoss(&application, sessionConnection)) {
         qCritical("Audio1 could not bind constructing-bus lifetime");
         return 1;
     }
@@ -52,5 +51,11 @@ int main(int argc, char **argv)
 
     QObject::connect(&application, &QCoreApplication::aboutToQuit, &service,
                      &ResidentAudioService::stop);
+    // AGENT-CONTRACT (ADR-0445): with WatchdogSec= in this service's unit,
+    // systemd restarts the service when this event loop stops pinging, so a
+    // hung main thread ends in a restart instead of a silent dead service.
+    // Inert without systemd's watchdog contract (activation without a unit,
+    // tests). Keep it on the thread that serves the D-Bus requests.
+    QindaQt::Platform::ServiceWatchdog::SystemdWatchdog::engage(&application);
     return QCoreApplication::exec();
 }

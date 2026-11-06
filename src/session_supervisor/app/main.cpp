@@ -100,6 +100,8 @@ int main(int argc, char *argv[])
         {QStringLiteral("night-light"),
          QStringLiteral("Optional resident night-light schedule service."),
          QStringLiteral("path"), QStringLiteral("/usr/bin/qindaqt-night-light-service")},
+        {QStringLiteral("no-shell-liveness"),
+         QStringLiteral("Do not watch the shell for a hung event loop (diagnosis only).")},
         {QStringLiteral("no-autostart"),
          QStringLiteral("Do not launch XDG autostart entries in a private or diagnostic session.")},
         {QStringLiteral("profile"), QStringLiteral("Shell profile id."),
@@ -177,6 +179,8 @@ int main(int argc, char *argv[])
             !options.polkitAgentExecutable.isEmpty();
         options.autostart.supersedeDistributionKeyringAgents = !options.keyringExecutable.isEmpty();
     }
+    // ADR-0445: a shell whose event loop stops is aborted (core) and replaced.
+    options.shellLiveness.enabled = !parser.isSet(QStringLiteral("no-shell-liveness"));
     options.profileId = parser.value(QStringLiteral("profile"));
     options.themeId = parser.value(QStringLiteral("theme"));
     options.compositorProcessId = *compositorProcessId;
