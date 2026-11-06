@@ -21,11 +21,22 @@ struct ShellVisibilityWindowAdmission final
     bool dialog = false;
     bool utility = false;
     bool transient = false;
+    // KWin's window opacity in [0, 1]: the client's _NET_WM_WINDOW_OPACITY or
+    // a window rule. Compositor effects never change it and KWin's opacity
+    // shortcuts stop at 0.1, so zero means the window asked to be invisible.
+    double opacity = 1.0;
 };
 
 // Visibility observes ordinary managed user windows, not only windows eligible
 // to become Hybrid leaves. In particular, a dialog or transient can obscure a
-// panel and must participate in dodge policy.
+// panel and must participate in dodge policy. The publisher watches every
+// window of such a kind, including one that is invisible right now, so a later
+// change of any participating fact schedules a new generation.
+[[nodiscard]] bool tracksShellVisibilityWindow(
+    const ShellVisibilityWindowAdmission &window) noexcept;
+
+// Membership in one published visibility generation and in the active-window
+// identity: a tracked window that is not fully transparent (ADR-0442).
 [[nodiscard]] bool admitsShellVisibilityWindow(
     const ShellVisibilityWindowAdmission &window) noexcept;
 

@@ -19,30 +19,6 @@
 #include <utility>
 
 namespace QindaQt::Compositor::KWinIntegration {
-namespace {
-
-ShellVisibilityWindowAdmission admission(const KWin::Window *window)
-{
-    return {
-        .exists = window != nullptr,
-        .deleted = window && window->isDeleted(),
-        .internal = window && window->isInternal(),
-        .managed = window && window->isClient(),
-        .desktop = window && window->isDesktop(),
-        .dock = window && window->isDock(),
-        .splash = window && window->isSplash(),
-        .tooltip = window && window->isTooltip(),
-        .menu = window && (window->isMenu() || window->isDropdownMenu()
-                          || window->isPopupMenu() || window->isComboBox()),
-        .popup = window && window->isPopupWindow(),
-        .normal = window && window->isNormalWindow(),
-        .dialog = window && window->isDialog(),
-        .utility = window && window->isUtility(),
-        .transient = window && window->isTransient(),
-    };
-}
-
-} // namespace
 
 KWinShellWindowIdentityPublisher::KWinShellWindowIdentityPublisher(
     KWinShellVisibilityPublisher &visibility, QObject *parent)
@@ -152,7 +128,9 @@ KWinShellWindowIdentityPublisher::sample(QString *error)
     ShellWindowIdentityCandidate candidate{
         {m_visibility.epoch(), m_visibility.revision()}, std::nullopt};
     auto *const active = KWin::workspace() ? KWin::workspace()->activeWindow() : nullptr;
-    if (!admitsShellVisibilityWindow(admission(active))) {
+    // Same projection as the snapshot: KWin may hold activation on an
+    // invisible window (xwaylandvideobridge at login); that is no identity.
+    if (!admitsShellVisibilityWindow(shellVisibilityAdmission(active))) {
         if (error) error->clear();
         return candidate;
     }

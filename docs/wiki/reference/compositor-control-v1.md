@@ -331,8 +331,11 @@ revision. Both compositor publication and shell decoding apply
 whitespace-padded, empty, oversized, zero-revision, or otherwise invalid action
 generations make identity unavailable rather than current truth.
 
-`activeWindow` is `null` when no admitted ordinary window is active. Otherwise
-`windowId` is its KWin UUID. `processId` is a positive decimal string or
+`activeWindow` is `null` when no admitted ordinary window is active. Admission
+is the shell-visibility rule, so `null` also covers KWin holding activation on
+a fully transparent window such as xwaylandvideobridge's
+([ADR-0442](../adr/0442-leave-fully-transparent-windows-out-of-shell-visibility.md)).
+Otherwise `windowId` is its KWin UUID. `processId` is a positive decimal string or
 `null`: native Wayland uses the client connection's kernel credentials, while
 XWayland uses KWin's XRes `LOCAL_CLIENT_PID` result for the X client id.
 `appMenuWindowId` is that exact nonzero X11 client window id for XWayland and is

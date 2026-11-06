@@ -50,7 +50,19 @@ std::optional<QRect> alignedLogicalGeometry(const QRectF &geometry)
                  static_cast<int>(right - left), static_cast<int>(bottom - top));
 }
 
-ShellVisibilityWindowAdmission admission(const KWin::Window *window)
+bool tracksWindow(const KWin::Window *window)
+{
+    return tracksShellVisibilityWindow(shellVisibilityAdmission(window));
+}
+
+bool admitsWindow(const KWin::Window *window)
+{
+    return admitsShellVisibilityWindow(shellVisibilityAdmission(window));
+}
+
+} // namespace
+
+ShellVisibilityWindowAdmission shellVisibilityAdmission(const KWin::Window *window)
 {
     return {
         .exists = window != nullptr,
@@ -68,15 +80,9 @@ ShellVisibilityWindowAdmission admission(const KWin::Window *window)
         .dialog = window && window->isDialog(),
         .utility = window && window->isUtility(),
         .transient = window && window->isTransient(),
+        .opacity = window ? window->opacity() : 1.0,
     };
 }
-
-bool isVisibleUserWindow(const KWin::Window *window)
-{
-    return admitsShellVisibilityWindow(admission(window));
-}
-
-} // namespace
 
 KWinShellVisibilityPublisher::KWinShellVisibilityPublisher(
     ManagedWindowRegistry &registry,
@@ -175,11 +181,15 @@ void KWinShellVisibilityPublisher::invalidate()
 
 void KWinShellVisibilityPublisher::trackWindow(KWin::Window *window)
 {
-    if (!isVisibleUserWindow(window) || m_windowConnections.contains(window)) {
+    // Track by kind, not by current admission: an invisible window must still
+    // republish the moment its opacity makes it visible (ADR-0442).
+    if (!tracksWindow(window) || m_windowConnections.contains(window)) {
         return;
     }
     QVector<QMetaObject::Connection> connections;
     const auto changed = [this] { scheduleRefresh(); };
+    connections.append(connect(window, &KWin::Window::opacityChanged,
+                               this, [changed](KWin::Window *, qreal) { changed(); }));
     connections.append(connect(window, &KWin::Window::outputChanged, this, changed));
     connections.append(connect(window, &KWin::Window::frameGeometryChanged,
                                this, [changed](const KWin::RectF &) { changed(); }));
@@ -332,7 +342,9 @@ KWinShellVisibilityPublisher::sample(QString *error,
     }
 
     for (auto *window : compositorWorkspace->windows()) {
-        if (!isVisibleUserWindow(window)) {
+        // A fully transparent window is left out silently, like any other
+        // non-participating kind; it is not a degradation (ADR-0442).
+        if (!admitsWindow(window)) {
             continue;
         }
         const auto geometry = alignedLogicalGeometry(window->frameGeometry());

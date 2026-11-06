@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "shellvisibilitywindowadmission.h"
+
 #include "qindaqt/compositor/shellvisibilitysnapshot.h"
 
 #include <QByteArray>
@@ -24,6 +26,13 @@ namespace QindaQt::Compositor::KWinIntegration {
 class ShellVisibilityRefreshScheduler;
 class KWinOutputInventory;
 class ManagedWindowRegistry;
+
+// AGENT-CONTRACT: the one KWin projection behind both the visibility snapshot
+// and KWinShellWindowIdentityPublisher's active window. Do not copy it: a copy
+// that drifts lets the identity name a window the snapshot leaves out. A null
+// window projects to a non-existent one.
+[[nodiscard]] ShellVisibilityWindowAdmission
+shellVisibilityAdmission(const KWin::Window *window);
 
 class KWinShellVisibilityPublisher final : public QObject
 {

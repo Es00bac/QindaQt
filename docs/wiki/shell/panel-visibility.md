@@ -44,6 +44,20 @@ identifiers, inconsistent scope, two active windows, a bad output inventory)
 still void the batch. Before this split, one window left on an unplugged
 output disabled auto-hide, the dock, and window actions for a whole session.
 
+The producer publishes ordinary managed user windows only: normal, dialog,
+and utility windows, transients included, that are not fully transparent. A
+window at opacity 0 paints nothing, so it can neither cover a panel nor need
+one out of its way. xwaylandvideobridge maps exactly such a window at login:
+input-transparent, sized to span every screen, and fullscreen. KWin activates
+it because Qt advertises `WM_TAKE_FOCUS`. While it was published, it was the
+active window covering the output: the dock stayed hidden and its edge,
+`Meta+Space`, and popup reveals were all vetoed until another application took
+focus. After that it still counted as a maximized window and kept an
+`intelligent` dock hidden over an empty desktop. The producer keeps watching
+such a window and republishes when its opacity changes. The active-window
+identity uses the same admission, so it never names an invisible window
+([ADR-0442](../adr/0442-leave-fully-transparent-windows-out-of-shell-visibility.md)).
+
 ## Hide modes
 
 Only non-minimized, non-hidden application windows on the current workspace
