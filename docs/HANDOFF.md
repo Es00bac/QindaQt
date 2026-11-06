@@ -1,3 +1,41 @@
+## November 5: login and stability round — RESUME HERE (Claude ⇄ Codex)
+
+Owner report: the dock does not reveal in a new session until an app opens;
+wired/Bluetooth gamepads stop working; dictation hotkeys die; the shortcut
+approval dialog appears at every login; both hosts must run the newest
+completed source, and crashed components must restore themselves. Specs and
+lane table: `ops/team/specs/2026-11-05-login-stability/`.
+
+Integrated on `integrate/login-stability-20261105` (fast-forwarded to hub main
+at delivery):
+
+| Fix | Commit | Root cause |
+| --- | --- | --- |
+| Dock reveal (ADR-0442) | `f92723957` | xwaylandvideobridge maps an opacity-0, fullscreen, focus-taking X11 window at login; the visibility policy treated it as an active window covering the output |
+| Gamepads (ADR-0428 + node watch) | `970443162` | installed r46/r47 came from a delivery branch without ADR-0428, so any holder (browser, web view) paused desktop control; plus a stale node watch after reconnect |
+| Delivery-line merge | `8d49574b2`..`cac9fdd9a` | installed line `2e00b187e` carried Harmony work main lacked; r49 from main alone would have dropped it |
+| Dictation shortcuts + approvals (ADR-0446) | `4705d6745` | a lock ended bound GlobalShortcuts Sessions; approvals were never stored. Pairs with Gabbee r9 (`6c50876`) |
+| Release gates | `f3ed4d587` | native lock header install path, phone icon catalog, stage-closure modules |
+| Self-recovery (ADR-0445) | `1d119c1ae` | one restart per login for helpers, parkable units, no hang watchdog, exit 0 on bus loss, host crash ended the session, no hung-shell check |
+
+QindaBorders `51af86c` (no joystick node for the virtual pointer) is on its
+own hub main. Overlay commits prepared on qinda (unpushed until the cut):
+Gabbee r9 `6e9ef81`, qindaborders p20261105 `9964db8`.
+
+**Delivery:** desktop r49 from the in-repo template, keeping only the r45
+keyring-activation patch (applies cleanly), cut manually: do **not** run
+`.cache/small-team/cut-package.sh` as is, because it also pushes the overlay to the
+public `github` remote. Build on qinda with Portage's configured MAKEOPTS
+(`qinda:~/AGENTS.md`), install there, then install the same binpkgs on
+qinda-top. Changes take effect at the owner's next login.
+
+**Known gaps:** a compositor or `qindaqt-session` crash still ends the session
+(restarting the compositor directly could bypass the lock); a shell whose event
+loop runs but whose UI is frozen is not detected; the polkit agent and
+removable-media watcher stay on a dead bus; `qindaqt.power-installed-package`
+has failed on both lines since Oct 1; xwaylandvideobridge still receives
+keyboard focus at login (KWin fork question).
+
 ## November 5 — Installed delivery line merged with main for r49
 
 Integration branch `integrate/login-stability-20261105` now joins hub main

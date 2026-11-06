@@ -7,13 +7,18 @@ inherit cmake xdg
 
 DESCRIPTION="QindaQt Wayland desktop, services and bundled applications"
 HOMEPAGE="https://github.com/Es00bac/QindaQt"
-# r49 (prepared, not yet cut): QindaLink moves out to its own package, gui-apps/qindalink. This
+# r49: QindaLink moves out to its own package, gui-apps/qindalink. This
 # package still builds the shell's link panel applet and focus relay but passes
 # -DQINDAQT_BUILD_LINK_{SERVICE,APP,MIRROR}=OFF so it installs no Link file. The r40/r42/r46/r48
 # fixes are in main; the r45 keyring-activation fix lives only on
 # fix/keyring-activation-ownership-20261030 (a40cb9f60), so it stays a patch, and the cut script
 # refuses a commit it does not apply to. Cut from a main that has been reconciled with the installed
 # r47 source (2e00b187e, package/firewall-applet-r47-20261031).
+# r49 content: hub main joined with that installed line (integrate/login-stability-20261105) plus
+# the November 5 login-stability fixes: dock reveal over invisible windows (ADR-0442), focused-app
+# controller ownership with the reconnect-safe node watch (ADR-0428), shortcut Sessions that
+# survive locks and remembered approvals (ADR-0446, needs Gabbee r9), and session self-recovery
+# (ADR-0445: paced child restarts, unparkable units, service watchdogs, bus-loss exit, hung shell).
 # Full coherent image: core, SDK headers, QML and native plugin share one source.
 # @@QINDAQT_COMMIT@@ is replaced by cut-package.sh (it pins the full sha).
 # AGENT-GUARD: archive prefix and S are the fixed name QindaQt, never contain the commit. The
@@ -35,7 +40,7 @@ RESTRICT="fetch"
 # power exclusivity off until its receipt barrier passes on the laptop.
 RDEPEND="
 	>=x11-themes/qinda-icons-1.0.0_p20260928-r2
-	>=app-accessibility/gabbee-0.1.0_p20261002-r7[qindaqt]
+	>=app-accessibility/gabbee-0.1.0_p20261002-r9[qindaqt]
 	>=media-plugins/swh-plugins-0.4.17
 	>=media-libs/noise-suppression-for-voice-1.10
 	>=media-libs/libsndfile-1.2
