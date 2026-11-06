@@ -48,6 +48,13 @@ if(TARGET qindaqt_controller_runtime)
     target_link_libraries(qindaqt_game_priority_observer_test PRIVATE qindaqt_controller_runtime Qt6::Test)
     add_test(NAME qindaqt.controller-observation COMMAND qindaqt_game_priority_observer_test)
     set_tests_properties(qindaqt.controller-observation PROPERTIES TIMEOUT 15)
+    # Open/close watches must follow a node recreated at the same path by a
+    # reconnect (temporary files stand in for device nodes).
+    add_executable(qindaqt_controller_node_watch_test tst_controller_node_watch.cpp)
+    target_include_directories(qindaqt_controller_node_watch_test PRIVATE ../../src/controllers)
+    target_link_libraries(qindaqt_controller_node_watch_test PRIVATE qindaqt_controller_runtime Qt6::Test)
+    add_test(NAME qindaqt.controller-node-watch COMMAND qindaqt_controller_node_watch_test)
+    set_tests_properties(qindaqt.controller-node-watch PROPERTIES TIMEOUT 15)
     add_executable(qindaqt_controller_runtime_test tst_controller_runtime.cpp)
     target_link_libraries(qindaqt_controller_runtime_test PRIVATE qindaqt_controller_runtime Qt6::Test)
     add_test(NAME qindaqt.controller-runtime COMMAND qindaqt_controller_runtime_test)

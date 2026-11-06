@@ -182,6 +182,13 @@ Availability comes from the kernel and Audio1 device list; Bluetooth microphone
 audio is not advertised as supported. The feature does not install microphone
 drivers or create a second audio service.
 
+Turn the controller off, or disconnect it in Bluetooth settings, before plugging
+in the cable. While its Bluetooth link is up, the kernel `hid-playstation` driver
+refuses the USB connection of the same controller ("Duplicate device found for
+MAC address", probe error -17). It does not retry when Bluetooth drops later, so
+replug the cable afterwards. The Bluetooth connection stays registered while the
+cable is in.
+
 ## Boundaries and persistence
 
 `src/controllers` owns the public policy and the compositor plugin. Settings
@@ -228,6 +235,15 @@ an invalidated result cannot restore authority. This transient state reports
 runs, so held controls do not drop once a second. Destruction interrupts and
 joins the worker before unloading plugin code
 ([ADR-0397](../adr/0397-observe-controller-consumers-off-the-compositor-thread.md)).
+Open/close notifications come from inotify watches on every connected
+controller's nodes, owned by the private `NodeWatch`. Discovery, removal and
+every periodic poll set the watches to exactly the current nodes. A reconnect
+deletes a node, which drops its watch, and creates a new one at the same path,
+so a path is never skipped because it was watched before. Re-adding a live
+watch opens no node and returns the same watch, and watches removed this way are
+never reported as use. Before this rule, a pad's first reconnect lost its watches
+for good. A game that opened the pad then went unnoticed until the next poll, up
+to a second, and its presses drove the desktop as well during that time.
 The plugin passes the active window's pid to the runtime on the compositor
 thread; the worker alone reads `/proc`. A focus change requests a fresh scan and
 invalidates held input only when the last observation had a holder that is not a
@@ -268,7 +284,13 @@ installed QindaQt KWin SDK. It does not compile the desktop or KWin.
   and the focus lifecycle over fake `/proc`, `/sys` and `/dev` trees: a background
   or passive web-engine holder never pauses, focusing a game releases at once and
   reports `game`, focusing away resumes after neutral controls, and focus changes
-  without a game never release held input.
+  without a game never release held input. An open of the node recreated by a
+  reconnect, or by a replug within one discovery pass, releases held desktop
+  input at once.
+- `qindaqt.controller-node-watch`: a node recreated at the same path is watched
+  again, repeated tracking keeps one quiet watch, untracked nodes are unwatched
+  without reporting the removal, and a node missing at discovery is watched once
+  it exists.
 - `qindaqt.controller-observation`: a blocked scan leaves the event loop live,
   coalesced requests, invalidated-result rejection, normal scheduling and joined
   interrupted teardown; focus-change invalidation only with a non-web-engine
@@ -385,3 +407,30 @@ source archive is immutable `645fb4dfc` over the installed Harmony Settings
 baseline, with tracked PIC and confirmation-lifetime patches. The existing r32
 shared catalog is unchanged. Artifact: 87,674,880 bytes; SHA-256
 `2533aade6b725d94b50995a0519a68191a3dae524045ecd5de62b5bd4095e92c`.
+
+### November 5 delivery finding
+
+On both machines desktop controller control stops while any other program holds
+the pad. The installed plugins predate
+[ADR-0428](../adr/0428-pause-controller-desktop-input-only-for-the-focused-application.md).
+qinda-top runs r46 (source `f0f875f5c`) and qinda runs r47 (`2e00b187e`). Both
+were cut from the r42 delivery lineage (`645fb4dfc`), which never received the
+ADR-0428 commit `c5fcdd62b` that main integrated on October 21. These plugins
+still apply the ADR-0347 any-holder rule. A browser, a QtWebEngine application
+such as qindastream, or a game in another window therefore turns desktop control
+off until that program exits. Neither installed plugin contains
+ADR-0428's mapping markers (`libQt6WebEngineCore.so`, `libxul.so`, `icudtl.dat`).
+On qinda-top, a background shell held the DualShock 4's `js0` open read-only for
+three seconds without reading it. Controllers1 changed from `active` to `game`
+and back.
+
+The fix ships only in a plugin built from main at or after `c5fcdd62b`. It takes
+effect when the compositor next starts (log out and back in). Acceptance for that
+delivery:
+
+- `strings` of the installed `qindaqt_controllers.so` contains
+  `libQt6WebEngineCore.so`.
+- With a controller connected, start a holder outside the focused application,
+  for example `systemd-run --user --collect sh -c 'exec 3</dev/input/js0; sleep 5'`.
+  Controllers1 must keep reporting `active`. A holder that is a child of the
+  focused terminal counts as that application and pauses control by design.

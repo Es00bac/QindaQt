@@ -65,9 +65,9 @@ class ControllerRuntimeTest final : public QObject {
     void button(SDL_GamepadButton b, bool down, ControllerRuntime &runtime) {
         QVERIFY(SDL_SetJoystickVirtualButton(m_joystick, b, down)); SDL_UpdateGamepads(); runtime.tick();
     }
-private Q_SLOTS:
-    void initTestCase() { QVERIFY2(SDL_InitSubSystem(SDL_INIT_GAMEPAD), SDL_GetError()); }
-    void init() {
+    // The virtual DualSense every case drives; a reconnect attaches a new
+    // SDL instance of the same pad.
+    void attachPad() {
         SDL_VirtualJoystickTouchpadDesc touch{}; touch.nfingers = 2;
         SDL_VirtualJoystickSensorDesc sensor{}; sensor.type = SDL_SENSOR_GYRO; sensor.rate = 60;
         SDL_VirtualJoystickDesc desc; SDL_INIT_INTERFACE(&desc);
@@ -76,7 +76,6 @@ private Q_SLOTS:
         desc.button_mask = (1u << SDL_GAMEPAD_BUTTON_COUNT) - 1;
         desc.vendor_id = 0x054c; desc.product_id = 0x0ce6; desc.name = "QindaQt virtual DualSense";
         desc.ntouchpads = 1; desc.touchpads = &touch; desc.nsensors = 1; desc.sensors = &sensor;
-        m_colors.clear(); m_ledAccepts = true;
         desc.userdata = this;
         desc.SetLED = [](void *data, Uint8 r, Uint8 g, Uint8 b) {
             auto *self = static_cast<ControllerRuntimeTest *>(data);
@@ -89,6 +88,9 @@ private Q_SLOTS:
         QVERIFY(SDL_SetJoystickVirtualAxis(m_joystick, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, -32768));
         SDL_UpdateGamepads();
     }
+private Q_SLOTS:
+    void initTestCase() { QVERIFY2(SDL_InitSubSystem(SDL_INIT_GAMEPAD), SDL_GetError()); }
+    void init() { m_colors.clear(); m_ledAccepts = true; attachPad(); }
     void cleanup() { SDL_CloseJoystick(m_joystick); m_joystick = nullptr; SDL_DetachVirtualJoystick(m_id); }
     void cleanupTestCase() { SDL_QuitSubSystem(SDL_INIT_GAMEPAD); }
     void startupAndMalformedProfilesNeverReplaceTheSavedFile() {
@@ -347,6 +349,45 @@ private Q_SLOTS:
         runtime.start(); QTRY_COMPARE(connectedReason(runtime), "active");
         button(SDL_GAMEPAD_BUTTON_SOUTH, true, runtime);
         QVERIFY(!sink.held.isEmpty()); QCOMPARE(sink.events.last().first, "dictate");
+    }
+    // A reconnect deletes the pad's nodes and creates new ones at the same
+    // paths, and the kernel drops a watch with its inode. The old bookkeeping
+    // remembered the path and never watched the new node, so after the first
+    // reconnect an opening game went unnoticed until the next poll and could
+    // receive desktop presses meanwhile.
+    void openOfAReconnectedPadsRecreatedNodeReleasesDesktopInputAtOnce() {
+        Machine machine; Sink sink;
+        ControllerRuntime runtime(sink, machine.config.filePath("controllers.json"), nullptr, machine.environment());
+        runtime.start(); QTRY_COMPARE(connectedReason(runtime), "active");
+        const auto openReleasesHeldInput = [&](const char *phase) {
+            button(SDL_GAMEPAD_BUTTON_SOUTH, true, runtime); QVERIFY(!sink.held.isEmpty());
+            // No fake process holds the node, so no poll result releases this
+            // hold; only the open notification's invalidation can.
+            QFile node(machine.node); QVERIFY(node.open(QIODevice::ReadOnly));
+            QTRY_VERIFY2_WITH_TIMEOUT(sink.held.isEmpty(), phase, 3000);
+            node.close();
+            button(SDL_GAMEPAD_BUTTON_SOUTH, false, runtime);
+            QTRY_COMPARE(connectedReason(runtime), "active");
+        };
+        openReleasesHeldInput("open before any reconnect");
+        if (QTest::currentTestFailed()) return;
+        SDL_CloseJoystick(m_joystick); m_joystick = nullptr; SDL_DetachVirtualJoystick(m_id);
+        QTRY_VERIFY(connectedId(runtime).isEmpty());
+        QVERIFY(QFile::remove(machine.node));
+        QCOMPARE(machine.tree.device("event77"), machine.node);
+        attachPad(); if (QTest::currentTestFailed()) return;
+        QTRY_COMPARE(connectedReason(runtime), "active");
+        openReleasesHeldInput("open of the node recreated by the reconnect");
+        if (QTest::currentTestFailed()) return;
+        // A quick replug: one discovery pass sees the old instance leave and
+        // the new one arrive at the same path, and no removal happens between.
+        SDL_CloseJoystick(m_joystick); m_joystick = nullptr; SDL_DetachVirtualJoystick(m_id);
+        QVERIFY(QFile::remove(machine.node));
+        QCOMPARE(machine.tree.device("event77"), machine.node);
+        attachPad(); if (QTest::currentTestFailed()) return;
+        QTest::qWait(1200); // the discovery period, so the new instance is the one sampled
+        QTRY_COMPARE(connectedReason(runtime), "active");
+        openReleasesHeldInput("open after a replug within one discovery pass");
     }
     void stickTouchpadAndGyro() {
         QTemporaryDir dir; Sink sink; QDir().mkpath(dir.filePath("proc"));
