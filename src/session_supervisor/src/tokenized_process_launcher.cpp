@@ -5,6 +5,7 @@
 
 #include <QProcess>
 
+#include <array>
 #include <cerrno>
 #include <cstring>
 #include <fcntl.h>
@@ -28,7 +29,7 @@ void setError(QString *error, QString message)
 bool TokenizedProcessLauncher::start(
     QProcess &process, const QString &program, QStringList arguments,
     const Services::NotificationPresentation::PresentationAccessToken &token,
-    QString *error)
+    QString *error, const QList<int> &inheritedDescriptors)
 {
     if (process.state() != QProcess::NotRunning || program.trimmed().isEmpty()) {
         setError(error, QStringLiteral("tokenized child process request is invalid"));
@@ -52,7 +53,15 @@ bool TokenizedProcessLauncher::start(
     arguments.append({QStringLiteral("--presentation-token-fd"),
                       QString::number(readDescriptor)});
     const pid_t supervisorProcessId = ::getpid();
-    process.setChildProcessModifier([readDescriptor, supervisorProcessId] {
+    // Fixed-size so the child modifier allocates nothing between fork and exec.
+    std::array<int, 4> extraDescriptors{-1, -1, -1, -1};
+    for (qsizetype index = 0;
+         index < inheritedDescriptors.size()
+         && index < static_cast<qsizetype>(extraDescriptors.size());
+         ++index) {
+        extraDescriptors[static_cast<std::size_t>(index)] = inheritedDescriptors.at(index);
+    }
+    process.setChildProcessModifier([readDescriptor, supervisorProcessId, extraDescriptors] {
         // Only async-signal-safe syscalls are permitted between fork and exec.
         // AGENT-GUARD: Both essential children must die with qindaqt-session;
         // otherwise KWin death could leave a token-authenticated orphan that
@@ -61,6 +70,11 @@ bool TokenizedProcessLauncher::start(
             || ::getppid() != supervisorProcessId
             || ::fcntl(readDescriptor, F_SETFD, 0) != 0) {
             ::_exit(127);
+        }
+        for (const int descriptor : extraDescriptors) {
+            if (descriptor >= 0 && ::fcntl(descriptor, F_SETFD, 0) != 0) {
+                ::_exit(127);
+            }
         }
     });
     process.start(program, arguments);

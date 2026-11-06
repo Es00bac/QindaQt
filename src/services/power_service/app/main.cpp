@@ -12,6 +12,7 @@
 #include <qindaqt/services/power_service/lid_policy.h>
 #include <qindaqt/services/power_service/adapters/logind_lid_authority.h>
 #include <qindaqt/platform/service_watchdog/systemd_watchdog.h>
+#include <qindaqt/platform/service_watchdog/bus_loss_exit.h>
 #ifdef QINDAQT_PRIVATE_LID_FIXTURE
 #include <unistd.h>
 #endif
@@ -100,10 +101,7 @@ int main(int argc, char **argv)
     // constructed it. Bus replacement must terminate the process; reconnecting
     // would expose stale collaborator/epoch state under a new authority
     // lineage.
-    if (!sessionConnection.connect(
-            QString{}, QStringLiteral("/org/freedesktop/DBus/Local"),
-            QStringLiteral("org.freedesktop.DBus.Local"),
-            QStringLiteral("Disconnected"), &application, SLOT(quit()))) {
+    if (!QindaQt::Platform::ServiceWatchdog::exitOnBusLoss(&application, sessionConnection)) {
         qCritical("Power1 could not bind constructing-bus lifetime");
         return 1;
     }

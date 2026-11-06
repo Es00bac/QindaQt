@@ -8,6 +8,7 @@
 #include <cerrno>
 #include <cstddef>
 #include <cstring>
+#include <fcntl.h>
 #include <utility>
 #include <sys/socket.h>
 #include <sys/un.h>
@@ -101,6 +102,26 @@ bool sendNotification(const QByteArray &notifySocket, QByteArrayView message,
     return true;
 }
 
+bool sendNotificationOnDescriptor(int descriptor, QByteArrayView message, QString *error)
+{
+    if (descriptor < 0) {
+        setError(error, QStringLiteral("descriptor is not open"));
+        return false;
+    }
+    ssize_t sent;
+    do {
+        sent = ::send(descriptor, message.constData(), static_cast<size_t>(message.size()),
+                      MSG_NOSIGNAL | MSG_DONTWAIT);
+    } while (sent < 0 && errno == EINTR);
+    if (sent != static_cast<ssize_t>(message.size())) {
+        setError(error, QStringLiteral("send: %1")
+                            .arg(QString::fromLocal8Bit(std::strerror(errno))));
+        return false;
+    }
+    setError(error, {});
+    return true;
+}
+
 SystemdWatchdog::SystemdWatchdog(WatchdogContract contract, QObject *parent)
     : QObject(parent)
     , m_contract(std::move(contract))
@@ -131,10 +152,28 @@ SystemdWatchdog *SystemdWatchdog::engage(QObject *parent)
     return watchdog;
 }
 
+SystemdWatchdog *SystemdWatchdog::engageOnDescriptor(QObject *parent, int descriptor,
+                                                     std::chrono::milliseconds interval)
+{
+    const int flags = descriptor >= 0 ? ::fcntl(descriptor, F_GETFD) : -1;
+    if (flags < 0 || ::fcntl(descriptor, F_SETFD, flags | FD_CLOEXEC) != 0) {
+        return nullptr;
+    }
+    WatchdogContract contract;
+    contract.descriptor = descriptor;
+    // The class pings at a third of its deadline, so a deadline of three
+    // intervals yields exactly `interval`.
+    contract.timeout = std::chrono::microseconds{interval * 3};
+    return new SystemdWatchdog(std::move(contract), parent);
+}
+
 void SystemdWatchdog::pingNow()
 {
     QString error;
-    if (sendNotification(m_contract.notifySocket, KeepAlive, &error)) {
+    const bool sent = m_contract.descriptor >= 0
+        ? sendNotificationOnDescriptor(m_contract.descriptor, KeepAlive, &error)
+        : sendNotification(m_contract.notifySocket, KeepAlive, &error);
+    if (sent) {
         ++m_sent;
         m_reportedFailure = false;
         return;

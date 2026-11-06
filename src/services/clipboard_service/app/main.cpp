@@ -3,6 +3,7 @@
 #include <qindaqt/services/clipboard_service/resident_clipboard_service.h>
 #include <qindaqt/services/clipboard_wayland_adapter/production_clipboard_wayland_adapter.h>
 #include <qindaqt/platform/service_watchdog/systemd_watchdog.h>
+#include <qindaqt/platform/service_watchdog/bus_loss_exit.h>
 #include <qindaqt/services/settings_client/qt_settings_transport.h>
 #include <qindaqt/services/settings_client/settings_client.h>
 
@@ -29,9 +30,7 @@ int main(int argc, char **argv)
         qCritical("Clipboard1 requires a connected session bus");
         return 1;
     }
-    if (!bus.connect(QString{}, QStringLiteral("/org/freedesktop/DBus/Local"),
-                     QStringLiteral("org.freedesktop.DBus.Local"),
-                     QStringLiteral("Disconnected"), &application, SLOT(quit()))) {
+    if (!QindaQt::Platform::ServiceWatchdog::exitOnBusLoss(&application, bus)) {
         qCritical("Clipboard1 could not bind constructing-bus lifetime");
         return 1;
     }

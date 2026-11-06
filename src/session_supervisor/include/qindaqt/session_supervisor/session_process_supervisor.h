@@ -5,6 +5,7 @@
 #include "qindaqt/session_autostart/autostart_catalog.h"
 #include "qindaqt/session_supervisor/session_optional_child.h"
 #include <qindaqt/platform/recovery_backoff/recovery_backoff.h>
+#include <qindaqt/session_supervisor/shell_liveness_policy.h>
 
 #include <QObject>
 #include <QProcess>
@@ -13,6 +14,7 @@
 #include <QTimer>
 #include <QtTypes>
 
+#include <chrono>
 #include <optional>
 #include <memory>
 
@@ -20,6 +22,7 @@ namespace QindaQt::SessionSupervisor {
 
 class FirstLaunchWelcome;
 class KeyringSessionLifetime;
+class ShellLiveness;
 class PortalSessionLifetime;
 class SessionAutostartRunner;
 
@@ -81,6 +84,7 @@ struct SessionProcessOptions final {
     // The shell keeps ADR-0103's constants. Tests shorten it; production keeps
     // the defaults.
     ChildRestartPolicy childRestart;
+    ShellLivenessPolicy shellLiveness;
     QString profileId;
     QString themeId;
     qint64 compositorProcessId = 0;
@@ -139,6 +143,9 @@ public:
     [[nodiscard]] qint64 removableMediaProcessId() const noexcept;
 
 Q_SIGNALS:
+    // The shell stopped pinging and was sent `signalNumber` (SIGABRT, then
+    // SIGKILL if it ignored it). The normal shell restart follows.
+    void shellLivenessSignalled(qint64 processId, int signalNumber);
     void notificationHostRestarted(qint64 previousProcessId, qint64 processId);
     void shellRestarted(qint64 previousProcessId, qint64 processId);
     void networkSecretAgentRestarted(qint64 previousProcessId,
@@ -161,6 +168,7 @@ private:
                                const QString &reason);
     void attemptShellRestart();
     void resetShellRestartBackoff();
+    [[nodiscard]] bool signalShell(qint64 processId, int signalNumber);
     void scheduleHostRestart(qint64 predecessorProcessId, const QString &reason);
     void attemptHostRestart();
     void resetHostRestartBackoff();
@@ -205,6 +213,7 @@ private:
     bool m_shellRestartAttemptInProgress = false;
     QTimer m_shellRestartTimer;
     QTimer m_shellStableTimer;
+    std::unique_ptr<ShellLiveness> m_shellLiveness;
     bool m_running = false;
     bool m_stopping = false;
 };

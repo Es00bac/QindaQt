@@ -22,6 +22,10 @@ struct RuntimeOptions {
     QString appletDirectory;
     QString appletPolicyFile;
     int presentationTokenDescriptor = -1;
+    // Supervisor liveness channel (ADR-0445): a datagram socket the shell pings
+    // from its GUI thread so a hung event loop is noticed and restarted.
+    int livenessDescriptor = -1;
+    int livenessIntervalMilliseconds = 10'000;
     std::optional<qint64> compositorProcessId;
     std::optional<qint64> developmentEvidencePredecessorProcessId;
     bool listOnly = false;

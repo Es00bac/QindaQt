@@ -389,7 +389,7 @@ set_tests_properties(qindaqt.power-critical-battery-runtime PROPERTIES
 # Never installed and never a global production authorization flag.
 qt_add_executable(qindaqt_power_lid_private_resident
     "${CMAKE_SOURCE_DIR}/src/services/power_service/app/main.cpp")
-target_link_libraries(qindaqt_power_lid_private_resident PRIVATE QindaQt::PowerService)
+target_link_libraries(qindaqt_power_lid_private_resident PRIVATE QindaQt::PowerService QindaQt::ServiceWatchdog)
 target_compile_definitions(qindaqt_power_lid_private_resident PRIVATE
     QINDAQT_VERSION="${PROJECT_VERSION}" QINDAQT_PRIVATE_LID_FIXTURE=1)
 qindaqt_enable_warnings(qindaqt_power_lid_private_resident)

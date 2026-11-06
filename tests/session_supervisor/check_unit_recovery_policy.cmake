@@ -6,6 +6,8 @@
 # Invoked as   cmake -DSOURCE_ROOT=<repo> -P check_unit_recovery_policy.cmake
 # or, to check one file (the negative fixtures)
 #              cmake -DUNIT_FILE=<file> -DUNIT_KIND=<watchdog|restart> -P ...
+#              cmake -DMAIN_FILE=<file> -P ...   (a service main.cpp)
+#              cmake -DSHELL_MAIN_FILE=<file> -P ...   (qindaqt-shell's main.cpp)
 #
 # Why each rule exists:
 #  - systemd parks a unit in "failed" for good after DefaultStartLimitBurst (5)
@@ -17,9 +19,14 @@
 #    WatchdogSec= plus the service's keep-alive ping turns that into a restart.
 #  - A WatchdogSec= whose binary never pings kills a healthy service every
 #    interval, so the unit and the program are checked together.
+#  - The same holds for the shell: qindaqt-session aborts a shell that stops
+#    pinging its liveness channel, so a shell that never pings would be aborted
+#    after the startup grace. The supervisor's switch and the shell's ping are
+#    checked together.
 
-if(NOT DEFINED UNIT_FILE AND NOT DEFINED SOURCE_ROOT)
-    message(FATAL_ERROR "SOURCE_ROOT or UNIT_FILE is required")
+if(NOT DEFINED UNIT_FILE AND NOT DEFINED MAIN_FILE AND NOT DEFINED SHELL_MAIN_FILE
+   AND NOT DEFINED SOURCE_ROOT)
+    message(FATAL_ERROR "SOURCE_ROOT, UNIT_FILE, MAIN_FILE or SHELL_MAIN_FILE is required")
 endif()
 
 set(failures "")
@@ -102,7 +109,47 @@ function(qindaqt_check_unit unit_path kind)
     set(failures "${failures}" PARENT_SCOPE)
 endfunction()
 
+# A service main must end with a FAILURE status when its session bus is lost.
+# Exit 0 is "finished" to systemd, so Restart=on-failure left the unit stopped
+# (2026-10-22: clipboard, network and Bluetooth stayed stopped after the bus
+# daemon was killed, until an external script started them).
+function(qindaqt_check_service_main main_file label require_helper)
+    file(READ "${main_file}" main_text)
+    if(require_helper AND NOT main_text MATCHES "exitOnBusLoss\\(")
+        qindaqt_fail("${label}: must end with a failure status when its bus is lost (ServiceWatchdog::exitOnBusLoss)")
+    endif()
+    if(main_text MATCHES "Disconnected[^;]*SLOT\\(quit\\(\\)\\)")
+        qindaqt_fail("${label}: Disconnected is connected to quit(), which exits 0; use ServiceWatchdog::exitOnBusLoss so the manager restarts the service")
+    endif()
+    set(failures "${failures}" PARENT_SCOPE)
+endfunction()
+
+# qindaqt-shell must ping the supervisor's liveness descriptor from its GUI
+# thread (ADR-0445); otherwise a supervisor that watches it would abort a healthy
+# shell, and a shell without the ping could never be recovered from a hang.
+function(qindaqt_check_shell_main main_file label)
+    file(READ "${main_file}" main_text)
+    if(NOT main_text MATCHES "SystemdWatchdog::engageOnDescriptor\\(" OR NOT main_text MATCHES "livenessDescriptor")
+        qindaqt_fail("${label}: the shell must ping the supervisor's liveness descriptor (SystemdWatchdog::engageOnDescriptor with options.livenessDescriptor); a hung shell would never be restarted")
+    endif()
+    set(failures "${failures}" PARENT_SCOPE)
+endfunction()
+
 # --- single-file mode: the negative fixtures ---------------------------------
+if(DEFINED SHELL_MAIN_FILE)
+    qindaqt_check_shell_main("${SHELL_MAIN_FILE}" "${SHELL_MAIN_FILE}")
+    if(failures)
+        message(FATAL_ERROR "unit recovery policy violations:${failures}")
+    endif()
+    return()
+endif()
+if(DEFINED MAIN_FILE)
+    qindaqt_check_service_main("${MAIN_FILE}" "${MAIN_FILE}" TRUE)
+    if(failures)
+        message(FATAL_ERROR "unit recovery policy violations:${failures}")
+    endif()
+    return()
+endif()
 if(DEFINED UNIT_FILE)
     qindaqt_check_unit("${UNIT_FILE}" "${UNIT_KIND}")
     if(failures)
@@ -140,6 +187,50 @@ set(exempt_units
     # Trusted system-started keyring: BindsTo=user@UID, Restart=no by design (ADR-0296).
     "src/services/keyring/pam/qindaqt-keyring@.service.in"
 )
+
+# Every resident service (and the session-owned children that share the pattern)
+# must end with a FAILURE status when its session bus is lost. Exit 0 is
+# "finished" to systemd, so Restart=on-failure left the unit stopped.
+set(bus_loss_programs
+    src/services/audio_service/app/main.cpp
+    src/services/display_runtime/app/main.cpp
+    src/services/clipboard_service/app/main.cpp
+    src/services/network_manager_adapter/app/main.cpp
+    src/services/bluetooth_service/app/main.cpp
+    src/services/power_service/app/main.cpp
+    src/services/settings_service/src/main.cpp
+    src/services/night_light/app/main.cpp
+    src/services/portal/app/main.cpp
+    src/services/link_service/app/main.cpp
+    src/services/xembed_tray_proxy/app/main.cpp
+    src/services/network_secret_agent/app/main.cpp
+    # Session-owned residents that talk only over the session bus.
+    src/services/notification_host/app/main.cpp
+    src/session/desktop_controls/app/main.cpp
+)
+foreach(program IN LISTS bus_loss_programs)
+    qindaqt_check_service_main("${SOURCE_ROOT}/${program}" "${program}" TRUE)
+endforeach()
+# ... and no service main may bring the old quit() pattern back.
+file(GLOB service_mains "${SOURCE_ROOT}/src/services/*/app/main.cpp"
+     "${SOURCE_ROOT}/src/services/*/src/main.cpp")
+foreach(main_file IN LISTS service_mains)
+    file(RELATIVE_PATH shown "${SOURCE_ROOT}" "${main_file}")
+    qindaqt_check_service_main("${main_file}" "${shown}" FALSE)
+endforeach()
+
+# The shell side of the hang detection: it pings, and the session turns the
+# watch on. Either alone is a defect (a watched shell that never pings is aborted
+# after the startup grace; a pinging shell nobody watches stays hung).
+qindaqt_check_shell_main("${SOURCE_ROOT}/src/shell/runtime/main.cpp" "src/shell/runtime/main.cpp")
+file(READ "${SOURCE_ROOT}/src/shell/CMakeLists.txt" shell_cmake_text)
+if(NOT shell_cmake_text MATCHES "QindaQt::ServiceWatchdog")
+    qindaqt_fail("src/shell/CMakeLists.txt: qindaqt-shell does not link QindaQt::ServiceWatchdog")
+endif()
+file(READ "${SOURCE_ROOT}/src/session_supervisor/app/main.cpp" session_main_text)
+if(NOT session_main_text MATCHES "shellLiveness\\.enabled")
+    qindaqt_fail("src/session_supervisor/app/main.cpp: qindaqt-session never enables the shell liveness check (ADR-0445)")
+endif()
 
 set(registered "")
 foreach(entry IN LISTS watchdog_units)

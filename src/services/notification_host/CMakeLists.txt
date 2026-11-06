@@ -47,7 +47,7 @@ install(
 qt_add_executable(qindaqt-notification-host app/main.cpp)
 target_link_libraries(
     qindaqt-notification-host
-    PRIVATE QindaQt::NotificationHost Qt6::Core Qt6::DBus
+    PRIVATE QindaQt::NotificationHost QindaQt::ServiceWatchdog Qt6::Core Qt6::DBus
 )
 target_compile_definitions(
     qindaqt-notification-host PRIVATE QINDAQT_VERSION="${PROJECT_VERSION}"

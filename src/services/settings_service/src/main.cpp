@@ -2,6 +2,7 @@
 #include "qindaqt/services/settings_service/resident_settings_service.h"
 #include "qindaqt/settings/settings_schema.h"
 #include <qindaqt/platform/service_watchdog/systemd_watchdog.h>
+#include <qindaqt/platform/service_watchdog/bus_loss_exit.h>
 
 #include <QCoreApplication>
 #include <QDir>
@@ -37,10 +38,7 @@ int main(int argc, char **argv)
     // epoch. A disconnected process cannot reconnect without retaining stale
     // repository authority, so it must exit and let D-Bus activate a fresh
     // process. See ADR-0012 and the process-level private-daemon regression.
-    if (!sessionBus.connect(
-            QString(), QStringLiteral("/org/freedesktop/DBus/Local"),
-            QStringLiteral("org.freedesktop.DBus.Local"), QStringLiteral("Disconnected"),
-            &application, SLOT(quit()))) {
+    if (!QindaQt::Platform::ServiceWatchdog::exitOnBusLoss(&application, sessionBus)) {
         std::fprintf(stderr,
                      "qindaqt-settings-service: cannot observe session-bus disconnect\n");
         return 3;

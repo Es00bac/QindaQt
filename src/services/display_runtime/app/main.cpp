@@ -3,6 +3,7 @@
 #include <qindaqt/services/display_journal/file_journal_store.h>
 #include <qindaqt/services/display_runtime/resident_display_runtime.h>
 #include <qindaqt/platform/service_watchdog/systemd_watchdog.h>
+#include <qindaqt/platform/service_watchdog/bus_loss_exit.h>
 #include <qindaqt/services/display_runtime/state_root.h>
 #include <qindaqt/services/display_service/display_service_ports.h>
 #include <qindaqt/services/display_writer/production_output_management_port.h>
@@ -98,10 +99,7 @@ int main(int argc, char **argv)
     }
     // AGENT-GUARD: Display1 lineage belongs to the constructing session bus.
     // A bus replacement terminates the process instead of reusing epochs.
-    if (!sessionConnection.connect(
-            QString{}, QStringLiteral("/org/freedesktop/DBus/Local"),
-            QStringLiteral("org.freedesktop.DBus.Local"),
-            QStringLiteral("Disconnected"), &application, SLOT(quit()))) {
+    if (!QindaQt::Platform::ServiceWatchdog::exitOnBusLoss(&application, sessionConnection)) {
         qCritical("Display1 could not bind constructing-bus lifetime");
         return 4;
     }

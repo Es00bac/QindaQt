@@ -110,7 +110,7 @@ tests, and the wiki page describing its contract.
 | `src/shell/icons` | Confined XDG icon-theme lookup over injected roots, desktop-entry-to-icon resolution reusing the launcher's public pure parser, the engine-installed `image://qindaqt-icon/` provider with deterministic placeholder, the `IconRuntime::install` composition seam, and the compiled `QindaQt.Shell.Icons` module ([ADR-0071](../adr/0072-shell-iconography-confined-xdg-icon-themes.md)) | Public `shell/launcher` parser plus Qt Core/Gui/Qml/Quick/Svg; never D-Bus, KWin, LayerShellQt, the status-notifier modules, shell runtime/QML, the network, or filesystem writes; all filesystem reach stays beneath caller-injected roots |
 | `src/compositor` | Persistence-neutral transaction bridges plus the release-matched KWin window registry, generation-retaining output inventory, authenticated panel-owner shell actions, active-window identity, and atomic task-fact projection, development-only virtual-output adapter, topology scene adapter, ordinary chrome pointer router, member/transient policy, lifecycle synchronization, and D-Bus plugin | Public `core`/Hybrid/shell-visibility limits, Qt Core/DBus, and explicit release-matched KWin extension points; never registrar-derived identity or shell presentation policy |
 | `src/session` | `qindaqt-wm` option validation, backend command construction, session environment, and KWin process handoff | Qt Core; it discovers plugins but does not import compositor internals |
-| `src/session_supervisor` | Essential host/shell child startup, descriptor-only token handoff, shell-PID-authenticated Session1 logout, paced bounded shell recovery, optional restart-once secret-agent supervision, one-shot optional Welcome and XDG autostart process supervision after shell startup, plus D-Bus activation/selected-session attachment for the resident portal without a child, parent-death-witnessed compositor-PID provisioning, native lock/sleep and display-idle composition, and failure rollback | Public presentation-token protocol, session-autostart plans and native lock/sleep/idle module interfaces, Linux process identity/lifetime syscalls, and Qt Core/DBus; never Welcome preferences or UI, compositor internals, QML, direct login1/ScreenSaver transport, or private service implementation headers |
+| `src/session_supervisor` | Essential host/shell child startup, descriptor-only token handoff, shell-PID-authenticated Session1 logout, paced unlimited shell and notification-host recovery, shell hang detection (`ShellLiveness`: a private datagram descriptor the shell pings from its GUI thread, SIGABRT then the same paced restart), paced unlimited optional-child supervision (`OptionalSessionChild`), one-shot optional Welcome and XDG autostart process supervision after shell startup, plus D-Bus activation/selected-session attachment for the resident portal without a child, parent-death-witnessed compositor-PID provisioning, native lock/sleep and display-idle composition, and failure rollback | Public presentation-token protocol, session-autostart plans and native lock/sleep/idle module interfaces, Linux process identity/lifetime syscalls, and Qt Core/DBus; never Welcome preferences or UI, compositor internals, QML, direct login1/ScreenSaver transport, or private service implementation headers |
 | `src/services` | Settings, session, metrics, notifications, audio, portals, and platform adapters | Shared interfaces and narrowly selected platform libraries |
 | `src/services/audio_protocol` | Audio1 typed values, fixed D-Bus structures, aggregate/text limits, and fail-closed validation | Qt Core/DBus only; never transport state, QML, or platform objects |
 | `src/services/audio_client` | Exact-owner asynchronous Audio1 discovery/snapshots, invalidation coalescing, serialized operations, timeout/uncertainty, and stale-reply rejection | Public Audio1 protocol plus Qt Core/DBus; never service implementation, WirePlumber, or QML |
@@ -526,14 +526,19 @@ It owns no bus, process or policy state. See
 [ADR-0379](../adr/0379-make-session-liveness-event-driven-and-self-healing.md)
 and [session resilience](session-resilience.md).
 
-`src/platform/service_watchdog` (LGPL) owns the systemd keep-alive ping
-(`QindaQt::ServiceWatchdog`), Qt Core only: it reads the `sd_watchdog_enabled`
-contract from the environment and sends `WATCHDOG=1` to `$NOTIFY_SOCKET` from a
-timer on the thread that owns it. A resident service engages it just before
-`exec()`, on the thread that serves its D-Bus requests, and its unit sets
-`WatchdogSec=`. It makes no bus call, owns no process or policy state and does
-nothing when systemd is not watching the process. The unit and the program are
-checked together by `qindaqt.unit-recovery-policy`. See
+`src/platform/service_watchdog` (LGPL) owns the keep-alive ping and the bus-loss
+exit (`QindaQt::ServiceWatchdog`), Qt Core and Qt DBus only. `SystemdWatchdog`
+reads the `sd_watchdog_enabled` contract from the environment and sends
+`WATCHDOG=1` to `$NOTIFY_SOCKET` from a timer on the thread that owns it. A
+resident service engages it just before `exec()`, on the thread that serves its
+D-Bus requests, and its unit sets `WatchdogSec=`. The same class pings an
+inherited descriptor instead (`engageOnDescriptor`), which is how
+`qindaqt-shell` proves its GUI thread is running to `qindaqt-session`.
+`exitOnBusLoss` ends a process with status 75 when its bus connection is lost, so
+a unit's `Restart=on-failure` brings it back; status 0 would be "finished". The
+library makes no bus call, owns no process or policy state and does nothing when
+nobody is watching. The unit and the program are checked together by
+`qindaqt.unit-recovery-policy`. See
 [ADR-0445](../adr/0445-recover-every-session-component-without-ending-the-session.md)
 and [session resilience](session-resilience.md).
 

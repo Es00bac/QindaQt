@@ -27,6 +27,10 @@ struct WatchdogContract final {
     QByteArray notifySocket;
     // WATCHDOG_USEC: the deadline between two keep-alive pings.
     std::chrono::microseconds timeout{0};
+    // When >= 0, pings go to this connected datagram socket instead of
+    // `notifySocket`. qindaqt-session uses it as the "service manager" of the
+    // shell, with the same one-line protocol (ADR-0445).
+    int descriptor = -1;
 };
 
 // Reads the sd_watchdog_enabled(3) contract. nullopt means systemd is not
@@ -41,6 +45,11 @@ contractFromEnvironment(const QProcessEnvironment &environment, qint64 processId
 // service. `error` receives a short reason on failure.
 [[nodiscard]] bool sendNotification(const QByteArray &notifySocket,
                                     QByteArrayView message, QString *error = nullptr);
+
+// Sends one datagram on a connected datagram socket (a socketpair end). Never
+// blocks and never raises SIGPIPE.
+[[nodiscard]] bool sendNotificationOnDescriptor(int descriptor, QByteArrayView message,
+                                                QString *error = nullptr);
 
 // Same-thread QObject. The ping is driven by a QTimer on the thread that owns
 // this object, so it stops exactly when that thread's event loop stops. Own it
@@ -61,6 +70,13 @@ public:
     // normal case for a service started by D-Bus activation without systemd or
     // inside a test. Call it after QCoreApplication exists and before exec().
     static SystemdWatchdog *engage(QObject *parent);
+
+    // The same heartbeat to a socketpair end the supervisor passed down (the
+    // shell's liveness channel). The descriptor is marked close-on-exec so
+    // applications started by this process never inherit it. Returns nullptr
+    // when `descriptor` is not an open descriptor.
+    static SystemdWatchdog *engageOnDescriptor(QObject *parent, int descriptor,
+                                               std::chrono::milliseconds interval);
 
     // One third of the deadline, so a single lost or late ping never trips it.
     [[nodiscard]] std::chrono::milliseconds interval() const noexcept { return m_interval; }

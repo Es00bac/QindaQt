@@ -1075,11 +1075,37 @@ pending retry, and initial second-child startup failure rolls back the first. On
 unrelated-PID rejection, live shell-PID admission, Session1 logout reply and
 shell/host/optional-agent stop order, and the exact XML surface. A disposable
 non-secret helper proves the optional network secret agent never blocks
-readiness and is restarted after every exit (ADR-0445). A killed
+readiness and is restarted after every exit (ADR-0445;
+`qindaqt.session-optional-children` holds the optional-child cases, split from
+`qindaqt.session-supervisor` for size). A killed
 notification host is replaced without ending the session
 (`qindaqt.session-notification-host-recovery`), and
 `qindaqt.session-optional-child` checks the restart schedule with manual
 timers. These tests open no display and inject no input.
+
+Hang and bus-loss recovery ([ADR-0445](../adr/0445-recover-every-session-component-without-ending-the-session.md))
+has five short rows. `qindaqt.session-shell-liveness-monitor` drives the
+supervisor's liveness countdown with manual timers over a real datagram
+socketpair: startup grace, deadline, renewal by each ping, ignored datagrams, a
+ping still unread when the deadline fires, and disarm.
+`qindaqt.session-shell-liveness-response` drives the reaction (which signal, the
+core-dump cap, the SIGKILL escalation, stale verdicts) with manual timers and a
+recording signaller, starting no process. `qindaqt.session-shell-liveness`
+runs the real supervisor against the token helper acting as the shell, with
+millisecond policies and fault injection from the environment
+(`QINDAQT_TEST_SHELL_FAULT=hang|silent`, `QINDAQT_TEST_SHELL_FAULT_AFTER_MS`,
+`QINDAQT_TEST_SHELL_FAULT_GENERATIONS` for how many launches misbehave,
+`QINDAQT_TEST_SHELL_IGNORE_ABRT`, and `QINDAQT_TEST_SHELL_ABRT_MARKER`, a file the
+helper appends to when SIGABRT arrives). In fault mode the helper makes itself
+non-dumpable, so the deliberate aborts add no core to the host's core store (a zero
+core limit alone still pipes a record to `systemd-coredump`); the waits are
+multiples of a one-second deadline so a loaded host does not fake a hang. It
+asserts the signal sequence, that the replacement receives the same token digest,
+and that the host and session are untouched. `qindaqt.service-bus-loss-exit` kills a private `dbus-daemon` under the
+shared guard with the exit action injected, and `qindaqt.settings-service-bus-loss-status`
+does the same under the real Settings1 binary and requires exit status 75. A
+test must not put a consuming read in a `QTRY_*` expression: the macro evaluates
+it again after the wait, so use `MSG_PEEK` as `qindaqt.service-watchdog` does.
 
 `session.sessionbusbootstrap` pins the display-manager entry contract: an
 existing bus is preserved, while an absent address produces exactly

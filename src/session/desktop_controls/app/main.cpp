@@ -30,6 +30,7 @@
 #include "kglobal_accel_registrar.h"
 #include "screensaver_launcher.h"
 
+#include <qindaqt/platform/service_watchdog/bus_loss_exit.h>
 
 #include <QCommandLineParser>
 #include <QGuiApplication>
@@ -103,6 +104,14 @@ int main(int argc, char *argv[])
     const QDBusConnection sessionBus = QDBusConnection::sessionBus();
     if (!sessionBus.isConnected()) {
         QTextStream(stderr) << "qindaqt-desktop-controls: no session bus\n";
+        return 2;
+    }
+    // AGENT-CONTRACT (ADR-0445): every control here talks over the session bus.
+    // After the bus daemon dies the process would stay alive and inert; a
+    // failure status (75) makes qindaqt-session start a working one once the bus
+    // is back, on its paced schedule.
+    if (!QindaQt::Platform::ServiceWatchdog::exitOnBusLoss(&application, sessionBus)) {
+        QTextStream(stderr) << "qindaqt-desktop-controls: cannot observe bus loss\n";
         return 2;
     }
 

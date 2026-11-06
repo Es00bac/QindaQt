@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <qindaqt/platform/service_watchdog/bus_loss_exit.h>
 #include <QtCore/QCommandLineOption>
 #include <QtCore/QCommandLineParser>
 #include <QtCore/QCoreApplication>
@@ -90,10 +91,7 @@ int main(int argc, char **argv)
     // publish stale items under a new authority lineage.
     QDBusConnection lifetimeConnection =
         connectionFactory(QStringLiteral("qindaqt-xembed-tray-lifetime"));
-    if (!lifetimeConnection.connect(
-            QString{}, QStringLiteral("/org/freedesktop/DBus/Local"),
-            QStringLiteral("org.freedesktop.DBus.Local"),
-            QStringLiteral("Disconnected"), &application, SLOT(quit()))) {
+    if (!QindaQt::Platform::ServiceWatchdog::exitOnBusLoss(&application, lifetimeConnection)) {
         qCritical("XEmbed tray proxy: could not bind constructing-bus lifetime");
         return 1;
     }

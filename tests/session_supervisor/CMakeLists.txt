@@ -6,7 +6,7 @@ qt_add_executable(
 )
 target_link_libraries(
     qindaqt_session_token_child_helper
-    PRIVATE QindaQt::NotificationPresentationProtocol Qt6::Core Qt6::DBus
+    PRIVATE QindaQt::NotificationPresentationProtocol QindaQt::ServiceWatchdog Qt6::Core Qt6::DBus
 )
 qindaqt_enable_warnings(qindaqt_session_token_child_helper)
 
@@ -61,6 +61,29 @@ set_tests_properties(
         ENVIRONMENT "DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent"
 )
 
+# ADR-0445: the optional children (secret agent, desktop controls, polkit agent,
+# Welcome) under the real supervisor. Split from the test above so each file stays
+# inside the source-shape limit and names one contract.
+qt_add_executable(qindaqt_session_optional_children_tests tst_session_optional_children.cpp)
+target_link_libraries(qindaqt_session_optional_children_tests
+    PRIVATE QindaQt::SessionSupervisorSupport Qt6::Test)
+target_compile_definitions(qindaqt_session_optional_children_tests PRIVATE
+    QINDAQT_SESSION_TOKEN_CHILD_HELPER="$<TARGET_FILE:qindaqt_session_token_child_helper>"
+    QINDAQT_SESSION_PLAIN_CHILD_HELPER="$<TARGET_FILE:qindaqt_session_plain_child_helper>")
+add_dependencies(qindaqt_session_optional_children_tests
+    qindaqt_session_token_child_helper qindaqt_session_plain_child_helper)
+qindaqt_enable_warnings(qindaqt_session_optional_children_tests)
+add_test(
+    NAME qindaqt.session-optional-children
+    COMMAND dbus-run-session -- $<TARGET_FILE:qindaqt_session_optional_children_tests>
+)
+set_tests_properties(
+    qindaqt.session-optional-children PROPERTIES
+        TIMEOUT 120
+        LABELS "session;service;dbus"
+        ENVIRONMENT "DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent"
+)
+
 # ADR-0445: optional children restart without limit, paced; a host crash no
 # longer ends the session.
 qt_add_executable(qindaqt_optional_session_child_tests tst_optional_session_child.cpp)
@@ -85,6 +108,37 @@ add_test(NAME qindaqt.session-notification-host-recovery
     COMMAND dbus-run-session -- $<TARGET_FILE:qindaqt_notification_host_recovery_tests>)
 set_tests_properties(qindaqt.session-notification-host-recovery PROPERTIES
     TIMEOUT 90 LABELS "session;service;dbus")
+
+# ADR-0445: a shell that is alive but no longer running its event loop.
+qt_add_executable(qindaqt_shell_liveness_monitor_tests tst_shell_liveness_monitor.cpp)
+target_include_directories(qindaqt_shell_liveness_monitor_tests PRIVATE "${PROJECT_SOURCE_DIR}")
+target_link_libraries(qindaqt_shell_liveness_monitor_tests PRIVATE
+    QindaQt::SessionSupervisorSupport QindaQt::RecoveryBackoff Qt6::Test)
+qindaqt_enable_warnings(qindaqt_shell_liveness_monitor_tests)
+add_test(NAME qindaqt.session-shell-liveness-monitor COMMAND qindaqt_shell_liveness_monitor_tests)
+set_tests_properties(qindaqt.session-shell-liveness-monitor PROPERTIES
+    TIMEOUT 30 LABELS "session;service")
+
+qt_add_executable(qindaqt_shell_liveness_response_tests tst_shell_liveness_response.cpp)
+target_include_directories(qindaqt_shell_liveness_response_tests PRIVATE "${PROJECT_SOURCE_DIR}")
+target_link_libraries(qindaqt_shell_liveness_response_tests PRIVATE
+    QindaQt::SessionSupervisorSupport QindaQt::RecoveryBackoff Qt6::Test)
+qindaqt_enable_warnings(qindaqt_shell_liveness_response_tests)
+add_test(NAME qindaqt.session-shell-liveness-response COMMAND qindaqt_shell_liveness_response_tests)
+set_tests_properties(qindaqt.session-shell-liveness-response PROPERTIES
+    TIMEOUT 30 LABELS "session;service")
+
+qt_add_executable(qindaqt_shell_liveness_tests tst_shell_liveness.cpp)
+target_link_libraries(qindaqt_shell_liveness_tests PRIVATE
+    QindaQt::SessionSupervisorSupport Qt6::Test)
+target_compile_definitions(qindaqt_shell_liveness_tests PRIVATE
+    QINDAQT_SESSION_TOKEN_CHILD_HELPER="$<TARGET_FILE:qindaqt_session_token_child_helper>")
+add_dependencies(qindaqt_shell_liveness_tests qindaqt_session_token_child_helper)
+qindaqt_enable_warnings(qindaqt_shell_liveness_tests)
+add_test(NAME qindaqt.session-shell-liveness
+    COMMAND dbus-run-session -- $<TARGET_FILE:qindaqt_shell_liveness_tests>)
+set_tests_properties(qindaqt.session-shell-liveness PROPERTIES
+    TIMEOUT 120 LABELS "session;service;dbus")
 
 qt_add_executable(qindaqt_polkit_agent_selection_tests tst_polkit_agent_selection.cpp)
 target_link_libraries(qindaqt_polkit_agent_selection_tests
@@ -373,3 +427,23 @@ foreach(fixture IN ITEMS
     set_tests_properties(qindaqt.unit-recovery-policy-rejects-${fixture_name} PROPERTIES
         WILL_FAIL TRUE TIMEOUT 30 LABELS "session;contract;pure")
 endforeach()
+
+# ... and a shell main that never pings the supervisor's liveness channel.
+add_test(
+    NAME qindaqt.unit-recovery-policy-rejects-shell-main-before-adr-0445
+    COMMAND "${CMAKE_COMMAND}"
+            "-DSHELL_MAIN_FILE=${CMAKE_CURRENT_SOURCE_DIR}/unit_policy_fixtures/shell-main-before-adr-0445.cpp.txt"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/check_unit_recovery_policy.cmake"
+)
+set_tests_properties(qindaqt.unit-recovery-policy-rejects-shell-main-before-adr-0445 PROPERTIES
+    WILL_FAIL TRUE TIMEOUT 30 LABELS "session;contract;pure")
+
+# ... and a service main that still connects Disconnected to quit() (exit 0).
+add_test(
+    NAME qindaqt.unit-recovery-policy-rejects-audio-main-before-adr-0445
+    COMMAND "${CMAKE_COMMAND}"
+            "-DMAIN_FILE=${CMAKE_CURRENT_SOURCE_DIR}/unit_policy_fixtures/audio-main-before-adr-0445.cpp.txt"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/check_unit_recovery_policy.cmake"
+)
+set_tests_properties(qindaqt.unit-recovery-policy-rejects-audio-main-before-adr-0445 PROPERTIES
+    WILL_FAIL TRUE TIMEOUT 30 LABELS "session;contract;pure")

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "qindaqt/services/notification_presentation/presentation_token_channel.h"
 
+#include <qindaqt/platform/service_watchdog/systemd_watchdog.h>
+
 #include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -11,7 +13,46 @@
 #include <QtDBus/QDBusInterface>
 #include <QtDBus/QDBusReply>
 
+#include <algorithm>
+#include <chrono>
+#include <csignal>
+#include <fcntl.h>
+#include <sys/prctl.h>
+#include <sys/resource.h>
+#include <unistd.h>
+
 using namespace QindaQt::Services::NotificationPresentation;
+
+namespace {
+
+int abortMarkerDescriptor = -1;
+
+// Test-only: record that SIGABRT arrived, then die of it so the supervisor sees
+// a real abort exit. Only async-signal-safe calls.
+void onAbort(int)
+{
+    static constexpr char Line[] = "abort\n";
+    [[maybe_unused]] const ssize_t written = ::write(abortMarkerDescriptor, Line, sizeof(Line) - 1);
+    ::signal(SIGABRT, SIG_DFL);
+    ::raise(SIGABRT);
+}
+
+// Which launch of the shell this is: the number of "shell" lines in the token
+// log, which every start appends to before it gets here.
+int shellGeneration(const QString &tokenLog)
+{
+    QFile log(tokenLog);
+    if (tokenLog.isEmpty() || !log.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return 1;
+    }
+    int generation = 0;
+    for (const QByteArray &line : log.readAll().split('\n')) {
+        generation += line.startsWith("shell ") ? 1 : 0;
+    }
+    return std::max(generation, 1);
+}
+
+} // namespace
 
 int main(int argc, char *argv[])
 {
@@ -28,6 +69,10 @@ int main(int argc, char *argv[])
          QStringLiteral("id")},
         {QStringLiteral("theme"), QStringLiteral("Theme marker"),
          QStringLiteral("id")},
+        {QStringLiteral("liveness-fd"), QStringLiteral("Liveness descriptor"),
+         QStringLiteral("descriptor")},
+        {QStringLiteral("liveness-interval-ms"), QStringLiteral("Liveness interval"),
+         QStringLiteral("milliseconds")},
         {QStringLiteral("quick-exit"), QStringLiteral("Exit immediately")},
         {QStringLiteral("hold"), QStringLiteral("Wait for a parent-death test")},
     });
@@ -88,6 +133,54 @@ int main(int argc, char *argv[])
             }
             session.asyncCall(QStringLiteral("Logout"));
         });
+    }
+    if (shellRole) {
+        // Fault injection for the supervisor's hang detection (ADR-0445).
+        // QINDAQT_TEST_SHELL_FAULT=hang: ping normally, then block the main
+        // thread; =silent: never ping. Only the first
+        // QINDAQT_TEST_SHELL_FAULT_GENERATIONS launches (default 1) misbehave,
+        // so the replacement is a healthy shell.
+        const QString fault = qEnvironmentVariable("QINDAQT_TEST_SHELL_FAULT");
+        bool generationsValid = false;
+        const int faultGenerations =
+            qEnvironmentVariableIntValue("QINDAQT_TEST_SHELL_FAULT_GENERATIONS", &generationsValid);
+        const bool faulty = !fault.isEmpty()
+            && shellGeneration(tokenLog) <= (generationsValid ? faultGenerations : 1);
+        const QString abortMarker = qEnvironmentVariable("QINDAQT_TEST_SHELL_ABRT_MARKER");
+        if (!fault.isEmpty() || !abortMarker.isEmpty()) {
+            // AGENT-GUARD: the liveness tests abort this helper on purpose. A
+            // real core dump per run would add an entry (and, with a zero core
+            // limit alone, still a journal record: systemd-coredump is piped
+            // regardless of RLIMIT_CORE) to the host's core store for every run,
+            // and on a loaded machine the dump is slow enough to race the
+            // supervisor's escalation to SIGKILL. A non-dumpable process is never
+            // dumped; it still dies of the signal.
+            const rlimit noCores{0, 0};
+            (void)::setrlimit(RLIMIT_CORE, &noCores);
+            (void)::prctl(PR_SET_DUMPABLE, 0);
+        }
+        if (qEnvironmentVariable("QINDAQT_TEST_SHELL_IGNORE_ABRT") == QLatin1String("1")) {
+            ::signal(SIGABRT, SIG_IGN);
+        } else if (!abortMarker.isEmpty()) {
+            abortMarkerDescriptor = ::open(abortMarker.toLocal8Bit().constData(),
+                                           O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC, 0600);
+            ::signal(SIGABRT, onAbort);
+        }
+        if (parser.isSet(QStringLiteral("liveness-fd")) && !(faulty && fault == QLatin1String("silent"))) {
+            bool intervalValid = false;
+            const int interval = parser.value(QStringLiteral("liveness-interval-ms")).toInt(&intervalValid);
+            QindaQt::Platform::ServiceWatchdog::SystemdWatchdog::engageOnDescriptor(
+                &application, parser.value(QStringLiteral("liveness-fd")).toInt(),
+                std::chrono::milliseconds{intervalValid ? interval : 10'000});
+        }
+        if (faulty && fault == QLatin1String("hang")) {
+            QTimer::singleShot(qEnvironmentVariableIntValue("QINDAQT_TEST_SHELL_FAULT_AFTER_MS"),
+                               &application, [] {
+                                   for (;;) {
+                                       ::pause(); // a deadlocked GUI thread
+                                   }
+                               });
+        }
     }
     const int lifetime = hold
         ? 120'000

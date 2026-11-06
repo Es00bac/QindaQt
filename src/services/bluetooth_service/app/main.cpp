@@ -7,6 +7,7 @@
 #include <qindaqt/services/bluetooth_radio_helper/qt_radio_power_port.h>
 #include <qindaqt/services/bluetooth_radio_helper/radio_service_session.h>
 #include <qindaqt/platform/service_watchdog/systemd_watchdog.h>
+#include <qindaqt/platform/service_watchdog/bus_loss_exit.h>
 
 #include <QtCore/QCoreApplication>
 #include <QtCore/QLoggingCategory>
@@ -39,10 +40,7 @@ int main(int argc, char **argv)
     // AGENT-GUARD: This activated process belongs to exactly the bus that
     // constructed it. Bus replacement must terminate the process; reconnecting
     // would expose stale backend/epoch state under a new authority lineage.
-    if (!sessionConnection.connect(
-            QString{}, QStringLiteral("/org/freedesktop/DBus/Local"),
-            QStringLiteral("org.freedesktop.DBus.Local"),
-            QStringLiteral("Disconnected"), &application, SLOT(quit()))) {
+    if (!QindaQt::Platform::ServiceWatchdog::exitOnBusLoss(&application, sessionConnection)) {
         qCritical("Bluetooth1 could not bind constructing-bus lifetime");
         return 1;
     }

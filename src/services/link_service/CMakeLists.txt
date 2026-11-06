@@ -62,6 +62,7 @@ target_link_libraries(
         QindaQt::LinkVault
         QindaQt::SessionLockState
         QindaQt::CompositorAttachment
+        QindaQt::ServiceWatchdog
         qindaqt_compositor_names
         Qt6::Core
         Qt6::DBus

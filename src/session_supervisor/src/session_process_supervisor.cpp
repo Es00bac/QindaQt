@@ -9,13 +9,17 @@
 #include "keyring_session_lifetime.h"
 #include "portal_session_lifetime.h"
 #include "session_autostart_runner.h"
+#include "shell_liveness.h"
 
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QLoggingCategory>
 
 #include <algorithm>
+#include <csignal>
 #include <limits>
+#include <sys/types.h>
+#include <unistd.h>
 #include <utility>
 
 namespace QindaQt::SessionSupervisor {
@@ -110,6 +114,12 @@ SessionProcessSupervisor::SessionProcessSupervisor(SessionProcessOptions options
     m_shellRestartTimer.setSingleShot(true);
     m_shellStableTimer.setSingleShot(true);
     m_hostStableTimer.setSingleShot(true);
+    m_shellLiveness = std::make_unique<ShellLiveness>(
+        m_options.shellLiveness,
+        [this](qint64 processId, int signalNumber) { return signalShell(processId, signalNumber); },
+        Platform::Recovery::RecoveryTimerFactory{}, this);
+    connect(m_shellLiveness.get(), &ShellLiveness::signalled, this,
+            &SessionProcessSupervisor::shellLivenessSignalled);
     connect(&m_hostRestartBackoff, &Platform::Recovery::RecoveryBackoff::retry, this,
             &SessionProcessSupervisor::attemptHostRestart);
     connect(&m_hostStableTimer, &QTimer::timeout, this,
@@ -176,6 +186,7 @@ bool SessionProcessSupervisor::start(QString *error)
     m_shellPredecessorProcessId = 0;
     m_shellRestartTimer.stop();
     m_shellStableTimer.stop();
+    m_shellLiveness->stop();
     m_hostRestartBackoff.reset();
     m_hostStableTimer.stop();
     m_hostRestartCount = 0;
@@ -243,6 +254,8 @@ void SessionProcessSupervisor::stop() noexcept
     m_welcome->stop();
     m_autostart->stop();
     m_removableMedia->stop();
+    // AGENT-GUARD: a logout must not race a liveness verdict into SIGABRT.
+    m_shellLiveness->stop();
     if (m_shell.state() != QProcess::NotRunning) {
         Q_EMIT childStopRequested(QStringLiteral("shell"));
     }
@@ -282,6 +295,7 @@ void SessionProcessSupervisor::stop() noexcept
     m_shellPredecessorProcessId = 0;
     m_shellRestartTimer.stop();
     m_shellStableTimer.stop();
+    m_shellLiveness->stop();
     // All optional children are stopped above; their pacing belongs to the
     // next session.
     m_networkSecretAgent->resetRestartCount();
@@ -341,13 +355,32 @@ bool SessionProcessSupervisor::startShell(QString *error, qint64 predecessorProc
                            QString::number(predecessorProcessId)});
     }
     const QString program = resolveExecutable(m_options.shellExecutable);
-    if (!TokenizedProcessLauncher::start(m_shell, program, *arguments, *m_token, error)) {
+    // AGENT-CONTRACT (ADR-0445): the shell's liveness channel is one more
+    // inherited descriptor beside the one-shot token pipe. It is opened per
+    // launch, so a replacement never shares a channel with its predecessor.
+    const ShellLiveness::Launch liveness = m_shellLiveness->prepareLaunch();
+    arguments->append(liveness.arguments);
+    const bool started = TokenizedProcessLauncher::start(m_shell, program, *arguments, *m_token,
+                                                         error, liveness.inherited);
+    m_shellLiveness->launchFinished(started, started ? m_shell.processId() : 0);
+    if (!started) {
         m_shellProcessId = 0;
         return false;
     }
     m_shellProcessId = m_shell.processId();
     m_shellStableTimer.start(ShellStableRunMilliseconds);
     return true;
+}
+
+bool SessionProcessSupervisor::signalShell(qint64 processId, int signalNumber)
+{
+    // AGENT-GUARD: only the shell this supervisor is running right now may be
+    // signalled; a verdict that outlived its process must not reach a recycled pid.
+    if (!m_running || m_stopping || processId != m_shellProcessId
+        || m_shell.state() == QProcess::NotRunning) {
+        return false;
+    }
+    return ::kill(static_cast<pid_t>(processId), signalNumber) == 0;
 }
 
 void SessionProcessSupervisor::scheduleShellRestart(qint64 predecessorProcessId,
@@ -410,6 +443,7 @@ void SessionProcessSupervisor::resetShellRestartBackoff()
     }
     m_shellRestartCount = 0;
     m_shellRestartDelayMilliseconds = 0;
+    m_shellLiveness->shellStable();
 }
 
 void SessionProcessSupervisor::startNetworkSecretAgent()
@@ -493,6 +527,7 @@ void SessionProcessSupervisor::childFinished(ChildRole role, int exitCode,
     }
     const qint64 previousProcessId = m_shellProcessId;
     m_shellProcessId = 0;
+    m_shellLiveness->shellExited();
     scheduleShellRestart(previousProcessId, QStringLiteral("shell exited %1").arg(how));
 }
 
@@ -557,6 +592,7 @@ void SessionProcessSupervisor::shellProcessError(QProcess::ProcessError error)
         || m_shellRestartAttemptInProgress) {
         return;
     }
+    m_shellLiveness->shellExited();
     const qint64 predecessorProcessId = m_shellProcessId;
     m_shellProcessId = 0;
     scheduleShellRestart(predecessorProcessId,

@@ -5,6 +5,8 @@
 #include "qindaqt/services/notification_presentation/presentation_token_channel.h"
 #include "qindaqt/services/notifications/notification_clock.h"
 
+#include <qindaqt/platform/service_watchdog/bus_loss_exit.h>
+
 #include <QCommandLineOption>
 #include <QCommandLineParser>
 #include <QCoreApplication>
@@ -104,6 +106,18 @@ int main(int argc, char *argv[]) {
                                started.status)
                         << ": " << started.message << '\n';
     return failureExitCode(started.status);
+  }
+
+  // AGENT-CONTRACT (ADR-0445): the host owns org.freedesktop.Notifications. If
+  // the session bus daemon dies it would sit in exec() on a dead connection and
+  // no application could notify for the rest of the login. A failure status
+  // (75) makes qindaqt-session replace it with the same token on its paced
+  // schedule, once the bus is back; exiting 0 would be a clean finish.
+  if (!QindaQt::Platform::ServiceWatchdog::exitOnBusLoss(
+          &application, QDBusConnection::sessionBus())) {
+    QTextStream(stderr) << QCoreApplication::applicationName()
+                        << ": cannot observe loss of the session bus\n";
+    return 3;
   }
 
   QObject::connect(&application, &QCoreApplication::aboutToQuit, &application,

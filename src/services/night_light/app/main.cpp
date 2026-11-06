@@ -8,6 +8,7 @@
 
 #include <qindaqt/platform/recovery_backoff/recovery_backoff.h>
 #include <qindaqt/platform/service_watchdog/systemd_watchdog.h>
+#include <qindaqt/platform/service_watchdog/bus_loss_exit.h>
 
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -23,9 +24,7 @@ int main(int argc, char **argv)
     QCoreApplication application(argc, argv);
     application.setApplicationName(QStringLiteral("qindaqt-night-light-service"));
     QDBusConnection bus = QDBusConnection::sessionBus();
-    if (!bus.connect(QString{}, QStringLiteral("/org/freedesktop/DBus/Local"),
-                     QStringLiteral("org.freedesktop.DBus.Local"),
-                     QStringLiteral("Disconnected"), &application, SLOT(quit()))) {
+    if (!QindaQt::Platform::ServiceWatchdog::exitOnBusLoss(&application, bus)) {
         qCritical("NightLight could not bind constructing session-bus lifetime");
         return 1;
     }

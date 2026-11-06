@@ -45,6 +45,12 @@ void configureParser(QCommandLineParser &parser)
         {QStringLiteral("compositor-pid"),
          QStringLiteral("Expected compositor process id for authenticated session state."),
          QStringLiteral("pid")},
+        {QStringLiteral("liveness-fd"),
+         QStringLiteral("Ping the session supervisor on this inherited datagram descriptor."),
+         QStringLiteral("descriptor")},
+        {QStringLiteral("liveness-interval-ms"),
+         QStringLiteral("Milliseconds between liveness pings (10 to 60000)."),
+         QStringLiteral("milliseconds")},
         {QStringLiteral("development-evidence-predecessor-pid"),
          QStringLiteral("Expected prior shell owner during a bounded development restart."),
          QStringLiteral("pid")},
@@ -72,6 +78,15 @@ RuntimeOptionsResult optionsFromParser(const QCommandLineParser &parser)
         || parser.values(compositorOption).size() > 1
         || parser.values(predecessorOption).size() > 1) {
         return {{}, QStringLiteral("notification trust options must not be repeated")};
+    }
+    const QString livenessOption = QStringLiteral("liveness-fd");
+    const QString livenessIntervalOption = QStringLiteral("liveness-interval-ms");
+    if (parser.values(livenessOption).size() > 1
+        || parser.values(livenessIntervalOption).size() > 1) {
+        return {{}, QStringLiteral("liveness options must not be repeated")};
+    }
+    if (parser.isSet(livenessIntervalOption) && !parser.isSet(livenessOption)) {
+        return {{}, QStringLiteral("liveness interval requires the liveness descriptor")};
     }
     const bool hasTokenDescriptor = parser.isSet(tokenOption);
     const bool hasCompositorProcessId = parser.isSet(compositorOption);
@@ -126,6 +141,21 @@ RuntimeOptionsResult optionsFromParser(const QCommandLineParser &parser)
             return {{}, QStringLiteral("development evidence predecessor pid must be a decimal integer greater than 1")};
         }
         options.developmentEvidencePredecessorProcessId = processId;
+    }
+    if (parser.isSet(livenessOption)) {
+        bool valid = false;
+        options.livenessDescriptor = parser.value(livenessOption).toInt(&valid);
+        if (!valid || options.livenessDescriptor < 3) {
+            return {{}, QStringLiteral("liveness descriptor must be an integer at least 3")};
+        }
+        if (parser.isSet(livenessIntervalOption)) {
+            options.livenessIntervalMilliseconds =
+                parser.value(livenessIntervalOption).toInt(&valid);
+            if (!valid || options.livenessIntervalMilliseconds < 10
+                || options.livenessIntervalMilliseconds > 60'000) {
+                return {{}, QStringLiteral("liveness interval must be 10 to 60000 milliseconds")};
+            }
+        }
     }
     options.listOnly = parser.isSet(QStringLiteral("list"));
     return {options, {}};

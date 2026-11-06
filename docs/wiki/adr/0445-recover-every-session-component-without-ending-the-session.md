@@ -12,7 +12,8 @@
 The owner's requirement is a daily-driven desktop that restores itself after a
 crash or a hang instead of continuing to run wrongly. An audit of every
 session component on both machines found three places where a recoverable
-failure became permanent.
+failure became permanent. A follow-up review of the same incidents added two
+more (items 4 and 5).
 
 1. **Session children got one restart per login.** `OptionalSessionChild`
    restarted a child once, immediately, and never again. On 2026-10-31 at
@@ -45,6 +46,22 @@ failure became permanent.
    records and briefly vacated `org.freedesktop.Notifications`. Losing a few
    notification records is a far smaller harm than losing every open
    application, and the host holds nothing else that cannot be rebuilt.
+4. **A lost session bus left the resident services stopped.** At 02:09:46 on
+   2026-10-22 the OOM killer killed the laptop's session `dbus-daemon`. The
+   resident services answered the bus's local `Disconnected` signal by leaving
+   their event loop with `quit()`, which ends the process with status 0, and
+   systemd counts status 0 as a normal finish: `Restart=on-failure` did nothing. Clipboard1, Network1 and
+   Bluetooth1 stayed stopped until an external maintenance script started them
+   about twenty seconds later; Power1 and Settings1 returned only because a client
+   asked D-Bus to activate them. The notification host and desktop controls, which
+   live on the session bus alone, had no handler at all and would have stayed
+   alive on the dead connection.
+5. **A hung shell was never replaced.** The shell is the one supervised process
+   whose hang is visible to the person and invisible to everything watching it:
+   the panel, dock and notifications stop, the process is alive, and the
+   supervisor's only trigger is the process ending. The 2026-10-22 shell crash
+   in libdbus (30 s after the bus loss above) was replaced by ADR-0103; a stall
+   would not have been.
 
 Items from the 2026-10-16 audit that were open at that date are closed on
 `main`: the lock and sleep wiring re-attaches after a slow or lost reply
@@ -107,6 +124,66 @@ session processes show `unlimited`).
    kill a healthy service every minute), and fails when a new unit is added
    without being classified. Two negative fixtures keep the rules strict by
    failing on the previous units.
+4. **A lost session bus ends a service with a failure status.**
+   `QindaQt::ServiceWatchdog::exitOnBusLoss()` connects the bus's local
+   `Disconnected` signal and ends the event loop with `BusLostExitStatus`, 75
+   (`EX_TEMPFAIL`, the status Network1 already uses to ask for a restart). The
+   nine resident services, QindaLink, the XEmbed tray proxy, the NetworkManager
+   secret agent, the notification host and desktop controls use it. The nine
+   services and QindaLink restart through decision 3 and the other four through
+   decision 1 (the host with the same token), paced, so each returns when the bus
+   does. The helper keeps the one rule that matters in one place, and its exit
+   action is injectable so a unit test needs no process.
+   `qindaqt.unit-recovery-policy` requires the helper in each of those mains and
+   rejects the old `Disconnected` to `quit()` connection in every service
+   `main.cpp`; a negative fixture keeps that rule strict. The process-level test
+   starts the real Settings1 binary on a private `dbus-daemon`, kills the daemon
+   and requires status 75; the previous code exited 0. The polkit agent and the
+   removable-media watcher are not covered yet: both do their work over the system
+   bus (polkitd, UDisks) and use the session bus for appearance, notifications and
+   the device export, so a lost session bus degrades them without stopping the
+   work they exist for.
+5. **A shell that stops running its event loop is aborted and replaced.**
+   `qindaqt-session` starts the shell with a private datagram socketpair
+   (`--liveness-fd`, `--liveness-interval-ms`) beside the one-shot token pipe. The
+   shell's `main()` engages the same `SystemdWatchdog` on that descriptor, so a
+   timer on the GUI thread writes `WATCHDOG=1` every 10 s and the pings stop when
+   that thread stops: a deadlock, an endless QML loop or a blocked call. The
+   supervisor's `ShellLiveness` (counting down with `ShellLivenessMonitor`) waits
+   up to 180 s for the first ping (the QML load at login, or a loaded host, is
+   slow, not hung) and 45 s after each one. Silence sends SIGABRT, so a core
+   records where the thread was stuck, and SIGKILL if the process is still there
+   15 s later. Signals go only to the shell the supervisor is running at that
+   moment, never to a process id that outlived its verdict. The exit then takes the
+   ordinary path of ADR-0103: the paced restart with the same one-shot token and
+   compositor id, and the same 30 s stable-run reset. The first three hangs in a
+   row leave a core; later ones are SIGKILLed so a persistent hang cannot fill the
+   disk (a stable run resets the count). The supervisor drains the channel once
+   more when the deadline fires, so a stall of the supervisor's own loop is never
+   blamed on the shell. `qindaqt-session --no-shell-liveness` turns the check off
+   for a debugger session.
+
+   *Why a socket and not a D-Bus ping.* QtDBus answers
+   `org.freedesktop.DBus.Peer.Ping` (and `GetMachineId`) on its own connection
+   thread: a service whose main thread is blocked still replies (checked with a
+   blocked probe service on a private bus), so a reply would prove the
+   connection and not the event loop. A timer on the event loop that
+   writes to a descriptor the supervisor owns needs no bus, no name and no
+   authentication, and it cannot be forged by another process: only the shell
+   inherits the descriptor, and the shell marks it close-on-exec so applications
+   it starts never hold it.
+
+   *Why the lock needs no special case.* The lock screen belongs to the
+   compositor's native locker, which fences the shell while the session is
+   locked ([native session locking](../architecture/native-session-lock.md));
+   the shell is ordinary desktop chrome. A shell that crashes while the screen is
+   locked is already an expected, designed event (ADR-0103), and a replacement
+   starts with lock state Unknown, so it shows no notification content until the
+   authenticated lock-state monitor binds again
+   ([ADR-0011](0011-gate-notifications-on-authenticated-lock-state.md)). Aborting a hung shell
+   while locked therefore exposes nothing and removes nothing the lock relies on,
+   so the check stays on; skipping it would only leave the desktop without chrome
+   after unlock.
 
 ## Consequences
 
@@ -125,18 +202,36 @@ session processes show `unlimited`).
   core dump shows where it blocked.
 - Units depend on systemd 254 or newer for `RestartSteps=` (both hosts run 261);
   older managers ignore the lines and keep a constant delay.
+- A service restarted after bus loss starts against whatever the bus is then: a
+  replaced daemon, or none yet. A start that cannot connect ends non-zero and is
+  retried on the same schedule (at worst one short-lived process every 30 s).
+- Measured with the real `qindaqt-shell` on a private headless compositor and bus
+  (qinda, 2026-11-05, 200 ms interval): the first ping arrived 6 s after the
+  process started, after the QML load, and one followed every interval; none
+  arrived while the process was `SIGSTOP`ped and they resumed after `SIGCONT`.
+  The 180 s startup wait is therefore a margin of thirty times on an idle host,
+  not a tuned value.
+- A shell that is merely slow for 45 s (a swapping host, a process stopped by a
+  debugger) is aborted and replaced; the 180 s startup wait and the opt-out are
+  the mitigations. The check proves that the GUI thread runs its event loop, not
+  that the interface paints: a live loop with a stuck scene graph or a lost
+  compositor connection is not detected.
 - Not covered, deliberately: a **compositor** crash ends every Wayland client by
   design, and relaunching it without the greeter would restore a session that
   was locked when it crashed (it needs a persisted lock marker); a crash or hang
   of **`qindaqt-session`** itself ends the compositor session because KWin runs it
-  with `--exit-with-session` (a relaunch belongs in the compositor fork); loss of
-  the **session bus daemon** leaves `qindaqt-session`'s own connection dead,
-  as on 2026-10-22 when the daemon was OOM-killed; and a **hung shell** is not
-  detected. [Session resilience](../architecture/session-resilience.md) lists
-  each with its reason and the follow-up it would take.
+  with `--exit-with-session` (a relaunch belongs in the compositor fork); and
+  loss of the **session bus daemon** still leaves `qindaqt-session`'s own
+  connection dead (Session1, the lock and sleep assembly), because Qt never
+  reopens it and exiting would end every application. The services, QindaLink,
+  the tray proxy and the secret agent now recover from that loss;
+  [Session resilience](../architecture/session-resilience.md) lists each gap
+  with its reason and the follow-up it would take.
 
 ## Revisit when
 
-Revisit if a watchdog false positive is observed, if the compositor fork can
-relaunch the session process or persist the lock marker, or if a supervised child
-needs a different pacing than the shell's.
+Revisit if a watchdog or shell-liveness false positive is observed (the first
+place to look is the journal line `shell N stopped answering` and the core it
+left), if the compositor fork can relaunch the session process or persist the
+lock marker, if `qindaqt-session` can rebuild its bus collaborators on a new
+connection, or if a supervised child needs a different pacing than the shell's.

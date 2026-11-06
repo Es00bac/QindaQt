@@ -12,6 +12,7 @@
 #include <chrono>
 #include <cstring>
 #include <mutex>
+#include <fcntl.h>
 #include <poll.h>
 #include <sys/socket.h>
 #include <sys/un.h>
@@ -129,6 +130,8 @@ private Q_SLOTS:
     void aBlockedEventLoopStopsTheHeartbeat();
     void anUnreachableManagerCountsFailuresAndKeepsTrying();
     void engageIsInertWithoutAWatchdogContract();
+    void descriptorHeartbeatPingsAConnectedDatagramSocketPair();
+    void descriptorHeartbeatMarksTheDescriptorCloseOnExecAndRejectsABadOne();
 };
 
 void SystemdWatchdogTests::contractRequiresSocketAndPositiveDeadline()
@@ -280,6 +283,54 @@ void SystemdWatchdogTests::engageIsInertWithoutAWatchdogContract()
     qunsetenv("NOTIFY_SOCKET");
     qunsetenv("WATCHDOG_USEC");
     qunsetenv("WATCHDOG_PID");
+}
+
+void SystemdWatchdogTests::descriptorHeartbeatPingsAConnectedDatagramSocketPair()
+{
+    // The supervisor's liveness channel for the shell: the same line, over a
+    // socketpair instead of NOTIFY_SOCKET.
+    int ends[2] = {-1, -1};
+    QVERIFY(::socketpair(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0, ends) == 0);
+    QObject parent;
+    auto *watchdog = SystemdWatchdog::engageOnDescriptor(&parent, ends[1], milliseconds{50});
+    QVERIFY(watchdog != nullptr);
+    QCOMPARE(watchdog->interval(), milliseconds{50});
+    QTRY_VERIFY_WITH_TIMEOUT(watchdog->pingsSent() >= 3, 3'000);
+    char buffer[32];
+    const ssize_t size = ::recv(ends[0], buffer, sizeof(buffer), MSG_DONTWAIT);
+    QVERIFY(size > 0);
+    QCOMPARE(QByteArray(buffer, static_cast<qsizetype>(size)), QByteArray("WATCHDOG=1"));
+
+    // Like a hung event loop: block this thread; nothing more arrives.
+    while (::recv(ends[0], buffer, sizeof(buffer), MSG_DONTWAIT) > 0) {
+    }
+    QThread::msleep(300);
+    QCOMPARE(::recv(ends[0], buffer, sizeof(buffer), MSG_DONTWAIT), ssize_t(-1));
+    // AGENT-GUARD: QTRY_* evaluates its expression twice, so it must not consume
+    // the datagram it is waiting for; MSG_PEEK only looks.
+    QTRY_VERIFY_WITH_TIMEOUT(
+        ::recv(ends[0], buffer, sizeof(buffer), MSG_DONTWAIT | MSG_PEEK) > 0, 3'000);
+    ::close(ends[0]);
+    ::close(ends[1]);
+}
+
+void SystemdWatchdogTests::descriptorHeartbeatMarksTheDescriptorCloseOnExecAndRejectsABadOne()
+{
+    int ends[2] = {-1, -1};
+    // Created WITHOUT close-on-exec, as an inherited descriptor arrives.
+    QVERIFY(::socketpair(AF_UNIX, SOCK_DGRAM, 0, ends) == 0);
+    QVERIFY((::fcntl(ends[1], F_GETFD) & FD_CLOEXEC) == 0);
+    QObject parent;
+    QVERIFY(SystemdWatchdog::engageOnDescriptor(&parent, ends[1], milliseconds{50}) != nullptr);
+    // Applications the shell starts must not inherit the supervisor's channel.
+    QVERIFY((::fcntl(ends[1], F_GETFD) & FD_CLOEXEC) != 0);
+    ::close(ends[0]);
+    ::close(ends[1]);
+
+    QObject other;
+    QVERIFY(SystemdWatchdog::engageOnDescriptor(&other, -1, milliseconds{50}) == nullptr);
+    QVERIFY(SystemdWatchdog::engageOnDescriptor(&other, 987654, milliseconds{50}) == nullptr);
+    QVERIFY(other.children().isEmpty());
 }
 
 QTEST_GUILESS_MAIN(SystemdWatchdogTests)

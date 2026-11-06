@@ -350,6 +350,7 @@ if(QINDAQT_BUILD_PRODUCTION_SHELL)
         qindaqt-shell
         PRIVATE
             QindaQt::CompositorNames
+            QindaQt::ServiceWatchdog
             qindaqt_profiles
             QindaQt::TokensQml
             QindaQt::AppletRuntime

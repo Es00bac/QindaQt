@@ -177,7 +177,14 @@ fresh descriptor containing the same token, the same direct KWin PID, and the
 same profile/theme arguments. Retry delays use paced exponential backoff from
 one second to a 30-second cap, and reset only after a 30-second stable shell
 run. Failed launches and repeated shell exits keep the host and compositor
-session alive while retries continue. A host exit is recovered the same way,
+session alive while retries continue. A shell that is alive but hung is treated
+as a crash: the supervisor starts it with a private datagram descriptor
+(`--liveness-fd`, `--liveness-interval-ms`) that the shell pings from its GUI
+thread every 10 s, and silence for 45 s (180 s before the first ping) sends
+SIGABRT, then SIGKILL after 15 s, and the replacement starts as above
+(`--no-shell-liveness` turns the check off for a debugger session). The lock is
+unaffected: the compositor owns it and a replacement shell starts with lock
+state Unknown. A host exit is recovered the same way,
 independently of the shell, with the same token (ADR-0445). Only an explicit
 stop or logout, or supervisor and compositor death, ends the complete session.
 This contract is recorded in

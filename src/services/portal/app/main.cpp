@@ -9,6 +9,7 @@
 
 #include <qindaqt/services/secret_portal/secret_portal_adaptor.h>
 #include <qindaqt/platform/service_watchdog/systemd_watchdog.h>
+#include <qindaqt/platform/service_watchdog/bus_loss_exit.h>
 #include <sys/prctl.h>
 #include <sys/resource.h>
 #include <QCoreApplication>
@@ -67,11 +68,7 @@ int main(int argc, char **argv)
     // AGENT-GUARD: One backend process and its Settings1 client belong to the
     // exact daemon that constructed them. Reconnecting after Local.Disconnected
     // would retain a stale comparison baseline under a new portal owner.
-    if (!sessionBus.connect(QString{},
-                            QStringLiteral("/org/freedesktop/DBus/Local"),
-                            QStringLiteral("org.freedesktop.DBus.Local"),
-                            QStringLiteral("Disconnected"), &application,
-                            SLOT(quit()))) {
+    if (!QindaQt::Platform::ServiceWatchdog::exitOnBusLoss(&application, sessionBus)) {
         std::fprintf(stderr,
                      "xdg-desktop-portal-qindaqt: cannot observe bus loss\n");
         return 3;

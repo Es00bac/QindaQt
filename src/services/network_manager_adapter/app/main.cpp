@@ -3,6 +3,7 @@
 #include <qindaqt/services/network_manager_adapter/network_manager_backend.h>
 #include <qindaqt/services/network_service/resident_network_service.h>
 #include <qindaqt/platform/service_watchdog/systemd_watchdog.h>
+#include <qindaqt/platform/service_watchdog/bus_loss_exit.h>
 
 #include <QtCore/QCoreApplication>
 #include <QtDBus/QDBusConnection>
@@ -23,10 +24,7 @@ int main(int argc, char **argv) {
   // AGENT-GUARD: This process and its service epoch belong to exactly the
   // constructing session bus. Reconnecting in place would let stale owner
   // lineage cross into a new broker; activation must construct a new process.
-  if (!sessionConnection.connect(
-          QString{}, QStringLiteral("/org/freedesktop/DBus/Local"),
-          QStringLiteral("org.freedesktop.DBus.Local"),
-          QStringLiteral("Disconnected"), &application, SLOT(quit()))) {
+  if (!QindaQt::Platform::ServiceWatchdog::exitOnBusLoss(&application, sessionConnection)) {
     qCritical("Network1 could not bind constructing-bus lifetime");
     return 1;
   }
