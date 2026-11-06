@@ -131,7 +131,7 @@ The palette is the icon-side spelling of the Pearl / Smoked Plum identity in
 | Porcelain | Light bodies (Text Editor page) and marks painted on a blue or ink body |
 | Jade | Semantic success or positive state only: battery charge, `emblem-ok`/`dialog-ok`, `security-high`, upload/update arrows, media glyphs; never a brand or application color |
 | Apricot | Warning, off, and destructive overlays (`dialog-warning`, `dialog-error`, offline slashes, muted audio), place folders, and small status badges |
-| Violet | Audio, input, and storage devices, sleep, and media MIME types |
+| Violet | Audio, input, phone, and storage devices, sleep, and media MIME types |
 
 The Settings icon (`preferences-system`, aliased as `org.qindaqt.Settings`)
 is an eight-tooth gear, and every `preferences-system-*` glyph carries a small
@@ -193,7 +193,7 @@ The catalog is split by module so each stays small and reviewable:
 | `tools/qinda_icon_shapes.py` | Palette constants, the `Icon` type, stroke/fill/ring/rect primitives, and paths shared verbatim by multiple icons (bell, folder, trash, bluetooth, document) |
 | `tools/qinda_icon_catalog_apps.py` | Launcher, first-party app, and `preferences-*` glyphs |
 | `tools/qinda_icon_catalog_actions.py` | Edits, window controls, navigation, dialogs, session actions |
-| `tools/qinda_icon_catalog_devices.py` | Audio, battery, input, storage, and network-radio devices |
+| `tools/qinda_icon_catalog_devices.py` | Audio, battery, input, phone, storage, and network-radio devices |
 | `tools/qinda_icon_catalog_first_party.py` | One mark per Qinda application, keyed by its desktop `Icon=` name |
 | `tools/qinda_icon_catalog_places.py` | The folder grammar, special and colored folders, trash, hosts |
 | `tools/qinda_icon_place_marks.py` | Single-tone folder emblems |
