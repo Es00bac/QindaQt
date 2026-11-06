@@ -22,12 +22,28 @@ QindaBorders `51af86c` (no joystick node for the virtual pointer) is on its
 own hub main. Overlay commits prepared on qinda (unpushed until the cut):
 Gabbee r9 `6e9ef81`, qindaborders p20261105 `9964db8`.
 
-**Delivery:** desktop r49 from the in-repo template, keeping only the r45
-keyring-activation patch (applies cleanly), cut manually: do **not** run
-`.cache/small-team/cut-package.sh` as is, because it also pushes the overlay to the
-public `github` remote. Build on qinda with Portage's configured MAKEOPTS
-(`qinda:~/AGENTS.md`), install there, then install the same binpkgs on
-qinda-top. Changes take effect at the owner's next login.
+**Delivered 2026-11-06:** desktop r49 pins `0831fd09c` (overlay `5a7aed5`; only
+the r45 keyring-activation patch applies). qinda built and installed r49, Gabbee r9,
+QindaBorders p20261105 and QQ_Term 0.3.1 with Portage's configured MAKEOPTS and
+published signed binaries. qinda-top then compiled the same eight-package set locally:
+the four above plus QindaLink pre20261102, QindaOffice p20261105, QindaAnime Studio
+p20261105 and QindaHear r1. The owner was streaming on qinda, so nothing was fetched from it.
+The cut was manual, because `.cache/small-team/cut-package.sh` also pushes the overlay
+to the public `github` remote. The fix-in-the-recipe tag `qqterm-0.3.1-recipe-source`
+on qinda's QindaQt_Apps hub makes the pinned commit fetchable.
+
+**Adoption needs a reboot, not a logout.** On both hosts a persistent SSH session
+keeps the user manager alive across logout. Settings1, Power1, NightLight, Network1
+and Bluetooth1 then keep running the old binaries and unit files, and
+`NeedDaemonReload=yes` stays set. No daemon-reload or service restart was done in the
+live sessions. A reload would apply `WatchdogSec=60s` to old binaries that never ping.
+After the reboot, check:
+- The dock reveals over an empty desktop.
+- A pad keeps working while a browser holds it.
+- Dictation hotkeys work after a lock or suspend.
+- The shortcut approval prompt appears once, then not at the next login.
+- `systemctl --user show -p WatchdogUSec qindaqt-settings-service` reads 1min.
+- The October 16 post-reboot checks and s2idle wake test are still owed.
 
 **Known gaps:** a compositor or `qindaqt-session` crash still ends the session
 (restarting the compositor directly could bypass the lock); a shell whose event

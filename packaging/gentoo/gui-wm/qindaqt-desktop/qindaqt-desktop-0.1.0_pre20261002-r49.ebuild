@@ -24,7 +24,7 @@ HOMEPAGE="https://github.com/Es00bac/QindaQt"
 # AGENT-GUARD: archive prefix and S are the fixed name QindaQt, never contain the commit. The
 # compile commands carry source paths; a stable path keeps ccache hits across snapshots
 # (see the ccache section of gentoo-desktop.md).
-QINDAQT_COMMIT="@@QINDAQT_COMMIT@@"
+QINDAQT_COMMIT="0831fd09ca7633c64dc0729a4b177e202117060f"
 SRC_URI="https://github.com/Es00bac/QindaQt/archive/${QINDAQT_COMMIT}.tar.gz -> ${PF}.tar.gz"
 S="${WORKDIR}/QindaQt"
 PATCHES=( "${FILESDIR}/qindaqt-desktop-r45-keyring-activation.patch" )
