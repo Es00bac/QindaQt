@@ -24,6 +24,8 @@ set(
     "qindaqt_shell_bluetooth_applet_runtime|QindaQt/Shell/BluetoothApplet"
     "qindaqt_shell_network_applet_runtime|QindaQt/Shell/NetworkApplet"
     "qindaqt_shell_link_applet_runtime|QindaQt/Shell/LinkApplet"
+    "qindaqt_shell_firewall_applet_runtime|QindaQt/Shell/FirewallApplet"
+    "qindaqt_shell_agent_usage_applet_runtime|QindaQt/Shell/AgentUsageApplet"
     "qindaqt_global_menu_qml|QindaQt/Shell/GlobalMenu"
     "qindaqt_shell_launcher_qml|QindaQt/Shell/Launcher"
     "qindaqt_shell_power_applet_runtime|QindaQt/Shell/PowerApplet"

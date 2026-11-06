@@ -20,8 +20,10 @@
             # cannot load them, the nested desktop rows time out, and
             # desktop.virtual.stage-closure reports the module as having no
             # qmldir. Adding a route without adding it here is silent until a
-            # nested row hangs.
-            ScreenSaver:screensaver LoginScreen:login_screen Voice)
+            # nested row hangs. Keyring, PortalPermissions and Printing were the
+            # next three to be missed (stage-closure named Keyring first).
+            ScreenSaver:screensaver LoginScreen:login_screen Voice
+            Keyring PortalPermissions:portal_permissions Printing)
         string(REPLACE ":" ";" _qindaqt_desktop_route_parts "${_qindaqt_desktop_route}")
         list(GET _qindaqt_desktop_route_parts 0 _qindaqt_desktop_route_name)
         list(LENGTH _qindaqt_desktop_route_parts _qindaqt_desktop_route_partcount)
