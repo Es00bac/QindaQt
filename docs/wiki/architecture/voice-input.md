@@ -27,6 +27,21 @@ Three surfaces consume the contract:
 | Voice Settings route | The desktop's two preferences, the provider's live state and capabilities, provider choice, and a "try it" control. |
 | [Voice console](../apps/voice.md) | A QindaTK window: the session's dictation history, provider detail, and every intent in one place. |
 
+## Dictation shortcuts
+
+The provider binds its dictation and command keys through the standard
+GlobalShortcuts portal. On QindaQt that is the native backend
+([Portal service](portal-service.md#lifetime-and-remembered-approvals),
+[ADR-0446](../adr/0446-keep-shortcut-sessions-across-locks-and-remember-approvals.md)).
+The first bind of a shortcut set asks the user once. The backend then remembers
+the approval for that application and that exact set, so later logins and
+provider restarts bind the chosen keys without a prompt. Changing a trigger in
+the provider is a new set and asks once more. Locking the screen or suspending
+does not drop the keys; presses are ignored only while the session is locked.
+Settings > Portal permissions lists remembered sets and revokes them. Gabbee
+also re-creates its portal Session by itself when the portal ends it, for
+example when the frontend restarts.
+
 ## Why it reaches every window
 
 The provider owns delivery, but the desktop owns the environment delivery

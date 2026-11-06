@@ -36,7 +36,8 @@ private Q_SLOTS:
     QVERIFY2(theme.ok, qPrintable(theme.error)); QVERIFY2(facade->publish(theme.theme, {}, &error), qPrintable(error));
     PageModel model;
     model.rows = {QVariantMap{{QStringLiteral("key"), QStringLiteral("opaque-row")},
-        {QStringLiteral("app"), QStringLiteral("org.example.App")}, {QStringLiteral("family"), QStringLiteral("Screen sharing")}}};
+        {QStringLiteral("app"), QStringLiteral("org.example.App")}, {QStringLiteral("family"), QStringLiteral("Global shortcuts")},
+        {QStringLiteral("detail"), QStringLiteral("Gabbee dictation push to talk")}}};
     view.engine()->rootContext()->setContextProperty(QStringLiteral("testPermissions"), &model);
     QQmlComponent component(view.engine());
     component.setData(R"QML(
@@ -56,6 +57,9 @@ Loader {
     item->setParentItem(view.contentItem()); item->setSize({640,480}); view.resize(640,480); view.show();
     QObject *button = nullptr;
     QTRY_VERIFY_WITH_TIMEOUT((button = find(item, QStringLiteral("portalPermissionRevoke"))) != nullptr, 1500);
+    const auto *label = find(item, QStringLiteral("portalPermissionLabel")); QVERIFY(label);
+    QCOMPARE(label->property("text").toString(),
+             QStringLiteral("org.example.App — Global shortcuts\nGabbee dictation push to talk"));
     QVERIFY(button->property("enabled").toBool()); QVERIFY(QMetaObject::invokeMethod(button, "clicked"));
     QCOMPARE(model.revoked, QStringLiteral("opaque-row"));
     model.available = false; model.errorText = QStringLiteral("Unavailable"); emit model.changed();

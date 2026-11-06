@@ -17,6 +17,7 @@ class Store final : public QDBusVirtualObject {
   Q_OBJECT
 public:
   QMap<QString, Permissions> entries;
+  QMap<QString, QString> data; // per-row opaque data; "opaque" when absent
   QStringList deleted;
   bool refuse = false;
   bool delay = false;
@@ -38,7 +39,8 @@ public:
       const auto key = args.at(0).toString() + QLatin1Char('/') + args.at(1).toString();
       if (malformed) connection.send(message.createReply(QVariantList{QStringLiteral("wrong signature")}));
       else if (entries.contains(key)) connection.send(message.createReply({
-          QVariant::fromValue(entries.value(key)), QVariant::fromValue(QDBusVariant(QStringLiteral("opaque")))}));
+          QVariant::fromValue(entries.value(key)),
+          QVariant::fromValue(QDBusVariant(data.value(key, QStringLiteral("opaque"))))}));
       else connection.send(message.createErrorReply(QStringLiteral("org.freedesktop.portal.Error.NotFound"), QStringLiteral("gone")));
     } else if (message.member() == QStringLiteral("Delete")) {
       const auto key = args.at(0).toString() + QLatin1Char('/') + args.at(1).toString();
@@ -69,6 +71,35 @@ private Q_SLOTS:
       QCOMPARE(store.deleted, QStringList{one}); QCOMPARE(model.rows().size(), 1);
       QVERIFY(store.entries.contains(two)); QVERIFY(store.entries.contains(QStringLiteral("documents/other")));
       QVERIFY(store.entries.contains(QStringLiteral("screencast/shared")));
+    }
+    bus.unregisterService(service); bus.unregisterObject(path);
+  }
+  // ADR-0446: remembered GlobalShortcuts approvals share the singleton UUID
+  // shape, are listed with their action names and revoke like any grant.
+  void globalShortcutApprovalsAreListedAndRevocable() {
+    auto bus = QDBusConnection::sessionBus(); Store store;
+    const auto key = QStringLiteral("qindaqt-global-shortcuts/") + first;
+    store.entries[key] = {{QString(), {QStringLiteral("yes")}}};
+    store.data[key] = QStringLiteral(R"({"version":1,"identity":"token:gabbee_session_shortcuts",)"
+        R"("shortcuts":[{"id":"dictation_push_to_talk","description":"Gabbee dictation push to talk",)"
+        R"("preferred":"Media Next","chosen":"Media Next"},{"id":"command_push_to_talk",)"
+        R"("description":"Gabbee command push to talk","preferred":"Media Stop","chosen":""}]})");
+    const auto opaque = QStringLiteral("qindaqt-global-shortcuts/") + second;
+    store.entries[opaque] = {{QStringLiteral("org.example.App"), {QStringLiteral("yes")}}};
+    QVERIFY(bus.registerVirtualObject(path, &store)); QVERIFY(bus.registerService(service));
+    {
+      PortalPermissionsModel model(bus); QTRY_VERIFY_WITH_TIMEOUT(model.available() && !model.busy(), 1500);
+      QCOMPARE(model.rows().size(), 2);
+      const auto row = model.rows().first().toMap();
+      QCOMPARE(row.value(QStringLiteral("key")).toString(), key);
+      QCOMPARE(row.value(QStringLiteral("app")).toString(), QStringLiteral("Unsandboxed application"));
+      QCOMPARE(row.value(QStringLiteral("family")).toString(), QStringLiteral("Global shortcuts"));
+      QCOMPARE(row.value(QStringLiteral("detail")).toString(),
+               QStringLiteral("Gabbee dictation push to talk, Gabbee command push to talk"));
+      // Undocumented data is never decoded into a label.
+      QVERIFY(model.rows().last().toMap().value(QStringLiteral("detail")).toString().isEmpty());
+      QVERIFY(model.revoke(key)); QTRY_VERIFY_WITH_TIMEOUT(!model.busy(), 1500);
+      QCOMPARE(store.deleted, QStringList{key}); QCOMPARE(model.rows().size(), 1);
     }
     bus.unregisterService(service); bus.unregisterObject(path);
   }

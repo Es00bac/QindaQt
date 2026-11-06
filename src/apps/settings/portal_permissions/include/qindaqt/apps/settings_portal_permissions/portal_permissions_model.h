@@ -10,6 +10,8 @@ namespace QindaQt::Apps::SettingsPortalPermissions {
 // GUI-thread, route-owned projection of the existing frontend PermissionStore.
 // The injected connection is borrowed for this object's lifetime. No restore
 // data is exposed to QML; failed/owner-lost operations are never replayed.
+// Rows carry key, app, family and detail; detail is a plain-text list of a
+// remembered global-shortcut set's action names, empty for other families.
 class PortalPermissionsModel final : public QObject {
   Q_OBJECT
   Q_PROPERTY(QVariantList rows READ rows NOTIFY changed)
@@ -36,7 +38,7 @@ private:
   void finish();
   void fail(const QString &text);
   void invalidate();
-  struct Entry { QString table; QString id; QString app; };
+  struct Entry { QString table; QString id; QString app; QString detail; };
   static QString singletonApp(const QDBusMessage &reply, bool *valid);
   QDBusConnection m_bus;
   QString m_owner;

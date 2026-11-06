@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "global_shortcuts_adaptor.h"
+#include "shortcut_approval_store.h"
 #include "shortcut_sessions_p.h"
 #include <QCryptographicHash>
 #include <QDBusVariant>
@@ -40,19 +41,25 @@ QVariantMap publication(const ShortcutDrafts &drafts) {
 class GlobalShortcutsAdaptor::Private {
 public:
   struct Pending {
-    QString path;
-    ShortcutDrafts offered;
+    QString path, app, parent, identity;
+    ShortcutDrafts requested; // exactly as the app offered them
+    ShortcutDrafts offered;   // what the editor starts from
+    bool rowExists = false;
+    bool asked = false; // the editor is open; before that the store is read
   };
+  GlobalShortcutsAdaptor &adaptor;
   RequestRegistry &requests;
   ShortcutUi &ui;
   QindaQt::Services::Shortcuts::QtShortcutTransport &native;
   ShortcutSessions sessions;
+  ShortcutApprovalStore approvals;
   QHash<QString, ShortcutDrafts> bindings;
   QHash<RequestToken, Pending> pending;
-  Private(GlobalShortcutsAdaptor &adaptor, RequestRegistry &r, ShortcutUi &u,
+  Private(GlobalShortcutsAdaptor &owner, RequestRegistry &r, ShortcutUi &u,
           QindaQt::Services::Shortcuts::QtShortcutTransport &n,
           QDBusConnection bus)
-      : requests(r), ui(u), native(n), sessions(std::move(bus), r) {
+      : adaptor(owner), requests(r), ui(u), native(n), sessions(bus, r),
+        approvals(bus) {
     QObject::connect(&sessions, &ShortcutSessions::retired, &adaptor,
                      [this](const QString &path) {
                        const auto old = bindings.take(path);
@@ -60,15 +67,15 @@ public:
                        for (const auto &binding : old)
                          native.unregisterBinding(component, binding.id);
                      });
+    // Display loss or a replaced native authority really ends every session.
     QObject::connect(&ui, &ShortcutUi::authorityLost, &adaptor,
                      [this] { sessions.clear(); });
     QObject::connect(
         &native,
         &QindaQt::Services::Shortcuts::QtShortcutTransport::authorityLost,
         &adaptor, [this] { sessions.clear(); });
-    const auto activated = [this, &adaptor](
-                               bool press, const QString &component,
-                               const QString &action, quint64 timestamp) {
+    const auto activated = [this](bool press, const QString &component,
+                                  const QString &action, quint64 timestamp) {
       for (auto it = bindings.cbegin(); it != bindings.cend(); ++it) {
         if (componentFor(it.key()) != component || !sessions.live(it.key()))
           continue;
@@ -78,6 +85,7 @@ public:
                                        });
         if (!bound)
           continue;
+        // A locked session suppresses presses; the binding itself survives.
         if (!press || ui.admitted()) {
           if (press)
             Q_EMIT adaptor.Activated(QDBusObjectPath(it.key()), action,
@@ -102,16 +110,13 @@ public:
         });
     QObject::connect(
         &ui, &ShortcutUi::completed, &adaptor,
-        [this, &adaptor](RequestToken token, RequestResponse response,
-                         const QJsonObject &results) {
-          const auto found = pending.find(token);
-          if (found == pending.end())
+        [this](RequestToken token, RequestResponse response,
+               const QJsonObject &results) {
+          const auto found = pending.constFind(token);
+          if (found == pending.cend() || !found->asked)
             return;
           const auto request = found.value();
-          pending.erase(found);
-          auto *entry = sessions.entry(request.path);
-          if (!entry || !sessions.live(request.path) || !requests.live(token) ||
-              !ui.admitted() || !native.available())
+          if (!usable(request.path, token) || !ui.admitted())
             response = RequestResponse::Failed;
           const auto selected =
               response == RequestResponse::Success
@@ -122,20 +127,76 @@ public:
           if (response == RequestResponse::Success &&
               !apply(request.path, *selected))
             response = RequestResponse::Failed;
-          entry = sessions.entry(request.path);
-          if (entry) {
-            entry->pending = 0;
-            if (response == RequestResponse::Success)
-              entry->phase = ShortcutSessionPhase::Bound;
-          }
-          requests.finish(token, response,
-                          response == RequestResponse::Success
-                              ? publication(*selected)
-                              : QVariantMap{});
           if (response == RequestResponse::Success)
-            Q_EMIT adaptor.ShortcutsChanged(QDBusObjectPath(request.path),
-                                            shortcutDescriptions(*selected));
+            approvals.remember(request.app,
+                               shortcutApproval(request.identity,
+                                                request.requested, *selected),
+                               request.rowExists);
+          complete(token, response, selected.value_or(ShortcutDrafts{}));
         });
+  }
+  bool usable(const QString &path, RequestToken token) const {
+    return sessions.live(path) && requests.live(token) && native.available();
+  }
+  void complete(RequestToken token, RequestResponse response,
+                const ShortcutDrafts &selected) {
+    const auto found = pending.find(token);
+    if (found == pending.end())
+      return;
+    const QString path = found->path;
+    pending.erase(found);
+    if (auto *entry = sessions.entry(path)) {
+      entry->pending = 0;
+      if (response == RequestResponse::Success)
+        entry->phase = ShortcutSessionPhase::Bound;
+    }
+    requests.finish(token, response,
+                    response == RequestResponse::Success ? publication(selected)
+                                                         : QVariantMap{});
+    if (response == RequestResponse::Success)
+      Q_EMIT adaptor.ShortcutsChanged(QDBusObjectPath(path),
+                                      shortcutDescriptions(selected));
+  }
+  // AGENT-CONTRACT (ADR-0446): the same app offering the same set binds the
+  // keys the user already allowed without asking; anything else asks, with
+  // unchanged rows prefilled. A remembered bind shows nothing, so it needs
+  // only a live session display, not an unlocked one.
+  void resolved(RequestToken token, const ShortcutApprovalStore::Found &found) {
+    auto it = pending.find(token);
+    if (it == pending.end() || it->asked)
+      return;
+    it->rowExists = found.rowExists;
+    if (!usable(it->path, token) || !ui.sessionLive()) {
+      complete(token, RequestResponse::Failed, {});
+      return;
+    }
+    if (found.approval) {
+      const auto path = it->path;
+      if (const auto remembered =
+              rememberedSelection(it->requested, *found.approval)) {
+        if (apply(path, *remembered)) {
+          complete(token, RequestResponse::Success, *remembered);
+          return;
+        }
+        // A conflicting key (another app took it) falls back to asking.
+        // apply() may have closed the session and retired this request.
+        it = pending.find(token);
+        if (it == pending.end())
+          return;
+        if (!usable(path, token)) {
+          complete(token, RequestResponse::Failed, {});
+          return;
+        }
+      }
+      it->offered = prefilledDrafts(it->offered, it->requested, *found.approval);
+    }
+    if (!ui.admitted()) {
+      complete(token, RequestResponse::Failed, {});
+      return;
+    }
+    it->asked = true;
+    ui.ask(token, shortcutFrame(it->app, it->parent, componentFor(it->path),
+                                it->offered));
   }
   bool apply(const QString &path, const ShortcutDrafts &selected) {
     const auto component = componentFor(path);
@@ -180,10 +241,15 @@ public:
         [this, slot, path](RequestResponse response) {
           pending.remove(*slot);
           ui.cancel(*slot);
-          if (auto *entry = sessions.entry(path);
-              entry && entry->pending == *slot)
+          auto *entry = sessions.entry(path);
+          if (entry && entry->pending == *slot)
             entry->pending = 0;
-          if (response == RequestResponse::Failed)
+          // AGENT-GUARD (ADR-0446): a failed request (an editor closed by a
+          // lock, an unanswered prompt, a refused re-bind) ends only a
+          // session that never bound. Closing a bound one here dropped
+          // working shortcuts the app was never told to re-create.
+          if (response == RequestResponse::Failed && entry &&
+              entry->phase != ShortcutSessionPhase::Bound)
             sessions.close(path);
         },
         100000);
@@ -211,7 +277,9 @@ quint32 GlobalShortcutsAdaptor::CreateSession(const QDBusObjectPath &handle,
   const auto token = d->begin(call, handle.path(), session.path(), app);
   if (!token)
     return 2;
-  if (!requestOptions(options,handle.path(),session.path()) || !d->ui.admitted() || !d->native.available() ||
+  // A session shows nothing, so a locked screen does not refuse it: an app
+  // restarted behind the lock screen must still get its shortcuts back.
+  if (!requestOptions(options,handle.path(),session.path()) || !d->ui.sessionLive() || !d->native.available() ||
       !d->sessions.create(call, handle.path(), session.path(), app)) {
     d->requests.finish(token, RequestResponse::Failed);
     return 2;
@@ -235,25 +303,30 @@ quint32 GlobalShortcutsAdaptor::BindShortcuts(const QDBusObjectPath &handle,
     return 2;
   if (!entry || !d->sessions.authenticated(call, session.path(), app) ||
       !d->sessions.requestMatches(session.path(), handle.path()) ||
-      entry->pending || !requestOptions(options,handle.path()) || !d->ui.admitted() ||
+      entry->pending || !requestOptions(options,handle.path()) || !d->ui.sessionLive() ||
       !d->native.available() || parent.size() > 2048) {
     d->requests.finish(token, RequestResponse::Failed);
     return 2;
   }
-  auto offered = shortcutDrafts(shortcuts);
-  if (!offered) {
+  const auto requested = shortcutDrafts(shortcuts);
+  if (!requested) {
     d->requests.finish(token, RequestResponse::Failed);
     return 2;
   }
+  auto offered = *requested;
   const auto previous = d->bindings.value(session.path());
-  for (auto &draft : *offered)
+  for (auto &draft : offered)
     for (const auto &old : previous)
       if (draft.id == old.id)
         draft.key = old.key;
   entry->pending = token;
-  d->pending.insert(token, {session.path(), *offered});
-  d->ui.ask(token,
-            shortcutFrame(app, parent, componentFor(session.path()), *offered));
+  const auto identity = shortcutApprovalIdentity(app, session.path());
+  d->pending.insert(token, {session.path(), app, parent, identity, *requested,
+                            offered});
+  d->approvals.lookup(app, identity,
+                      [p = d.get(), token](const ShortcutApprovalStore::Found &found) {
+                        p->resolved(token, found);
+                      });
   return 2;
 }
 quint32 GlobalShortcutsAdaptor::ListShortcuts(const QDBusObjectPath &handle,

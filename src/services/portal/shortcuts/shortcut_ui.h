@@ -7,11 +7,19 @@
 namespace QindaQt::Services::Portal {
 // Independent shortcut editing UI port. Production child inherits only the
 // freshly admitted display FD; binding/lock authority outlive this object.
+// AGENT-CONTRACT (ADR-0446): two different admissions. admitted() = the
+// editor may be shown and a press may be delivered (display live AND the
+// session unlocked). sessionLive() = the ordinary session display is still
+// attached, whatever the lock state; it gates session creation and binding
+// a remembered approval, which show nothing. authorityLost() means that
+// display is gone for good and every shortcut session must end. A lock or a
+// lock-state probe blip is NOT authority loss: it fails an open editor only.
 class ShortcutUi : public QObject {
     Q_OBJECT
 public:
     using QObject::QObject;
     virtual bool admitted() const = 0;
+    virtual bool sessionLive() const { return admitted(); }
     virtual void ask(RequestToken, const QJsonObject &) = 0;
     virtual void cancel(RequestToken) = 0;
 Q_SIGNALS:
@@ -24,6 +32,7 @@ public:
     ProcessShortcuts(PortalSessionBinding &, AccessConsent &, QString executable);
     ~ProcessShortcuts() override;
     bool admitted() const override;
+    bool sessionLive() const override;
     void ask(RequestToken, const QJsonObject &) override;
     void cancel(RequestToken) override;
 private:

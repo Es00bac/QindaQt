@@ -11,12 +11,22 @@ ProcessShortcuts::ProcessShortcuts(PortalSessionBinding &binding,
                                    AccessConsent &authority, QString executable)
     : m_binding(binding), m_authority(authority),
       m_executable(std::move(executable)) {
+  // AGENT-GUARD (ADR-0446): consent authority drops on every lock, on every
+  // lock-state re-query (Unknown) and on a misbehaving Access helper. That
+  // may close an open editor, but must never become authorityLost(): the
+  // adaptor ends every bound shortcut session on it, which silently killed
+  // dictation hotkeys after each lock/suspend until the next login. Presses
+  // stay suppressed while locked through admitted().
   connect(&authority, &AccessConsent::authorityLost, this, [this] {
-    cancel(m_token);
-    Q_EMIT authorityLost();
+    const auto token = m_token;
+    cancel(token);
+    fail(token);
   });
+  // The display binding itself is gone: the session is over.
   connect(&binding, &PortalSessionBinding::invalidated, this, [this] {
-    cancel(m_token);
+    const auto token = m_token;
+    cancel(token);
+    fail(token);
     Q_EMIT authorityLost();
   });
   connect(&m_process, &QProcess::started, this, [this] {
@@ -56,6 +66,7 @@ ProcessShortcuts::~ProcessShortcuts() {
 bool ProcessShortcuts::admitted() const {
   return m_binding.live() && m_authority.admitted();
 }
+bool ProcessShortcuts::sessionLive() const { return m_binding.live(); }
 void ProcessShortcuts::fail(RequestToken token) {
   if (token)
     QTimer::singleShot(0, this, [this, token] {

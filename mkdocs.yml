@@ -648,3 +648,4 @@ nav:
       - "0440: QindaLink secret typing and shell focus relay": adr/0440-qindalink-secret-typing-focus-relay.md
       - "0441: QindaLink LAN listener and discovery": adr/0441-qindalink-lan-listener-and-discovery.md
       - "0442: Leave fully transparent windows out of shell visibility": adr/0442-leave-fully-transparent-windows-out-of-shell-visibility.md
+      - "0446: Keep shortcut sessions across locks and remember approvals": adr/0446-keep-shortcut-sessions-across-locks-and-remember-approvals.md
