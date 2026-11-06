@@ -10,6 +10,10 @@ qt_add_library(qindaqt_settings_appearance STATIC)
 target_sources(
     qindaqt_settings_appearance
     PRIVATE
+        include/qindaqt/apps/settings_appearance/theme_workbench.h
+        theme_workbench.cpp
+        include/qindaqt/apps/settings_appearance/theme_editing_composition.h
+        theme_editing_composition.cpp
         appearance_values.cpp
         appearance_preview.cpp
         appearance_qml_composition.cpp
@@ -28,6 +32,8 @@ target_sources(
         BASE_DIRS include
         FILES
             include/qindaqt/apps/settings_appearance/appearance_values.h
+            include/qindaqt/apps/settings_appearance/theme_workbench.h
+            include/qindaqt/apps/settings_appearance/theme_editing_composition.h
             include/qindaqt/apps/settings_appearance/appearance_preview.h
             include/qindaqt/apps/settings_appearance/appearance_qml_composition.h
             include/qindaqt/apps/settings_appearance/appearance_settings_model.h
@@ -89,6 +95,7 @@ qt_add_qml_module(
         qml/AppearanceFontSection.qml
         qml/AppearancePage.qml
         qml/AppearanceThemeSection.qml
+        qml/ThemeWorkbenchSection.qml
         qml/AppearanceWallpaperSection.qml
         qml/AppearanceWindowsSection.qml
         qml/SegmentedChoiceRow.qml
@@ -152,6 +159,7 @@ install(
         qml/AppearanceFontSection.qml
         qml/AppearancePage.qml
         qml/AppearanceThemeSection.qml
+        qml/ThemeWorkbenchSection.qml
         qml/AppearanceWallpaperSection.qml
         qml/AppearanceWindowsSection.qml
         qml/SegmentedChoiceRow.qml

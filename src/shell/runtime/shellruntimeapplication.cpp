@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "shellruntimeapplication.h"
+#include <qindaqt/themes/live_theme_catalog.h>
 #include "wallpapercontroller.h"
 #include "default_layout_profile.h"
 
@@ -612,6 +613,7 @@ bool ShellRuntimeApplication::initializeRuntime(const RuntimeOptions &options,
 
 void ShellRuntimeApplication::resetRuntime()
 {
+    m_liveThemes.reset();
     m_outputDebounce.stop();
     m_profileAdoptDebounce.stop();
     // The desktop menu borrows nearly everything below; it goes first.

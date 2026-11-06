@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "id": "neon-confluence",
+  "name": "Neon Confluence",
+  "description": "A readable global menu ledger and a centered intelligent dock, keeping the established menu-and-dock workflow. Ink, teal signal and amber light carry the city into everyday work.",
+  "defaultTheme": "qinda-neon-confluence",
+  "workflow": {
+    "overview": "expose",
+    "workspacePolicy": "dynamic",
+    "launcher": "center-dock",
+    "menu": "global",
+    "taskList": "dock-indicators",
+    "globalMenu": true,
+    "fileManager": "finder"
+  },
+  "panels": [
+    {
+      "id": "global-bar",
+      "edge": "top",
+      "layer": "above",
+      "hideMode": "never",
+      "alignment": "fill",
+      "rows": 1,
+      "thickness": 30,
+      "length": 1.0,
+      "applets": [
+        {
+          "id": "system-menu",
+          "plugin": "system-menu",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "menu",
+          "plugin": "global-menu",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "status-notifier",
+          "plugin": "status-notifier",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "agent-usage",
+          "plugin": "agent-usage",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "status",
+          "plugin": "system-status",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "clipboard",
+          "plugin": "clipboard",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "notifications",
+          "plugin": "notification-center",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "clock",
+          "plugin": "clock",
+          "settings": {
+            "zone": "end"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "edge": "bottom",
+      "layer": "overlay",
+      "hideMode": "intelligent",
+      "alignment": "center",
+      "rows": 1,
+      "thickness": 68,
+      "length": 1.0,
+      "applets": [
+        {
+          "id": "file-manager",
+          "plugin": "quick-launch",
+          "settings": {
+            "zone": "center",
+            "dockMode": true,
+            "items": "file-manager"
+          }
+        },
+        {
+          "id": "applications",
+          "plugin": "launcher",
+          "settings": {
+            "zone": "center",
+            "dockMode": true
+          }
+        },
+        {
+          "id": "pins",
+          "plugin": "quick-launch",
+          "settings": {
+            "zone": "center",
+            "dockMode": true,
+            "items": "others"
+          }
+        },
+        {
+          "id": "tasks",
+          "plugin": "task-list",
+          "settings": {
+            "zone": "center",
+            "dockMode": true
+          }
+        },
+        {
+          "id": "trash",
+          "plugin": "quick-launch",
+          "settings": {
+            "zone": "center",
+            "dockMode": true,
+            "items": "trash"
+          }
+        }
+      ]
+    }
+  ],
+  "desktop": {
+    "applets": [
+      {
+        "id": "desktop-icons",
+        "plugin": "desktop-icons",
+        "settings": {
+          "placement": "right",
+          "contextMenuStyle": "mac",
+          "applicationsMenuModifier": "ctrl"
+        }
+      }
+    ]
+  }
+}

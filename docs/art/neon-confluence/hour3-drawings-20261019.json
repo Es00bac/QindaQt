@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "tool": "built-in image_gen",
+  "createdUtc": "2026-10-19T09:29:55.036579+00:00",
+  "prompts": [
+    {
+      "key": "skybridge",
+      "ref": "03-skybridge.png",
+      "who": "adult female cyborg at LEFT foreground, bare shoulders, wet black hair in a high messy bun, long exposed articulated silver neck/spine connector and tiny ear jewellery; preserve her exact hair and back-neck machinery",
+      "camera": "REAR three-quarter view looking out to the RIGHT across traffic, camera behind her; primarily back of skull with right cheek only barely visible, no front-facing portrait",
+      "poses": "0 original rear view gazing right;1 eyes/cheek turn slightly farther RIGHT;2 head turns halfway toward her right shoulder showing a narrow right profile, bun and neck remain attached;3 clear three-quarter rear/right glance along walkway, only one eye/profile visible, neutral searching expression;4 blink in turned view;5 halfway turn back to rear view. Keep head volume and neck hardware continuous; do not invent shoulders",
+      "prompt": "Exact-character animation replacement atlas for dark cinematic cyberpunk anime. Transparent RGBA1536x1024 with3 columns by2 rows of512x512 cells. Each cell ONLY head, complete hair and upper neck (include specified neck hardware/collar lip), no torso, shoulders, hands, scene, text or grid. Neck-base anchor local(256,460) identical for all six drawings. Same skull volume, face model, accessories, fine ink and restrained cel paint; preserve the reference's camera and light. Named character: adult female cyborg at LEFT foreground, bare shoulders, wet black hair in a high messy bun, long exposed articulated silver neck/spine connector and tiny ear jewellery; preserve her exact hair and back-neck machinery. View: REAR three-quarter view looking out to the RIGHT across traffic, camera behind her; primarily back of skull with right cheek only barely visible, no front-facing portrait. Six drawings in reading order: 0 original rear view gazing right;1 eyes/cheek turn slightly farther RIGHT;2 head turns halfway toward her right shoulder showing a narrow right profile, bun and neck remain attached;3 clear three-quarter rear/right glance along walkway, only one eye/profile visible, neutral searching expression;4 blink in turned view;5 halfway turn back to rear view. Keep head volume and neck hardware continuous; do not invent shoulders. Each complete silhouette padded inside its cell; real transparent alpha, no background glow or checkerboard."
+    },
+    {
+      "key": "tram",
+      "ref": "04-last-tram.png",
+      "who": "adult female tram passenger at LEFT foreground, black bob, pale tired face, narrow metal cheek plate with circular hinge, red high technical collar; match her exactly",
+      "camera": "seated three-quarter RIGHT-facing profile by window, low warm carriage lamp with cool rainy blue window rim",
+      "poses": "0 source half-lidded gaze right;1 eyes drift toward window upper RIGHT;2 head turns a small amount toward the window with an anatomically drawn jaw/cheek change;3 she gazes thoughtfully out at the neon city, soft melancholy lips;4 slow blink, eyes briefly closed;5 eyes reopen with a tiny restrained smile. Keep body still and skull size consistent, cheek plate exact",
+      "prompt": "Exact-character animation replacement atlas for dark cinematic cyberpunk anime. Transparent RGBA1536x1024 with3 columns by2 rows of512x512 cells. Each cell ONLY head, complete hair and upper neck (include specified neck hardware/collar lip), no torso, shoulders, hands, scene, text or grid. Neck-base anchor local(256,460) identical for all six drawings. Same skull volume, face model, accessories, fine ink and restrained cel paint; preserve the reference's camera and light. Named character: adult female tram passenger at LEFT foreground, black bob, pale tired face, narrow metal cheek plate with circular hinge, red high technical collar; match her exactly. View: seated three-quarter RIGHT-facing profile by window, low warm carriage lamp with cool rainy blue window rim. Six drawings in reading order: 0 source half-lidded gaze right;1 eyes drift toward window upper RIGHT;2 head turns a small amount toward the window with an anatomically drawn jaw/cheek change;3 she gazes thoughtfully out at the neon city, soft melancholy lips;4 slow blink, eyes briefly closed;5 eyes reopen with a tiny restrained smile. Keep body still and skull size consistent, cheek plate exact. Each complete silhouette padded inside its cell; real transparent alpha, no background glow or checkerboard."
+    },
+    {
+      "key": "platform",
+      "ref": "15-elevated-platform.png",
+      "who": "adult female cyborg at LEFT foreground beneath umbrella, black hair in a neat low bun with loose bangs and exposed metallic rear neck, small earring, black high-neck raincoat; not the tall male companion",
+      "camera": "rear three-quarter RIGHT-facing view watching trains to RIGHT, back of head dominant, only one cheek/eye visible; warm station edge light left and cool neon rain light right",
+      "poses": "0 original rear/right watching-train view;1 eye glances back LEFT toward tall companion while head stays;2 head turns halfway toward companion, still viewed from behind;3 she looks back over her LEFT shoulder toward companion, reveal only a restrained profile and one eye, small natural smile;4 blink in turned view;5 halfway turn back to trains. Neck-base and bun remain fixed in size",
+      "prompt": "Exact-character animation replacement atlas for dark cinematic cyberpunk anime. Transparent RGBA1536x1024 with3 columns by2 rows of512x512 cells. Each cell ONLY head, complete hair and upper neck (include specified neck hardware/collar lip), no torso, shoulders, hands, scene, text or grid. Neck-base anchor local(256,460) identical for all six drawings. Same skull volume, face model, accessories, fine ink and restrained cel paint; preserve the reference's camera and light. Named character: adult female cyborg at LEFT foreground beneath umbrella, black hair in a neat low bun with loose bangs and exposed metallic rear neck, small earring, black high-neck raincoat; not the tall male companion. View: rear three-quarter RIGHT-facing view watching trains to RIGHT, back of head dominant, only one cheek/eye visible; warm station edge light left and cool neon rain light right. Six drawings in reading order: 0 original rear/right watching-train view;1 eye glances back LEFT toward tall companion while head stays;2 head turns halfway toward companion, still viewed from behind;3 she looks back over her LEFT shoulder toward companion, reveal only a restrained profile and one eye, small natural smile;4 blink in turned view;5 halfway turn back to trains. Neck-base and bun remain fixed in size. Each complete silhouette padded inside its cell; real transparent alpha, no background glow or checkerboard."
+    },
+    {
+      "key": "archive",
+      "ref": "16-memory-archive.png",
+      "who": "adult female memory archivist at LEFT foreground, smooth black short bob, pale face, circular dark temple port and tiny dangling ear pieces, desaturated blue-black coat; exact source identity",
+      "camera": "three-quarter RIGHT-facing head inclined DOWN at crystal in her gloved hands, amber task lamp left with cold green hologram fill right",
+      "poses": "0 original down-right concentrating at crystal;1 eyes lift toward large holographic face to upper RIGHT;2 chin lifts halfway from crystal;3 head raised looking thoughtfully at hologram, lips barely parted and a subtle troubled eyebrow;4 blink while looking up;5 she lowers head halfway returning to crystal. Real drawn neck flexion and silhouette, not rigid rotation",
+      "prompt": "Exact-character animation replacement atlas for dark cinematic cyberpunk anime. Transparent RGBA1536x1024 with3 columns by2 rows of512x512 cells. Each cell ONLY head, complete hair and upper neck (include specified neck hardware/collar lip), no torso, shoulders, hands, scene, text or grid. Neck-base anchor local(256,460) identical for all six drawings. Same skull volume, face model, accessories, fine ink and restrained cel paint; preserve the reference's camera and light. Named character: adult female memory archivist at LEFT foreground, smooth black short bob, pale face, circular dark temple port and tiny dangling ear pieces, desaturated blue-black coat; exact source identity. View: three-quarter RIGHT-facing head inclined DOWN at crystal in her gloved hands, amber task lamp left with cold green hologram fill right. Six drawings in reading order: 0 original down-right concentrating at crystal;1 eyes lift toward large holographic face to upper RIGHT;2 chin lifts halfway from crystal;3 head raised looking thoughtfully at hologram, lips barely parted and a subtle troubled eyebrow;4 blink while looking up;5 she lowers head halfway returning to crystal. Real drawn neck flexion and silhouette, not rigid rotation. Each complete silhouette padded inside its cell; real transparent alpha, no background glow or checkerboard."
+    },
+    {
+      "key": "garden",
+      "prompt": "Exact-character anime animation replacement atlas for the adult cyborg gardener at RIGHT in the reference: black hair in messy bun, loose bangs, slight scratches, exposed temple/neck connectors, black sleeveless technical top. Match this EXACT face and fine cinematic dark hand-painted cel style. Camera3/4 RIGHT profile looking down at flower, warm pink-white grow lamp from RIGHT and cool green night fill. Deliver RGBA1536x1024 true TRANSPARENT,3x2 cells of512 square. Only head/full hair/upper neck, no body/shoulders/arms/flowers/background/text/grid. Same skull size and neck-base anchor(256,460). Six drawings in reading order:0 source concentrated gaze down-right at flower;1 eyes soften and look along petals;2 real small head inclination closer to flower;3 eyes gently close as she quietly smells it, tiny relaxed mouth, chin stays naturally attached;4 eyes reopen, a small warm genuine restrained smile;5 head lifts halfway with that smile lingering. Coherent neck flexion and detailed moving hair contour, not flat rotation. Preserve identity/accessories/lighting exactly in every cell. Full silhouette inside padding, real alpha.",
+      "ref": "17-artificial-garden.png"
+    },
+    {
+      "key": "canal",
+      "prompt": "Production anime head replacement sheet for the EXACT adult female canal maintainer at LEFT in reference: dark messy tied bun, shaved cyber temple, complex ear port and black dual-filter RESPIRATOR covering nose/mouth; preserve the respirator construction and worn technical gear. Source3/4 LEFT-facing profile leaning at pipes, orange flare rim from right background and desaturated cool work light left.1536x1024 RGBA true TRANSPARENT atlas3x2 cells512 square. Only isolated head/full hair/upper neck including respirator and its fitted straps; no torso/shoulders/hands/scene/text/grid. Same skull/neck-base(256,460) across cells. Six drawings:0 source focused downward-left working look;1 eyes shift to gauge to her RIGHT while head held;2 head lifts halfway looking toward gauge, real anatomical change;3 head turns slightly RIGHT toward camera/console, alert eyes, still masked and recognizably same face;4 quick blink at gauge;5 head lowers halfway returning to pipe work. Real coherent drawn jaw/head silhouette, hardware follows skull, no rigid portrait rotation. Dark detailed premium cel art matching source. All hair inside cell padding, alpha background.",
+      "ref": "18-petrochemical-canal.png"
+    },
+    {
+      "key": "traffic",
+      "prompt": "Create a reusable animation prop atlas matching the attached dark neo-noir cyberpunk anime city. Landscape1536x1024 TRANSPARENT RGBA,3 columns x2 rows512x512. Each cell has ONE complete isolated small aerial urban vehicle, no people/background/scene/text/grid. Restrained detailed hand-inked cinematic anime painted cel art, very dark worn charcoal steel with tiny amber-white running lights and cool blue engine apertures, realistic proportions; not a toy or plastic3D render. Vehicle silhouette occupies local x40..472,y170..335, keep all glow within padding. Reading order:0 weathered compact flying taxi in side/rear3/4 view, nose RIGHT, warm sodium top rim;1 same type side/front3/4 view nose LEFT with warm cabin headlights;2 elongated public transit shuttle side/rear view nose RIGHT, narrow tiny amber windows, understated industrial body;3 heavy utility cargo drone side3/4 nose LEFT with suspended compact cargo pod;4 small dark patrol skimmer nose RIGHT with two restrained red navigation points, no words;5 compact private two-seat transport side/rear nose RIGHT, cool cyan running lights. These are6 separate props for moving through distant city air lanes, no exhaust trails or painted backdrop. True transparent alpha.",
+      "ref": "03-skybridge.png"
+    }
+  ],
+  "assets": [
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/skybridge/heads-v1.png",
+      "sha256": "06214b41863e36d40524b31cf4aae5269a3a51addd24484fbe98232978b19878"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/tram/heads-v1.png",
+      "sha256": "d37534c12696792ce72ff8d0061262a0bf64fd95aba5b8b7a718f28e4eba1dba"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/platform/heads-v1.png",
+      "sha256": "45a0e072780a55f88f500d13637a4a821813c534db8f43405c5f817c847ca415"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/archive/heads-v1.png",
+      "sha256": "ada1dd48f63e0795f97d7166f0effebba72b0e6597b9745c7c42ea416324f733"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/garden/heads-v1.png",
+      "sha256": "bc3f52ca481076555afbd60345f5513c1b193dd773f4a934715f030596a820d3"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/canal/heads-v1.png",
+      "sha256": "ed523dc77cafcb4ea1cb161ea1b1162cae362d12030d01a3cfebf602aebcbe3a"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/props/air-traffic-v1.png",
+      "sha256": "92fdc62331545eefa4004f69b92d1c228ec2b5a411dc7c71f026c1fa5ea5d051"
+    }
+  ],
+  "scope": "Six further registered head sets and six aerial props. Existing radio and cab performances retained pending focused correction; all20 settings have some character substitution, predominantly limited head/expression motion. Not film-quality acceptance or full-body acting. Canonical workshop collar now occludes the registered neck; upright glance shortened. Tram left coat underlap restored.",
+  "checks": [
+    "Native GPU frames exported for all six new settings plus radio/cab and repaired tram/workshop.",
+    "20 locations are distinct; live scene instruments remain required.",
+    "Radio whole-figure art remains visibly flatter than its environment and is not accepted as final."
+  ]
+}

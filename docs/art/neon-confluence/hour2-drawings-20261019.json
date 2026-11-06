@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "tool": "built-in image_gen",
+  "createdUtc": "2026-10-19T08:26:09.002360+00:00",
+  "prompts": [
+    {
+      "key": "clinic",
+      "reference": "02-implant-clinic.png",
+      "prompt": "Original anime animation replacement drawings, not a new design. Use the reclining adult female cyborg PATIENT in the attached dark clinic scene (not the clinician). Match exactly her black wet hair, tired face, dark eyes, skin, cybernetic neck, high-quality dark ink and soft olive-amber surgical lighting. A 1536x1024 TRANSPARENT atlas of SIX isolated head/hair/upper-neck drawings, 3 columns x2 rows of512 square cells, no text/grids/background/body. Same head size and anatomical neck base in every cell at (256,440). Preserve the source camera: she reclines diagonally and gazes UP toward the clinician at upper RIGHT. Preserve that upward tilted perspective, foreshortening and hair fall; do not turn her into an upright standing portrait. Six poses in reading order: 0 source wary eyes up-right, lips slightly apart; 1 slow eyelids halfway closing while keeping skull still; 2 eyes gently closed as she exhales; 3 closed eyes with jaw unclenched and lips barely parted, slight realistic head settling; 4 eyes reopening, small involuntary brow tension; 5 eyes open, softened gaze toward clinician, a tiny relieved corner of mouth. Keep face proportions, implant, hairline and silhouette consistent. Actual drawn eyelid/mouth changes; no rigid rotation, extra faces or people. All full hair silhouettes within each cell with padding, neck bottom clean and consistent for a collar occlusion. REAL transparent alpha."
+    },
+    {
+      "key": "pumps",
+      "reference": "06-flood-pumps.png",
+      "prompt": "Animation replacement head drawings for the exact adult cyberpunk PUMP WORKER at LEFT of the attached original scene. Match her identity, black tied messy hair, temple/jaw cybernetic details, high yellow coat collar, weary focused profile, dark cool rain lighting and warm gold rim light. Create a1536x1024 TRANSPARENT atlas, six512x512 cells arranged3 columns x2 rows. ONLY isolated head, hair and upper neck; no coat/torso/background/text/grid. Keep skull volume and neck-base anchor at(256,440) identical across drawings. Source perspective is rear three-quarter LEFT-side person looking RIGHT, with near eye visible. Sequence:0 source gaze out across pumps to RIGHT;1 eyes lead down to foreground control panel, head held;2 head bows halfway down-right toward panel with real neck flexion and changed hair silhouette;3 head fully checks panel, focused down-right, jaw subtly tight;4 blink in that lowered pose;5 head rises halfway returning to source, eyes looking toward the distant turbine. Draw anatomically coherent skull/neck foreshortening and ponytail lag, exact same cybernetic hardware and bangs. Premium cinematic dark anime linework and hand-painted cel shading, consistent animation model; don't redesign or add accessories. Each complete head within cell padding; true transparent alpha."
+    },
+    {
+      "key": "laundry",
+      "ref": "07-laundry-alley-clean.png",
+      "who": "the seated adult male cyborg at center, black shaggy hair, tired narrow eyes, tiny ear/temple hardware, dark tactical hood, warm laundry light left and cool magenta rim from right",
+      "camera": "head is bowed in a three-quarter view facing RIGHT, neck leans slightly forward",
+      "poses": "0 original weary down-right gaze; 1 eyes lead up toward rain to RIGHT while head stays; 2 head lifts halfway, hair responds naturally; 3 head upright looking out down the neon alley to RIGHT, quiet alert expression; 4 slow blink at raised pose; 5 head lowers halfway back toward his resting hand",
+      "prompt": "Paint one original premium dark cyberpunk anime animation replacement HEAD atlas, 1536x1024, exactly3 columns by2 rows of512x512 cells, true transparent alpha. Use only the named person in the reference, not a new character. Each cell contains ONLY isolated head, full hair and upper neck, no shoulders/body/hands/scene/text/grid. SAME skull volume and ink/lighting/face proportions in all drawings; anatomical neck-base registration at local(256,450), complete hair kept inside each cell with margin. Draw real pose/expression changes with coherent anatomy, no rotated flat portrait, no 3D style. Character: the seated adult male cyborg at center, black shaggy hair, tired narrow eyes, tiny ear/temple hardware, dark tactical hood, warm laundry light left and cool magenta rim from right. Perspective: head is bowed in a three-quarter view facing RIGHT, neck leans slightly forward. SIX drawings in reading order: 0 original weary down-right gaze; 1 eyes lead up toward rain to RIGHT while head stays; 2 head lifts halfway, hair responds naturally; 3 head upright looking out down the neon alley to RIGHT, quiet alert expression; 4 slow blink at raised pose; 5 head lowers halfway back toward his resting hand. Preserve the exact source scene's camera angle, restrained texture and detailed ink. Transparent background, no labels."
+    },
+    {
+      "key": "workshop",
+      "ref": "08-android-workshop.png",
+      "who": "the elderly female technician at RIGHT foreground, tied messy WHITE hair, weathered wrinkles, dark multiple-lens jeweller cybernetic eyepiece, dangling earrings and black work clothes; preserve exactly her age and intricate optics",
+      "camera": "hunched three-quarter head looking DOWN LEFT at her work, amber overhead workshop lamp",
+      "poses": "0 original down-left concentrated working look; 1 eyes behind optics look up LEFT; 2 she lifts her head slightly in the same perspective; 3 she looks toward the standing android at upper LEFT, tired gentle attentive expression and barely parted lips; 4 blink in lifted pose; 5 she inclines halfway down returning to work",
+      "prompt": "Paint one original premium dark cyberpunk anime animation replacement HEAD atlas, 1536x1024, exactly3 columns by2 rows of512x512 cells, true transparent alpha. Use only the named person in the reference, not a new character. Each cell contains ONLY isolated head, full hair and upper neck, no shoulders/body/hands/scene/text/grid. SAME skull volume and ink/lighting/face proportions in all drawings; anatomical neck-base registration at local(256,450), complete hair kept inside each cell with margin. Draw real pose/expression changes with coherent anatomy, no rotated flat portrait, no 3D style. Character: the elderly female technician at RIGHT foreground, tied messy WHITE hair, weathered wrinkles, dark multiple-lens jeweller cybernetic eyepiece, dangling earrings and black work clothes; preserve exactly her age and intricate optics. Perspective: hunched three-quarter head looking DOWN LEFT at her work, amber overhead workshop lamp. SIX drawings in reading order: 0 original down-left concentrated working look; 1 eyes behind optics look up LEFT; 2 she lifts her head slightly in the same perspective; 3 she looks toward the standing android at upper LEFT, tired gentle attentive expression and barely parted lips; 4 blink in lifted pose; 5 she inclines halfway down returning to work. Preserve the exact source scene's camera angle, restrained texture and detailed ink. Transparent background, no labels."
+    },
+    {
+      "key": "lift",
+      "ref": "09-corporate-lift.png",
+      "who": "the tall adult CORPORATE WOMAN at LEFT, silver asymmetric short side-swept hair, angular face, long gold mechanical earring, cold black high-neck tailored couture; preserve exactly her short hairstyle and elegant hard facial planes",
+      "camera": "standing straight, original head faces LEFT in three-quarter profile; neck is upright in a black high collar, moody warm gold lower lighting",
+      "poses": "0 original aloof LEFT gaze; 1 eyes shift to RIGHT while skull held; 2 she turns head halfway through front, real perspective change; 3 head turns toward RIGHT with a cool evaluating gaze down toward the android attendant, faintly skeptical eyebrow; 4 blink in turned pose; 5 halfway turn back toward LEFT",
+      "prompt": "Paint one original premium dark cyberpunk anime animation replacement HEAD atlas, 1536x1024, exactly3 columns by2 rows of512x512 cells, true transparent alpha. Use only the named person in the reference, not a new character. Each cell contains ONLY isolated head, full hair and upper neck, no shoulders/body/hands/scene/text/grid. SAME skull volume and ink/lighting/face proportions in all drawings; anatomical neck-base registration at local(256,450), complete hair kept inside each cell with margin. Draw real pose/expression changes with coherent anatomy, no rotated flat portrait, no 3D style. Character: the tall adult CORPORATE WOMAN at LEFT, silver asymmetric short side-swept hair, angular face, long gold mechanical earring, cold black high-neck tailored couture; preserve exactly her short hairstyle and elegant hard facial planes. Perspective: standing straight, original head faces LEFT in three-quarter profile; neck is upright in a black high collar, moody warm gold lower lighting. SIX drawings in reading order: 0 original aloof LEFT gaze; 1 eyes shift to RIGHT while skull held; 2 she turns head halfway through front, real perspective change; 3 head turns toward RIGHT with a cool evaluating gaze down toward the android attendant, faintly skeptical eyebrow; 4 blink in turned pose; 5 halfway turn back toward LEFT. Preserve the exact source scene's camera angle, restrained texture and detailed ink. Transparent background, no labels."
+    },
+    {
+      "key": "arcade",
+      "ref": "11-arcade.png",
+      "who": "the adult female ARCADE PLAYER in foreground, dark violet-black bob with stray tied hair, long ear chain, pale skin and a dark red inner hood, magenta neon rimlight above, warm CRT light from RIGHT; preserve exactly the same person",
+      "camera": "head three-quarter profile faces RIGHT and is held by her flesh hand under the chin; the CHIN registration MUST remain at the exact same point, so only drawn eye/mouth expressions and a tiny jaw tilt change; no big head movement",
+      "poses": "0 source bored half-lidded gaze at game to RIGHT; 1 eyes sharpen/focus and upper eyelid lifts; 2 small surprised eyebrows, lips part a little; 3 a restrained crooked smile as she sees a result on the screen, cheeks and mouth actually change; 4 blink during smile; 5 settled satisfied slight smile",
+      "prompt": "Paint one original premium dark cyberpunk anime animation replacement HEAD atlas, 1536x1024, exactly3 columns by2 rows of512x512 cells, true transparent alpha. Use only the named person in the reference, not a new character. Each cell contains ONLY isolated head, full hair and upper neck, no shoulders/body/hands/scene/text/grid. SAME skull volume and ink/lighting/face proportions in all drawings; anatomical neck-base registration at local(256,450), complete hair kept inside each cell with margin. Draw real pose/expression changes with coherent anatomy, no rotated flat portrait, no 3D style. Character: the adult female ARCADE PLAYER in foreground, dark violet-black bob with stray tied hair, long ear chain, pale skin and a dark red inner hood, magenta neon rimlight above, warm CRT light from RIGHT; preserve exactly the same person. Perspective: head three-quarter profile faces RIGHT and is held by her flesh hand under the chin; the CHIN registration MUST remain at the exact same point, so only drawn eye/mouth expressions and a tiny jaw tilt change; no big head movement. SIX drawings in reading order: 0 source bored half-lidded gaze at game to RIGHT; 1 eyes sharpen/focus and upper eyelid lifts; 2 small surprised eyebrows, lips part a little; 3 a restrained crooked smile as she sees a result on the screen, cheeks and mouth actually change; 4 blink during smile; 5 settled satisfied slight smile. Preserve the exact source scene's camera angle, restrained texture and detailed ink. Transparent background, no labels."
+    },
+    {
+      "key": "harbor",
+      "ref": "10-container-harbor.png",
+      "who": "adult male crane operator at LEFT foreground, messy dark hair, stubble, scar on cheek, earpiece/temple implant and dark orange-black industrial hood",
+      "camera": "three-quarter head facing RIGHT, leaning cheek/chin on a black gloved fist; preserve his source gaze and dark orange floodlight/cool sea fill",
+      "poses": "0 original down-right weary gaze; 1 eyes lead up toward the suspended container; 2 eyes and brow sharpen, tiny anatomically drawn chin lift while the gloved fist stays against the SAME chin point; 3 watchful upward-right gaze, slightly parted lips as if acknowledging a radio call; 4 blink; 5 return toward lowered relaxed gaze. Include ONLY the tiny supporting gloved knuckles immediately under the chin, not the whole arm. Chin contact registration is fixed",
+      "prompt": "Production replacement drawing atlas for the EXACT named cyberpunk anime person in the reference. 1536x1024 transparent RGBA, precisely3 columns x2 rows of512x512 cells. Six isolated head/hair/upper-neck drawings, no torso, shoulders, scene, text, labels or grid. Complete hair kept inside each cell with margins. Same identity, anatomy, linework, camera scale, delicate detail and light in every drawing. Anatomical neck base at local(256,460) in every cell; no drifting model size. Character: adult male crane operator at LEFT foreground, messy dark hair, stubble, scar on cheek, earpiece/temple implant and dark orange-black industrial hood. Camera: three-quarter head facing RIGHT, leaning cheek/chin on a black gloved fist; preserve his source gaze and dark orange floodlight/cool sea fill. Drawings in reading order: 0 original down-right weary gaze; 1 eyes lead up toward the suspended container; 2 eyes and brow sharpen, tiny anatomically drawn chin lift while the gloved fist stays against the SAME chin point; 3 watchful upward-right gaze, slightly parted lips as if acknowledging a radio call; 4 blink; 5 return toward lowered relaxed gaze. Include ONLY the tiny supporting gloved knuckles immediately under the chin, not the whole arm. Chin contact registration is fixed. Match the source's premium dark painted anime cel art, not photorealistic/3D. Use true transparent alpha."
+    },
+    {
+      "key": "shrine",
+      "ref": "12-synth-shrine.png",
+      "who": "adult female cyborg kneeling at RIGHT of the shrine, tied black bun, stray bangs, silver mechanical exposed neck, ear studs, black funeral raincoat",
+      "camera": "LEFT-facing profile with head bowed toward candle, orange light from below LEFT and cool cyan rainy edge behind",
+      "poses": "0 original bowed intent gaze at candle; 1 eyelids close gently; 2 head inclines a little deeper with real neck compression and hair silhouette change; 3 eyes remain closed in a quiet deeper bow, lips gently pressed, grief without theatrical expression; 4 eyes reopen in bowed pose; 5 she lifts halfway toward the initial gaze. Preserve neck hardware and bun construction exactly",
+      "prompt": "Production replacement drawing atlas for the EXACT named cyberpunk anime person in the reference. 1536x1024 transparent RGBA, precisely3 columns x2 rows of512x512 cells. Six isolated head/hair/upper-neck drawings, no torso, shoulders, scene, text, labels or grid. Complete hair kept inside each cell with margins. Same identity, anatomy, linework, camera scale, delicate detail and light in every drawing. Anatomical neck base at local(256,460) in every cell; no drifting model size. Character: adult female cyborg kneeling at RIGHT of the shrine, tied black bun, stray bangs, silver mechanical exposed neck, ear studs, black funeral raincoat. Camera: LEFT-facing profile with head bowed toward candle, orange light from below LEFT and cool cyan rainy edge behind. Drawings in reading order: 0 original bowed intent gaze at candle; 1 eyelids close gently; 2 head inclines a little deeper with real neck compression and hair silhouette change; 3 eyes remain closed in a quiet deeper bow, lips gently pressed, grief without theatrical expression; 4 eyes reopen in bowed pose; 5 she lifts halfway toward the initial gaze. Preserve neck hardware and bun construction exactly. Match the source's premium dark painted anime cel art, not photorealistic/3D. Use true transparent alpha."
+    },
+    {
+      "key": "checkpoint",
+      "ref": "13-checkpoint.png",
+      "who": "adult male traveler at LEFT foreground, dark tousled hair with shaved temple and broad silver temple implant, tired face, dark grey technical coat hood",
+      "camera": "three-quarter RIGHT-facing head initially inclined down toward conveyor, industrial warm overhead light and desaturated cool fill",
+      "poses": "0 source eyes down-right toward bag; 1 eyes look UP RIGHT toward hovering security drone while head stays; 2 head lifts halfway with real neck flexion; 3 head raised looking at the drone to upper RIGHT, wary tightened eyebrow and closed mouth; 4 blink in raised pose; 5 turns gaze slightly farther right toward officer and settles. Same face and skull, no new gear",
+      "prompt": "Production replacement drawing atlas for the EXACT named cyberpunk anime person in the reference. 1536x1024 transparent RGBA, precisely3 columns x2 rows of512x512 cells. Six isolated head/hair/upper-neck drawings, no torso, shoulders, scene, text, labels or grid. Complete hair kept inside each cell with margins. Same identity, anatomy, linework, camera scale, delicate detail and light in every drawing. Anatomical neck base at local(256,460) in every cell; no drifting model size. Character: adult male traveler at LEFT foreground, dark tousled hair with shaved temple and broad silver temple implant, tired face, dark grey technical coat hood. Camera: three-quarter RIGHT-facing head initially inclined down toward conveyor, industrial warm overhead light and desaturated cool fill. Drawings in reading order: 0 source eyes down-right toward bag; 1 eyes look UP RIGHT toward hovering security drone while head stays; 2 head lifts halfway with real neck flexion; 3 head raised looking at the drone to upper RIGHT, wary tightened eyebrow and closed mouth; 4 blink in raised pose; 5 turns gaze slightly farther right toward officer and settles. Same face and skull, no new gear. Match the source's premium dark painted anime cel art, not photorealistic/3D. Use true transparent alpha."
+    },
+    {
+      "key": "vault",
+      "ref": "14-server-vault.png",
+      "who": "adult female server operator at LEFT, dark tied bun with loose bangs, large pale silver circular temple implant, small ear jewellery, black tactical hood",
+      "camera": "RIGHT-facing three-quarter profile at server console; very dark cool cyan light with subtle red indicator rim, preserve original face age and cybernetic panel",
+      "poses": "0 source focused slight down-right console gaze; 1 eyes lead UP RIGHT toward server towers; 2 chin lifts halfway; 3 head raised looking toward central overhead mechanism, calm alert face; 4 blink at raised pose; 5 lowers halfway back toward console. Neck-base and skull volume remain fixed, real drawn perspective change",
+      "prompt": "Production replacement drawing atlas for the EXACT named cyberpunk anime person in the reference. 1536x1024 transparent RGBA, precisely3 columns x2 rows of512x512 cells. Six isolated head/hair/upper-neck drawings, no torso, shoulders, scene, text, labels or grid. Complete hair kept inside each cell with margins. Same identity, anatomy, linework, camera scale, delicate detail and light in every drawing. Anatomical neck base at local(256,460) in every cell; no drifting model size. Character: adult female server operator at LEFT, dark tied bun with loose bangs, large pale silver circular temple implant, small ear jewellery, black tactical hood. Camera: RIGHT-facing three-quarter profile at server console; very dark cool cyan light with subtle red indicator rim, preserve original face age and cybernetic panel. Drawings in reading order: 0 source focused slight down-right console gaze; 1 eyes lead UP RIGHT toward server towers; 2 chin lifts halfway; 3 head raised looking toward central overhead mechanism, calm alert face; 4 blink at raised pose; 5 lowers halfway back toward console. Neck-base and skull volume remain fixed, real drawn perspective change. Match the source's premium dark painted anime cel art, not photorealistic/3D. Use true transparent alpha."
+    }
+  ],
+  "assets": [
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/checkpoint/heads-v1.png",
+      "sha256": "997534c3a9384d7b2dfaae6bc09084c57ead50ee4cdb27a7a1ed85d51955d284"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/pumps/heads-v1.png",
+      "sha256": "e19d3b61db85b9446b769102739aa68cb0561a1c79aa7dbba961d5806f111832"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/shrine/heads-v1.png",
+      "sha256": "b78e722462a7293af000f26dd87a07cc8a8f5321c4385b13b314a7ff254211c0"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/laundry/heads-v1.png",
+      "sha256": "8136d60d3f2c7d071b1a1d5f9585d03271afbd573f02d69c3c9a59f480f520de"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/lift/heads-v1.png",
+      "sha256": "f3762498b1fde554b25bf5279c038f8694ed45c453b19dce7347d6952f857323"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/harbor/heads-v1.png",
+      "sha256": "0ad4c43e41a434311fbbf64fed32db35bf44719685fa94ae73f5d15a1ba985d3"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/arcade/heads-v1.png",
+      "sha256": "cee174b185352497825a4a8d4595bbebad278dcbc755a34128d47a9a8971414a"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/workshop/heads-v1.png",
+      "sha256": "3f0a3d8698b064d809fbc9751e018614fc8cdc71f58ad339ba1b16dd58337918"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/vault/heads-v1.png",
+      "sha256": "17d9653830d54bc69127225a27ed943d0d7a2e271abcac38896f607f972df343"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/clinic/heads-v1.png",
+      "sha256": "feb8e0eb4e1cfa640b6a983cec8584831f90664f556d8fca3166949bee88cf02"
+    }
+  ],
+  "scope": "Ten registered head/expression sets composed with existing canonical body masks and native substitutions. Quiet performances, not finished full-body acting or twenty-scene acceptance. No original-person texture rescaling or people baked into clean environments. Open-water movement uses only three explicitly inspected waterMotion rectangles; legacy water bounds do not authorize deformation."
+}

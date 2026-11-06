@@ -446,12 +446,37 @@ integration retains every accepted decision in numeric order.
 - [ADR-0395: Destroy the Settings scene before its models and return from main on early exits](0395-destroy-the-settings-scene-before-its-models-and-return-from-main.md) — Accepted `QmlTeardown` ordering guard and a non-exiting launch parser.
 - [ADR-0396: Create per-tile popups on demand and release their windows on close](0396-create-per-tile-popups-on-demand-and-release-their-windows.md) — Accepted Loader-created tile menus and tooltips destroyed after they close, so an idle strip owns no popup window.
 - [ADR-0397: Observe controller consumers off the compositor thread](0397-observe-controller-consumers-off-the-compositor-thread.md) — Accepted one coalesced worker, invalidation fencing and direct FD-link reads without blocking frame delivery.
+- [ADR-0398: Reconcile failed automatic locks before retry](0398-reconcile-failed-automatic-locks-before-retry.md)
+- [ADR-0399: Share owned idle leases with the ScreenSaver facade](0399-share-owned-idle-leases-with-the-screensaver-facade.md)
+- [ADR-0400: Discover packaged screensaver scenes and options](0400-discover-packaged-saver-scenes-and-options.md)
+- [ADR-0401: Gate native power ownership on real consumers](0401-gate-native-power-ownership-on-real-consumers.md)
+- [ADR-0402: Select decoration shape independently](0402-select-decoration-shape-independently.md)
+- [ADR-0403: Edit personal themes and reload valid definitions](0403-edit-personal-themes-and-reload-valid-definitions.md)
+- [ADR-0404: Sample aggregate telemetry off the render thread](0404-sample-aggregate-telemetry-off-the-render-thread.md)
+- [ADR-0405: Confirm single-value preferences after readback](0405-confirm-single-value-preferences-after-readback.md)
+- [ADR-0406: Render the kinetic observatory with bounded 3D](0406-render-the-kinetic-observatory-with-bounded-3d.md)
+- [ADR-0407: Author native animation with bounded scores and painted cels](0407-author-native-animation-with-bounded-scores-and-painted-cels.md)
+- [ADR-0408: Place live saver instruments in directed world scenes](0408-place-live-saver-instruments-in-directed-world-scenes.md)
+- [ADR-0409: Retain ready scene assets and prefetch the directed successor](0409-retain-ready-scene-assets-and-prefetch-the-directed-successor.md)
+- [ADR-0410: Edit drawing exposures and registration in the local workbench](0410-edit-drawing-exposures-and-registration-in-the-local-workbench.md)
+- [ADR-0411: Follow current power truth and project honest scene instruments](0411-follow-current-power-truth-and-project-honest-scene-instruments.md)
+- [ADR-0412: Review native animation with a clean readiness-gated preview](0412-review-native-animation-with-a-clean-readiness-gated-preview.md)
+- [ADR-0413: Direct registered limb motion and coherent exposure inspection](0413-direct-registered-limb-motion-and-coherent-exposure-inspection.md)
+- [ADR-0414: Reuse painted parts with parented joints and facial exposures](0414-reuse-painted-parts-with-parented-joints-and-facial-exposures.md)
+- [ADR-0415: Bend registered limbs with canonical attachment art](0415-bend-registered-limbs-with-canonical-attachment-art.md)
+- [ADR-0416: Use mannequin blocking for reusable screen art](0416-use-mannequin-blocking-for-reusable-screen-art.md)
+- [ADR-0417: Separate people from scene environments](0417-separate-people-from-scene-environments.md)
+- [ADR-0418: Project saver battery readings from the power service](0418-project-saver-battery-from-power-service.md)
 - [ADR-0426: DualSense desktop layout and held actions](0426-dualsense-desktop-layout-and-held-actions.md) — Accepted separate family defaults, persistent gyro toggle, voice commands and ordered Meta+Shift mouse holds.
 
 - [ADR-0427: Share programmable input actions and controller layers](0427-share-programmable-input-actions-and-controller-layers.md) — Accepted shared action/macro values and execution, LED pages and held layers, contact gyro and fullscreen media control.
 - [ADR-0428: Pause controller desktop input only for the focused application](0428-pause-controller-desktop-input-only-for-the-focused-application.md) — Accepted focus-owner rule: a holder of a controller node pauses desktop control only when it is not a passive web-engine host and belongs to the focused window's application; supersedes ADR-0347's any-same-user-open clause.
 
 - [ADR-0429: Give containers and tabs their own identity](0429-container-and-tab-identity.md) — Accepted container names and accents in taskbar/Alt+Tab and durable numbered, renameable pages.
+
+- [ADR-0430: Advertise the notification capabilities this host implements](0430-advertise-implemented-notification-capabilities.md) — Accepted `body`, `actions` and `persistence` as the default advertised capabilities; markup, images, icons and sound stay unadvertised until implemented.
+
+- [ADR-0431: Firewall panel applet over public Firewall1](0431-firewall-panel-applet-over-public-firewall1.md) — Accepted `qindaqt.applets.firewall` as a read-only Firewall1 consumer with the `security.read` token and no control capability.
 
 - [ADR-0432: Review keyring requester before credentials](0432-review-keyring-requester-before-credentials.md) — Accepted request review, bounded process context and explicit shared unlock scope.
 

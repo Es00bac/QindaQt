@@ -78,6 +78,8 @@ class LoginScreenSettingsModel final : public QObject {
   Q_PROPERTY(QString autologinUser READ autologinUser NOTIFY viewChanged FINAL)
   Q_PROPERTY(QVariantList users READ users NOTIFY viewChanged FINAL)
   Q_PROPERTY(QString numlockMode READ numlockMode NOTIFY viewChanged FINAL)
+  Q_PROPERTY(bool numlockSupported READ numlockSupported NOTIFY viewChanged FINAL)
+  Q_PROPERTY(QString numlockExplanation READ numlockExplanation NOTIFY viewChanged FINAL)
   Q_PROPERTY(QString cursorTheme READ cursorTheme NOTIFY viewChanged FINAL)
   Q_PROPERTY(bool writable READ writable NOTIFY viewChanged FINAL)
   Q_PROPERTY(QString readOnlyReason READ readOnlyReason NOTIFY viewChanged FINAL)
@@ -105,6 +107,8 @@ public:
   [[nodiscard]] QString autologinUser() const;
   [[nodiscard]] QVariantList users() const;
   [[nodiscard]] QString numlockMode() const;
+  [[nodiscard]] bool numlockSupported() const;
+  [[nodiscard]] QString numlockExplanation() const;
   [[nodiscard]] QString cursorTheme() const { return m_values.cursorTheme; }
   [[nodiscard]] bool writable() const { return m_writable; }
   [[nodiscard]] QString readOnlyReason() const { return m_readOnlyReason; }

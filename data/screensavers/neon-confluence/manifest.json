@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "neon-confluence",
+  "name": "Neon Confluence · Preview",
+  "description": "Native dark cyberpunk production study: twenty distinct city locations, drawn performances and native environment motion. Real system and monitor readings inhabit the painted equipment. Excluded from ordinary installation pending artistic acceptance.",
+  "icon": "preferences-desktop-screensaver",
+  "scene": "Scene.qml",
+  "lockScreen": true,
+  "telemetryRequired": true,
+  "configuration": [
+    {
+      "key": "quality",
+      "label": "Animation rate",
+      "type": "choice",
+      "choices": [
+        "automatic",
+        "quiet",
+        "balanced",
+        "smooth"
+      ],
+      "default": "automatic"
+    },
+    {
+      "key": "setting",
+      "label": "Location",
+      "type": "choice",
+      "choices": [
+        "All scenes",
+        "Night kitchen",
+        "After-hours implant clinic",
+        "The workers bridge",
+        "The last tram",
+        "Rooftop antenna repair",
+        "Below the floodline",
+        "Coin laundry at 03:17",
+        "Spare parts for a person",
+        "The private lift",
+        "The night freight harbor",
+        "The backstreet arcade",
+        "A shrine for discarded gods",
+        "Transit checkpoint",
+        "The coolant cathedral",
+        "Platform above the city",
+        "Public memory archive",
+        "The municipal greenhouse",
+        "The refinery canal",
+        "Pirate radio above the laundries",
+        "The train before dawn"
+      ],
+      "default": "All scenes"
+    },
+    {
+      "key": "animatedRain",
+      "label": "Animate rainfall",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "cityActivity",
+      "label": "City movement",
+      "type": "choice",
+      "choices": [
+        "busy",
+        "quiet"
+      ],
+      "default": "busy"
+    },
+    {
+      "key": "instrumentDesign",
+      "label": "Equipment display",
+      "type": "choice",
+      "choices": [
+        "Scene equipment",
+        "Service CRT",
+        "Trace",
+        "Meters",
+        "Dispatch",
+        "Status board",
+        "Memory banks"
+      ],
+      "default": "Scene equipment"
+    },
+    {
+      "key": "instrumentColor",
+      "label": "Instrument phosphor",
+      "type": "choice",
+      "choices": [
+        "Scene palette",
+        "Amber",
+        "Mint",
+        "Ice"
+      ],
+      "default": "Scene palette"
+    }
+  ]
+}

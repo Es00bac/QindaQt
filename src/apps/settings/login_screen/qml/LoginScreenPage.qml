@@ -358,14 +358,14 @@ T.Page {
                             objectName: "loginScreenNumlockRow"
                             Layout.fillWidth: true
                             label: qsTr("Numeric lock")
-                            description: qsTr("Whether the numeric keypad is locked on when the login screen appears.")
+                            description: root.loginScreenSettings.numlockExplanation ?? qsTr("Numeric keypad state at login")
                             editor: numlockBox
 
                             ComboBox {
                                 id: numlockBox
                                 objectName: "loginScreenNumlockBox"
                                 implicitWidth: root.compact ? 200 : 280
-                                enabled: root.loginScreenSettings.writable ?? false
+                                enabled: (root.loginScreenSettings.writable ?? false) && (root.loginScreenSettings.numlockSupported ?? false)
                                 model: root.numlockChoices
                                 textRole: "name"
                                 currentIndex: root.indexOfChoice(

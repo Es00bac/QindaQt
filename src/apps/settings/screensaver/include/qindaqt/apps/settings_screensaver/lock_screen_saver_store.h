@@ -26,6 +26,16 @@ public:
   // "none" hands the greeter back whatever wallpaper plugin it had before.
   [[nodiscard]] virtual bool save(const QString &saverToken, QString *error) = 0;
   [[nodiscard]] virtual QString currentSaver() const = 0;
+  // Native locking reads the same Settings1 selection directly. Legacy
+  // KScreenLocker hosts still need their wallpaper mirror (ADR-0400).
+  [[nodiscard]] virtual bool requiresMirror() const { return true; }
+};
+
+class NativeLockScreenSaverStore final : public LockScreenSaverStore {
+public:
+  bool save(const QString &, QString *error) override { if (error) error->clear(); return true; }
+  QString currentSaver() const override { return {}; }
+  bool requiresMirror() const override { return false; }
 };
 
 class KConfigLockScreenSaverStore final : public LockScreenSaverStore {

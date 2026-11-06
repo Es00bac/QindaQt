@@ -2,6 +2,7 @@
 #include "native_windows.h"
 #include "greeter_log.h"
 #include "touch_keyboard.h"
+#include <qindaqt/screensaver_runtime/saver_environment.h>
 #include <QLibraryInfo>
 #include <QQmlContext>
 #include <QQmlEngine>
@@ -103,6 +104,7 @@ OutputWindowFactory::Result NativeWindows::create(OutputKey output) {
   context->setContextProperty(QStringLiteral("keyboard"), &keyboard->model());
   context->setContextProperty(QStringLiteral("touchKeyboard"), keyboard);
   context->setContextProperty(QStringLiteral("saver"), &m_saver);
+  if (m_saver.visualEnvironment()) m_saver.visualEnvironment()->attach(*view);
   view->setSource(QUrl(QStringLiteral("qrc:/native-lock/Main.qml")));
   if (view->status() == QQuickView::Error) {
     for (const auto &error : view->errors()) qCWarning(lcGreeter).noquote() << "greeter QML:" << error.toString();

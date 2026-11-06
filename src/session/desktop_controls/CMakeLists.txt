@@ -19,6 +19,7 @@ target_sources(
         src/powerdevil_brightness_feedback_observer.cpp
         src/powerdevil_idle_preferences_binding.cpp
         src/screensaver_catalog.cpp
+        src/screensaver_manifest.cpp
         src/screensaver_preferences.cpp
         src/screenshot_launcher.cpp
         src/settings1_idle_preferences.cpp
@@ -44,6 +45,7 @@ target_sources(
             include/qindaqt/session/desktop_controls/powerdevil_brightness_feedback_observer.h
             include/qindaqt/session/desktop_controls/powerdevil_idle_preferences_binding.h
             include/qindaqt/session/desktop_controls/screensaver_catalog.h
+            include/qindaqt/session/desktop_controls/screensaver_manifest.h
             include/qindaqt/session/desktop_controls/screensaver_preferences.h
             include/qindaqt/session/desktop_controls/screenshot_launcher.h
             include/qindaqt/session/desktop_controls/settings1_idle_preferences.h
@@ -97,6 +99,8 @@ if(TARGET KF6::GlobalAccel AND TARGET KF6::IdleTime)
             production/kglobal_accel_registrar.h
             production/screensaver_launcher.cpp
             production/screensaver_launcher.h
+            production/saver_activity_gate.h
+            production/saver_activity_gate.cpp
     )
     target_include_directories(
         qindaqt_desktop_controls_production PUBLIC production)
@@ -104,6 +108,7 @@ if(TARGET KF6::GlobalAccel AND TARGET KF6::IdleTime)
         qindaqt_desktop_controls_production
         PUBLIC
             QindaQt::DesktopControls
+            QindaQt::PowerClient QindaQt::RecoveryBackoff
             KF6::GlobalAccel
             KF6::IdleTime
             Qt6::Core
@@ -143,3 +148,6 @@ else()
             "qindaqt-desktop-controls: KF6GlobalAccel/KF6IdleTime not all found; resident process not built"
     )
 endif()
+
+target_compile_definitions(qindaqt_desktop_controls PRIVATE
+    QINDAQT_SCREENSAVER_EXECUTABLE="${KDE_INSTALL_FULL_BINDIR}/qindaqt-screensaver")

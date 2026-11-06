@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "qindaqt/session/desktop_controls/screensaver_catalog.h"
+#include "qindaqt/session/desktop_controls/screensaver_manifest.h"
 
 #include <QDir>
 #include <QFile>
@@ -167,11 +168,19 @@ bool provesLaunchContract(const RawDesktopEntry &entry, const QString &program) 
 } // namespace
 
 DesktopEntryScreensaverCatalog::DesktopEntryScreensaverCatalog()
-    : m_directories(systemApplicationDirectories()) {}
+    : DesktopEntryScreensaverCatalog(systemApplicationDirectories(),
+          systemScreensaverManifestDirectories(), rootManagedScreensaverFile) {}
 
 DesktopEntryScreensaverCatalog::DesktopEntryScreensaverCatalog(
     QStringList applicationDirectories)
     : m_directories(std::move(applicationDirectories)) {}
+
+DesktopEntryScreensaverCatalog::DesktopEntryScreensaverCatalog(
+    QStringList applicationDirectories, QStringList manifestDirectories,
+    std::function<bool(const QString &)> trustedFile)
+    : m_directories(std::move(applicationDirectories)),
+      m_manifestDirectories(std::move(manifestDirectories)), m_trustedFile(std::move(trustedFile)) {}
+
 
 QStringList DesktopEntryScreensaverCatalog::systemApplicationDirectories() {
     const QString writable = QStandardPaths::writableLocation(
@@ -211,8 +220,9 @@ bool DesktopEntryScreensaverCatalog::shipsLockScreenScene(const QString &token) 
 }
 
 QList<ScreensaverCatalogEntry> DesktopEntryScreensaverCatalog::entries() const {
-    QList<ScreensaverCatalogEntry> found;
+    QList<ScreensaverCatalogEntry> found = discoverScreensaverManifests(m_manifestDirectories, m_trustedFile);
     QStringList seenTokens;
+    for (const auto &entry : found) seenTokens.append(entry.token);
     for (const QString &directoryPath : m_directories) {
         const QDir directory(directoryPath);
         const QStringList files = directory.entryList(

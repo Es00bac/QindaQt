@@ -18,6 +18,7 @@ Item {
     readonly property bool available: access !== null
     readonly property var sessionActions: root.available ? root.access.sessionActions : null
     property string confirmationAction: ""
+    property bool expandedSleepModes: false
     property Item brightnessDragControl: null
 
     objectName: "powerApplet"
@@ -437,12 +438,36 @@ Item {
                             objectName: "powerAppletSuspendButton"
                             Layout.fillWidth: true
                             emphasized: false
-                            text: qsTr("Suspend")
-                            available: root.sessionActions !== null && root.sessionActions.canSuspend && !root.sessionActions.pending
+                            text: qsTr("Sleep")
+                            available: root.sessionActions !== null
+                                       && (root.sessionActions.canSleep !== undefined ? root.sessionActions.canSleep : root.sessionActions.canSuspend)
+                                       && !root.sessionActions.pending
                             focusPolicy: Qt.TabFocus
                             Accessible.role: Accessible.Button
-                            accessibleDescription: qsTr("Suspend the computer now")
-                            onClicked: root.sessionActions.requestSuspend()
+                            accessibleDescription: qsTr("Use the sleep mode selected for the current power source")
+                            onClicked: typeof root.sessionActions.requestSleep === "function" ? root.sessionActions.requestSleep() : root.sessionActions.requestSuspend()
+                        }
+                        C.Button {
+                            Layout.columnSpan: 2; Layout.fillWidth: true
+                            objectName: "powerAppletSleepModes"
+                            text: root.expandedSleepModes ? qsTr("Hide other sleep modes") : qsTr("Other sleep modes…")
+                            onClicked: root.expandedSleepModes = !root.expandedSleepModes
+                        }
+                        Repeater {
+                            model: root.expandedSleepModes ? [
+                                { label: qsTr("Suspend"), capability: "canSuspend", method: "requestSuspend" },
+                                { label: qsTr("Hibernate"), capability: "canHibernate", method: "requestHibernate" },
+                                { label: qsTr("Hybrid sleep"), capability: "canHybridSleep", method: "requestHybridSleep" },
+                                { label: qsTr("Suspend then hibernate"), capability: "canSuspendThenHibernate", method: "requestSuspendThenHibernate" }
+                            ] : []
+                            delegate: C.Button {
+                                required property var modelData
+                                Layout.columnSpan: 2; Layout.fillWidth: true
+                                text: modelData.label
+                                available: root.sessionActions !== null && root.sessionActions[modelData.capability] === true && !root.sessionActions.pending
+                                accessibleDescription: modelData.label
+                                onClicked: root.sessionActions[modelData.method]()
+                            }
                         }
                         C.Button {
                             objectName: "powerAppletRestartButton"

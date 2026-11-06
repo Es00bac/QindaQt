@@ -5,6 +5,8 @@ class LogindSleepTests final : public QObject {
   Q_OBJECT
 private Q_SLOTS:
   void selectedIdentityAndInhibitWireAreExact();
+  void externalDelayBudgetIsTypedBoundedAndOwnerScoped_data();
+  void externalDelayBudgetIsTypedBoundedAndOwnerScoped();
   void foreignOrMalformedSessionIsRefused_data();
   void foreignOrMalformedSessionIsRefused();
   void daemonUidIsRequired();
@@ -29,6 +31,20 @@ void LogindSleepTests::selectedIdentityAndInhibitWireAreExact() {
   QCOMPARE(f.logind.inhibitors.first().at(0).toString(), QStringLiteral("sleep"));
   QCOMPARE(f.logind.inhibitors.first().at(3).toString(), QStringLiteral("delay"));
   QVERIFY(!f.logind.inhibitorClosed());
+}
+void LogindSleepTests::externalDelayBudgetIsTypedBoundedAndOwnerScoped_data() {
+  QTest::addColumn<QVariant>("budget"); QTest::addColumn<int>("deadline");
+  QTest::newRow("five-seconds") << QVariant::fromValue<qulonglong>(5000000) << 4750;
+  QTest::newRow("short") << QVariant::fromValue<qulonglong>(300000) << 50;
+  QTest::newRow("zero") << QVariant::fromValue<qulonglong>(0) << 1;
+  QTest::newRow("large") << QVariant::fromValue<qulonglong>(~qulonglong(0)) << 15000;
+  QTest::newRow("wrong-type") << QVariant(5000000) << 1;
+}
+void LogindSleepTests::externalDelayBudgetIsTypedBoundedAndOwnerScoped() {
+  QFETCH(QVariant, budget); QFETCH(int, deadline);
+  Fixture f; f.logind.delayBudget = budget; f.start();
+  QTRY_COMPARE(f.transport.externalProtectionDeadlineMs(), deadline);
+  f.coordinator.stop(); QCOMPARE(f.transport.externalProtectionDeadlineMs(), 1);
 }
 void LogindSleepTests::foreignOrMalformedSessionIsRefused_data() {
   QTest::addColumn<QString>("kind");

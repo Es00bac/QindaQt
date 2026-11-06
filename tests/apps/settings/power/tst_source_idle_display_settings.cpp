@@ -157,6 +157,11 @@ void SourceIdleDisplaySettingsTests::confirmedSnapshotSelectsActiveSourceAndKeep
     QVERIFY(lowBattery.value(QStringLiteral("active")).toBool());
     QVERIFY(!lowBattery.value(QStringLiteral("effectiveEnabled")).toBool());
     QVERIFY(ac.value(QStringLiteral("confirmed")).toBool());
+    QVERIFY(!ac.value(QStringLiteral("effectiveEnabled")).toBool());
+    Q_EMIT fixture.powerTransport.idleInhibitorsChanged(QStringLiteral(":1.80"), 7, 0);
+    QVERIFY(fixture.model.sourceRows().at(0).toMap().value(QStringLiteral("effectiveEnabled")).toBool());
+    Q_EMIT fixture.powerTransport.idleInhibitorsChanged(QStringLiteral(":1.80"), 0, 0);
+    QVERIFY(!fixture.model.sourceRows().at(0).toMap().value(QStringLiteral("effectiveEnabled")).toBool());
 }
 
 void SourceIdleDisplaySettingsTests::activeProfileTracksPowerSourceTransitions()

@@ -8,6 +8,7 @@
 #include <QDBusVariant>
 #include <QLoggingCategory>
 #include <QRegularExpression>
+#include <algorithm>
 #include <fcntl.h>
 #include <unistd.h>
 namespace QindaQt::Session::NativeSleep {
@@ -204,6 +205,21 @@ void LogindSleepTransport::subscribe(quint64 generation) {
     bindingFailed(generation, QStringLiteral("logind signal subscription failed"), true);
     return;
   }
+  // AGENT-CONTRACT: SleepCoordinator uses this authenticated owner's finite
+  // budget before releasing a delay FD. Do not reuse it after owner change or
+  // infer it from distro defaults. The property is constant for this binding.
+  call(m_owner, ManagerPath, QStringLiteral("org.freedesktop.DBus.Properties"),
+      QStringLiteral("Get"), {Manager, QStringLiteral("InhibitDelayMaxUSec")}, generation,
+      [this](const QDBusMessage &reply) {
+    const auto value = validReply(reply, QStringLiteral("v"))
+        ? qvariant_cast<QDBusVariant>(reply.arguments().first()).variant() : QVariant{};
+    if (value.metaType() == QMetaType::fromType<qulonglong>()) {
+      const auto ms = std::min<qulonglong>(value.toULongLong() / 1000, 15250);
+      m_protectionDeadlineMs = int(ms > 250 ? ms - 250 : 1);
+    } else {
+      qCWarning(lcNativeSleep) << "Unknown logind delay budget; requiring immediate protection";
+    }
+  });
   m_ready = true;
   qCInfo(lcNativeSleep).noquote() << "logind sleep binding established for session" << m_id;
   publishAvailability();
@@ -251,6 +267,7 @@ void LogindSleepTransport::closeDelay() {
 void LogindSleepTransport::unbind() {
   ++m_generation;
   m_ready = false;
+  m_protectionDeadlineMs = 1;
   m_preparing = false;
   m_preparationSeen = false;
   m_acquiring = false;

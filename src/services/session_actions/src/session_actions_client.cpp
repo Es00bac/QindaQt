@@ -23,7 +23,10 @@ QString canMethod(SessionAction action)
 {
     switch (action) {
     case SessionAction::Suspend:
-    case SessionAction::Hibernate: break;
+    case SessionAction::Hibernate:
+    case SessionAction::HybridSleep:
+    case SessionAction::SuspendThenHibernate:
+    case SessionAction::Sleep: break;
     case SessionAction::Reboot: return QStringLiteral("CanReboot");
     case SessionAction::PowerOff: return QStringLiteral("CanPowerOff");
     case SessionAction::Lock:
@@ -38,7 +41,10 @@ QString actionMethod(SessionAction action)
     case SessionAction::Lock: return QStringLiteral("Lock");
     case SessionAction::Logout: return QStringLiteral("Logout");
     case SessionAction::Suspend:
-    case SessionAction::Hibernate: break;
+    case SessionAction::Hibernate:
+    case SessionAction::HybridSleep:
+    case SessionAction::SuspendThenHibernate:
+    case SessionAction::Sleep: break;
     case SessionAction::Reboot: return QStringLiteral("Reboot");
     case SessionAction::PowerOff: return QStringLiteral("PowerOff");
     }
@@ -52,6 +58,9 @@ QString unavailableText(SessionAction action)
     case SessionAction::Logout: return SessionActionsClient::tr("Logging out is unavailable.");
     case SessionAction::Suspend: return SessionActionsClient::tr("Suspend is unavailable.");
     case SessionAction::Hibernate: return SessionActionsClient::tr("Hibernate is unavailable.");
+    case SessionAction::HybridSleep: return SessionActionsClient::tr("Hybrid sleep is unavailable.");
+    case SessionAction::SuspendThenHibernate: return SessionActionsClient::tr("Suspend then hibernate is unavailable.");
+    case SessionAction::Sleep: return SessionActionsClient::tr("Sleep is unavailable; check Power settings.");
     case SessionAction::Reboot: return SessionActionsClient::tr("Restart is unavailable.");
     case SessionAction::PowerOff: return SessionActionsClient::tr("Shut down is unavailable.");
     }

@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "sourceCommit": "011a523b713e3a0f54690a1ef27d248a2fbfa46c",
+  "recordedUtc": "2026-10-19T10:18:29.628494+00:00",
+  "scope": "Six overlapping uncaptured native OpenGL runs at1920x1080 through a full283s edit and loop. AMD Radeon hardware verified from QSG_INFO. Qt frameSwapped intervals, not physical scanout or artistic1x acceptance; desktop remained locked.",
+  "buffer": [
+    1920,
+    1080
+  ],
+  "totalSamples": 21880,
+  "intervalsOver50ms": 4,
+  "maximumMilliseconds": 61.013526,
+  "runs": [
+    {
+      "startSeconds": 0,
+      "exitStatus": 0,
+      "samples": 3666,
+      "maxMilliseconds": 47.217637,
+      "intervalsOver50ms": 0,
+      "firstSequenceSeconds": 0,
+      "lastSequenceSeconds": 59.234,
+      "renderer": "OpenGL"
+    },
+    {
+      "startSeconds": 55,
+      "exitStatus": 0,
+      "samples": 3631,
+      "maxMilliseconds": 48.530385,
+      "intervalsOver50ms": 0,
+      "firstSequenceSeconds": 55,
+      "lastSequenceSeconds": 113.832,
+      "renderer": "OpenGL"
+    },
+    {
+      "startSeconds": 110,
+      "exitStatus": 0,
+      "samples": 3645,
+      "maxMilliseconds": 50.530101,
+      "intervalsOver50ms": 1,
+      "firstSequenceSeconds": 110,
+      "lastSequenceSeconds": 169.122,
+      "renderer": "OpenGL"
+    },
+    {
+      "startSeconds": 165,
+      "exitStatus": 0,
+      "samples": 3632,
+      "maxMilliseconds": 43.169514,
+      "intervalsOver50ms": 0,
+      "firstSequenceSeconds": 165,
+      "lastSequenceSeconds": 223.757,
+      "renderer": "OpenGL"
+    },
+    {
+      "startSeconds": 220,
+      "exitStatus": 0,
+      "samples": 3634,
+      "maxMilliseconds": 56.923577,
+      "intervalsOver50ms": 1,
+      "firstSequenceSeconds": 220,
+      "lastSequenceSeconds": 279.129,
+      "renderer": "OpenGL"
+    },
+    {
+      "startSeconds": 275,
+      "exitStatus": 0,
+      "samples": 3672,
+      "maxMilliseconds": 61.013526,
+      "intervalsOver50ms": 2,
+      "firstSequenceSeconds": 275,
+      "lastSequenceSeconds": 334.195,
+      "renderer": "OpenGL"
+    }
+  ],
+  "focusedRepeats": [
+    {
+      "startSeconds": 120,
+      "samples": 851,
+      "maxMilliseconds": 44.142046,
+      "intervalsOver50ms": 0,
+      "lastSequenceSeconds": 134.333
+    },
+    {
+      "startSeconds": 248,
+      "samples": 840,
+      "maxMilliseconds": 39.592946,
+      "intervalsOver50ms": 0,
+      "lastSequenceSeconds": 262.145
+    },
+    {
+      "startSeconds": 278,
+      "samples": 858,
+      "maxMilliseconds": 40.386634,
+      "intervalsOver50ms": 0,
+      "lastSequenceSeconds": 292.175
+    }
+  ],
+  "limits": [
+    "Four intervals exceeded50ms; do not call this hitch-free.",
+    "This receipt precedes original-radio restoration and short-glance timing changes.",
+    "Existing mandatory live telemetry remained enabled."
+  ],
+  "sourceHashes": {
+    "score.json": "6c472fed22f707289084da459c83b91ce08007e1d9caac5e6fcf581bdbfd8c57",
+    "city/scenes.json": "f72ff1ea89fc69d95f36c43aaf8b74611e48e40da534587b11dd1ae817fcbd6e",
+    "city/SceneIndex.js": "22ea8d6bc00e14539a2689b56a21185773a961d94627e0cb809e7df663506446"
+  }
+}

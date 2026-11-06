@@ -54,6 +54,9 @@ bool SleepCoordinator::canSuspend() const {
          (state == LockState::Unlocked ||
           (state == LockState::Locked && m_state.presentationProtected()));
 }
+bool SleepCoordinator::authorityReady() const {
+  return m_started && m_transport.available();
+}
 void SleepCoordinator::queryCapability(SleepMode mode, std::function<void(bool)> completion) {
   if (!canSuspend()) { completion(false); return; }
   const auto serial = m_serial;
@@ -100,7 +103,7 @@ void SleepCoordinator::preparing(bool value) {
           m_state.presentationProtected()) {
         m_transport.releaseDelayInhibitor();
       }
-    }));
+    }, m_transport.externalProtectionDeadlineMs()));
   } else {
     m_sleepGate = false;
     m_runtime.cancelSuspend();
@@ -136,6 +139,10 @@ void SleepCoordinator::refuseManual() {
   finishManual(result);
 }
 void SleepCoordinator::notifyAvailability() {
+  const bool authority = authorityReady();
+  if (authority != m_authorityPublished) {
+    m_authorityPublished = authority; Q_EMIT authorityReadinessChanged();
+  }
   const bool now = canSuspend();
   if (now == m_published) return;
   m_published = now;

@@ -84,7 +84,7 @@ bool CriticalBatteryPolicy::currentAttempt() const {
     const auto &p = m_power.snapshot();
     return m_authority && !m_quarantined && p.epoch == m_powerEpoch
         && p.capabilities.testFlag(Capability::Supplies) && p.source.onBattery
-        && p.composite.present && p.composite.warning == WarningLevel::Action
+        && p.composite.present && p.composite.warning == WarningLevel::Critical
         && preferenceKey() == m_preferenceKey && actionAvailable(m_action);
 }
 void CriticalBatteryPolicy::withdraw() {
@@ -101,7 +101,7 @@ void CriticalBatteryPolicy::reconcile() {
     const bool supplies = p.capabilities.testFlag(Capability::Supplies);
     const bool recovered = supplies && ((!p.source.onBattery && p.source.acPresent)
         || (p.source.onBattery && p.composite.present && p.composite.warning != WarningLevel::Unknown
-            && p.composite.warning != WarningLevel::Action));
+            && p.composite.warning != WarningLevel::Critical && p.composite.warning != WarningLevel::Action));
     if (recovered) {
         if (m_attempted) withdraw();
         m_attempted = false;
@@ -123,7 +123,10 @@ void CriticalBatteryPolicy::reconcile() {
         return;
     }
     if (!m_authority || m_quarantined || !supplies || !p.source.onBattery
-        || !p.composite.present || p.composite.warning != WarningLevel::Action) return;
+        || !p.composite.present || p.composite.warning != WarningLevel::Critical) return;
+    // AGENT-CONTRACT (ADR-0401): native policy acts at UPower Critical;
+    // UPower retains its Action-level emergency fallback. Reaching Action
+    // retires our notification/undispatched intent, never starts a second timer.
     const auto key = preferenceKey();
     if (key.isEmpty()) return;
     const auto &values = m_settings.snapshot()->values;

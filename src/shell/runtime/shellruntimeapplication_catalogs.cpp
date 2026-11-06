@@ -18,6 +18,9 @@
 #include <QDebug>
 #include <QDir>
 #include <QProcessEnvironment>
+#include <QStandardPaths>
+#include <qindaqt/themes/live_theme_catalog.h>
+#include <algorithm>
 
 #include <utility>
 
@@ -40,9 +43,14 @@ bool ShellRuntimeApplication::loadCatalogs(const RuntimeOptions &options, QStrin
     // used to take the first directory QStandardPaths::locate found, so a stale
     // ~/.local/share/qindaqt/themes (19 symlinks from September) hid all 28
     // installed themes and the saved theme was rejected at every login.
-    const QStringList themeDirectories = resolveCatalogDataDirectories(
+    QStringList themeDirectories = resolveCatalogDataDirectories(
         options.themeDirectory, "QINDAQT_THEME_DIR", QINDAQT_SOURCE_THEME_DIR,
         QStringLiteral("qindaqt/themes"));
+    if (options.themeDirectory.isEmpty() && qEnvironmentVariable("QINDAQT_THEME_DIR").isEmpty()) {
+        const auto personal = QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation))
+                                  .filePath(QStringLiteral("qindaqt/themes"));
+        if (!themeDirectories.contains(personal)) themeDirectories.append(personal);
+    }
     const QStringList appletDirectories = resolveCatalogDataDirectories(
         options.appletDirectory, "QINDAQT_APPLET_DIR", QINDAQT_SOURCE_APPLET_DIR,
         QStringLiteral("qindaqt/applets"));
@@ -133,6 +141,16 @@ bool ShellRuntimeApplication::loadCatalogs(const RuntimeOptions &options, QStrin
     }
     m_dataRoots = ShellIconConfiguration::dataRoots(
         QProcessEnvironment::systemEnvironment(), QDir::homePath());
+    auto highestFirst = themeDirectories;
+    std::reverse(highestFirst.begin(), highestFirst.end());
+    m_liveThemes = std::make_unique<Themes::LiveThemeCatalog>(highestFirst);
+    connect(m_liveThemes.get(), &Themes::LiveThemeCatalog::changed, this, [this] {
+        m_themes.replaceValidatedThemes(m_liveThemes->themes());
+    });
+    connect(m_liveThemes.get(), &Themes::LiveThemeCatalog::errorChanged, this, [this] {
+        if (!m_liveThemes->error().isEmpty())
+            qWarning().noquote() << "Theme definitions retained:" << m_liveThemes->error();
+    });
     refreshProfileStoreWatch();
     return true;
 }

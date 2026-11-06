@@ -436,7 +436,7 @@ bool ProcessScreensaverPreview::start(const QString &token, QString *error) {
     m_starting = false;
     return false;
   }
-  const QString program = m_programResolver(entry->token);
+  const QString program = m_programResolver(entry->executable.isEmpty() ? entry->token : entry->executable);
   if (program.isEmpty()) {
     if (error != nullptr) {
       *error = tr("The screensaver program could not be resolved.");

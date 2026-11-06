@@ -16,6 +16,7 @@ import QindaQt.Tokens 1.0
 T.Page {
     id: root
 
+    property var saverOptions: null
     required property var screensaverSettings
     required property var screenLockSettings
     signal closeRequested()
@@ -258,6 +259,11 @@ T.Page {
                             }
                         }
                     }
+                }
+
+                SaverOptions {
+                    Layout.fillWidth: true
+                    options: root.saverOptions
                 }
 
                 // -- Whether the session locks itself --------------------------

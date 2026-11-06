@@ -5,6 +5,7 @@
 add_subdirectory(services/agent_usage)
 add_subdirectory(compositor_names)
 add_subdirectory(platform/recovery_backoff)
+add_subdirectory(platform/system_telemetry)
 add_subdirectory(platform/compositor_attachment)
 add_subdirectory(platform/foreign_parent)
 add_subdirectory(platform/idle_observation)
@@ -76,6 +77,8 @@ add_subdirectory(session/powerdevil_idle)
 add_subdirectory(session/powerdevil_lid)
 add_subdirectory(session/powerdevil_profile)
 add_subdirectory(session)
+add_subdirectory(screensaver_animation)
+add_subdirectory(screensaver_runtime)
 # The Settings appearance route projects preview tokens into the QPalette
 # that ordinary Qt applications receive, so the platform-theme palette
 # library must exist before the settings tree links it.

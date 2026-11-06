@@ -85,6 +85,9 @@ void SettingsSchemaTests::validatesTypesBoundsAndEnums()
     QVERIFY(!schema->validateValue(QStringLiteral("appearance.blurEnabled"), 0).isValid());
     QVERIFY(!schema->validateValue(QStringLiteral("fonts.pointSize"), 72.0).isValid());
     QVERIFY(!schema->validateValue(QStringLiteral("fonts.hinting"), QStringLiteral("extreme")).isValid());
+    for (const auto &shape : {QStringLiteral("theme"), QStringLiteral("full-width"), QStringLiteral("tab")})
+        QVERIFY(schema->validateValue(QStringLiteral("appearance.windowTitleShape"), shape).isValid());
+    QVERIFY(!schema->validateValue(QStringLiteral("appearance.windowTitleShape"), QStringLiteral("arbitrary-shape")).isValid());
     QVERIFY(!schema->validateValue(QStringLiteral("unknown.key"), true).isValid());
 }
 

@@ -337,7 +337,7 @@ int main(int argc, char *argv[])
     // stays the only lock authority. Declared after its client so it is
     // destroyed first.
     QindaQt::Session::DesktopControls::ScreensaverLauncher screensaver(
-        sessionBus, screensaverPreferences, screensaverCatalog, &application);
+        sessionBus, screensaverPreferences, screensaverCatalog, powerClient, &application);
     screensaver.start();
 
     return application.exec();

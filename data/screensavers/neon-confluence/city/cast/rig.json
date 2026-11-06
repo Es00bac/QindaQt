@@ -1,0 +1,317 @@
+{
+  "schema": 1,
+  "parts": [
+    {
+      "source": "nao/thigh.svg",
+      "pin": [
+        169,
+        43
+      ],
+      "tip": [
+        114,
+        288
+      ],
+      "from": "leftHip",
+      "to": "leftKnee",
+      "across": 0.1,
+      "crop": [
+        0,
+        940,
+        314,
+        314
+      ]
+    },
+    {
+      "source": "nao/shin.svg",
+      "pin": [
+        164,
+        20
+      ],
+      "tip": [
+        200,
+        292
+      ],
+      "from": "leftKnee",
+      "to": "leftFoot",
+      "across": 0.075,
+      "crop": [
+        314,
+        940,
+        313,
+        314
+      ]
+    },
+    {
+      "source": "nao/boot-left.svg",
+      "pin": [
+        250,
+        286
+      ],
+      "tip": [
+        33,
+        285
+      ],
+      "from": "leftHeel",
+      "to": "leftToe",
+      "across": 0.12,
+      "crop": [
+        627,
+        940,
+        313,
+        314
+      ]
+    },
+    {
+      "source": "nao/thigh.svg",
+      "pin": [
+        169,
+        43
+      ],
+      "tip": [
+        114,
+        288
+      ],
+      "from": "rightHip",
+      "to": "rightKnee",
+      "across": 0.1,
+      "crop": [
+        0,
+        940,
+        314,
+        314
+      ]
+    },
+    {
+      "source": "nao/shin.svg",
+      "pin": [
+        164,
+        20
+      ],
+      "tip": [
+        200,
+        292
+      ],
+      "from": "rightKnee",
+      "to": "rightFoot",
+      "across": 0.075,
+      "crop": [
+        314,
+        940,
+        313,
+        314
+      ]
+    },
+    {
+      "source": "nao/boot-right.svg",
+      "pin": [
+        250,
+        286
+      ],
+      "tip": [
+        33,
+        285
+      ],
+      "from": "rightHeel",
+      "to": "rightToe",
+      "across": 0.12,
+      "crop": [
+        940,
+        940,
+        314,
+        314
+      ]
+    },
+    {
+      "source": "nao/tails.svg",
+      "pin": [
+        160,
+        45
+      ],
+      "tip": [
+        160,
+        290
+      ],
+      "from": "hip",
+      "to": "knees",
+      "across": 0.19,
+      "zBias": -0.1,
+      "crop": [
+        627,
+        0,
+        313,
+        314
+      ]
+    },
+    {
+      "source": "nao/torso.svg",
+      "pin": [
+        161,
+        98
+      ],
+      "tip": [
+        151,
+        297
+      ],
+      "from": "shoulder",
+      "to": "hip",
+      "width": "shoulderSpan",
+      "crop": [
+        314,
+        0,
+        313,
+        314
+      ]
+    },
+    {
+      "source": "nao/human-upper.svg",
+      "pin": [
+        156,
+        25
+      ],
+      "tip": [
+        181,
+        255
+      ],
+      "from": "leftShoulder",
+      "to": "leftElbow",
+      "across": 0.07,
+      "crop": [
+        0,
+        314,
+        314,
+        313
+      ]
+    },
+    {
+      "source": "nao/human-forearm.svg",
+      "pin": [
+        165,
+        24
+      ],
+      "tip": [
+        193,
+        252
+      ],
+      "from": "leftElbow",
+      "to": "leftWrist",
+      "across": 0.065,
+      "crop": [
+        314,
+        314,
+        313,
+        313
+      ]
+    },
+    {
+      "source": "nao/mech-upper.svg",
+      "pin": [
+        197,
+        24
+      ],
+      "tip": [
+        120,
+        240
+      ],
+      "from": "rightShoulder",
+      "to": "rightElbow",
+      "across": 0.07,
+      "crop": [
+        0,
+        627,
+        314,
+        313
+      ]
+    },
+    {
+      "source": "nao/mech-forearm.svg",
+      "pin": [
+        173,
+        24
+      ],
+      "tip": [
+        135,
+        265
+      ],
+      "from": "rightElbow",
+      "to": "rightWrist",
+      "across": 0.08,
+      "crop": [
+        314,
+        627,
+        313,
+        313
+      ]
+    },
+    {
+      "source": "nao/human-hand.svg",
+      "pin": [
+        153,
+        31
+      ],
+      "tip": [
+        176,
+        234
+      ],
+      "from": "leftWrist",
+      "to": [
+        "leftWrist",
+        -2,
+        16
+      ],
+      "across": 0.085,
+      "zBias": 0.1,
+      "crop": [
+        627,
+        314,
+        313,
+        313
+      ]
+    },
+    {
+      "source": "nao/mech-hand.svg",
+      "pin": [
+        159,
+        30
+      ],
+      "tip": [
+        169,
+        236
+      ],
+      "from": "rightWrist",
+      "to": [
+        "rightWrist",
+        -2,
+        16
+      ],
+      "across": 0.085,
+      "zBias": 0.1,
+      "crop": [
+        627,
+        627,
+        313,
+        313
+      ]
+    },
+    {
+      "source": "nao/head.svg",
+      "pin": [
+        160,
+        142
+      ],
+      "tip": [
+        195,
+        294
+      ],
+      "from": "head",
+      "to": "neck",
+      "across": 0.115,
+      "crop": [
+        0,
+        0,
+        314,
+        314
+      ]
+    }
+  ],
+  "material": "painted"
+}

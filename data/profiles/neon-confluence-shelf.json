@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "id": "neon-confluence-shelf",
+  "name": "Neon Confluence \u00b7 Shelf",
+  "description": "A clear command ledger with the focused application and its global menu, a vertical task shelf, and a compact instrument strip. Deep ink, teal signal and warm human light. All the desktop controls stay within reach.",
+  "defaultTheme": "qinda-neon-confluence",
+  "workflow": {
+    "overview": "compact",
+    "workspacePolicy": "static",
+    "launcher": "smart-shelf",
+    "menu": "global",
+    "taskList": "shelf",
+    "globalMenu": true
+  },
+  "panels": [
+    {
+      "id": "command-bar",
+      "edge": "top",
+      "layer": "above",
+      "hideMode": "never",
+      "alignment": "fill",
+      "rows": 1,
+      "thickness": 30,
+      "length": 1.0,
+      "applets": [
+        {
+          "id": "active-app",
+          "plugin": "active-application",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "menu",
+          "plugin": "global-menu",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "clock",
+          "plugin": "clock",
+          "settings": {
+            "zone": "end"
+          }
+        }
+      ]
+    },
+    {
+      "id": "smart-shelf",
+      "edge": "left",
+      "layer": "above",
+      "hideMode": "never",
+      "alignment": "fill",
+      "rows": 1,
+      "thickness": 54,
+      "length": 1.0,
+      "applets": [
+        {
+          "id": "apps",
+          "plugin": "launcher",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "pins",
+          "plugin": "quick-launch",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "hosted-task-list",
+          "plugin": "task-list",
+          "settings": {
+            "zone": "center"
+          }
+        },
+        {
+          "id": "workspaces",
+          "plugin": "workspace-switcher",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "show-desktop",
+          "plugin": "show-desktop",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "gather",
+          "plugin": "gather-overview",
+          "settings": {
+            "zone": "end"
+          }
+        }
+      ]
+    },
+    {
+      "id": "instruments",
+      "edge": "bottom",
+      "layer": "overlay",
+      "hideMode": "dodge-active",
+      "alignment": "end",
+      "rows": 1,
+      "thickness": 36,
+      "length": 0.46,
+      "applets": [
+        {
+          "id": "dashboard",
+          "plugin": "dashboard",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "audio",
+          "plugin": "audio",
+          "settings": {
+            "zone": "center"
+          }
+        },
+        {
+          "id": "voice",
+          "plugin": "voice",
+          "settings": {
+            "zone": "center"
+          }
+        },
+        {
+          "id": "network",
+          "plugin": "network",
+          "settings": {
+            "zone": "center"
+          }
+        },
+        {
+          "id": "bluetooth",
+          "plugin": "bluetooth",
+          "settings": {
+            "zone": "center"
+          }
+        },
+        {
+          "id": "agent-usage",
+          "plugin": "agent-usage",
+          "settings": {
+            "zone": "center"
+          }
+        },
+        {
+          "id": "power",
+          "plugin": "power",
+          "settings": {
+            "zone": "center"
+          }
+        },
+        {
+          "id": "smart-lights",
+          "plugin": "smart-lights",
+          "settings": {
+            "zone": "center"
+          }
+        },
+        {
+          "id": "status",
+          "plugin": "system-status",
+          "settings": {
+            "zone": "center"
+          }
+        },
+        {
+          "id": "obs",
+          "plugin": "obs",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "status-notifier",
+          "plugin": "status-notifier",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "clipboard",
+          "plugin": "clipboard",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "notifications",
+          "plugin": "notification-center",
+          "settings": {
+            "zone": "end"
+          }
+        }
+      ]
+    }
+  ],
+  "desktop": {
+    "applets": [
+      {
+        "id": "desktop-icons",
+        "plugin": "desktop-icons",
+        "settings": {
+          "contextMenuStyle": "traditional"
+        }
+      }
+    ]
+  }
+}

@@ -36,6 +36,11 @@ public:
     // selects the first theme, like loadDirectory.
     bool loadDirectories(const QStringList &paths, QString *error = nullptr,
                          QStringList *skipped = nullptr);
+    // C++ definition producer boundary: copies loader-valid unique nonempty
+    // themes, retaining the selected id when present. Publishes the complete
+    // catalog before signaling; changed definition data invalidates current
+    // even when its id remains the same. Never callable from QML.
+    bool replaceValidatedThemes(QVector<ThemeSpec> themes);
     Q_INVOKABLE bool selectById(const QString &id);
     Q_INVOKABLE bool selectIndex(int index);
 

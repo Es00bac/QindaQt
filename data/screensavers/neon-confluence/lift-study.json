@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "cadence": 24,
+  "shots": [
+    {
+      "id": "lift-acting",
+      "scene": "09-corporate-lift",
+      "duration": 12,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              12,
+              12,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -401,6 +401,7 @@ void ScreensaverSettingsModel::handleUncertain(const QString &message) {
 }
 
 void ScreensaverSettingsModel::mirrorToLockScreen(const QString &saver) {
+  if (!m_lockScreenSaver.requiresMirror()) { m_mirrorError.clear(); return; }
   // AGENT-GUARD: only a saver the greeter can draw may take the lock
   // wallpaper over (ADR-0216). "blank" is the deliberate painted exception.
   QString mirrored = ScreensaverPreferences::noneToken();

@@ -162,6 +162,7 @@ nav:
       - Implementation roadmap: development/implementation-roadmap.md
       - Everyday desktop audit: development/everyday-desktop-audit.md
       - October 17 reboot service audit: development/reboot-service-audit-20261017.md
+      - October 17 power and session settings audit: development/power-session-audit-20261017.md
       - Everyday desktop delivery plan: development/everyday-desktop-plan.md
       - Android and Windows integration plan: development/foreign-app-integration-plan.md
       - Coding practices: development/coding-practices.md
@@ -172,6 +173,7 @@ nav:
       - KWin upgrades: development/kwin-upgrades.md
       - Settings install checkpoint: development/install-checkpoint.md
       - Testing harness: development/testing-harness.md
+      - Screensaver authoring: development/screensaver-authoring.md
       - Native session lock: architecture/native-session-lock.md
       - Lock greeter lifecycle: architecture/lock-greeter.md
       - Compositor attachment and idle: architecture/compositor-attachment.md
@@ -209,6 +211,7 @@ nav:
       - Settings About this computer route: apps/about-this-computer.md
       - Settings Startup applications route: apps/startup-settings.md
       - Settings Screen saver route: apps/screensaver-settings.md
+      - Screensaver runtime and extensions: architecture/screensaver-runtime.md
       - Settings Login screen route: apps/login-screen-settings.md
       - Screenshot: apps/screenshot.md
       - Voice: apps/voice.md
@@ -609,6 +612,27 @@ nav:
       - "0395: Settings teardown order and launch parsing": adr/0395-destroy-the-settings-scene-before-its-models-and-return-from-main.md
       - "0396: Release per-tile popup windows": adr/0396-create-per-tile-popups-on-demand-and-release-their-windows.md
       - "0397: Controller observation off the compositor thread": adr/0397-observe-controller-consumers-off-the-compositor-thread.md
+      - "ADR-0398: Automatic lock recovery": adr/0398-reconcile-failed-automatic-locks-before-retry.md
+      - "ADR-0399: Shared owned idle leases": adr/0399-share-owned-idle-leases-with-the-screensaver-facade.md
+      - "ADR-0400: Discover packaged screensaver scenes and options": adr/0400-discover-packaged-saver-scenes-and-options.md
+      - "ADR-0401: Gate native power ownership on real consumers": adr/0401-gate-native-power-ownership-on-real-consumers.md
+      - "ADR-0402: Select decoration shape independently": adr/0402-select-decoration-shape-independently.md
+      - "ADR-0403: Edit personal themes and reload valid definitions": adr/0403-edit-personal-themes-and-reload-valid-definitions.md
+      - "ADR-0404: Sample aggregate telemetry off the render thread": adr/0404-sample-aggregate-telemetry-off-the-render-thread.md
+      - "ADR-0405: Confirm single-value preferences after readback": adr/0405-confirm-single-value-preferences-after-readback.md
+      - "ADR-0406: Render the kinetic observatory with bounded 3D": adr/0406-render-the-kinetic-observatory-with-bounded-3d.md
+      - "ADR-0407: Author native animation with bounded scores and painted cels": adr/0407-author-native-animation-with-bounded-scores-and-painted-cels.md
+      - "ADR-0408: Place live saver instruments in directed world scenes": adr/0408-place-live-saver-instruments-in-directed-world-scenes.md
+      - "ADR-0409: Retain ready scene assets and prefetch the directed successor": adr/0409-retain-ready-scene-assets-and-prefetch-the-directed-successor.md
+      - "ADR-0410: Edit drawing exposures and registration in the local workbench": adr/0410-edit-drawing-exposures-and-registration-in-the-local-workbench.md
+      - "ADR-0411: Follow current power truth and project honest scene instruments": adr/0411-follow-current-power-truth-and-project-honest-scene-instruments.md
+      - "ADR-0412: Review native animation with a clean readiness-gated preview": adr/0412-review-native-animation-with-a-clean-readiness-gated-preview.md
+      - "ADR-0413: Direct registered limb motion and coherent exposure inspection": adr/0413-direct-registered-limb-motion-and-coherent-exposure-inspection.md
+      - "ADR-0414: Reuse painted parts with parented joints and facial exposures": adr/0414-reuse-painted-parts-with-parented-joints-and-facial-exposures.md
+      - "ADR-0415: Bend registered limbs with canonical attachment art": adr/0415-bend-registered-limbs-with-canonical-attachment-art.md
+      - "ADR-0416: Use mannequin blocking for reusable screen art": adr/0416-use-mannequin-blocking-for-reusable-screen-art.md
+      - "ADR-0417: Separate people from scene environments": adr/0417-separate-people-from-scene-environments.md
+      - "ADR-0418: Project saver battery readings from the power service": adr/0418-project-saver-battery-from-power-service.md
       - "0426: DualSense layout and held actions": adr/0426-dualsense-desktop-layout-and-held-actions.md
       - "0427: Shared input actions and controller layers": adr/0427-share-programmable-input-actions-and-controller-layers.md
       - "0428: Pause controller input only for the focused application": adr/0428-pause-controller-desktop-input-only-for-the-focused-application.md

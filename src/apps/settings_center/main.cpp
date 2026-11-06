@@ -6,6 +6,7 @@
 #include "settings_route_registry.h"
 
 #include "qindaqt/apps/settings_appearance/appearance_qml_composition.h"
+#include <qindaqt/apps/settings_appearance/theme_editing_composition.h>
 #include "qindaqt/apps/settings_appearance/appearance_settings_model.h"
 #include "qindaqt/apps/settings_appearance/appearance_theme_catalog.h"
 #include "qindaqt/apps/settings_appearance/appearance_values.h"
@@ -66,6 +67,8 @@ namespace {
 
 [[nodiscard]] QStringList themeSearchDirectories() {
   QStringList directories;
+  directories.append(QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation))
+                         .filePath(QStringLiteral("qindaqt/themes")));
   directories.append(QStandardPaths::locateAll(
       QStandardPaths::GenericDataLocation, QStringLiteral("qindaqt/themes"),
       QStandardPaths::LocateDirectory));
@@ -360,6 +363,7 @@ int main(int argc, char **argv) {
       QindaQt::Apps::SettingsAppearance::discoverBundledWallpapers(
           wallpaperSearchDirectories()),
       application.styleHints()->colorScheme(), facade);
+  QindaQt::Apps::SettingsAppearance::ThemeEditingComposition themeEditing(directories, appearanceSettings);
   QindaQt::AppAppearance::ApplicationAppearanceController iconAppearance(
       appearanceClient, directories, QStringLiteral("qinda-dark"));
   const auto refreshIcons = [&] {
@@ -433,6 +437,7 @@ int main(int argc, char **argv) {
        QVariant::fromValue(static_cast<QObject *>(&quieting.applicationPolicies))},
       {QStringLiteral("appearanceSettings"),
        QVariant::fromValue(static_cast<QObject *>(&appearanceSettings))},
+      {QStringLiteral("themeWorkbench"), QVariant::fromValue(themeEditing.workbench())},
       {QStringLiteral("windowDecorationSettings"),
        QVariant::fromValue<QObject *>(windowDecorationSettings.get())},
       {QStringLiteral("displaySettings"),

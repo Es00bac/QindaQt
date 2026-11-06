@@ -4,6 +4,7 @@
 
 #include <qindaqt/apps/settings_power/external_display_brightness_model.h>
 #include <qindaqt/apps/settings_power/source_idle_display_settings.h>
+#include <qindaqt/apps/settings_power/source_power_settings.h>
 #include <qindaqt/apps/settings_power/power_settings_model.h>
 #include <qindaqt/apps/settings_screen_lock/settings1_screen_lock_settings_model.h>
 #include <qindaqt/services/display_client/client.h>
@@ -14,11 +15,7 @@
 #include <qindaqt/services/settings_client/qt_settings_transport.h>
 #include <qindaqt/services/lock_preferences/lock_preferences.h>
 #include <qindaqt/session/idle_policy/source_preferences.h>
-#include <qindaqt/session/powerdevil_lid/powerdevil_lid_adapter.h>
-#include <qindaqt/session/powerdevil_profile/powerdevil_profile_adapter.h>
 
-#include "qt_powerdevil_lid_port.h"
-#include "qt_powerdevil_profile_port.h"
 
 #include <QtCore/QDir>
 #include <QtCore/QStandardPaths>
@@ -42,12 +39,9 @@ public:
         idleTransport(QDBusConnection::sessionBus()),
         idleClient(idleTransport, Session::IdlePolicy::perSourceDisplayOffSettingsKeys()),
         idleDisplaySettings(client, idleClient),
-        lidPowerButton(QDBusConnection::sessionBus()),
-        lidPowerButtonPort(lidPowerButton),
-        profilePowerAdapter(QDBusConnection::sessionBus()),
-        profilePowerPort(profilePowerAdapter),
-        model(client, &sessionActions, &lidPowerButtonPort, &externalBrightness,
-              &profilePowerPort) {
+        rulesTransport(QDBusConnection::sessionBus()), rulesClient(rulesTransport, SourcePowerSettings::scopedKeys()),
+        sourcePowerSettings(client, rulesClient),
+        model(client, &sessionActions, nullptr, &externalBrightness, nullptr) {
     client.start();
     if (QDBusConnection::sessionBus().isConnected()) {
       QString lockError;
@@ -57,8 +51,11 @@ public:
     }
     displayClient.start();
     sessionActions.start();
-    lidPowerButton.start();
-    profilePowerAdapter.start();
+    if (QDBusConnection::sessionBus().isConnected()) {
+      QString rulesError;
+      if (!rulesClient.start(&rulesError))
+        qWarning("power settings: native rules unavailable: %s", qUtf8Printable(rulesError));
+    }
     // AGENT-GUARD: offscreen harnesses run with QT_FATAL_WARNINGS and no
     // session bus; a missing bus is the expected degraded route, not a
     // warning-worthy failure. Only a connected bus with a failed start logs.
@@ -77,8 +74,7 @@ public:
     screenLockClient.stop();
     displayClient.stop();
     idleClient.stop();
-    lidPowerButton.stop();
-    profilePowerAdapter.stop();
+    rulesClient.stop();
   }
 
   Power::QtPowerTransport transport;
@@ -96,10 +92,9 @@ public:
   Services::SettingsClient::QtSettingsTransport idleTransport;
   Services::SettingsClient::SettingsClient idleClient;
   SourceIdleDisplaySettingsModel idleDisplaySettings;
-  Session::PowerDevilLid::PowerDevilLidAdapter lidPowerButton;
-  QtPowerDevilLidPolicyPort lidPowerButtonPort;
-  Session::PowerDevilProfile::PowerDevilProfileAdapter profilePowerAdapter;
-  QtPowerDevilProfilePolicyPort profilePowerPort;
+  Services::SettingsClient::QtSettingsTransport rulesTransport;
+  Services::SettingsClient::SettingsClient rulesClient;
+  SourcePowerSettings sourcePowerSettings;
   PowerSettingsModel model;
 };
 
@@ -117,5 +112,7 @@ QObject *PowerRouteComposition::screenLockSettings() const {
 QObject *PowerRouteComposition::idleDisplaySettings() const {
   return &d->idleDisplaySettings;
 }
+
+QObject *PowerRouteComposition::sourcePowerSettings() const { return &d->sourcePowerSettings; }
 
 } // namespace QindaQt::Apps::SettingsPower

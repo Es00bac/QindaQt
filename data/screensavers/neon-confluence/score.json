@@ -1,0 +1,2844 @@
+{
+  "schemaVersion": 1,
+  "cadence": 24,
+  "shots": [
+    {
+      "id": "NC01-prep",
+      "scene": "01-night-kitchen",
+      "name": "The kitchen under the railway",
+      "duration": 2.5,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2.5,
+              2.5,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.03,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              840.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC01-attention",
+      "scene": "01-night-kitchen",
+      "name": "A glance, then the receiving hand",
+      "duration": 2.0,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              2,
+              2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.05,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              929.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      },
+      "layout": "response"
+    },
+    {
+      "id": "NC01-contact",
+      "scene": "01-night-kitchen",
+      "name": "The bowl changes hands",
+      "duration": 3.5,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              11,
+              "linear"
+            ],
+            [
+              3.5,
+              14.5,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.0225,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              840.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              490.0,
+              "hold"
+            ]
+          ]
+        },
+        "contact.bowl.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              7,
+              "hold"
+            ],
+            [
+              0.12,
+              7,
+              "out"
+            ],
+            [
+              0.72,
+              0,
+              "hold"
+            ],
+            [
+              1.35,
+              0,
+              "hold"
+            ],
+            [
+              1.72,
+              0,
+              "in"
+            ],
+            [
+              1.88,
+              12,
+              "out"
+            ],
+            [
+              2.02,
+              8,
+              "in"
+            ],
+            [
+              2.75,
+              -9,
+              "out"
+            ],
+            [
+              3.2,
+              -12,
+              "hold"
+            ],
+            [
+              3.5,
+              -12,
+              "hold"
+            ]
+          ]
+        },
+        "contact.mech.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              180,
+              "hold"
+            ],
+            [
+              0.32,
+              180,
+              "in"
+            ],
+            [
+              0.65,
+              75,
+              "out"
+            ],
+            [
+              1.05,
+              0,
+              "hold"
+            ],
+            [
+              1.95,
+              0,
+              "in"
+            ],
+            [
+              2.75,
+              128,
+              "out"
+            ],
+            [
+              3.2,
+              155,
+              "hold"
+            ],
+            [
+              3.5,
+              155,
+              "hold"
+            ]
+          ]
+        },
+        "contact.mech.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              115,
+              "hold"
+            ],
+            [
+              0.32,
+              115,
+              "in"
+            ],
+            [
+              0.65,
+              48,
+              "out"
+            ],
+            [
+              1.05,
+              0,
+              "hold"
+            ],
+            [
+              1.35,
+              0,
+              "hold"
+            ],
+            [
+              1.72,
+              0,
+              "in"
+            ],
+            [
+              1.88,
+              12,
+              "out"
+            ],
+            [
+              2.02,
+              8,
+              "in"
+            ],
+            [
+              2.75,
+              -9,
+              "out"
+            ],
+            [
+              3.2,
+              -12,
+              "hold"
+            ],
+            [
+              3.5,
+              -12,
+              "hold"
+            ]
+          ]
+        },
+        "contact.mech.angle": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              6,
+              "hold"
+            ],
+            [
+              0.32,
+              6,
+              "in"
+            ],
+            [
+              0.65,
+              2.5,
+              "out"
+            ],
+            [
+              1.05,
+              0,
+              "hold"
+            ],
+            [
+              3.5,
+              0,
+              "hold"
+            ]
+          ]
+        },
+        "contact.human.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              150,
+              "hold"
+            ],
+            [
+              0.55,
+              150,
+              "in"
+            ],
+            [
+              0.9,
+              45,
+              "out"
+            ],
+            [
+              1.25,
+              0,
+              "hold"
+            ],
+            [
+              1.95,
+              0,
+              "in"
+            ],
+            [
+              2.75,
+              128,
+              "out"
+            ],
+            [
+              3.2,
+              155,
+              "hold"
+            ],
+            [
+              3.5,
+              155,
+              "hold"
+            ]
+          ]
+        },
+        "contact.human.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              -80,
+              "hold"
+            ],
+            [
+              0.55,
+              -80,
+              "in"
+            ],
+            [
+              0.9,
+              -25,
+              "out"
+            ],
+            [
+              1.25,
+              45,
+              "hold"
+            ],
+            [
+              1.35,
+              45,
+              "hold"
+            ],
+            [
+              1.72,
+              45,
+              "in"
+            ],
+            [
+              1.88,
+              57,
+              "out"
+            ],
+            [
+              2.02,
+              53,
+              "in"
+            ],
+            [
+              2.75,
+              36,
+              "out"
+            ],
+            [
+              3.2,
+              33,
+              "hold"
+            ],
+            [
+              3.5,
+              33,
+              "hold"
+            ]
+          ]
+        },
+        "contact.human.angle": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              -1,
+              "hold"
+            ],
+            [
+              0.55,
+              -1,
+              "in"
+            ],
+            [
+              0.9,
+              4,
+              "out"
+            ],
+            [
+              1.25,
+              10,
+              "hold"
+            ],
+            [
+              3.5,
+              10,
+              "hold"
+            ]
+          ]
+        },
+        "contact.cook.bend": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "hold"
+            ],
+            [
+              1.7,
+              0,
+              "smooth"
+            ],
+            [
+              1.95,
+              3,
+              "hold"
+            ],
+            [
+              3.5,
+              3,
+              "hold"
+            ]
+          ]
+        },
+        "contact.bowl.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              -120,
+              "hold"
+            ],
+            [
+              0.12,
+              -120,
+              "out"
+            ],
+            [
+              0.72,
+              0,
+              "hold"
+            ],
+            [
+              1.95,
+              0,
+              "in"
+            ],
+            [
+              2.75,
+              128,
+              "out"
+            ],
+            [
+              3.2,
+              155,
+              "hold"
+            ],
+            [
+              3.5,
+              155,
+              "hold"
+            ]
+          ]
+        },
+        "contact.cook.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              -120,
+              "hold"
+            ],
+            [
+              0.12,
+              -120,
+              "out"
+            ],
+            [
+              0.72,
+              0,
+              "hold"
+            ],
+            [
+              1.8,
+              0,
+              "in"
+            ],
+            [
+              2.25,
+              -95,
+              "linear"
+            ],
+            [
+              2.85,
+              -470,
+              "out"
+            ],
+            [
+              3.2,
+              -540,
+              "hold"
+            ],
+            [
+              3.5,
+              -540,
+              "hold"
+            ]
+          ]
+        },
+        "contact.cook.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              7,
+              "hold"
+            ],
+            [
+              0.12,
+              7,
+              "out"
+            ],
+            [
+              0.72,
+              0,
+              "hold"
+            ],
+            [
+              1.8,
+              0,
+              "in"
+            ],
+            [
+              2.25,
+              15,
+              "linear"
+            ],
+            [
+              2.85,
+              -25,
+              "out"
+            ],
+            [
+              3.2,
+              -32,
+              "hold"
+            ],
+            [
+              3.5,
+              -32,
+              "hold"
+            ]
+          ]
+        },
+        "contact.cook.angle": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              -0.5,
+              "out"
+            ],
+            [
+              0.72,
+              0,
+              "hold"
+            ],
+            [
+              1.8,
+              0,
+              "smooth"
+            ],
+            [
+              2.35,
+              -2.5,
+              "out"
+            ],
+            [
+              3.2,
+              -4,
+              "hold"
+            ],
+            [
+              3.5,
+              -4,
+              "hold"
+            ]
+          ]
+        }
+      },
+      "layout": "hands"
+    },
+    {
+      "id": "NC01-settle",
+      "scene": "01-night-kitchen",
+      "name": "A small human kindness",
+      "duration": 3.0,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              14.5,
+              "linear"
+            ],
+            [
+              3,
+              17.5,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.085,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              934.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      },
+      "layout": "settle"
+    },
+    {
+      "id": "NC02-1",
+      "scene": "02-implant-clinic",
+      "name": "The after-hours clinic",
+      "duration": 8,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              8,
+              8,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              8,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              8,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              8,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC02-2",
+      "scene": "02-implant-clinic",
+      "name": "Care and apparatus",
+      "duration": 6,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              8,
+              "linear"
+            ],
+            [
+              6,
+              14,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.2,
+              "linear"
+            ],
+            [
+              6,
+              1.2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              920,
+              "linear"
+            ],
+            [
+              6,
+              920,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              430,
+              "linear"
+            ],
+            [
+              6,
+              430,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC03-1",
+      "scene": "03-skybridge",
+      "name": "The workers bridge",
+      "duration": 14,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              14,
+              14,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              14,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              14,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              14,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC04-1",
+      "scene": "04-last-tram",
+      "name": "The last tram",
+      "duration": 8,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              8,
+              8,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              8,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              8,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              8,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC04-2",
+      "scene": "04-last-tram",
+      "name": "A face in the glass",
+      "duration": 6,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              8,
+              "linear"
+            ],
+            [
+              6,
+              14,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.55,
+              "linear"
+            ],
+            [
+              6,
+              1.55,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              520,
+              "linear"
+            ],
+            [
+              6,
+              520,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              370,
+              "linear"
+            ],
+            [
+              6,
+              370,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC05-1",
+      "scene": "05-rooftop-repair",
+      "name": "Above the roofs",
+      "duration": 10,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              10,
+              10,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              10,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              10,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              10,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC05-2",
+      "scene": "05-rooftop-repair",
+      "name": "A small repair",
+      "duration": 6,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              10,
+              "linear"
+            ],
+            [
+              6,
+              16,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.34,
+              "linear"
+            ],
+            [
+              6,
+              1.34,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1020,
+              "linear"
+            ],
+            [
+              6,
+              1020,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              472,
+              "linear"
+            ],
+            [
+              6,
+              472,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC06-1",
+      "scene": "06-flood-pumps",
+      "name": "Below the floodline",
+      "duration": 14,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              14,
+              14,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              14,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              14,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              14,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC07-1",
+      "scene": "07-laundry-alley",
+      "name": "Coin laundry",
+      "duration": 8,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              8,
+              8,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              8,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              8,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              8,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC07-2",
+      "scene": "07-laundry-alley",
+      "name": "A familiar kindness",
+      "duration": 6,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              8,
+              "linear"
+            ],
+            [
+              6,
+              14,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.34,
+              "linear"
+            ],
+            [
+              6,
+              1.34,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1030,
+              "linear"
+            ],
+            [
+              6,
+              1030,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              580,
+              "linear"
+            ],
+            [
+              6,
+              580,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC08-1",
+      "scene": "08-android-workshop",
+      "name": "Spare parts",
+      "duration": 8,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              8,
+              8,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              8,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              8,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              8,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC08-2",
+      "scene": "08-android-workshop",
+      "name": "Work at the bench",
+      "duration": 6,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              8,
+              "linear"
+            ],
+            [
+              6,
+              14,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.33,
+              "linear"
+            ],
+            [
+              6,
+              1.33,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1000,
+              "linear"
+            ],
+            [
+              6,
+              1000,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              578,
+              "linear"
+            ],
+            [
+              6,
+              578,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC09-1",
+      "scene": "09-corporate-lift",
+      "name": "The private lift",
+      "duration": 14,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              14,
+              14,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              14,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              14,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              14,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC10-1",
+      "scene": "10-container-harbor",
+      "name": "The night freight harbor",
+      "duration": 14,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              14,
+              14,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              14,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              14,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              14,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC11-1",
+      "scene": "11-arcade",
+      "name": "The backstreet arcade",
+      "duration": 8,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              8,
+              8,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              8,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              8,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              8,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC11-2",
+      "scene": "11-arcade",
+      "name": "Waiting on the machine",
+      "duration": 6,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              8,
+              "linear"
+            ],
+            [
+              6,
+              14,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.32,
+              "linear"
+            ],
+            [
+              6,
+              1.32,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              960,
+              "linear"
+            ],
+            [
+              6,
+              960,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              446,
+              "linear"
+            ],
+            [
+              6,
+              446,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC12-1",
+      "scene": "12-synth-shrine",
+      "name": "Discarded gods",
+      "duration": 16,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              16,
+              16,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              16,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              16,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              16,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC13-1",
+      "scene": "13-checkpoint",
+      "name": "Transit checkpoint",
+      "duration": 8,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              8,
+              8,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              8,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              8,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              8,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC13-2",
+      "scene": "13-checkpoint",
+      "name": "Inspection",
+      "duration": 6,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              8,
+              "linear"
+            ],
+            [
+              6,
+              14,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.22,
+              "linear"
+            ],
+            [
+              6,
+              1.22,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1120,
+              "linear"
+            ],
+            [
+              6,
+              1120,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              410,
+              "linear"
+            ],
+            [
+              6,
+              410,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC14-1",
+      "scene": "14-server-vault",
+      "name": "The coolant cathedral",
+      "duration": 14,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              14,
+              14,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              14,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              14,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              14,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC15-1",
+      "scene": "15-elevated-platform",
+      "name": "Platform above the city",
+      "duration": 14,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              14,
+              14,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              14,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              14,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              14,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC16-1",
+      "scene": "16-memory-archive",
+      "name": "Public memory",
+      "duration": 8,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              8,
+              8,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              8,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              8,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              8,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC16-2",
+      "scene": "16-memory-archive",
+      "name": "What remains in the hand",
+      "duration": 6,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              8,
+              "linear"
+            ],
+            [
+              6,
+              14,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.35,
+              "linear"
+            ],
+            [
+              6,
+              1.35,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              755,
+              "linear"
+            ],
+            [
+              6,
+              755,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              500,
+              "linear"
+            ],
+            [
+              6,
+              500,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC17-1",
+      "scene": "17-artificial-garden",
+      "name": "The artificial garden",
+      "duration": 14,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              14,
+              14,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              14,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              14,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              14,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC18-1",
+      "scene": "18-petrochemical-canal",
+      "name": "The refinery canal",
+      "duration": 14,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              14,
+              14,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              14,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              14,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              14,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC19-1",
+      "scene": "19-pirate-radio",
+      "name": "Pirate radio",
+      "duration": 3.2,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              3.2,
+              3.2,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              3.2,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              3.2,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              3.2,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC19-2",
+      "scene": "19-pirate-radio",
+      "name": "Listening",
+      "duration": 4.8,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              3.2,
+              "linear"
+            ],
+            [
+              4.8,
+              8.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.27,
+              "linear"
+            ],
+            [
+              4.8,
+              1.27,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              715,
+              "linear"
+            ],
+            [
+              4.8,
+              715,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              400,
+              "linear"
+            ],
+            [
+              4.8,
+              400,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC19-3",
+      "scene": "19-pirate-radio",
+      "name": "A city still awake",
+      "duration": 8,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              8.0,
+              "linear"
+            ],
+            [
+              8,
+              16.0,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              8,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              8,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              8,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC20-1",
+      "scene": "20-control-cab",
+      "name": "The train before dawn",
+      "duration": 3,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              3,
+              3,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.02,
+              "linear"
+            ],
+            [
+              3,
+              1.02,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              836,
+              "linear"
+            ],
+            [
+              3,
+              836,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              470.5,
+              "linear"
+            ],
+            [
+              3,
+              470.5,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC20-2",
+      "scene": "20-control-cab",
+      "name": "Attention ahead",
+      "duration": 5,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              3,
+              "linear"
+            ],
+            [
+              5,
+              8,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.28,
+              "linear"
+            ],
+            [
+              5,
+              1.28,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              700,
+              "linear"
+            ],
+            [
+              5,
+              700,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              400,
+              "linear"
+            ],
+            [
+              5,
+              400,
+              "hold"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "NC20-3",
+      "scene": "20-control-cab",
+      "name": "Cab instruments before dawn",
+      "duration": 6,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              8,
+              "linear"
+            ],
+            [
+              6,
+              14,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              2.4,
+              "linear"
+            ],
+            [
+              6,
+              2.4,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1000,
+              "linear"
+            ],
+            [
+              6,
+              1000,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              565,
+              "linear"
+            ],
+            [
+              6,
+              565,
+              "hold"
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

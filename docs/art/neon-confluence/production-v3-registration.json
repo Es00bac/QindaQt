@@ -1,0 +1,804 @@
+{
+  "scope": "Measured suggestions, not artistic approval. Only curated entries are exposed. PNGs are unchanged.",
+  "registrations": [
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/nao-eyelead.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "cel": {
+        "crop": [
+          59,
+          14,
+          965,
+          1488
+        ],
+        "pin": [
+          442.0,
+          1436.5
+        ],
+        "scale": 0.9975,
+        "source": "kitchen/nao-eyelead.png"
+      },
+      "measurement": {
+        "region": [
+          72,
+          1120,
+          600,
+          365
+        ],
+        "referencePin": [
+          500.0,
+          1450.0
+        ],
+        "drawingPin": [
+          501.0,
+          1450.5
+        ],
+        "initialScale": 1.0,
+        "error": 0.0018569,
+        "samples": 1964,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/nao-awaken-25.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "cel": {
+        "crop": [
+          59,
+          39,
+          965,
+          1462
+        ],
+        "pin": [
+          442.0,
+          1411.0
+        ],
+        "scale": 0.9975,
+        "source": "kitchen/nao-awaken-25.png"
+      },
+      "measurement": {
+        "region": [
+          72,
+          1120,
+          600,
+          365
+        ],
+        "referencePin": [
+          500.0,
+          1450.0
+        ],
+        "drawingPin": [
+          501.0,
+          1450.0
+        ],
+        "initialScale": 1.0,
+        "error": 0.0023638,
+        "samples": 1964,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/nao-awaken-50.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "cel": {
+        "crop": [
+          59,
+          33,
+          965,
+          1470
+        ],
+        "pin": [
+          442.25,
+          1416.75
+        ],
+        "scale": 1.0,
+        "source": "kitchen/nao-awaken-50.png"
+      },
+      "measurement": {
+        "region": [
+          72,
+          1120,
+          600,
+          365
+        ],
+        "referencePin": [
+          500.0,
+          1450.0
+        ],
+        "drawingPin": [
+          501.25,
+          1449.75
+        ],
+        "initialScale": 1.0,
+        "error": 0.0027738,
+        "samples": 1964,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/nao-awaken-75.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "cel": {
+        "crop": [
+          58,
+          30,
+          966,
+          1473
+        ],
+        "pin": [
+          442.75,
+          1419.5
+        ],
+        "scale": 1.0,
+        "source": "kitchen/nao-awaken-75.png"
+      },
+      "measurement": {
+        "region": [
+          72,
+          1120,
+          600,
+          365
+        ],
+        "referencePin": [
+          500.0,
+          1450.0
+        ],
+        "drawingPin": [
+          500.75,
+          1449.5
+        ],
+        "initialScale": 1.0,
+        "error": 0.0050208,
+        "samples": 1964,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/nao-awaken-90.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "cel": {
+        "crop": [
+          57,
+          21,
+          967,
+          1481
+        ],
+        "pin": [
+          445.0,
+          1429.75
+        ],
+        "scale": 0.9975,
+        "source": "kitchen/nao-awaken-90.png"
+      },
+      "measurement": {
+        "region": [
+          72,
+          1120,
+          600,
+          365
+        ],
+        "referencePin": [
+          500.0,
+          1450.0
+        ],
+        "drawingPin": [
+          502.0,
+          1450.75
+        ],
+        "initialScale": 1.0,
+        "error": 0.0033664,
+        "samples": 1964,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/nao-lift-begin.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "cel": {
+        "crop": [
+          59,
+          38,
+          965,
+          1465
+        ],
+        "pin": [
+          442.25,
+          1412.25
+        ],
+        "scale": 0.9975,
+        "source": "kitchen/nao-lift-begin.png"
+      },
+      "measurement": {
+        "region": [
+          72,
+          1120,
+          600,
+          365
+        ],
+        "referencePin": [
+          500.0,
+          1450.0
+        ],
+        "drawingPin": [
+          501.25,
+          1450.25
+        ],
+        "initialScale": 1.0,
+        "error": 0.0033408,
+        "samples": 1964,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/nao-lift-mid.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "cel": {
+        "crop": [
+          59,
+          38,
+          965,
+          1465
+        ],
+        "pin": [
+          442.5,
+          1412.25
+        ],
+        "scale": 0.9975,
+        "source": "kitchen/nao-lift-mid.png"
+      },
+      "measurement": {
+        "region": [
+          72,
+          1120,
+          600,
+          365
+        ],
+        "referencePin": [
+          500.0,
+          1450.0
+        ],
+        "drawingPin": [
+          501.5,
+          1450.25
+        ],
+        "initialScale": 1.0,
+        "error": 0.0037012,
+        "samples": 1964,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/nao-lift-late.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "cel": {
+        "crop": [
+          59,
+          38,
+          965,
+          1464
+        ],
+        "pin": [
+          442.25,
+          1412.0
+        ],
+        "scale": 0.9975,
+        "source": "kitchen/nao-lift-late.png"
+      },
+      "measurement": {
+        "region": [
+          72,
+          1120,
+          600,
+          365
+        ],
+        "referencePin": [
+          500.0,
+          1450.0
+        ],
+        "drawingPin": [
+          501.25,
+          1450.0
+        ],
+        "initialScale": 1.0,
+        "error": 0.0035788,
+        "samples": 1964,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/nao-lift.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "cel": {
+        "crop": [
+          60,
+          35,
+          948,
+          1466
+        ],
+        "pin": [
+          438.25,
+          1413.25
+        ],
+        "scale": 1.015,
+        "source": "kitchen/nao-lift.png"
+      },
+      "measurement": {
+        "region": [
+          72,
+          1120,
+          600,
+          365
+        ],
+        "referencePin": [
+          500.0,
+          1450.0
+        ],
+        "drawingPin": [
+          498.25,
+          1448.25
+        ],
+        "initialScale": 1.0,
+        "error": 0.011147,
+        "samples": 1964,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/nao-reach-40.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "cel": {
+        "crop": [
+          58,
+          37,
+          958,
+          1433
+        ],
+        "pin": [
+          441.0,
+          1380.5
+        ],
+        "scale": 1.0075,
+        "source": "kitchen/nao-reach-40.png"
+      },
+      "measurement": {
+        "region": [
+          72,
+          1120,
+          600,
+          365
+        ],
+        "referencePin": [
+          500.0,
+          1450.0
+        ],
+        "drawingPin": [
+          499.0,
+          1417.5
+        ],
+        "initialScale": 1.0,
+        "error": 0.0105099,
+        "samples": 1964,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/nao-reach-60.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "cel": {
+        "crop": [
+          56,
+          52,
+          961,
+          1450
+        ],
+        "pin": [
+          442.0,
+          1395.25
+        ],
+        "scale": 1.0075,
+        "source": "kitchen/nao-reach-60.png"
+      },
+      "measurement": {
+        "region": [
+          72,
+          1120,
+          600,
+          365
+        ],
+        "referencePin": [
+          500.0,
+          1450.0
+        ],
+        "drawingPin": [
+          498.0,
+          1447.25
+        ],
+        "initialScale": 1.0,
+        "error": 0.010032,
+        "samples": 1964,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/nao-reach-80.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "cel": {
+        "crop": [
+          19,
+          55,
+          995,
+          1415
+        ],
+        "pin": [
+          481.5,
+          1362.0
+        ],
+        "scale": 1.0075,
+        "source": "kitchen/nao-reach-80.png"
+      },
+      "measurement": {
+        "region": [
+          72,
+          1120,
+          600,
+          365
+        ],
+        "referencePin": [
+          500.0,
+          1450.0
+        ],
+        "drawingPin": [
+          500.5,
+          1417.0
+        ],
+        "initialScale": 1.0,
+        "error": 0.0101728,
+        "samples": 1964,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/nao-reach.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "cel": {
+        "crop": [
+          18,
+          33,
+          998,
+          1436
+        ],
+        "pin": [
+          478.25,
+          1381.25
+        ],
+        "scale": 1.0175,
+        "source": "kitchen/nao-reach.png"
+      },
+      "measurement": {
+        "region": [
+          72,
+          1120,
+          600,
+          365
+        ],
+        "referencePin": [
+          500.0,
+          1450.0
+        ],
+        "drawingPin": [
+          496.25,
+          1414.25
+        ],
+        "initialScale": 1.0,
+        "error": 0.0118351,
+        "samples": 1964,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/nao-support.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "cel": {
+        "crop": [
+          31,
+          14,
+          989,
+          1456
+        ],
+        "pin": [
+          467.25,
+          1402.5
+        ],
+        "scale": 1.0075,
+        "source": "kitchen/nao-support.png"
+      },
+      "measurement": {
+        "region": [
+          72,
+          1120,
+          600,
+          365
+        ],
+        "referencePin": [
+          500.0,
+          1450.0
+        ],
+        "drawingPin": [
+          498.25,
+          1416.5
+        ],
+        "initialScale": 1.0,
+        "error": 0.0109677,
+        "samples": 1964,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/nao-receive.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "cel": {
+        "crop": [
+          60,
+          19,
+          952,
+          1482
+        ],
+        "pin": [
+          438.25,
+          1429.5
+        ],
+        "scale": 1.01,
+        "source": "kitchen/nao-receive.png"
+      },
+      "measurement": {
+        "region": [
+          72,
+          1120,
+          600,
+          365
+        ],
+        "referencePin": [
+          500.0,
+          1450.0
+        ],
+        "drawingPin": [
+          498.25,
+          1448.5
+        ],
+        "initialScale": 1.0,
+        "error": 0.0113622,
+        "samples": 1964,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/nao-savor.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "cel": {
+        "crop": [
+          58,
+          6,
+          958,
+          1497
+        ],
+        "pin": [
+          440.25,
+          1441.0
+        ],
+        "scale": 1.0125,
+        "source": "kitchen/nao-savor.png"
+      },
+      "measurement": {
+        "region": [
+          72,
+          1120,
+          600,
+          365
+        ],
+        "referencePin": [
+          500.0,
+          1450.0
+        ],
+        "drawingPin": [
+          498.25,
+          1447.0
+        ],
+        "initialScale": 1.0,
+        "error": 0.0104524,
+        "samples": 1964,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/nao-blink.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "cel": {
+        "crop": [
+          60,
+          19,
+          953,
+          1484
+        ],
+        "pin": [
+          437.5,
+          1428.0
+        ],
+        "scale": 1.015,
+        "source": "kitchen/nao-blink.png"
+      },
+      "measurement": {
+        "region": [
+          72,
+          1120,
+          600,
+          365
+        ],
+        "referencePin": [
+          500.0,
+          1450.0
+        ],
+        "drawingPin": [
+          497.5,
+          1447.0
+        ],
+        "initialScale": 1.0,
+        "error": 0.0101364,
+        "samples": 1964,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/human-contact-grip.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/human-contact-layer.png",
+      "cel": {
+        "crop": [
+          929,
+          153,
+          743,
+          433
+        ],
+        "pin": [
+          423.5,
+          167.5
+        ],
+        "scale": 0.9925
+      },
+      "measurement": {
+        "region": [
+          1330,
+          275,
+          275,
+          220
+        ],
+        "referencePin": [
+          1350.0,
+          325.0
+        ],
+        "drawingPin": [
+          1352.5,
+          320.5
+        ],
+        "error": 0.0009537,
+        "samples": 1884,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/human-contact-breakdown.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/human-contact-layer.png",
+      "cel": {
+        "crop": [
+          935,
+          161,
+          737,
+          427
+        ],
+        "pin": [
+          415.25,
+          164.25
+        ],
+        "scale": 1.0
+      },
+      "measurement": {
+        "region": [
+          1330,
+          275,
+          275,
+          220
+        ],
+        "referencePin": [
+          1350.0,
+          325.0
+        ],
+        "drawingPin": [
+          1350.25,
+          325.25
+        ],
+        "error": 0.0003356,
+        "samples": 1884,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    },
+    {
+      "drawing": "data/screensavers/neon-confluence/city/kitchen/cook-release-layer.png",
+      "reference": "data/screensavers/neon-confluence/city/kitchen/cook-support-layer.png",
+      "cel": {
+        "crop": [
+          0,
+          109,
+          1138,
+          640
+        ],
+        "pin": [
+          501.75,
+          391.75
+        ],
+        "scale": 0.9975
+      },
+      "measurement": {
+        "region": [
+          120,
+          265,
+          345,
+          360
+        ],
+        "referencePin": [
+          500.0,
+          500.0
+        ],
+        "drawingPin": [
+          501.75,
+          500.75
+        ],
+        "error": 0.0010754,
+        "samples": 1937,
+        "translationAtLimit": false,
+        "scaleAtLimit": false
+      },
+      "scope": "Uniform registration suggestion only; inspect contact, anatomy and silhouette in the native shot. Source PNGs are unchanged."
+    }
+  ],
+  "nativeContextReference": {
+    "path": "build/harmony/handover-layers-review-2/frame-00290.png",
+    "sha256": "b18de5876f4a8868983b87ed18231f737bacc6da6b3b48667dad66986b55827c",
+    "scope": "Ignored native review frame used for grip context, not distributed as a source PNG or approved baseline."
+  }
+}

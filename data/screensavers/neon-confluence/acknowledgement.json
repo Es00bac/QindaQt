@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "cadence": 24,
+  "shots": [
+    {
+      "id": "ACK-proof",
+      "scene": "01-night-kitchen",
+      "layout": "acknowledgement",
+      "name": "A quiet acknowledgement — layered proof",
+      "duration": 6,
+      "tracks": {
+        "scene.seconds": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              0,
+              "linear"
+            ],
+            [
+              6,
+              6,
+              "hold"
+            ]
+          ]
+        },
+        "camera.zoom": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.11,
+              "hold"
+            ]
+          ]
+        },
+        "camera.x": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              887,
+              "hold"
+            ]
+          ]
+        },
+        "camera.y": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              448,
+              "hold"
+            ]
+          ]
+        },
+        "ack.head": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              -1.3,
+              "hold"
+            ],
+            [
+              0.66,
+              -1.3,
+              "in"
+            ],
+            [
+              0.91,
+              0.9,
+              "out"
+            ],
+            [
+              1.16,
+              1.8,
+              "smooth"
+            ],
+            [
+              1.4,
+              1.45,
+              "hold"
+            ],
+            [
+              4,
+              1.45,
+              "smooth"
+            ],
+            [
+              4.35,
+              0.7,
+              "hold"
+            ],
+            [
+              6,
+              0.7,
+              "hold"
+            ]
+          ]
+        },
+        "ack.arm": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              -2.8,
+              "hold"
+            ],
+            [
+              0.88,
+              -2.8,
+              "in"
+            ],
+            [
+              1.12,
+              -1.3,
+              "out"
+            ],
+            [
+              1.5,
+              1.3,
+              "smooth"
+            ],
+            [
+              1.72,
+              0.8,
+              "smooth"
+            ],
+            [
+              2,
+              0.95,
+              "hold"
+            ],
+            [
+              6,
+              0.95,
+              "hold"
+            ]
+          ]
+        },
+        "ack.mouth": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1,
+              "hold"
+            ],
+            [
+              1.4,
+              1,
+              "smooth"
+            ],
+            [
+              1.9,
+              0.88,
+              "smooth"
+            ],
+            [
+              2.4,
+              1,
+              "hold"
+            ],
+            [
+              6,
+              1,
+              "hold"
+            ]
+          ]
+        },
+        "ack.wrist": {
+          "clock": "continuous",
+          "keys": [
+            [
+              0,
+              1.1,
+              "hold"
+            ],
+            [
+              1.05,
+              1.1,
+              "in"
+            ],
+            [
+              1.32,
+              -1.9,
+              "out"
+            ],
+            [
+              1.56,
+              -2.4,
+              "smooth"
+            ],
+            [
+              1.82,
+              -2,
+              "hold"
+            ],
+            [
+              6,
+              -2,
+              "hold"
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

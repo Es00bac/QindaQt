@@ -21,7 +21,11 @@ Rectangle {
     function submit() { authentication.submit(password.text) }
     Component.onCompleted: { updateClock(); password.forceActiveFocus() }
     Timer { interval: 1000; running: true; repeat: true; onTriggered: root.updateClock() }
-    Loader { id: saverLoader; anchors.fill: parent; source: saver.scene; asynchronous: true }
+    Loader {
+        id: saverLoader; anchors.fill: parent; asynchronous: true
+        source: saver.environment ? "qrc:/qindaqt/savers/SaverSurface.qml" : saver.scene
+        onLoaded: if (saver.environment) item.environment = saver.environment
+    }
     Rectangle {
         anchors.fill: parent
         color: "#66000000"

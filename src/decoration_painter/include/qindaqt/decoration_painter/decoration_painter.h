@@ -85,6 +85,10 @@ struct DecorationChrome {
     QString buttonSide;
     QString buttons = QStringLiteral("all");
     QString titleAlignment = QStringLiteral("center");
+    // Independent geometry (ADR-0402). Empty follows the button style for
+    // compatibility. Explicit tab is the BeOS left-hand title/control tab;
+    // full-width spans the frame with any button style or color variant.
+    QString titleShape;
     // Container identity emphasis (ADR-0139). `identityColor` is the owning
     // container's color and `memberFocused` marks the one focused member;
     // both arrive only for contained windows. An invalid color / false flag
@@ -292,6 +296,7 @@ inline constexpr QLatin1String ContainerButtonSpacing{"appearance.containerButto
 inline constexpr QLatin1String ContainerTitleDoubleClick{"appearance.containerTitleDoubleClick"};
 // Container title row arrangement (ADR-0281).
 inline constexpr QLatin1String ContainerTitleLayout{"appearance.containerTitleLayout"};
+inline constexpr QLatin1String WindowTitleShape{"appearance.windowTitleShape"};
 } // namespace ChromePreferenceKeys
 
 // The user's arrangement for application window decorations and container
@@ -328,6 +333,7 @@ struct ChromePreferences {
     // ADR-0281: "theme" keeps the theme's (or decoration document's) row;
     // "classic" and "split-deck" override it.
     QString containerTitleLayout = QStringLiteral("theme");
+    QString windowTitleShape = QStringLiteral("theme");
 
     [[nodiscard]] static QStringList settingsKeys();
     // The two decoration-document keys, scoped separately (see above).

@@ -45,8 +45,15 @@ public:
     // Composition-only gate; off by default. Callers cannot enable it over
     // D-Bus. Revocation drops consumer capabilities and outstanding leases.
     void setNativeIdleAdmission(bool admitted);
+    // Local composition receipt: all shared idle consumers are currently
+    // registered by the actual Session1 owner. Hardware policy must release
+    // its logind ownership whenever this receipt is withdrawn.
+    bool nativeIdleConsumersReady() const;
     [[nodiscard]] bool isRunning() const noexcept;
     [[nodiscard]] PowerServiceCoordinator *coordinator() noexcept;
+
+Q_SIGNALS:
+    void nativeIdleConsumersChanged(bool ready);
 
 private:
     std::unique_ptr<BatteryCollaborator> m_battery;
@@ -58,6 +65,7 @@ private:
     QString m_serviceName;
     bool m_objectRegistered = false;
     bool m_nameRegistered = false;
+    bool m_consumersReady = false;
 };
 
 } // namespace QindaQt::Power

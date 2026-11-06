@@ -11,8 +11,7 @@
 #include <qindaqt/session/desktop_controls/settings1_screensaver_preferences.h>
 
 #include <QDBusConnection>
-#include <QDir>
-#include <QStandardPaths>
+#include <qindaqt/screensaver_runtime/saver_configuration.h>
 
 namespace QindaQt::Apps::SettingsScreensaver {
 
@@ -28,8 +27,17 @@ public:
           lockTransport(QDBusConnection::sessionBus()),
           lockClient(lockTransport, Services::LockPreferences::scopedKeys()),
           lockPreferences(lockClient),
-          screenLockSettings(lockClient, lockPreferences)
+          screenLockSettings(lockClient, lockPreferences),
+          optionsTransport(QDBusConnection::sessionBus()),
+          optionsClient(optionsTransport, Screensaver::SaverConfiguration::scopedKeys()),
+          options(optionsClient, true)
     {
+        const auto select = [this] {
+            options.setEntry(catalog.entry(model.saver()).value_or(Session::DesktopControls::ScreensaverCatalogEntry{}));
+        };
+        QObject::connect(&model, &ScreensaverSettingsModel::changed, &options, select);
+        select();
+        static_cast<void>(optionsClient.start());
         QString error;
         if (!client.start(&error)) {
             qWarning("screensaver settings: preference client failed: %s",
@@ -42,7 +50,7 @@ public:
         }
     }
 
-    ~Private() { lockClient.stop(); client.stop(); }
+    ~Private() { optionsClient.stop(); lockClient.stop(); client.stop(); }
 
     Services::SettingsClient::QtSettingsTransport transport;
     Services::SettingsClient::SettingsClient client;
@@ -51,18 +59,17 @@ public:
     // borrow it.
     Session::DesktopControls::DesktopEntryScreensaverCatalog catalog;
     Session::DesktopControls::Settings1ScreensaverPreferences preferences;
-    // The lock-screen mirror writes only the `[Greeter]` wallpaper keys of
-    // the same kscreenlockerrc the walk-away section's own store writes
-    // `[Daemon]` in. Preview has no lock-screen process boundary.
-    KConfigLockScreenSaverStore lockScreenSaver{
-        QDir(QStandardPaths::writableLocation(QStandardPaths::ConfigLocation))
-            .filePath(QStringLiteral("kscreenlockerrc"))};
+    // The native greeter consumes Settings1 directly; no legacy file is touched.
+    NativeLockScreenSaverStore lockScreenSaver;
     ProcessScreensaverPreview preview;
     ScreensaverSettingsModel model;
     Services::SettingsClient::QtSettingsTransport lockTransport;
     Services::SettingsClient::SettingsClient lockClient;
     Services::LockPreferences::PreferencesProvider lockPreferences;
     SettingsScreenLock::Settings1ScreenLockSettingsModel screenLockSettings;
+    Services::SettingsClient::QtSettingsTransport optionsTransport;
+    Services::SettingsClient::SettingsClient optionsClient;
+    Screensaver::SaverConfiguration options;
 };
 
 ScreensaverRouteComposition::ScreensaverRouteComposition(QObject *parent)
@@ -77,6 +84,8 @@ QObject *ScreensaverRouteComposition::model() const
 {
     return &d->model;
 }
+
+QObject *ScreensaverRouteComposition::saverOptions() const { return &d->options; }
 
 QObject *ScreensaverRouteComposition::screenLockSettings() const
 {

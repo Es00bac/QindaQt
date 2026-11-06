@@ -17,6 +17,9 @@ bool SessionActionsClient::canSuspend() const noexcept { return m_availability.s
 bool SessionActionsClient::canReboot() const noexcept { return m_availability.reboot; }
 bool SessionActionsClient::canPowerOff() const noexcept { return m_availability.powerOff; }
 bool SessionActionsClient::canHibernate() const noexcept { return m_availability.hibernate; }
+bool SessionActionsClient::canHybridSleep() const noexcept { return m_availability.hybridSleep; }
+bool SessionActionsClient::canSuspendThenHibernate() const noexcept { return m_availability.suspendThenHibernate; }
+bool SessionActionsClient::canSleep() const noexcept { return m_availability.sleep; }
 bool SessionActionsClient::pending() const noexcept { return m_pending.has_value() || m_screenPending; }
 QString SessionActionsClient::feedback() const { return m_feedback; }
 
@@ -26,6 +29,9 @@ bool SessionActionsClient::requestSuspend() { return requestAction(SessionAction
 bool SessionActionsClient::requestReboot() { return requestAction(SessionAction::Reboot); }
 bool SessionActionsClient::requestPowerOff() { return requestAction(SessionAction::PowerOff); }
 bool SessionActionsClient::requestHibernate() { return requestAction(SessionAction::Hibernate); }
+bool SessionActionsClient::requestHybridSleep() { return requestAction(SessionAction::HybridSleep); }
+bool SessionActionsClient::requestSuspendThenHibernate() { return requestAction(SessionAction::SuspendThenHibernate); }
+bool SessionActionsClient::requestSleep() { return requestAction(SessionAction::Sleep); }
 
 void SessionActionsClient::clearFeedback()
 {
@@ -51,6 +57,9 @@ bool SessionActionsClient::cachedAvailable(SessionAction action) const noexcept
     case SessionAction::Reboot: return m_availability.reboot;
     case SessionAction::PowerOff: return m_availability.powerOff;
     case SessionAction::Hibernate: return m_availability.hibernate;
+    case SessionAction::HybridSleep: return m_availability.hybridSleep;
+    case SessionAction::SuspendThenHibernate: return m_availability.suspendThenHibernate;
+    case SessionAction::Sleep: return m_availability.sleep;
     }
     return false;
 }

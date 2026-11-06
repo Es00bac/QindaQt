@@ -70,3 +70,13 @@ Title: Neon Harbor. Credit: Jarrod C, AI-assisted. The mascot pair on a rain-sli
 ### aurora-plain
 
 Title: Aurora Plain. Credit: Jarrod C, AI-assisted. The mascot pair on a glassy plain under a violet and jade aurora, with floating crystal monoliths. Bundled as a 1672 × 941 PNG; source SHA-256 e352f4ab93c3c054b743e3a6ca2e973cc6123f5b21493c73f8cb1d35d2350113.
+
+### Neon Confluence collection
+
+Original background keys generated with the built-in image tool on 2026-10-17
+for the owner's Neon Confluence direction. Five 1672×941 paintings: Market,
+Bridge, Rooftop, Terminal and Last Train. Source PNGs live once under
+`data/screensavers/neon-confluence/assets/`; CMake installs named wallpaper
+copies through Portage. Prompts and character/art continuity are in
+`docs/art/neon-confluence-prompts.md` and `docs/art/neon-confluence/direction.md`.
+These are original anime illustrations, not animated masters or 4K sources.

@@ -33,7 +33,15 @@ ResidentPowerService::ResidentPowerService(
                                                   m_session.get());
     m_serviceObject =
         std::make_unique<PowerServiceObject>(m_coordinator.get(), m_connection);
+    connect(m_serviceObject.get(), &PowerServiceObject::IdleInhibitorsChanged,
+            this, [this](quint32 scopes, quint32) {
+        const bool ready = scopes == 7;
+        if (m_consumersReady == ready) return;
+        m_consumersReady = ready; Q_EMIT nativeIdleConsumersChanged(ready);
+    });
 }
+
+bool ResidentPowerService::nativeIdleConsumersReady() const { return m_consumersReady; }
 
 ResidentPowerService::~ResidentPowerService()
 {

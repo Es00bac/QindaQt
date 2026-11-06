@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "tidal-observatory",
+  "name": "Tidal Observatory",
+  "description": "A lit ceramic-and-brass kinetic observatory with physically aligned satellite orbits, a slow camera drift, and real system and display telemetry.",
+  "icon": "preferences-desktop-screensaver",
+  "scene": "Scene.qml",
+  "lockScreen": true,
+  "telemetryRequired": true,
+  "configuration": [
+    {
+      "key": "quality",
+      "label": "Animation rate",
+      "type": "choice",
+      "choices": [
+        "automatic",
+        "quiet",
+        "balanced",
+        "smooth"
+      ],
+      "default": "automatic"
+    },
+    {
+      "key": "hudDensity",
+      "label": "Telemetry detail",
+      "type": "choice",
+      "choices": [
+        "compact",
+        "full"
+      ],
+      "default": "full"
+    },
+    {
+      "key": "palette",
+      "label": "Light palette",
+      "type": "choice",
+      "choices": [
+        "lagoon",
+        "dusk",
+        "amber"
+      ],
+      "default": "lagoon"
+    },
+    {
+      "key": "motion",
+      "label": "Moving tides",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

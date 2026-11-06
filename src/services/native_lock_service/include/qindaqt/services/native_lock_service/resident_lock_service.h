@@ -3,6 +3,7 @@
 #include <QDBusConnection>
 #include <QObject>
 #include <memory>
+namespace QindaQt::Power { class IdleInhibitorClient; }
 namespace QindaQt::Services::SessionLockState {
 class NativeLockStateMonitor;
 }
@@ -19,6 +20,9 @@ public:
   ResidentLockService(QDBusConnection bus,
                       SessionLockState::NativeLockStateMonitor &monitor,
                       NativeLockRequest &request, QObject *parent = nullptr);
+  // Borrowed complete-stage lease client must outlive this facade. nullptr
+  // retains truthful Unsupported inhibition, e.g. in manual-lock-only hosts.
+  void setIdleInhibitors(Power::IdleInhibitorClient *client);
   ~ResidentLockService() override;
   bool start(QString *error = nullptr);
   void stop();

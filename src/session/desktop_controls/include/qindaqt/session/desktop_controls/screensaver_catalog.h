@@ -3,32 +3,37 @@
 
 #include <QString>
 #include <QStringList>
+#include <QUrl>
+#include <QVariantList>
+#include <functional>
 
 #include <optional>
 
 namespace QindaQt::Session::DesktopControls {
 
-// One installed screensaver, discovered from the `.desktop` entry its package
-// shipped (ADR-0226). `token` is the program name and the value persisted in
-// the Settings1 key `power.screensaver`; keeping the token and the program
-// name identical is what lets values persisted before discovery existed keep
-// working.
+// One package-discovered screensaver. `token` is the stable Settings1 id;
+// legacy desktop-entry ids also name their own program (ADR-0226). Declarative
+// packages name the fixed common runner and a confined root-managed QML scene.
 struct ScreensaverCatalogEntry final {
     QString token;
     QString name;
     QString comment;
     QString iconName;
-    // AGENT-CONTRACT: the launch arguments are fixed per token and never read
-    // from the desktop entry or the persisted preference: `--screensaver`
-    // (which every QindaQt saver documents as covering every connected
-    // output) plus the flag that stops what an unattended screen must not do
-    // (telemetry, sound). A saver with no house-known flag runs with
-    // `--screensaver` alone.
+    // Arguments come only from package discovery, never saved preferences.
+    // Declarative hosts always keep required telemetry; legacy packages retain
+    // their own fixed CLI compatibility arguments.
     QStringList arguments;
     // True only when the locker's wallpaper plugin ships a scene that imports
     // this saver's QML module (ADR-0216); the greeter cannot draw a saver
     // that has no QQuickItem, however well the idle path runs it.
     bool showsOnLockScreen = false;
+    // Manifest scenes are confined root-managed package code, never URLs from
+    // user preferences. Empty executable/scene preserves desktop-entry savers.
+    QString executable{};
+    QUrl qmlScene{};
+    QUrl music{};
+    QVariantList configuration{};
+    bool telemetryRequired = false;
 
     friend bool operator==(const ScreensaverCatalogEntry &,
                            const ScreensaverCatalogEntry &) = default;
@@ -71,6 +76,10 @@ public:
     DesktopEntryScreensaverCatalog();
     // Test seam: explicit directories instead of the real search path.
     explicit DesktopEntryScreensaverCatalog(QStringList applicationDirectories);
+    // Explicit verifier is for isolated fixtures and ordinary preview hosts.
+    // Production native locking always uses the root-managed default ctor.
+    DesktopEntryScreensaverCatalog(QStringList applicationDirectories,
+        QStringList manifestDirectories, std::function<bool(const QString &)> trustedFile);
 
     [[nodiscard]] QList<ScreensaverCatalogEntry> entries() const override;
 
@@ -86,6 +95,8 @@ public:
 
 private:
     QStringList m_directories;
+    QStringList m_manifestDirectories;
+    std::function<bool(const QString &)> m_trustedFile;
 };
 
 } // namespace QindaQt::Session::DesktopControls

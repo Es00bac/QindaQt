@@ -11,6 +11,8 @@ class SessionActionsClientTest final : public QObject {
 
 private Q_SLOTS:
     void canChecksPublishTypedFailClosedTruth();
+    void batchedModesRepeatAdmission();
+    void malformedBatchCannotOfferAnySleepMode();
     void ownedScreenSaverWithoutInterfaceIsUnavailable();
     void dispatchRepeatsAdmissionAndSerializes();
     void delayedSuccessFromReplacedOwnerIsUncertain();
@@ -20,6 +22,30 @@ private Q_SLOTS:
     void nativeSleepInvalidationRefreshesAvailability();
     void hibernateRepeatsProtectedCurrentOwnerAdmission();
 };
+
+void SessionActionsClientTest::batchedModesRepeatAdmission() {
+    PrivateServices services; services.sleep.batchSupported = true;
+    services.sleep.hybridAllowed = services.sleep.suspendHibernateAllowed = services.sleep.sleepAllowed = true;
+    SessionActionsClient client(services.clientBus, services.clientBus);
+    QSignalSpy done(&client, &SessionActionsClient::actionFinished); client.start();
+    QTRY_VERIFY(client.canHybridSleep()); QVERIFY(client.canSuspendThenHibernate()); QVERIFY(client.canSleep());
+    QVERIFY(client.requestHybridSleep()); QTRY_COMPARE(done.size(), 1);
+    QCOMPARE(services.sleep.hybridCount, 1); QCOMPARE(services.sleep.hybridCanCount, 1);
+    services.sleep.suspendHibernateAllowed = false;
+    QVERIFY(client.requestSuspendThenHibernate()); QTRY_COMPARE(done.size(), 2);
+    QCOMPARE(services.sleep.suspendHibernateCount, 0);
+    QCOMPARE(qvariant_cast<SessionActionResult>(done.last().first()).status, ActionStatus::Rejected);
+    QVERIFY(client.requestSleep()); QTRY_COMPARE(done.size(), 3); QCOMPARE(services.sleep.sleepCount, 1);
+}
+void SessionActionsClientTest::malformedBatchCannotOfferAnySleepMode() {
+    PrivateServices services; services.sleep.batchSupported = true; services.sleep.malformedBatch = true;
+    services.sleep.hybridAllowed = services.sleep.suspendHibernateAllowed = services.sleep.sleepAllowed = true;
+    SessionActionsClient client(services.clientBus, services.clientBus); client.start();
+    QTRY_VERIFY(client.canLogout());
+    QVERIFY(!client.canSuspend()); QVERIFY(!client.canHibernate()); QVERIFY(!client.canHybridSleep());
+    QVERIFY(!client.canSuspendThenHibernate()); QVERIFY(!client.canSleep());
+    QCOMPARE(services.sleep.canCount, 0); QVERIFY(!client.requestSleep()); QCOMPARE(services.sleep.sleepCount, 0);
+}
 
 void SessionActionsClientTest::canChecksPublishTypedFailClosedTruth()
 {
@@ -139,8 +165,11 @@ void SessionActionsClientTest::ownerLossWithdrawsAvailabilityWithoutPolling()
     SessionActionsClient client(services.clientBus, services.clientBus);
     client.start();
     QTRY_VERIFY(client.canSuspend());
+    // Startup may publish one current result before the coalesced follow-up
+    // for the remaining owner lookups. Measure steady idle, not that handoff.
+    QTest::qWait(100);
     const int baselineCan = services.sleep.canCount;
-    QTest::qWait(50);
+    QTest::qWait(250);
     QCOMPARE(services.sleep.canCount, baselineCan);
 
     services.bus.unregisterObject(QStringLiteral("/org/qindaqt/Sleep1"));

@@ -81,6 +81,14 @@ private Q_SLOTS:
         // acknowledgement is substituted for unavailable native consumers.
         backend->unregisterObject(QStringLiteral("/org/freedesktop/portal/desktop")); host.reset();
     }
+    void providerReplacementReleasesLateOldOwnerAcquisition() {
+        port->hold = true; auto reply = call(8); QTRY_COMPARE(port->acquires, 1);
+        const auto original = port->lastOwner; const auto serial = port->lastSerial;
+        Q_EMIT port->ownerChanged(QStringLiteral(":1.101"));
+        QTRY_VERIFY(reply->isFinished());
+        Q_EMIT port->idleInhibitorAcquireReply(original, serial, true, Handle{1, QStringLiteral("late")}, {});
+        QCOMPARE(port->releases, 1); QCOMPARE(port->acquires, 1);
+    }
     void providerReplacementNoReplay() {
         auto reply = call(8); QTRY_VERIFY(reply->isFinished());
         Q_EMIT port->ownerChanged(QStringLiteral(":1.101")); QTest::qWait(20); QCOMPARE(port->acquires, 1);

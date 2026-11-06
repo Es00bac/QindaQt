@@ -1,0 +1,203 @@
+{
+  "commit": "384516854a2dea64b720005e9b26d844515db481",
+  "date": "2026-10-18",
+  "nativeBuffer": [
+    1920,
+    1080
+  ],
+  "renderer": "Vulkan",
+  "capFramesPerSecond": 60,
+  "editDurationSeconds": 294,
+  "scope": "Private virtual compositor; no capture or local compilation during timing; host frameSwapped intervals, not physical scanout. Memory is only the measured process. These receipts do not qualify subsequent artwork/source changes or establish finished animation.",
+  "groups": [
+    {
+      "purpose": "whole-edit overlapping slices",
+      "slices": [
+        {
+          "firstSequenceSeconds": 0,
+          "intervalsOver50ms": 0,
+          "lastSequenceSeconds": 58.574,
+          "longIntervals": [],
+          "maxMilliseconds": 31.315409,
+          "meanMilliseconds": 16.668670296253573,
+          "measurementLimited": false,
+          "p95Milliseconds": 17.57602,
+          "renderer": "Vulkan",
+          "reviewCaptureEnabled": false,
+          "sampleLimit": 40000,
+          "samples": 3470,
+          "scope": "First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency",
+          "warmupExcludedMilliseconds": 750,
+          "peakProcessPssMiB": 167.8837890625,
+          "sourceReceiptSha256": "65194046f32df766cc5e89de05f0b821714567fcc3d5857400cefbf2c6410637"
+        },
+        {
+          "firstSequenceSeconds": 57.074,
+          "intervalsOver50ms": 0,
+          "lastSequenceSeconds": 117.274,
+          "longIntervals": [],
+          "maxMilliseconds": 30.854941,
+          "meanMilliseconds": 16.671441999158993,
+          "measurementLimited": false,
+          "p95Milliseconds": 17.542915,
+          "renderer": "Vulkan",
+          "reviewCaptureEnabled": false,
+          "sampleLimit": 40000,
+          "samples": 3567,
+          "scope": "First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency",
+          "warmupExcludedMilliseconds": 750,
+          "peakProcessPssMiB": 78.6162109375,
+          "sourceReceiptSha256": "3f3183a96f616203a770bd057872272ae0677e41dcb35d77a362d84dfb2932dc"
+        },
+        {
+          "firstSequenceSeconds": 115.774,
+          "intervalsOver50ms": 0,
+          "lastSequenceSeconds": 175.987,
+          "longIntervals": [],
+          "maxMilliseconds": 37.078704,
+          "meanMilliseconds": 16.672382985141578,
+          "measurementLimited": false,
+          "p95Milliseconds": 18.661925,
+          "renderer": "Vulkan",
+          "reviewCaptureEnabled": false,
+          "sampleLimit": 40000,
+          "samples": 3567,
+          "scope": "First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency",
+          "warmupExcludedMilliseconds": 750,
+          "peakProcessPssMiB": 81.29296875,
+          "sourceReceiptSha256": "d6107b61722b5196b130c30cbd06918e34d76fe2f9bff97277e3dd5dc3446c7a"
+        },
+        {
+          "firstSequenceSeconds": 174.487,
+          "intervalsOver50ms": 0,
+          "lastSequenceSeconds": 233.49699999999999,
+          "longIntervals": [],
+          "maxMilliseconds": 32.28426,
+          "meanMilliseconds": 16.66491538215099,
+          "measurementLimited": false,
+          "p95Milliseconds": 18.300353,
+          "renderer": "Vulkan",
+          "reviewCaptureEnabled": false,
+          "sampleLimit": 40000,
+          "samples": 3496,
+          "scope": "First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency",
+          "warmupExcludedMilliseconds": 750,
+          "peakProcessPssMiB": 72.9423828125,
+          "sourceReceiptSha256": "174158c1d302338eddcae4fdfda04159f0b947846e4bb568d664941d63d366ae"
+        },
+        {
+          "firstSequenceSeconds": 231.997,
+          "intervalsOver50ms": 1,
+          "lastSequenceSeconds": 291.385,
+          "longIntervals": [
+            {
+              "intervalMilliseconds": 53.575458,
+              "sequenceSeconds": 275.90000000000003,
+              "telemetrySampleMilliseconds": 1.951
+            }
+          ],
+          "maxMilliseconds": 53.575458,
+          "meanMilliseconds": 16.66561402955385,
+          "measurementLimited": false,
+          "p95Milliseconds": 18.406583,
+          "renderer": "Vulkan",
+          "reviewCaptureEnabled": false,
+          "sampleLimit": 40000,
+          "samples": 3519,
+          "scope": "First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency",
+          "warmupExcludedMilliseconds": 750,
+          "peakProcessPssMiB": 139.70703125,
+          "sourceReceiptSha256": "9bd3595c96a7d59f1c2de04d78a12ea78ca042452885398e90ac7f8a4461b80f"
+        },
+        {
+          "firstSequenceSeconds": 289.885,
+          "intervalsOver50ms": 2,
+          "lastSequenceSeconds": 348.805,
+          "longIntervals": [
+            {
+              "intervalMilliseconds": 69.735923,
+              "sequenceSeconds": 306.028,
+              "telemetrySampleMilliseconds": 2.54
+            },
+            {
+              "intervalMilliseconds": 50.608081,
+              "sequenceSeconds": 308.515,
+              "telemetrySampleMilliseconds": 132.655
+            }
+          ],
+          "maxMilliseconds": 69.735923,
+          "meanMilliseconds": 16.691856501004295,
+          "measurementLimited": false,
+          "p95Milliseconds": 18.372361,
+          "renderer": "Vulkan",
+          "reviewCaptureEnabled": false,
+          "sampleLimit": 40000,
+          "samples": 3485,
+          "scope": "First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency",
+          "warmupExcludedMilliseconds": 750,
+          "peakProcessPssMiB": 160.904296875,
+          "sourceReceiptSha256": "047a1460d603923273a32091a085df247bc8cf5cd64e8df5b3f5e40b9e8591a5"
+        }
+      ],
+      "samples": 21104,
+      "intervalsOver50ms": 3
+    },
+    {
+      "purpose": "focused repeats of the two observed stall regions",
+      "slices": [
+        {
+          "firstSequenceSeconds": 260,
+          "intervalsOver50ms": 0,
+          "lastSequenceSeconds": 280.068,
+          "longIntervals": [],
+          "maxMilliseconds": 46.603139,
+          "meanMilliseconds": 16.686057578583764,
+          "measurementLimited": false,
+          "p95Milliseconds": 17.536634,
+          "renderer": "Vulkan",
+          "reviewCaptureEnabled": false,
+          "sampleLimit": 40000,
+          "samples": 1158,
+          "scope": "First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency",
+          "warmupExcludedMilliseconds": 750,
+          "peakProcessPssMiB": 109.6123046875,
+          "sourceReceiptSha256": "fb060e6c1775f4af121b961445ae001c6166b41afc36b356b5abd9ff09381712"
+        },
+        {
+          "firstSequenceSeconds": 299,
+          "intervalsOver50ms": 0,
+          "lastSequenceSeconds": 318.399,
+          "longIntervals": [],
+          "maxMilliseconds": 30.904607,
+          "meanMilliseconds": 16.664575769642852,
+          "measurementLimited": false,
+          "p95Milliseconds": 17.619537,
+          "renderer": "Vulkan",
+          "reviewCaptureEnabled": false,
+          "sampleLimit": 40000,
+          "samples": 1120,
+          "scope": "First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency",
+          "warmupExcludedMilliseconds": 750,
+          "peakProcessPssMiB": 161.35546875,
+          "sourceReceiptSha256": "2953e7f7c54bd8985bff7eb09e02e559859d10a88db33a4bce45a639cebe3e44"
+        }
+      ],
+      "samples": 2278,
+      "intervalsOver50ms": 0
+    }
+  ],
+  "consumerEvidence": {
+    "machineRole": "qinda isolated source checkout",
+    "commit": "384516854a2dea64b720005e9b26d844515db481",
+    "buildExit": 0,
+    "buildEdges": 93,
+    "saverCTestGroups": 10,
+    "saverCTestExit": 0,
+    "saverCTestSeconds": 21.02,
+    "greeterUiCTestGroups": 1,
+    "greeterUiCTestExit": 0,
+    "greeterUiCTestSeconds": 0.56,
+    "installed": false
+  },
+  "interpretation": "Whole-edit slices cover0 through348.805 seconds including a loop and contain3 intervals over50ms. Focused repeats contain none. No repeatable cut fault or stall cause is established; this is not hitch-free qualification, physical display qualification, or artistic acceptance."
+}

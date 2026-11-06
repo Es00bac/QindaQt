@@ -23,10 +23,18 @@ bool valid(const QDBusMessage &reply, const QString &signature) {
     return reply.type() == QDBusMessage::ReplyMessage && reply.signature() == signature;
 }
 QString owner(const QDBusConnection &bus, const QString &name) {
-    if (!bus.isConnected() || !bus.interface()) return {};
-    bus.interface()->setTimeout(250);
-    const QDBusReply<QString> result = bus.interface()->serviceOwner(name);
-    return result.isValid() ? result.value() : QString{};
+    if (!bus.isConnected()) return {};
+    auto message = QDBusMessage::createMethodCall(Daemon, QStringLiteral("/org/freedesktop/DBus"),
+        Daemon, QStringLiteral("GetNameOwner"));
+    message.setArguments({name});
+    const auto result = bus.call(message, QDBus::Block, 250);
+    return valid(result, QStringLiteral("s")) ? result.arguments().first().toString() : QString{};
+}
+QDBusReply<bool> legacyPresent(const QDBusConnection &bus) {
+    auto message = QDBusMessage::createMethodCall(Daemon, QStringLiteral("/org/freedesktop/DBus"),
+        Daemon, QStringLiteral("NameHasOwner"));
+    message.setArguments({QStringLiteral("org.kde.Solid.PowerManagement")});
+    return bus.call(message, QDBus::Block, 250);
 }
 }
 LogindLidAuthority::LogindLidAuthority(QDBusConnection sessionBus, QDBusConnection systemBus,
@@ -76,7 +84,7 @@ void LogindLidAuthority::disconnected() { m_enabled = false; revoke(); }
 bool LogindLidAuthority::currentOwners() const {
     if (!m_enabled || m_quarantined || m_sessionOwner.isEmpty() || m_owner.isEmpty()
         || owner(m_sessionBus, SessionName) != m_sessionOwner || owner(m_systemBus, LogindName) != m_owner) return false;
-    const QDBusReply<bool> legacy = m_sessionBus.interface()->isServiceRegistered(QStringLiteral("org.kde.Solid.PowerManagement"));
+    const QDBusReply<bool> legacy = legacyPresent(m_sessionBus);
     return legacy.isValid() && !legacy.value();
 }
 bool LogindLidAuthority::activeSession() const {

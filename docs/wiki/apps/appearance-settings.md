@@ -20,7 +20,7 @@ One page covers the appearance preference set stored through Settings1:
 
 | Group | Controls | Settings1 keys |
 | --- | --- | --- |
-| Themes | A preview window (ADR-0127) painting the previewed theme's real window chrome around Fusion controls, over the draft wallpaper; twenty-one theme cards that choose the theme, matching light/dark scheme, and authored window/container chrome together, including three Corner Bar color and radius treatments and their dark twins (ADR-0281); **Fine tune this theme** opens the advanced controls described below; the **Translucency** and **Motion** switches; and the palette row naming each QPalette role on hover | `appearance.theme`, `appearance.colorScheme`, chrome keys below, `accessibility.reducedTransparency`, `accessibility.reducedMotion` |
+| Themes | A preview window (ADR-0127) painting the previewed theme's real window chrome around Fusion controls, over the draft wallpaper; twenty-five theme cards that choose the theme, matching light/dark scheme, and authored window/container chrome together, including three Corner Bar color and radius treatments and their dark twins (ADR-0281); **Fine tune this theme** opens the advanced controls described below; the **Translucency** and **Motion** switches; and the palette row naming each QPalette role on hover | `appearance.theme`, `appearance.colorScheme`, chrome keys below, `accessibility.reducedTransparency`, `accessibility.reducedMotion` |
 | Advanced theme details | A catalog of installed native and Aurorae KWin decorations with an explicit **Use decoration** action; a **Window decoration** chooser of decoration documents (ADR-0207) painted by the shared painter; QindaQt-only application-window controls and preview while QindaQt is selected; a **Container decoration** chooser and two-window container preview (ADR-0129, ADR-0160) | KWin `[org.kde.kdecoration2]` `library`/`theme`; Settings1 `appearance.windowDecoration`, `appearance.containerDecoration`, `appearance.windowButtonStyle`, `appearance.windowButtonSide`, `appearance.windowButtons`, `appearance.windowTitleAlignment`, `appearance.containerButtonStyle`, `appearance.containerButtonSide`, `appearance.containerTabOrder`, `appearance.containerButtonGlyphs`, and the ADR-0264 title-bar options `appearance.windowButtonSize`, `appearance.windowButtonSpacing`, `appearance.windowTitleHeight`, `appearance.windowCornerRadius`, `appearance.windowTitleWeight`, `appearance.windowAppIcon`, `appearance.windowRollUpButton`, `appearance.windowTitleDoubleClick`, `appearance.containerButtonSize`, `appearance.containerButtonSpacing`, `appearance.containerTitleDoubleClick`, and the ADR-0281 `appearance.containerTitleLayout` |
 | Wallpaper | A **Show on** scope (all displays or one display from a miniature of the arrangement, and all desktops or one virtual desktop, ADR-0286), bundled previews (any of png/jpg/jpeg/webp/bmp beneath the wallpaper data directories, ADR-0228), native image chooser or local path, scaled/centered/tiled mode, and the list of separate wallpapers | `appearance.wallpaper`, `appearance.wallpaperMode`, `appearance.wallpaperAssignments` |
 | Fonts | Independent interface and installed fixed-width family pickers with live samples and saved/draft monospace state, size slider (6–36 pt), antialiasing, hinting, and subpixel choices | `fonts.family`, `fonts.monospaceFamily`, `fonts.pointSize`, `fonts.antialiasing`, `fonts.hinting`, `fonts.subpixelOrder` |
@@ -344,3 +344,41 @@ KDecoration adapter, including authored extent, opacity, radius and tab width;
 it does not approximate the window as a full-width rectangle.
 
 The preview clips final decoration painting to the floating-point frame minus the client rectangle, matching KWin composition. Rounded title materials cannot extend below the client seam; side and bottom borders remain in the decoration region.
+
+## Personal theme workbench
+
+[ADR-0403](../adr/0403-edit-personal-themes-and-reload-valid-definitions.md)
+adds **Customize a personal copy…**. It edits named palette colors, panel/dock,
+popup, menu, container, window and desktop-icon materials/radii, and the four
+shared motion timings/easings. Complete theme JSON is also editable and must
+validate before replacing the draft. The original stays intact. Independent
+icon families, window/container documents and full-width/BeOS geometry remain
+with the existing Appearance controls.
+The Settings1 schema admits only `theme`, `full-width` and `tab` for window
+title shape. Its enum belongs under `constraints`; a misplaced top-level list
+was ignored by the service and is covered by a bundled-schema rejection test.
+
+**Save and preview personal theme** writes a validated copy under the user data
+`qindaqt/themes` directory and selects it in the ordinary draft. Apply activates
+that selection. Saving a personal theme already in use updates it live. Unknown
+fields, malformed colors, excessive sizes and invalid metrics cannot replace
+the valid editor draft; failed readback is not reported saved. Window/container
+documents can override frame materials, and accessibility contrast/reduced
+transparency still constrain the published result.
+
+File notifications refresh existing application and shell definitions. A
+malformed runtime edit retains the complete last good catalog. This is
+event-driven, with a bounded debounce and no per-frame directory scanning.
+The workbench is included in the installed desktop r33 package. Open a new
+Settings process to load that executable; the existing compositor and service
+processes adopt the broader appearance changes at the next login. Catalog,
+round-trip and contrast checks do not replace visual acceptance of every
+combination on the physical display.
+
+Neon Confluence and Neon Signal each ship paired dark/light color documents.
+Confluence uses warm amber against deep ink; Signal uses teal against blue
+charcoal. Both use opaque materials, short motion and the installed QindaFacet
+icons, and participate in the independent full-width/BeOS decoration choices.
+The Neon global-menu profiles now resolve a real default theme rather than a
+missing id. The theme-format gate checks every shipped profile reference.
+Three matching clean city wallpapers are available in the ordinary gallery.

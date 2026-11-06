@@ -1,0 +1,422 @@
+[
+  {
+    "key": "nao-model-a0",
+    "transparent_background": true,
+    "prompt": "Use case: identity-preserve. Asset type: original anime key-animation character cel for a native locally animated cyberpunk film scene. Input image 1 is DESIGN/LIGHTING REFERENCE ONLY: the adult woman at the right side of the kitchen. Draw ONE isolated complete seated character pose on transparent background, no contact sheet, no environment, no labels. Preserve her recognizable adult face, short asymmetrical black hair, exposed mechanical left temple/ear, oxblood hooded technical coat and charcoal trousers/boots, but redesign the rendering for genuine modern theatrical 2D Japanese animation: exquisite confident fine ink contours, correct anatomy, beautifully designed 2–3 sharply separated cel-shadow tones, a little restrained material highlight, NO painterly crosshatching, NO airbrushed 3D render, NO plastic Flash puppet look. Adult woman about 30, observant tired warmth, subtle expression, distinctive practical cyborg design. Same seated three-quarter profile looking LEFT as the reference; pelvis/root fixed, both boots included with margin. She has just looked up toward the cook. Her prosthetic LEFT forearm is extended a little forward at waist height, palm slightly up, ready to support a bowl; natural RIGHT hand open nearer her chest, ready to steady it. BOTH hands must be fully visible, anatomical, exactly five well-drawn fingers each; no bowl or chopsticks yet. Original design consistency: one brass circular left ear connector, two small cheek plates, simple two-panel red coat, one chest fastening and one cuff band rather than arbitrary busy buckles. Coat and hood fall with convincing seated weight. Main warm kitchen light from upper LEFT; cool dim rim from the city behind/right; dark red shadows but readable face. Compose as one full seated figure at large portrait resolution, centered with generous clear transparent margin around hair, hands and boots; no clipping, no text, no shadow ellipse, no floor, no duplicate limbs. This is a finished key drawing that must be reproducible in adjacent poses, not a concept painting.",
+    "refs": [
+      "data/screensavers/neon-confluence/city/01-night-kitchen.png"
+    ]
+  },
+  {
+    "key": "kitchen-master-clean-v3",
+    "transparent_background": false,
+    "prompt": "Use case: precise-object-edit. Asset type: clean background plate for native 2D anime animation. Input image1 is the EDIT TARGET. Preserve the exact camera, all architecture, counter and equipment positions, railways, city, lighting, worn materials, palette, and the exact blank physical CRT glass in the counter. Remove BOTH foreground characters completely: the old cook on the left and the seated woman on the right, including ALL their bodies, hair, limbs, hands, ladles held in hands, and their bowl/chopsticks. Restore the actual kitchen shelves, stove, worktop, stool and city behind them cleanly and coherently with no traces, smears, ghosts or floating anatomy. Keep the shelves/crockery/cooking pots that are part of the fixed stall. Remove any static painted smoke/steam plumes across the work area so these can be animated separately; preserve the warm lamps and light haze of the distant city. Do not add new people or silhouettes in the near foreground. The physical CRT must remain clean empty dark glass, unlit, no text or readings. Match original precise dark cinematic adult cyberpunk background art. Preserve original wide aspect and spatial registration:1672x941 if possible, exact camera must match the reference. No animation, no video, one clean background bitmap.",
+    "refs": [
+      "data/screensavers/neon-confluence/city/01-night-kitchen.png"
+    ]
+  },
+  {
+    "key": "nao-a0-clean",
+    "transparent_background": true,
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-model-a0.png"
+    ],
+    "prompt": "Use case: background-extraction. Image1 is the EDIT TARGET. Keep the character drawing pixel-registered and visually IDENTICAL: preserve her entire body, face, hair, cyborg forearm, coat, hands, legs and boots, exact pose, lighting, dimensions and all details. Remove ONLY the unwanted brown/black glowing background haze around her. Deliver a genuine clean transparent PNG cutout: alpha ZERO at every point outside her precise silhouette, including inside the gap between the arms and body. NO glow, NO vignette, NO cast shadow, NO painted or semitransparent backdrop. Preserve crisp antialiased contour edges, never erase the fine hair or fingertips. This is an animation cel for compositing over a different background. It must have a clean colour-free transparent exterior rather than a luminous fog."
+  },
+  {
+    "key": "cook-a0",
+    "transparent_background": true,
+    "refs": [
+      "data/screensavers/neon-confluence/city/01-night-kitchen.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-model-a0.png"
+    ],
+    "prompt": "Use case: identity-preserve. Asset type: ONE clean isolated anime key-animation cel on genuinely transparent background. Image1 supplies the identity and lighting of the old cook at LEFT. Image2 supplies the cleaner ink-and-cel-shadow rendering style only. Create the same adult elderly cook, age about65, strong worn hands, grey swept-back hair, short grey moustache/beard, off-white work headband, dark charcoal cook jacket with rolled sleeves, faded ochre apron. His near RIGHT forearm is a precise black-and-brass mechanical prosthesis; his human left hand supports a small EMPTY white ceramic bowl with one simple thin red stripe, held toward the right at his waist. His prosthetic right hand holds a long metal ladle correctly and naturally, ladle cup pointing DOWN and slightly left toward a pot that is NOT included. Both hands and ladle completely in frame. He stands three-quarter facing RIGHT, looking attentively down at the ladle, pelvis relaxed, weight on the left leg, slight natural forward lean; full body through boots with generous margins. This is a readable first key for scoop/lift/pour, not a rigid puppet design. Exquisite coherent modern theatrical 2D anime anatomy, confident fine contour ink, 2–3 designed cel-shadow tones, nuanced expressive ageing, detailed mechanical structure but repeatable simple costume seams. Warm key light from upper left/front, very dim cold rim behind right, deep but readable darks. ONE character ONLY, no atlas, no multiple views, no environment or cooking pot, no text. Absolutely transparent outside the character and held bowl/ladle: alpha0 outside the exact silhouette, including gaps between limbs, no glow, no brown haze, no vignette, no floor or shadow. Avoid painterly crosshatching, photorealism, plastic3D, super-deformed anatomy, clipping or extra fingers."
+  },
+  {
+    "key": "kitchen-reverse",
+    "transparent_background": false,
+    "refs": [
+      "data/screensavers/neon-confluence/city/01-night-kitchen.png",
+      "data/screensavers/neon-confluence/city/kitchen/master-clean.png"
+    ],
+    "prompt": "Use case: stylized-concept. Asset type: ONE clean background layout for a modern cinematic 2D anime sequence, original dark cyberpunk city. Image1 and2 are location/lighting/continuity REFERENCES ONLY, not the requested camera. Draw a genuinely DIFFERENT reverse three-quarter camera in the SAME night-kitchen, at roughly the cook's left shoulder height looking toward where his seated customer would be, a fifty-millimetre medium lens. Keep the public-aisle side of their line of action, a beautifully composed adult-anime reverse viewpoint with depth, not a crop or mirror of the reference. The EMPTY customer's stool is lower centre-right; her future face will sit around x62percent/y40percent. The near cook's future shoulder can occlude the very left edge but DO NOT DRAW ANY PEOPLE, body parts, hands or silhouettes. The scratched metal service counter passes diagonally across the lower third. In the right/background are rainy dark layered city towers and the same oxblood awnings/amber lamps from a new angle. Include a substantial believable installed kitchen diagnostic instrument to LEFT of the empty customer position: a worn metal wall unit on a supporting column, its clean dark glass roughly35percent of picture width and24percent of height, nearly facing this camera, with cables and actual chassis hardware. The glass is completely blank with no text or fake numbers; real data will be drawn natively. Beautiful atmospheric background draftsmanship, precise perspective, cinematic charcoal/dirty amber/oxblood with selective distant cold cyan, warm practical key and cool city rim, avoid over-crushed black. No painterly human faces because this is an actor-free clean layout. No bowls, no free-floating chopsticks/ladles, no baked foreground steam, no UI widget, no story text. Wide16:9, highest available drawing detail, designed for full1080p display. One finished clean background, no montage."
+  },
+  {
+    "key": "kitchen-contact-layout",
+    "transparent_background": false,
+    "refs": [
+      "data/screensavers/neon-confluence/city/01-night-kitchen.png",
+      "data/screensavers/neon-confluence/city/kitchen/master-clean.png"
+    ],
+    "prompt": "Use case: stylized-concept. Asset type: ONE separate close-up background layout for a native high-quality2D anime bowl handover shot. Input1 and2 show the same cyberpunk kitchen and are CONTINUITY REFERENCES ONLY. Create a new low fifty-to-eighty-five-millimetre camera at counter height looking along the scratched steel worktop toward the warm stove and shelves. The empty worktop dominates the LOWER sixty percent and provides a clearly staged unobstructed central area for future drawn human and cyborg hands exchanging a bowl. No actual bowl or actors/hands in this clean plate. Keep the exact world: worn practical black/brass machinery, dirty amber lamps, narrow red awning, glimpsed depth of the rainy layered city. At upper left/midground, naturally built INTO the rear counter's hot-water/induction controller, put one broad dark blank maintenance glass panel, with a real steel housing and side switches/wiring, occupying about40percent of picture width and27percent of height and near front-facing, sufficient for physically readable live readings. Blank unlit glass, absolutely no text or pretend telemetry. On the right, fixed pots and stacked ceramic bowls belong to the stall but leave the action centre empty. Background perspective should read as a deliberately drawn anime insert at its own resolution, not an enlarged crop. Exquisite coherent fine background linework and painted material/light, modern adult cyberpunk anime film cinematography. Remove any frozen steam or pouring fluid so native animated layers can supply it. No people, no severed hands, no labels, no interface floating over art, no collage. Wide16:9, maximum useful resolution and clean detailed painting."
+  },
+  {
+    "key": "nao-wait",
+    "action": "KEY N0, waiting: she has not received her meal yet. Her chin and gaze are lowered slightly, thoughtful tired adult expression. BOTH forearms rest naturally near her lap; the mechanical LEFT hand relaxed against the left thigh, human right hand loosely resting nearer the coat. No bowl or utensils. A restrained asymmetry of shoulders and credible seated weight. Keep the figure's head/body scale and facial identity exactly matching the model; no smile yet.",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-a0.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Use case: identity-preserve. Asset type: ONE finished drawn animation key, genuine transparent cel,1024x1536 portrait canvas. Image1 is the EDIT TARGET and exact character model. Preserve her exact adult identity, hair, prosthetic LEFT forearm and temple hardware, red coat fastenings, trousers, boots, clean anime linework, light direction and cel-shadow design. Keep the SAME camera, SAME scale, pelvis/hips/knees/boot positions and canvas registration. Redraw the moving anatomy coherently, with correct changing volumes, not a rigid puppet rotation or stretched pixels. No new accessories or costume design. Outside the actual figure/held prop alpha must be ZERO; no opaque background, fog or shadow. Include every fingertip and both boots without clipping. Each output is a single animation drawing, NOT an atlas. KEY N0, waiting: she has not received her meal yet. Her chin and gaze are lowered slightly, thoughtful tired adult expression. BOTH forearms rest naturally near her lap; the mechanical LEFT hand relaxed against the left thigh, human right hand loosely resting nearer the coat. No bowl or utensils. A restrained asymmetry of shoulders and credible seated weight. Keep the figure's head/body scale and facial identity exactly matching the model; no smile yet."
+  },
+  {
+    "key": "nao-lift-breakdown",
+    "action": "KEY N1, anticipation/breakdown BEFORE the model pose: her EYES have just looked toward the cook at upper left, her head is only halfway raised from a downcast angle. Mechanical left forearm lifts from lap, bent elbow retained close to the body, palm turns up HALF WAY toward the model's offered-palm position. Human right hand lifts slightly from lap, fingers relaxed. Shoulders respond subtly; pelvis, knees and feet stay fixed. No bowl/utensils yet. This is a natural intermediate drawn pose, not a snap to the final gesture.",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-a0.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Use case: identity-preserve. Asset type: ONE finished drawn animation key, genuine transparent cel,1024x1536 portrait canvas. Image1 is the EDIT TARGET and exact character model. Preserve her exact adult identity, hair, prosthetic LEFT forearm and temple hardware, red coat fastenings, trousers, boots, clean anime linework, light direction and cel-shadow design. Keep the SAME camera, SAME scale, pelvis/hips/knees/boot positions and canvas registration. Redraw the moving anatomy coherently, with correct changing volumes, not a rigid puppet rotation or stretched pixels. No new accessories or costume design. Outside the actual figure/held prop alpha must be ZERO; no opaque background, fog or shadow. Include every fingertip and both boots without clipping. Each output is a single animation drawing, NOT an atlas. KEY N1, anticipation/breakdown BEFORE the model pose: her EYES have just looked toward the cook at upper left, her head is only halfway raised from a downcast angle. Mechanical left forearm lifts from lap, bent elbow retained close to the body, palm turns up HALF WAY toward the model's offered-palm position. Human right hand lifts slightly from lap, fingers relaxed. Shoulders respond subtly; pelvis, knees and feet stay fixed. No bowl/utensils yet. This is a natural intermediate drawn pose, not a snap to the final gesture."
+  },
+  {
+    "key": "nao-reach-key",
+    "action": "KEY N3, reach/contact preparation: the cook is just offering her meal. Her mechanical LEFT forearm extends a little farther LEFT than in the model, palm-up and fingers beautifully articulated to support the bottom of a small bowl. Keep fingers at least40pixels from the canvas left edge. Her human RIGHT hand reaches across slightly to steady the future rim. Torso and shoulders lean FORWARD with the reach while hips and legs remain planted, neck/head follow with natural overlapping motion; eyes lead the attention to the approaching bowl. No bowl yet. Preserve actual elbow/wrist anatomy and meaningful seated weight.",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-a0.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Use case: identity-preserve. Asset type: ONE finished drawn animation key, genuine transparent cel,1024x1536 portrait canvas. Image1 is the EDIT TARGET and exact character model. Preserve her exact adult identity, hair, prosthetic LEFT forearm and temple hardware, red coat fastenings, trousers, boots, clean anime linework, light direction and cel-shadow design. Keep the SAME camera, SAME scale, pelvis/hips/knees/boot positions and canvas registration. Redraw the moving anatomy coherently, with correct changing volumes, not a rigid puppet rotation or stretched pixels. No new accessories or costume design. Outside the actual figure/held prop alpha must be ZERO; no opaque background, fog or shadow. Include every fingertip and both boots without clipping. Each output is a single animation drawing, NOT an atlas. KEY N3, reach/contact preparation: the cook is just offering her meal. Her mechanical LEFT forearm extends a little farther LEFT than in the model, palm-up and fingers beautifully articulated to support the bottom of a small bowl. Keep fingers at least40pixels from the canvas left edge. Her human RIGHT hand reaches across slightly to steady the future rim. Torso and shoulders lean FORWARD with the reach while hips and legs remain planted, neck/head follow with natural overlapping motion; eyes lead the attention to the approaching bowl. No bowl yet. Preserve actual elbow/wrist anatomy and meaningful seated weight."
+  },
+  {
+    "key": "nao-receive-key",
+    "action": "KEY N4, the weight has transferred: she now holds the same small white ceramic bowl with a single thin red rim stripe as image2. Bowl should be about165pixels wide in this1024wide canvas, centred aroundx165,y600 in front of her, not gigantic. Her mechanical LEFT palm supports it underneath with fingers wrapping naturally; her human RIGHT fingertips steady the side/rim, no fingers through ceramic. Her shoulders and elbows respond to the weight, torso gently forward. Gaze on the bowl, a very small genuine grateful smile beginning, not a broad grin. Feet/hips remain registered to image1. The bowl is upright/level and contains warm food; do not paint a large steam cloud into the cel. No chopsticks, no ladle, no extra hand.",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-a0.png",
+      "data/screensavers/neon-confluence/city/kitchen/cook-a0.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Use case: identity-preserve. Asset type: ONE finished drawn animation key, genuine transparent cel,1024x1536 portrait canvas. Image1 is the EDIT TARGET and exact character model. Preserve her exact adult identity, hair, prosthetic LEFT forearm and temple hardware, red coat fastenings, trousers, boots, clean anime linework, light direction and cel-shadow design. Keep the SAME camera, SAME scale, pelvis/hips/knees/boot positions and canvas registration. Redraw the moving anatomy coherently, with correct changing volumes, not a rigid puppet rotation or stretched pixels. No new accessories or costume design. Outside the actual figure/held prop alpha must be ZERO; no opaque background, fog or shadow. Include every fingertip and both boots without clipping. Each output is a single animation drawing, NOT an atlas. KEY N4, the weight has transferred: she now holds the same small white ceramic bowl with a single thin red rim stripe as image2. Bowl should be about165pixels wide in this1024wide canvas, centred aroundx165,y600 in front of her, not gigantic. Her mechanical LEFT palm supports it underneath with fingers wrapping naturally; her human RIGHT fingertips steady the side/rim, no fingers through ceramic. Her shoulders and elbows respond to the weight, torso gently forward. Gaze on the bowl, a very small genuine grateful smile beginning, not a broad grin. Feet/hips remain registered to image1. The bowl is upright/level and contains warm food; do not paint a large steam cloud into the cel. No chopsticks, no ladle, no extra hand."
+  },
+  {
+    "key": "cook-dip",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/cook-a0.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Use case: identity-preserve. Asset type: ONE drawn animation key on genuine transparency,1024x1536 portrait. Image1 is exact model/EDIT TARGET. Preserve the same elderly cook's identity, headband, hair, face, cybernetic RIGHT forearm, human LEFT hand, apron seams, costume details, anatomy, lighting, clean modern2D anime lines and cel shadows. Keep camera, body scale, registered feet/hips and canvas as close as possible; redraw moving parts with correct volumes and natural shoulder/torso response. No rubber stretching, no extra fingers/limbs, no new props. Small white ceramic bowl has one thin red rim stripe. Transparent outside exact silhouette including limb gaps; no fog/backdrop, floor, cast shadow or text. Single complete figure through boots, no clipping. KEY C0: anticipation and dipping the ladle into the pot just in front of him. His human LEFT hand keeps the bowl level in its existing position. His mechanical right arm lowers/extends the ladle toward the LOWER LEFT of its original position, ladle cup aroundx560,y690 of the1024x1536canvas. He looks toward that pot, small forward weight shift through shoulders and waist, feet planted. No pot drawn: it exists in the background. The ladle shaft is rigid, grip anatomically correct, no liquid stream. Keep the old cook expressive and grounded rather than a metronome."
+  },
+  {
+    "key": "cook-pour",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/cook-a0.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Use case: identity-preserve. Asset type: ONE drawn animation key on genuine transparency,1024x1536 portrait. Image1 is exact model/EDIT TARGET. Preserve the same elderly cook's identity, headband, hair, face, cybernetic RIGHT forearm, human LEFT hand, apron seams, costume details, anatomy, lighting, clean modern2D anime lines and cel shadows. Keep camera, body scale, registered feet/hips and canvas as close as possible; redraw moving parts with correct volumes and natural shoulder/torso response. No rubber stretching, no extra fingers/limbs, no new props. Small white ceramic bowl has one thin red rim stripe. Transparent outside exact silhouette including limb gaps; no fog/backdrop, floor, cast shadow or text. Single complete figure through boots, no clipping. KEY C2: pouring into the bowl. His human left hand holds the SAME bowl level at original waist-height position. His prosthetic right elbow and wrist lift the ladle cup just above and over the bowl, then tip it toward the bowl naturally. One small coordinated shoulder lift, face/gaze tracks the ladle/bowl, fingers keep a real supported grip. Ladle is a rigid metal tool, cup visibly tilted with its lip pointing toward bowl centre. DO NOT draw any liquid stream or steam; these are separate animated elements. Show believable weight and controlled precision, same hands and mechanical joints, all props inside frame."
+  },
+  {
+    "key": "cook-offer",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/cook-a0.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Use case: identity-preserve. Asset type: ONE drawn animation key on genuine transparency,1024x1536 portrait. Image1 is exact model/EDIT TARGET. Preserve the same elderly cook's identity, headband, hair, face, cybernetic RIGHT forearm, human LEFT hand, apron seams, costume details, anatomy, lighting, clean modern2D anime lines and cel shadows. Keep camera, body scale, registered feet/hips and canvas as close as possible; redraw moving parts with correct volumes and natural shoulder/torso response. No rubber stretching, no extra fingers/limbs, no new props. Small white ceramic bowl has one thin red rim stripe. Transparent outside exact silhouette including limb gaps; no fog/backdrop, floor, cast shadow or text. Single complete figure through boots, no clipping. KEY C4: he has set the ladle down, so NO LADLE in this drawing. His human LEFT arm extends the level bowl toward the customer on the RIGHT, bowl centre nearx890,y590, about140pixels wide, with all fingers supporting its base correctly. Gentle lean from waist/shoulder toward her and a small warm attentive look up/right. Prosthetic RIGHT hand has returned near his apron, relaxed. Keep both feet/hips planted and clothing design stable; bowl filled with soup/food but no painted steam. Complete a natural offering gesture rather than a straight stick-arm extension."
+  },
+  {
+    "key": "handover-h0",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/contact-clean.png",
+      "data/screensavers/neon-confluence/city/kitchen/cook-a0.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-a0.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Use case: illustration-story. Asset type: ONE high-resolution2D anime animation cel for a bowl handover CLOSE-UP; genuine transparent background, wide16:9canvas1672x941. Image1 is CAMERA/LIGHTING reference only: draw no background. Image2 supplies the old cook's human left hand/offwhite rolled cuff. Image3 supplies the customer's black/brass mechanical LEFT hand and red sleeve, and her human RIGHT hand. Three hands total, no faces/bodies. The cook's human forearm enters naturally from LEFT edge aroundy650; his aged hand fully supports a small white bowl from beneath/left. The level bowl, one thin red rim stripe, centred nearx850,y650, about300pixels wide, contains warm noodles/food with no baked steam. The customer's mechanical left forearm enters from RIGHT/lower right; beautifully articulated palm up/fingers open, approaching underside of bowl with about25pixels remaining gap before contact. Her human right hand enters from upper RIGHT and reaches gently toward the rim, still just clear. Every fingertip unambiguously drawn, correct anatomy, no fingers through the bowl. This is the BEFORE-CONTACT key: cook bears the full weight. Fine confident theatrical-anime drawing, clean2–3cel tones, consistent proportions/hardware from models, warm overhead kitchen light and dim cool city rim, NOT photorealism or painterly crosshatching. Crop only at entering forearms on canvas edges; all fingers, wrists and entire bowl inside safe margins. NO background, glow, fog, vignette, floor or labels; transparent alpha0 outside the actual hands/arms/bowl. No extra limbs or duplicate bowls."
+  },
+  {
+    "key": "handover-h1",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/handover-h0.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Use case: precise-object-edit. This is an adjacent DRAWN ANIMATION KEY for the same handover. Image1 is the exact EDIT TARGET. Keep the SAME wide1672x941canvas, SAME camera/scale, lighting, linework, bowl position/size/tilt, bowl contents, red stripes and all costume/mechanical details. Change ONLY the three hands/forearms for the shared-weight CONTACT pose: move the customer's black/brass mechanical LEFT palm slightly UP/LEFT so it actually cups/supports the underside/right half of the bowl; fingers curl gently and correctly around the base, thumb visible at its side, no fingers through ceramic. Her human RIGHT fingertips now rest naturally and securely on the outer rim/right side. The old cook's human left hand still supports the bowl from the left/below, so both share the weight at this instant. Bowl stays level and exactly registered. Preserve old man's aged skin/cuff, metal finger segment counts, red coat seam positions, food and ink contours. Do not add hands, props or background. Clean genuine transparency outside hands/arms/bowl, not a black or brown backdrop. No ghosting or translucent poses; ONE solid drawing, no atlas. A precise natural contact pose, not photorealistic or rubbery."
+  },
+  {
+    "key": "master-counter-foreground",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/master-clean.png"
+    ],
+    "transparent_background": true,
+    "prompt": "Use case: background-extraction. Image1 is the EDIT TARGET. Create an EXACTLY REGISTERED foreground occlusion layer from this1672x941 kitchen background, same canvas/camera/pixelscale. Keep ONLY the entire near counter/worktop/front cabinets with the blank CRT chassis and glass, plus the fixed crockery/pots/chopstick holders that physically stand ON the counter, and the near stools. Preserve every kept contour, surface detail, colour and lighting in its original pixel position. Erase the city, wall/shelves behind the counter, hanging lamps and all sky/background above/behind these near objects, setting removed pixels fully transparent. The alpha silhouette must accurately trace the slanted counter top, protruding pots/cups and stools; no straight rectangular cutoff, holes or black glow. No people/hands. The blank CRT glass must remain opaque dark glass in its housing. Do not redesign, shift, resize or add objects. This is a genuine transparent native-animation matte used to put the cook BEHIND the counter while the seated customer can be composited in FRONT. Exact original wide canvas. No text or invented telemetry."
+  },
+  {
+    "key": "handover-h2",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/handover-h1.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Asset: ONE transparent registered animation cel, 1672x941, not a storyboard. Edit target image 1. Draw the NEXT KEY in this restrained high-quality anime handover. Keep the bowl, its red stripes, ramen toppings, lighting, exact size and center, and the customer's two right-side arms exactly registered to the reference. Her black-and-brass mechanical LEFT palm now bears the bowl's full weight; human RIGHT fingertips still steady its upper right rim. Change ONLY the old cook's left human hand: loosen and extend its fingers, lower the open palm just 20 pixels below the bowl, so contact is visibly broken. A small air gap must separate his fingertips from the customer's mechanical palm and ceramic. His sleeve enters at the identical left canvas edge. Preserve anatomy, five fingers, firm line weight, restrained two-tone shadow shapes and detailed metal construction. No steam, particles, background, text or extra hand. Do not move the bowl or turn the camera. Genuine transparent RGBA outside the three arms and bowl. This is a precise animation drawing, not a new composition.",
+    "transparent_background": true
+  },
+  {
+    "key": "handover-h3",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/handover-h1.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Asset: ONE transparent registered animation cel, same 1672x941 camera as image 1. Advance the handover to the cook withdrawing his empty LEFT human hand after release. The full bowl and both customer's arms must remain in the EXACT reference positions: black/brass left palm securely cupping the bowl's base, right human fingertips on the upper right rim. Keep the bowl center, red stripes, shape and toppings fixed, no scaling. Draw the old cook's open hand moved LEFT by about 140 pixels, wrist following, with fingers relaxed and a clear 90-pixel air gap from the bowl. His cream rolled sleeve remains cropped at the left canvas edge; no ghost of his old fingers. Preserve all material colors, hard anime shadows and amber/cool rim light. High-quality anatomically plausible animation cleanup, absolutely no morphing or extra fingers. Transparent background, no countertop or steam. Only one final cel; not a sequence sheet.",
+    "transparent_background": true
+  },
+  {
+    "key": "handover-h05",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/handover-h0.png",
+      "data/screensavers/neon-confluence/city/kitchen/handover-h1.png"
+    ],
+    "prompt": "Use case: precise-object-edit. ONE intermediate anime animation cel on a genuinely transparent 1672x941 canvas. Image 1 is the EDIT TARGET start; image 2 is the eventual contact pose, for motion direction only. Keep image 1's cook's left human hand, sleeve, bowl, toppings, stripes, exact bowl center and scale absolutely unchanged. Advance ONLY the customer's two right-side hands HALFWAY toward contact: black/brass mechanical left fingertips now 10 pixels below ceramic base, palm opened to support; human right thumb and forefinger now 6 pixels above the rim, not yet touching. Preserve image 1's arm entry positions at right edge, five-finger anatomy, shoulder-free framing, clean detailed metal linework and warm cel shadow shapes. No duplicate hands, no additional limbs. Do not slide or resize the bowl toward the reference endpoint. No steam or background. This is one controlled inbetween, not an alternate design or composite.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-support",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-reach.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-receive.png"
+    ],
+    "prompt": "Use case: precise-object-edit. ONE full-body registered transparent animation cel, 1024x1536. Image 1 is EDIT TARGET pose; image 2 shows the bowl design/after-action mood only. Keep image 1's seated pelvis, legs, boots, coat tail, body height, head size, hairstyle, cyborg temple hardware and all garment construction at the SAME canvas coordinates. It is the first moment after receiving food, BEFORE bringing it back to her chest. Her arms stay extended to the LEFT as in image 1. Add ONE small white/red-rim ramen bowl centered about (165,430), supported from below by her extended black/brass mechanical left palm. Human right hand naturally settles onto the bowl's near rim; redraw only fingers/wrist as necessary. Her head tips down slightly and her eyes look at this extended bowl, a hint of a grateful smile. Adult 30-year-old original cyberpunk woman, oxblood raincoat, clean premium anime linework and discrete shadow shapes. No exaggerated kawaii face, no extra food, no background, glow, floor or steam. Genuine RGBA cutout. Do not pull the bowl near her chest yet; full extended reach is the purpose of this key.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-wake-breakdowns",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png"
+    ],
+    "prompt": "Use case: illustration-story. Asset: a clean transparent ANIMATION ATLAS, FOUR sequential full-body drawn cels in a precise 2x2 grid, reading top-left, top-right, bottom-left, bottom-right. Request 2048x3072 pixels overall: four equal 1024x1536 portrait cells, no gutters, borders, text or frame numbers. Each cell has the reference full figure at EXACTLY the same normalized canvas position, scale, boot soles and pelvis registration. No character crosses a cell boundary. Genuine transparent background. Premium restrained cyberpunk anime cleanup, crisp nonuniform ink contours, consistent solid cel shadows, same costume construction and original adult character identity in all four. Never create a poster/contact sheet layout with differently sized figures. Four drawings are four sequential inbetweens, NOT alternate costumes. Image 1 is the start, image 2 the eventual finish; don't include endpoints. Draw four INBETWEENS at 15%,35%,60%,85% progression. The seated oxblood-coated cyborg woman's eyes lead upward toward the cook, then chin follows and shoulders open; mechanical left forearm lifts from lap, human right hand loosely follows. Boots, legs, seated pelvis and coat tail stay identical to image 1, with folds changing only near moving arms. Keep short black hair and cyborg temple hardware on-model, a tired attentive expression, no smile yet, no bowl. Hands advance in a natural curved path, relaxed fingers, no sudden wrist twists. Her anatomy must change through drawing, not rubber stretching. Entire body including boots visible within every cell.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-reach-breakdowns",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-reach.png"
+    ],
+    "prompt": "Use case: illustration-story. Asset: a clean transparent ANIMATION ATLAS, FOUR sequential full-body drawn cels in a precise 2x2 grid, reading top-left, top-right, bottom-left, bottom-right. Request 2048x3072 pixels overall: four equal 1024x1536 portrait cells, no gutters, borders, text or frame numbers. Each cell has the reference full figure at EXACTLY the same normalized canvas position, scale, boot soles and pelvis registration. No character crosses a cell boundary. Genuine transparent background. Premium restrained cyberpunk anime cleanup, crisp nonuniform ink contours, consistent solid cel shadows, same costume construction and original adult character identity in all four. Never create a poster/contact sheet layout with differently sized figures. Four drawings are four sequential inbetweens, NOT alternate costumes. Image 1 is the start with open palms close to the chest, image 2 is the extended reach endpoint. Draw four successive INBETWEENS at 20%,40%,60%,80% through the reach, endpoints excluded. The seated original cyborg woman's mechanical left palm moves outward LEFT along a shallow arc, elbow gradually unfolds; human right hand follows above it to steady a bowl later. No bowl yet. Her gaze shifts from the cook's eyes down toward the approaching meal, chin lowers just slightly, torso leans forward at most 3 degrees from the seated hips. Draw mechanical joints and wrist connections consistently, do not rubber bend metal. The planted boots, bent legs, pelvis, belt and lower coat retain reference coordinates in every cell. Same 30-year-old identity, oxblood coat and restrained expression.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-return-breakdowns",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-support.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-receive.png"
+    ],
+    "prompt": "Use case: illustration-story. Asset: a clean transparent ANIMATION ATLAS, FOUR sequential full-body drawn cels in a precise 2x2 grid, reading top-left, top-right, bottom-left, bottom-right. Request 2048x3072 pixels overall: four equal 1024x1536 portrait cells, no gutters, borders, text or frame numbers. Each cell has the reference full figure at EXACTLY the same normalized canvas position, scale, boot soles and pelvis registration. No character crosses a cell boundary. Genuine transparent background. Premium restrained cyberpunk anime cleanup, crisp nonuniform ink contours, consistent solid cel shadows, same costume construction and original adult character identity in all four. Never create a poster/contact sheet layout with differently sized figures. Four drawings are four sequential inbetweens, NOT alternate costumes. Image 1 is extended first support, image 2 the meal held near her chest. Draw four ordered INBETWEENS at 20%,40%,60%,80% through bringing the bowl inward. The ONE white red-striped bowl follows a shallow rising arc LEFT-to-RIGHT toward her, stays upright with stable rim ellipse, food volume and size. Mechanical left hand supports its base at all times, human right hand steadies the rim; absolutely no sliding through fingers. Elbows flex naturally; shoulders ease back after the reach. Eyes follow bowl then soften into a tiny grateful smile, no talking. Keep legs, boots, pelvis and lower coat planted exactly. No steam or background; native separate steam will be added. Four coherent distinct drawings, not four copies of endpoint.",
+    "transparent_background": true
+  },
+  {
+    "key": "cook-scoop-breakdowns",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/cook-dip.png",
+      "data/screensavers/neon-confluence/city/kitchen/cook-a0.png"
+    ],
+    "prompt": "Use case: illustration-story. Asset: a clean transparent ANIMATION ATLAS, FOUR sequential full-body drawn cels in a precise 2x2 grid, reading top-left, top-right, bottom-left, bottom-right. Request 2048x3072 pixels overall: four equal 1024x1536 portrait cells, no gutters, borders, text or frame numbers. Each cell has the reference full figure at EXACTLY the same normalized canvas position, scale, boot soles and pelvis registration. No character crosses a cell boundary. Genuine transparent background. Premium restrained cyberpunk anime cleanup, crisp nonuniform ink contours, consistent solid cel shadows, same costume construction and original adult character identity in all four. Never create a poster/contact sheet layout with differently sized figures. Four drawings are four sequential inbetweens, NOT alternate costumes. Image 1 is lowered ladle, image 2 ladle raised above bowl. Draw four ordered INBETWEENS 20%,40%,60%,80% through the scoop-and-lift, endpoints excluded. The older grey-haired cook stands firmly, same headband, ochre apron and dark clothes. Mechanical RIGHT forearm raises in a clean elbow arc and rotates as a rigid articulated metal assembly; right fingers grip the ladle handle throughout. Ladle cup travels from lower left upward around to the bowl on the right. Human LEFT hand keeps the white/red-rim bowl steady near his waist at EXACTLY image 2 bowl coordinates. Boots, legs, hip, apron hem, head size and body position stay registered, no walking. Head and eyes follow ladle with a subtle tilt. Exactly two arms, believable five fingers. No food stream yet, no steam.",
+    "transparent_background": true
+  },
+  {
+    "key": "cook-offer-breakdowns",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/cook-pour.png",
+      "data/screensavers/neon-confluence/city/kitchen/cook-offer.png"
+    ],
+    "prompt": "One transparent 1024x1536 animation atlas, exact 2x2 grid of four sequential full-body cels in 512x768 cells, no borders, text or gutters. Original elderly cyberpunk ramen cook: mechanical RIGHT arm, human LEFT arm, grey tied hair/headband, ochre apron, rolled cream cuffs. Keep feet, legs, hips, head scale and all costume construction at same normalized coordinates in each cell. Image1 is pouring endpoint, image2 later offering endpoint. Draw four actual ordered breakdowns, not a poster. FIRST: right arm lowers ladle cup down past his right knee on screen LEFT, left hand keeps full white/red-rim bowl at waist. SECOND: ladle is lowered farther out of sight below that knee, right wrist relaxing as he sets it down; left arm begins reaching RIGHT with bowl. THIRD: ladle is no longer held, right hand empty beside apron after setting it down, bowl halfway toward customer. FOURTH: left elbow nearly extended with full bowl, eyes lift toward customer with subtle kind expression, empty mechanical right hand relaxed. Natural joint arcs, credible grip, consistent filled bowl size and no duplicate arms. Warm high-quality anime cleanup and distinct hard shadow planes matching the references, actual transparent alpha, no set, steam, shadows outside figure or palette haze.",
+    "transparent_background": true
+  },
+  {
+    "key": "cook-release",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/cook-offer.png"
+    ],
+    "prompt": "Edit image1 into one full-body registered 1024x1536 transparent animation cel. Keep boots, legs, pelvis, apron hem, coat folds, head size, metal right arm and all character construction at EXACTLY the same coordinates. It is after the customer has taken the bowl: REMOVE THE BOWL completely. Human LEFT hand now empty and open, fingers softly uncurling, left elbow drawing in slightly toward his side, still facing right. Gaze remains on customer, modest kind smile, no speaking. Right mechanical hand stays empty by apron. Preserve hand anatomy and the same restrained amber anime light/clean shadows, no extra fingers. No motion blur, no prop ghost, no background, floor, steam or halo. Do not redesign or reframe this old cook.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-blink",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-receive.png"
+    ],
+    "prompt": "One precise registered transparent animation cel, same 1024x1536 canvas. EDIT TARGET image1. Change ONLY the visible eye to a natural fully closed blink with relaxed upper eyelid. Keep literally all other face landmarks, smile, head angle, black hair, cyborg temple, coat, bowl, food, both hands, seated legs and boots in EXACTLY their existing coordinates and same scale. Do not bow her head or move any arm. Same ink/shadow colors. No background, steam or glow. This is an in-place blink drawing for an existing premium anime pose, not a new composition.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-savor",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-receive.png"
+    ],
+    "prompt": "One registered 1024x1536 transparent full-body animation KEY for this original adult cyberpunk woman. Reference image1 is the precise model and seated registration. After accepting her meal, she raises the same upright white/red-striped ramen bowl by only 35 pixels toward her face, both hands maintaining real base/rim contact, elbows flexing slightly. She lowers her chin about 6 degrees, eyes half closing as she briefly enjoys the aroma with a small private relieved smile. Do not drink, no chopsticks, no lip sync, no sexualized expression. Pelvis, legs, boots, coat tail and torso size stay at identical coordinates. Preserve exact black hairstyle, left temple cybernetics, mechanical LEFT forearm, human RIGHT hand, oxblood coat construction and restrained amber cel shading. No transparent duplicates or motion blur, no steam or background; actual alpha cutout. Only one key, not a contact sheet.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-wake-middle",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png"
+    ],
+    "prompt": "Use case: precise-object-edit. ONE full-resolution 1024x1536 transparent animation cel, not an atlas. Image1 is the exact model/registration edit target; image2 is the later endpoint for arm motion only. Keep the adult woman's planted boots, legs, seated pelvis, belt, coat tails, shoulder width and head scale at the same coordinates as image1. Preserve exact black hair/short ponytail, shaved left temple's silver/brass implant construction, oxblood coat's buckles and seams, mechanical LEFT forearm and human RIGHT hand. Premium restrained anime cleanup: precise fine ink and consistent solid amber/cool shadow planes, no painterly blur or gradients smeared across ink. Real transparent alpha, no background, glow, floor or steam, no text. Do not interpolate by dissolving or produce multiple limbs. Draw the anticipation midway between waiting and opening her palms. Eyes have led UP toward the off-screen cook; chin has risen only 6 degrees, body remains mostly still. Mechanical left hand has JUST lifted 60 pixels from the knee, fingers relaxing from a curled rest to an open palm, elbow still low. Human right hand lifts loosely 90 pixels from the lap, following rather than leading. Exactly two anatomically correct hands, no bowl. It should feel like someone noticing a small kindness, not a presenter gesturing. The eye/hand timing is the point: eyes already attentive while hands are only beginning.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-reach-40",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-reach.png"
+    ],
+    "prompt": "Use case: precise-object-edit. ONE full-resolution 1024x1536 transparent animation cel, not an atlas. Image1 is the exact model/registration edit target; image2 is the later endpoint for arm motion only. Keep the adult woman's planted boots, legs, seated pelvis, belt, coat tails, shoulder width and head scale at the same coordinates as image1. Preserve exact black hair/short ponytail, shaved left temple's silver/brass implant construction, oxblood coat's buckles and seams, mechanical LEFT forearm and human RIGHT hand. Premium restrained anime cleanup: precise fine ink and consistent solid amber/cool shadow planes, no painterly blur or gradients smeared across ink. Real transparent alpha, no background, glow, floor or steam, no text. Do not interpolate by dissolving or produce multiple limbs. Draw the 40-percent reach inbetween from image1's raised palms toward image2's extended hands. Mechanical left wrist/palm center approximately (285,545), palm up, left elbow still bent. Human right fingertips approximately (330,425), relaxed fingers gently opening toward an unseen bowl to the left. Both hands must be smaller in travel than the endpoint, not already fully extended. Head lowers just a little from image1 and eyes lead left/down to the food. Shoulder and torso lean forward about ONE degree while pelvis stays anchored. No bowl. Mechanical forearm stays rigid between its correctly hinged wrist and elbow.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-reach-60",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-reach.png"
+    ],
+    "prompt": "Use case: precise-object-edit. ONE full-resolution 1024x1536 transparent animation cel, not an atlas. Image1 is the exact model/registration edit target; image2 is the later endpoint for arm motion only. Keep the adult woman's planted boots, legs, seated pelvis, belt, coat tails, shoulder width and head scale at the same coordinates as image1. Preserve exact black hair/short ponytail, shaved left temple's silver/brass implant construction, oxblood coat's buckles and seams, mechanical LEFT forearm and human RIGHT hand. Premium restrained anime cleanup: precise fine ink and consistent solid amber/cool shadow planes, no painterly blur or gradients smeared across ink. Real transparent alpha, no background, glow, floor or steam, no text. Do not interpolate by dissolving or produce multiple limbs. Draw the 60-percent reach inbetween. Mechanical left wrist center approximately (225,520), left fingertips extending to about (130,470), palm up ready to support. Human right fingertips approximately (240,395), following above the mechanical palm. Elbows continue unfolding along natural arcs, never locked. Gaze has shifted to the arriving food; chin slightly lower than image1, not an extreme bow. Torso leans forward TWO degrees from stable seated hips. No bowl, no extra fingers. This is a distinct small step between the 40-percent arm pose and the fully extended endpoint, not a duplicate of either.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-reach-80",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-reach.png"
+    ],
+    "prompt": "Use case: precise-object-edit. ONE full-resolution 1024x1536 transparent animation cel, not an atlas. Image1 is the exact model/registration edit target; image2 is the later endpoint for arm motion only. Keep the adult woman's planted boots, legs, seated pelvis, belt, coat tails, shoulder width and head scale at the same coordinates as image1. Preserve exact black hair/short ponytail, shaved left temple's silver/brass implant construction, oxblood coat's buckles and seams, mechanical LEFT forearm and human RIGHT hand. Premium restrained anime cleanup: precise fine ink and consistent solid amber/cool shadow planes, no painterly blur or gradients smeared across ink. Real transparent alpha, no background, glow, floor or steam, no text. Do not interpolate by dissolving or produce multiple limbs. Draw the 80-percent reach inbetween, approaching but not yet at image2. Mechanical left wrist center approximately (190,500), fingertips around (65,455), palm up. Human right hand fingers around (165,385), hovering above where the bowl will arrive. Torso leans forward THREE degrees from the same anchored pelvis; eyes look left/down, lips closed, attentive. Keep metal forearm panels rigid, the hand's finger joint layout on model and shoulder volume constant. No bowl. Maintain image1's exact lower-body registration; do not lengthen legs or alter coat hem. One clean restrained animation drawing, no smear.",
+    "transparent_background": true
+  },
+  {
+    "key": "bowl-layer",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/handover-h1.png"
+    ],
+    "prompt": "Use case: background-extraction / precise animation separation. Image1 is the exact edit target, an original anime handover key. Produce ONE RGBA 1672x941 animation layer on genuine transparency. Keep the selected subject at its EXACT original pixel position, size, angle, ink line weight, amber/cool lighting and colors. Do not recenter, enlarge, reframe, add glow or draw a new composition. Everything except the named subject must become transparent. No text or registration marks. This will be recomposited over the same set and other separately extracted layers, so pixel registration and correct occlusion are essential. Keep ONLY the white ceramic ramen bowl with its two red rim stripes and complete unchanged meal. Remove ALL arms, hands, sleeves and fingers. Carefully reconstruct the small occluded pieces of ceramic behind the fingers, including the lower foot, so the complete bowl has a clean plausible continuous outline. Preserve bowl center, rim ellipse, diameter, height, toppings and red stripe exactly. No steam, shadow, counter or background. The output contains exactly ONE bowl at its existing coordinates, no hands.",
+    "transparent_background": true
+  },
+  {
+    "key": "cook-support-layer",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/handover-h1.png"
+    ],
+    "prompt": "Use case: background-extraction / precise animation separation. Image1 is the exact edit target, an original anime handover key. Produce ONE RGBA 1672x941 animation layer on genuine transparency. Keep the selected subject at its EXACT original pixel position, size, angle, ink line weight, amber/cool lighting and colors. Do not recenter, enlarge, reframe, add glow or draw a new composition. Everything except the named subject must become transparent. No text or registration marks. This will be recomposited over the same set and other separately extracted layers, so pixel registration and correct occlusion are essential. Keep ONLY the old cook's LEFT HUMAN arm entering from the LEFT canvas edge: dark outer sleeve, cream rolled cuff, wrinkled forearm and supporting left hand beneath the bowl. Remove the bowl and both customer arms entirely. Preserve only the hand surfaces actually visible in the source, including the thumb in front of the ceramic; areas where the bowl occludes the hand stay transparent rather than inventing a second palm. Do not move any fingers or wrist. Keep original five-finger anatomy, warm skin detail and sleeve contour. The arm must still enter at the identical cropped left canvas edge.",
+    "transparent_background": true
+  },
+  {
+    "key": "mechanical-support-layer",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/handover-h1.png"
+    ],
+    "prompt": "Use case: background-extraction / precise animation separation. Image1 is the exact edit target, an original anime handover key. Produce ONE RGBA 1672x941 animation layer on genuine transparency. Keep the selected subject at its EXACT original pixel position, size, angle, ink line weight, amber/cool lighting and colors. Do not recenter, enlarge, reframe, add glow or draw a new composition. Everything except the named subject must become transparent. No text or registration marks. This will be recomposited over the same set and other separately extracted layers, so pixel registration and correct occlusion are essential. Keep ONLY the customer's black-and-brass mechanical LEFT hand and forearm entering from the LOWER RIGHT: cupped articulated fingers supporting the bowl, circular brass wrist bearing, black metal forearm and oxblood cuff. Remove bowl, cook's arm and upper right human hand. Preserve the exact visible mechanical anatomy, gold seam construction, reflections, finger silhouette and wrist center. Any fingers hidden behind ceramic stay hidden/transparent. No extra fingers, no extra hand or mechanical fragments. The selected arm stays exactly positioned and cropped at the original right/bottom canvas edges.",
+    "transparent_background": true
+  },
+  {
+    "key": "human-contact-layer",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/handover-h1.png"
+    ],
+    "prompt": "Use case: background-extraction / precise animation separation. Image1 is the exact edit target, an original anime handover key. Produce ONE RGBA 1672x941 animation layer on genuine transparency. Keep the selected subject at its EXACT original pixel position, size, angle, ink line weight, amber/cool lighting and colors. Do not recenter, enlarge, reframe, add glow or draw a new composition. Everything except the named subject must become transparent. No text or registration marks. This will be recomposited over the same set and other separately extracted layers, so pixel registration and correct occlusion are essential. Keep ONLY the customer's HUMAN RIGHT hand and forearm entering from the UPPER RIGHT: oxblood sleeve, skin wrist and fingers gently steadying the bowl's rim. Remove bowl, old cook's arm and black mechanical arm entirely. Preserve the exact relaxed finger contact pose, hand proportions, skin shadow shapes, red cuff and arm entry edge. No disembodied duplicate finger, no drawn bowl fragments. The hand must remain in the identical canvas coordinates; all other pixels transparent.",
+    "transparent_background": true
+  },
+  {
+    "key": "human-contact-grip",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/human-contact-layer.png",
+      "build/harmony/handover-layers-review-2/frame-00290.png"
+    ],
+    "prompt": "Use case: precise animation key cleanup, original Japanese feature-film anime. Image1 is the EDIT TARGET, an isolated adult woman's human right hand and oxblood sleeve on transparency. Image2 is CONTEXT ONLY: the native assembled shot in which she is steadying the right rim of a ramen bowl. Produce one cleaned-up RGBA animation key on real transparency at the SAME canvas size and EXACT registration as image1. Preserve the sleeve, forearm, wrist, hand silhouette, ink and amber/cool cel shading except the finger joints. This is not a redesign. Draw the next subtle finger CONTACT pose: index knuckles flex slightly so its tip rests on the outer lip of a bowl just below it; thumb opposes the index gently on the near side of that rim. Beautiful correct five-finger anatomy, a delicate stabilizing grip rather than a claw. The index fingertip lowers only about 12 source pixels, and its last phalanx changes angle; thumb moves no more than 5px. The wrist and arm remain completely fixed, same pixel positions. No bowl or food or background in output, no labels, no extra hand, no motion streaks. The source is a key for actual locally directed animation; do not recenter, crop, enlarge, add gradients, add painterly noise, or alter the arm to make a new composition. High-end fine anime linework and clean shadow shapes.",
+    "transparent_background": true
+  },
+  {
+    "key": "human-contact-breakdown",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/human-contact-layer.png",
+      "data/screensavers/neon-confluence/city/kitchen/human-contact-grip.png"
+    ],
+    "prompt": "Use case: precise original feature-film anime inbetween. Image1 and image2 are two consecutive isolated animation keys, of the SAME adult woman's human RIGHT hand, oxblood sleeve and forearm. Produce ONE RGBA drawing on real transparency at exactly the same 1672x941 registration as image1. Inbetween only the fingers HALF WAY from image1 to image2: index last joint curls about half the final movement, thumb changes about half the final movement. Preserve exact forearm, sleeve, wrist and palm proportions, placement, all ink seams, cel shadows and amber edge light from image1. Do not average/morph/blend the images: draw a clean anatomically correct inbetween with decisive consistent ink. No new composition, no object or bowl, no backdrop or labels, no enlargement/reframing. Tiny changes localized to finger joints, everything else fixed for local native animation. High-end contemporary Japanese feature animation cleanup, no vector-flat simplification.",
+    "transparent_background": true
+  },
+  {
+    "key": "cook-release-layer",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/cook-support-layer.png"
+    ],
+    "prompt": "Use case: localized animation key edit, original high-end Japanese feature anime. Image1 is the exact transparent-layer target. Produce one RGBA frame at the same 1672x941 registration, keeping this older cook's HUMAN LEFT forearm, white rolled cuff, hand's palm/wrist proportions, weathered skin ink and amber cel shading identical at the same pixel positions. Only alter the distal finger pose: he has just released the weight of a bowl to someone else's hand. His previously lifted cupped fingers ease down and uncurl slightly, thumb relaxes down by about15 pixels, four fingers lengthen/flatten very subtly while retaining their anatomy and perspective. Palm and wrist stay planted in exactly the same source coordinates; no translating the arm. No other arm, no bowl, no scene, no labels, all unoccupied pixels genuinely transparent. This is a subtle release key for hand-drawn animation, not a separately redesigned hand; preserve volume, character and linework.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-eyelead",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png"
+    ],
+    "prompt": "Use case: exact original anime animation key production. Image1 is the seated WAIT key; image2 is the end LIFT key of the same adult cyborg woman Nao. Produce ONE full-resolution 1024x1536 RGBA character drawing on real transparency in image1's exact registration. Preserve her seated pelvis, knees, planted boots, oxblood coat construction, black-and-gold left prosthetic arm, shaved right temple implant, single gold earring, fine contemporary Japanese feature-film ink and amber/cool cel shading. Body proportions and clothing volume must remain consistent; changing head/arm pose must not move her seat or feet. No background, no backdrop haze/halo, no labels, no other character, no scene, no bowl. Do not simplify into vector shapes. This is a hand-drawn inbetween for local native animation; tiny intentional joint movements with stable details, not a new illustration. Draw the FIRST attention beat, only the eye direction and very slight upper eyelid tension change. Head/neck angle remains EXACTLY image1; hands remain EXACTLY resting on lap as image1. Her eyes notice the cook above-left before her head moves. Mouth remains quiet, tired reserve gives way to attention. Every body and face contour except the eye's iris/eyelid stays fixed.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-awaken-25",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png"
+    ],
+    "prompt": "Use case: exact original anime animation key production. Image1 is the seated WAIT key; image2 is the end LIFT key of the same adult cyborg woman Nao. Produce ONE full-resolution 1024x1536 RGBA character drawing on real transparency in image1's exact registration. Preserve her seated pelvis, knees, planted boots, oxblood coat construction, black-and-gold left prosthetic arm, shaved right temple implant, single gold earring, fine contemporary Japanese feature-film ink and amber/cool cel shading. Body proportions and clothing volume must remain consistent; changing head/arm pose must not move her seat or feet. No background, no backdrop haze/halo, no labels, no other character, no scene, no bowl. Do not simplify into vector shapes. This is a hand-drawn inbetween for local native animation; tiny intentional joint movements with stable details, not a new illustration. Draw attention breakdown25% from WAIT toward LIFT. Her eyes already look above-left at the cook. The head has raised only one quarter of the way to image2, chin gently unfolding from the collar. Both hands are still resting on her lap as image1, shoulders still low, pelvis/boots fully fixed. Hair follows the small head rotation with a slight lag in the long fringe. No dramatic expression or smile.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-awaken-50",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png"
+    ],
+    "prompt": "Use case: exact original anime animation key production. Image1 is the seated WAIT key; image2 is the end LIFT key of the same adult cyborg woman Nao. Produce ONE full-resolution 1024x1536 RGBA character drawing on real transparency in image1's exact registration. Preserve her seated pelvis, knees, planted boots, oxblood coat construction, black-and-gold left prosthetic arm, shaved right temple implant, single gold earring, fine contemporary Japanese feature-film ink and amber/cool cel shading. Body proportions and clothing volume must remain consistent; changing head/arm pose must not move her seat or feet. No background, no backdrop haze/halo, no labels, no other character, no scene, no bowl. Do not simplify into vector shapes. This is a hand-drawn inbetween for local native animation; tiny intentional joint movements with stable details, not a new illustration. Draw attention breakdown50% from WAIT toward LIFT. Her face and chin have raised half way toward image2, looking at the cook above-left. Shoulders follow the head a little. The human right wrist just clears her lap by25 source pixels; the mechanical left wrist lifts by20 pixels. Elbows stay near the torso, hands only beginning the lift, nothing near final receiving height. Legs, pelvis and planted boots absolutely fixed to image1. Hair/fringe follows with controlled small overlap.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-awaken-75",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png"
+    ],
+    "prompt": "Use case: exact original anime animation key production. Image1 is the seated WAIT key; image2 is the end LIFT key of the same adult cyborg woman Nao. Produce ONE full-resolution 1024x1536 RGBA character drawing on real transparency in image1's exact registration. Preserve her seated pelvis, knees, planted boots, oxblood coat construction, black-and-gold left prosthetic arm, shaved right temple implant, single gold earring, fine contemporary Japanese feature-film ink and amber/cool cel shading. Body proportions and clothing volume must remain consistent; changing head/arm pose must not move her seat or feet. No background, no backdrop haze/halo, no labels, no other character, no scene, no bowl. Do not simplify into vector shapes. This is a hand-drawn inbetween for local native animation; tiny intentional joint movements with stable details, not a new illustration. Draw attention breakdown75% from WAIT toward LIFT. Head tilt is three quarters to image2, eyes softly attentive above-left. Hands are only half way from lap to image2's lifted positions: left mechanical palm rotating open as elbow flexes, human right hand relaxed near lower ribs. Torso unfolds subtly without relocating pelvis or knees. Boots and seat absolutely fixed to image1. Preserve anatomy, mechanical segment construction and costume volume. No cheerful smile.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-awaken-90",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-wait.png",
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png"
+    ],
+    "prompt": "Use case: exact original anime animation key production. Image1 is the seated WAIT key; image2 is the end LIFT key of the same adult cyborg woman Nao. Produce ONE full-resolution 1024x1536 RGBA character drawing on real transparency in image1's exact registration. Preserve her seated pelvis, knees, planted boots, oxblood coat construction, black-and-gold left prosthetic arm, shaved right temple implant, single gold earring, fine contemporary Japanese feature-film ink and amber/cool cel shading. Body proportions and clothing volume must remain consistent; changing head/arm pose must not move her seat or feet. No background, no backdrop haze/halo, no labels, no other character, no scene, no bowl. Do not simplify into vector shapes. This is a hand-drawn inbetween for local native animation; tiny intentional joint movements with stable details, not a new illustration. Draw attention breakdown90% from WAIT toward LIFT. Head almost reaches image2 but chin is fractionally lower, eyes looking at the cook above-left. Arms are75% to image2 positions, wrists lagging softly: open mechanical left palm still slightly below the end pose, human right hand relaxed a little below the end pose. A small natural follow-through of fringe and coat sleeve folds, while pelvis, knee shapes, boots and seated placement remain fixed to image1. Subtle, tired, human, not theatrical.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-lift-begin",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-awaken-25.png"
+    ],
+    "prompt": "Edit image1 only: a precisely registered 1024x1536 RGBA original high-end Japanese anime key on true transparency. Keep this adult cyborg woman's head, gaze, neck, torso, seated pelvis, knees, planted boots, coat tails and all their ink/shadows EXACTLY fixed at the source coordinates. No new background, glow, labels or objects. Change ONLY the two arms below the shoulders for a natural beginning of lifting her resting hands from her lap. Same mechanical LEFT forearm and human RIGHT hand, same anatomy, metal joints, coat folds and volume, same amber key/cool rim. The elbows stay close to the body, and the palms start turning upward, not waving. Preserve five fingers and hand proportions. Keep every part outside the arm movement registered, do not reframe or redesign. FIRST small lift, around20% of a receiving gesture: mechanical left wrist rises about45px and moves25px LEFT from source; palm just clears knee, fingers still mostly angled down. Human right wrist rises about45px, hand relaxed, fingers still pointing down. Both hands remain LOW near the thighs. Do not lift them to chest height or complete the action.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-lift-mid",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-awaken-25.png"
+    ],
+    "prompt": "Edit image1 only: a precisely registered 1024x1536 RGBA original high-end Japanese anime key on true transparency. Keep this adult cyborg woman's head, gaze, neck, torso, seated pelvis, knees, planted boots, coat tails and all their ink/shadows EXACTLY fixed at the source coordinates. No new background, glow, labels or objects. Change ONLY the two arms below the shoulders for a natural beginning of lifting her resting hands from her lap. Same mechanical LEFT forearm and human RIGHT hand, same anatomy, metal joints, coat folds and volume, same amber key/cool rim. The elbows stay close to the body, and the palms start turning upward, not waving. Preserve five fingers and hand proportions. Keep every part outside the arm movement registered, do not reframe or redesign. MIDDLE low lift, around45% of a receiving gesture: mechanical left wrist rises95px and moves40px LEFT from source, palm rotating diagonally upward but still near waist/lower abdomen. Human right wrist rises100px with elbow flexed, loose fingers below lower ribs. Both hands are still LOW, well below the chest. This is a transitional gesture, not the final receiving pose.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-lift-late",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-awaken-25.png"
+    ],
+    "prompt": "Edit image1 only: a precisely registered 1024x1536 RGBA original high-end Japanese anime key on true transparency. Keep this adult cyborg woman's head, gaze, neck, torso, seated pelvis, knees, planted boots, coat tails and all their ink/shadows EXACTLY fixed at the source coordinates. No new background, glow, labels or objects. Change ONLY the two arms below the shoulders for a natural beginning of lifting her resting hands from her lap. Same mechanical LEFT forearm and human RIGHT hand, same anatomy, metal joints, coat folds and volume, same amber key/cool rim. The elbows stay close to the body, and the palms start turning upward, not waving. Preserve five fingers and hand proportions. Keep every part outside the arm movement registered, do not reframe or redesign. LATER lift, around65% of a receiving gesture: mechanical left wrist rises135px and moves55px LEFT from source, palm opening toward upper left at waist height. Human right wrist rises145px, relaxed fingers at the lower ribs. Elbows bend naturally; sleeve compression follows elbow. Neither hand has yet reached final chest-height receiving pose. Keep head unchanged.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-lift-halfblink",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png"
+    ],
+    "prompt": "Precise original anime cleanup edit. Image1 is the exact1024x1536 transparent character key. Keep the entire drawing, registration, head angle, hair, temple implant, clothing, lifted hands, anatomy, ink, shading and lighting identical. Only change her visible eye to be half closed, halfway down in the blink. The upper lid lowers over the iris while the brow, cheek, nose and eye corners remain fixed. No smile or other expression change. This will supply only a small eye patch for a real hand-drawn blink over the unchanged local character drawing. No background, labels, extra eyelid or duplicate feature. Genuine RGBA transparency, same full canvas and pixel registration, no reframe or scale change. High-end contemporary Japanese feature-film fine line and cel shadows.",
+    "transparent_background": true
+  },
+  {
+    "key": "nao-lift-blink",
+    "refs": [
+      "data/screensavers/neon-confluence/city/kitchen/nao-lift.png"
+    ],
+    "prompt": "Precise original anime cleanup edit. Image1 is the exact1024x1536 transparent character key. Keep the entire drawing, registration, head angle, hair, temple implant, clothing, lifted hands, anatomy, ink, shading and lighting identical. Only change her visible eye to be fully but gently closed in a natural brief blink, fine elegant upper-lash line. No squeezing the eye or changing emotion; the brow, cheek, nose and eye corners remain fixed. No smile or other expression change. This will supply only a small eye patch for a real hand-drawn blink over the unchanged local character drawing. No background, labels, extra eyelid or duplicate feature. Genuine RGBA transparency, same full canvas and pixel registration, no reframe or scale change. High-end contemporary Japanese feature-film fine line and cel shadows.",
+    "transparent_background": true
+  }
+]

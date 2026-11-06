@@ -124,6 +124,8 @@ struct Fixture {
 class NativeLockRuntimeTests final : public QObject {
     Q_OBJECT
 private Q_SLOTS:
+    void rejectedAutomaticLockRecoversWithoutInput();
+    void uncertainAutomaticLockWaitsForFreshProtection();
     void automaticIdleUsesConfirmedTimeoutAndCancelableGrace();
     void manualLockWorksWhenAutomaticIdleIsDisabled();
     void automaticLockLeaseDefersIdleButNotManual();
@@ -135,6 +137,45 @@ private Q_SLOTS:
     void selectedLogindResumeUsesConfirmedNativeState();
     void stoppedRuntimeDoesNotRearmIdleFromSettings();
 };
+
+void NativeLockRuntimeTests::rejectedAutomaticLockRecoversWithoutInput() {
+    Fixture f;
+    f.seed(true, false, 0);
+    f.start(); f.unlockState(); f.idle.setIdle(true);
+    QCOMPARE(f.request.requests, 1);
+    f.request.completed(RequestResult::Rejected);
+    // Repeated idle/state events cannot race the bounded recovery interval.
+    f.idle.setIdle(true);
+    QCOMPARE(f.request.requests, 1);
+    QTRY_COMPARE_WITH_TIMEOUT(f.monitor.state(), LockState::Unknown, 2000);
+    QCOMPARE(f.request.requests, 1);
+    f.lockTransport.authority();
+    f.unlockState();
+    QCOMPARE(f.request.requests, 2);
+    f.request.completed(RequestResult::Rejected);
+    f.idle.setIdle(false);
+    QTest::qWait(600);
+    QCOMPARE(f.request.requests, 2);
+    f.idle.setIdle(true);
+    QCOMPARE(f.request.requests, 3);
+}
+
+void NativeLockRuntimeTests::uncertainAutomaticLockWaitsForFreshProtection() {
+    Fixture f;
+    f.seed(true, false, 0);
+    f.start(); f.unlockState(); f.idle.setIdle(true);
+    f.request.completed(RequestResult::Uncertain);
+    QTRY_COMPARE_WITH_TIMEOUT(f.monitor.state(), LockState::Unknown, 2000);
+    QCOMPARE(f.request.requests, 1);
+    f.lockTransport.authority();
+    f.lockTransport.answer(true, true);
+    QCOMPARE(f.monitor.state(), LockState::Locked);
+    QTest::qWait(350);
+    QCOMPARE(f.request.requests, 1);
+    // Authentication ends the cycle; no immediate re-lock while still idle.
+    f.lockTransport.invalidate(); f.unlockState();
+    QCOMPARE(f.request.requests, 1);
+}
 
 void NativeLockRuntimeTests::automaticIdleUsesConfirmedTimeoutAndCancelableGrace() {
     Fixture f;

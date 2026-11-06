@@ -216,6 +216,13 @@
       "constraints": { "allowedValues": ["theme", "classic", "split-deck"] }
     },
     {
+      "key": "appearance.windowTitleShape",
+      "domain": "appearance",
+      "type": "string",
+      "default": "theme",
+      "constraints": { "allowedValues": ["theme", "full-width", "tab"] }
+    },
+    {
       "key": "appearance.windowDecoration",
       "domain": "appearance",
       "type": "string",
@@ -670,6 +677,12 @@
       }
     },
     {
+      "key": "power.screensaverOptions",
+      "domain": "power",
+      "type": "string",
+      "default": "{}"
+    },
+    {
       "key": "power.screensaver",
       "domain": "power",
       "type": "string",
@@ -685,6 +698,12 @@
         "minimum": 1,
         "maximum": 240
       }
+    },
+    {
+      "key": "power.lid.ac.nativeEnabled",
+      "domain": "power",
+      "type": "boolean",
+      "default": false
     },
     {
       "key": "power.lid.ac.action",
@@ -780,6 +799,12 @@
       }
     },
     {
+      "key": "power.profile.enabled",
+      "domain": "power",
+      "type": "boolean",
+      "default": false
+    },
+    {
       "key": "power.profile.ac",
       "domain": "power",
       "type": "string",
@@ -792,6 +817,12 @@
           "performance"
         ]
       }
+    },
+    {
+      "key": "power.lid.battery.nativeEnabled",
+      "domain": "power",
+      "type": "boolean",
+      "default": false
     },
     {
       "key": "power.lid.battery.action",
@@ -899,6 +930,12 @@
           "performance"
         ]
       }
+    },
+    {
+      "key": "power.lid.lowBattery.nativeEnabled",
+      "domain": "power",
+      "type": "boolean",
+      "default": false
     },
     {
       "key": "power.lid.lowBattery.action",
@@ -1154,7 +1191,8 @@
         "allowedValues": [
           "suspend",
           "hybrid-sleep",
-          "suspend-then-hibernate"
+          "suspend-then-hibernate",
+          "hibernate"
         ]
       }
     },
@@ -1167,7 +1205,8 @@
         "allowedValues": [
           "suspend",
           "hybrid-sleep",
-          "suspend-then-hibernate"
+          "suspend-then-hibernate",
+          "hibernate"
         ]
       }
     },
@@ -1180,7 +1219,8 @@
         "allowedValues": [
           "suspend",
           "hybrid-sleep",
-          "suspend-then-hibernate"
+          "suspend-then-hibernate",
+          "hibernate"
         ]
       }
     },

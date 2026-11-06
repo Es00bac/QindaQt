@@ -5,6 +5,10 @@ qt_add_library(qindaqt_themes STATIC)
 target_sources(
     qindaqt_themes
     PRIVATE
+        include/qindaqt/themes/theme_directory_watcher.h
+        include/qindaqt/themes/live_theme_catalog.h
+        src/theme_directory_watcher.cpp
+        src/live_theme_catalog.cpp
         src/decoration_theme_loader.cpp
         src/decoration_theme_spec.cpp
         src/icon_theme_catalog.cpp
@@ -19,6 +23,8 @@ target_sources(
             include/qindaqt/themes/decoration_theme_spec.h
             include/qindaqt/themes/icon_theme_catalog.h
             include/qindaqt/themes/theme_catalog.h
+            include/qindaqt/themes/theme_directory_watcher.h
+            include/qindaqt/themes/live_theme_catalog.h
             include/qindaqt/themes/theme_loader.h
             include/qindaqt/themes/theme_spec.h
 )

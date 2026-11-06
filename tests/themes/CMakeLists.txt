@@ -27,3 +27,9 @@ target_compile_definitions(
 )
 qindaqt_enable_warnings(qindaqt_theme_catalog_merge_tests)
 add_test(NAME qindaqt.theme-catalog-merge COMMAND qindaqt_theme_catalog_merge_tests)
+
+qt_add_executable(qindaqt_live_theme_catalog_tests tst_live_theme_catalog.cpp)
+target_link_libraries(qindaqt_live_theme_catalog_tests PRIVATE qindaqt_themes Qt6::Test)
+target_compile_definitions(qindaqt_live_theme_catalog_tests PRIVATE QINDAQT_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+qindaqt_enable_warnings(qindaqt_live_theme_catalog_tests)
+add_test(NAME qindaqt.live-theme-catalog COMMAND qindaqt_live_theme_catalog_tests)

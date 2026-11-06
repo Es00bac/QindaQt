@@ -49,6 +49,10 @@ public:
   bool available() const;
   bool hasDelayInhibitor() const;
   bool preparingForSleep() const { return available() && m_preparing; }
+  // Current root-owner InhibitDelayMaxUSec, less 250 ms delivery margin and
+  // capped by the lock runtime's 15 s limit. Unknown/malformed budgets allow
+  // only an immediate protected receipt (1 ms), never an invented 5 s wait.
+  int externalProtectionDeadlineMs() const { return m_protectionDeadlineMs; }
   // Admission withdrawn: release the delay inhibitor (the lock cannot be
   // applied). Admission restored: re-acquire it. Logind subscriptions stay.
   void reevaluateAdmission();
@@ -103,6 +107,7 @@ private:
   QString m_owner, m_path;
   quint64 m_generation = 0, m_requestSerial = 0;
   int m_delayFd = -1;
+  int m_protectionDeadlineMs = 1;
   bool m_started = false, m_ready = false, m_preparing = false, m_preparationSeen = false;
   bool m_acquiring = false, m_suspendPending = false, m_mutationDispatched = false;
   bool m_sessionRemoved = false;

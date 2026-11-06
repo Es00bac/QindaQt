@@ -6,6 +6,9 @@ using namespace QindaQt::Power;
 #define PREPARE(row) QVERIFY(row.prepare()); QVERIFY(row.start()); \
     QTRY_VERIFY(row.power->snapshot().capabilities.testFlag(Capability::Lid))
 #define CONFIGURE(row, sourceName, kindName, configuredValue) \
+    { const auto enabled = QStringLiteral("power.lid.") + (sourceName) + QStringLiteral(".nativeEnabled"); \
+      QTRY_VERIFY(row.settings->canSetUserValue(enabled)); QVERIFY(row.preference(enabled, true)); \
+      QTRY_VERIFY(row.settings->canSetUserValue(enabled) && row.settings->snapshot()->values.value(enabled).toBool()); } \
     const auto key = QStringLiteral("power.lid.") + (sourceName) + QLatin1Char('.') + (kindName); \
     QTRY_VERIFY(row.settings->canSetUserValue(key)); QVERIFY(row.preference(key, configuredValue)); \
     QTRY_COMPARE(row.settings->snapshot()->values.value(key).toString(), configuredValue); \
@@ -16,9 +19,11 @@ class LidRuntimeTests final : public QObject {
 private Q_SLOTS:
     void screenOffUsesCurrentPowerEpochAndReleasesOnReopen();
     void screenOffSourceChangeAndLateReplyDoNotReplay();
+    void sleepPreparationKeepsLidOwnershipAndPendingAction();
     void firstGenuineClose_data(); void firstGenuineClose();
     void sourceAndDockSelection_data(); void sourceAndDockSelection();
     void defaultOffAndProductionUid();
+    void customRulesRequireExplicitSourceSwitch();
     void nonePreservesExternalInhibitors();
     void startupClosedPreferencesAndReadinessAreNotEdges();
     void legacyArrivalAndReturnDoNotReplay();
@@ -32,6 +37,24 @@ private Q_SLOTS:
     void spoofedSessionInvalidationCannotRevoke();
     void shutdownClosesEveryOwnedDuplicate();
 };
+void LidRuntimeTests::sleepPreparationKeepsLidOwnershipAndPendingAction() {
+    LidRuntime row; PREPARE(row);
+    CONFIGURE(row, QStringLiteral("ac"), QStringLiteral("action"), QStringLiteral("suspend"));
+    OWNED(row); const auto acquisitions = row.logind->inhibitCalls;
+    row.session->holdAction = true;
+    row.logind->lid(true); QTRY_COMPARE(row.actions(), QStringList{QStringLiteral("Suspend")});
+    row.session->capability(false);
+    row.logind->domain.setSessionTruth(true, false, true); row.logind->domain.emitManagerPropertiesChanged();
+    QTRY_VERIFY(row.power->snapshot().source.preparingForSleep);
+    QTest::qWait(200); QVERIFY(row.logind->hasLiveOwned()); QCOMPARE(row.logind->inhibitCalls, acquisitions);
+    row.session->replyAction();
+    row.logind->domain.setSessionTruth(true, false, false); row.logind->domain.emitManagerPropertiesChanged();
+    row.session->capability(true); QTest::qWait(150);
+    QVERIFY(row.logind->hasLiveOwned()); QCOMPARE(row.logind->inhibitCalls, acquisitions);
+    row.logind->lid(false); QTest::qWait(150); row.session->holdAction = false;
+    row.logind->lid(true); QTRY_COMPARE(row.actions().size(), 2);
+}
+
 void LidRuntimeTests::screenOffUsesCurrentPowerEpochAndReleasesOnReopen() {
     LidRuntime row; PREPARE(row);
     CONFIGURE(row, QStringLiteral("ac"), QStringLiteral("action"), QStringLiteral("screen-off")); OWNED(row);
@@ -78,7 +101,7 @@ void LidRuntimeTests::firstGenuineClose() {
     QCOMPARE(row.actions(), QStringList{method}); QCOMPARE(row.logind->inhibitCalls, acquisitions);
     QCOMPARE(row.logind->directSleepCalls, 0);
     if (choice == QStringLiteral("power-off")) QVERIFY(!row.logind->domain.actionCalls.first().interactive);
-    QCOMPARE(row.power->supportedIdleInhibitorScopes(), IdleInhibitorScopes{});
+    QCOMPARE(row.power->supportedIdleInhibitorScopes().toInt(), 7);
     row.logind->lid(false); QTRY_VERIFY(!row.power->snapshot().source.lidClosed); QTest::qWait(100);
     row.logind->lid(true); QTRY_COMPARE(row.actions().size(), 2);
 }
@@ -95,6 +118,21 @@ void LidRuntimeTests::sourceAndDockSelection() {
     row.source(source != QStringLiteral("ac"), source == QStringLiteral("lowBattery") ? 3u : 2u);
     row.logind->lid(false, docked); QTest::qWait(150); OWNED(row);
     row.logind->lid(true, docked); QTRY_COMPARE(row.actions(), QStringList{QStringLiteral("Hibernate")});
+}
+void LidRuntimeTests::customRulesRequireExplicitSourceSwitch() {
+    LidRuntime row; PREPARE(row);
+    // Enabling the native service cannot activate a stale imported none rule.
+    const auto action = QStringLiteral("power.lid.ac.action");
+    QTRY_VERIFY(row.settings->canSetUserValue(action)); QVERIFY(row.preference(action, QStringLiteral("none")));
+    QTRY_VERIFY(row.settings->canSetUserValue(action));
+    row.logind->lid(true); QTest::qWait(200);
+    QCOMPARE(row.logind->inhibitCalls, 0); QVERIFY(row.actions().isEmpty());
+    row.logind->lid(false); QTRY_VERIFY(!row.power->snapshot().source.lidClosed);
+    CONFIGURE(row, QStringLiteral("ac"), QStringLiteral("action"), QStringLiteral("suspend")); OWNED(row);
+    row.logind->lid(true); QTRY_COMPARE(row.session->sleepMethods, QStringList{QStringLiteral("Sleep")});
+    const auto enabled = QStringLiteral("power.lid.ac.nativeEnabled");
+    QTRY_VERIFY(row.settings->canSetUserValue(enabled)); QVERIFY(row.preference(enabled, false));
+    QTRY_VERIFY(row.logind->allClosed()); QVERIFY(row.logind->externalAlive());
 }
 void LidRuntimeTests::defaultOffAndProductionUid() {
     for (const bool installed : {false, true}) {
@@ -181,6 +219,7 @@ void LidRuntimeTests::lateFdReplyOnlyClosesItsOwnDescriptor() {
 }
 void LidRuntimeTests::fdTimeoutNeverReplays() {
     LidRuntime row; QVERIFY(row.prepare()); row.logind->holdInhibit = true; QVERIFY(row.start());
+    CONFIGURE(row, QStringLiteral("ac"), QStringLiteral("action"), QStringLiteral("suspend"));
     QTRY_VERIFY(row.logind->delayedInhibit.has_value()); QTest::qWait(1000);
     const int requests = row.logind->inhibitCalls;
     row.logind->replyInhibit(); QTRY_VERIFY(!row.logind->peers.isEmpty()); QTRY_VERIFY(row.logind->allClosed());

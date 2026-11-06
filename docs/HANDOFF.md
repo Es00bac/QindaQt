@@ -231,6 +231,116 @@ source was integrated here. No physical button presses or live voice utterances
 were synthesized or recorded. All work and packaging are preserved on qinda;
 no other model or worker was launched.
 
+## Six-hour production checkpoint — in progress, 2026-10-19 UTC
+
+The ordinary-preview crash is repaired: each shape owns its fill provider
+through scene replacement. The new battery projection reads the existing
+Power1 service and avoids a second firmware battery poll. On this laptop,
+the required-telemetry 54s ordinary preview recorded3187 intervals,
+max29.44ms, zero over50ms; the diagnostic firmware read reached65.91ms.
+These bounded results supersede the failed ordinary preview below, without
+claiming physical scanout or whole-edit acceptance. Source receipts and
+ADR0418 record the authority/unknown-value contract.
+
+The11s kitchen edit now has drawn head/arm changes, supported handover,
+foreground collar occlusion and a lowering flesh hand. Rooftop tool strokes
+and a skyline glance reuse a registered body. The first hourly Astra and
+actual claude-opus-5-5 critiques accepted the improved method but rejected
+the kitchen as final picture; subsequent attachment/hand repairs have native
+still evidence only. Cook/receiver hand size remains a caveat. Twenty
+settings exist, most still have held acting, and no finished animation,
+installation or whole-desktop delivery is claimed. Hard stop12:27:44UTC;
+next hourly critique08:27:44UTC.
+
+## People-layer repair — frozen WIP, 2026-10-19 UTC
+
+The main20 settings now use separate people/crowd selections over clean
+environments;19 new environment plates and3 targeted corrections are preserved.
+46 registered people/crowd masks retain the original character PNG pixels and
+source canvas; shared textures avoid one full-image decode per person. Studio
+adds composite/environment/people inspection and a24-view review score. The
+unmatched Nao walk is confined to an explicit authoring layout, outside the main
+edit. See [ADR-0417](wiki/adr/0417-separate-people-from-scene-environments.md).
+
+15 focused CTests pass32.40s;603-document links and strict docs17.80s pass.
+72 initial native inspection frames plus6 held-object correction frames exported.
+An uncaptured Vulkan1920x1080 run across all24 review views records3012 frame
+intervals through50.946s: p9517.310ms, max27.167ms, none over50ms. This is isolated
+rendering evidence, not ordinary-session stability. The subsequent ordinary
+preview exited139 (segmentation fault) without its pacing receipt and FAILED.
+
+Most character acting is still held. Masks retain some scenery/prop fragments,
+3D camera matching is unfinished, and no20-scene animation/artistic acceptance
+or ordinary installation is claimed. The owner directed a production stop,
+research and fresh Astra/Opus5.5 advice because elapsed time has not produced
+adequate animation. This checkpoint is preserved for that critique, not accepted
+for integration. Earlier walk claims below describe the superseded candidate.
+
+## Mannequin reference and reusable walking cast — source candidate, 2026-10-19 UTC
+
+The owner-directed local reference now blocks counter, terminal and walk actions
+from three synchronized cameras and exports193 poses plus SVG guides. One
+separated character sheet supplies editable SVGs and retained painted parts.
+The laundry alley now projects the walk from fixed-length world joints; its
+root continues across pose cycles and the existing live appliance monitor stays
+in the setting. Original painted crops preserve detail and avoid costly runtime
+contour work. See [ADR-0416](wiki/adr/0416-use-mannequin-blocking-for-reusable-screen-art.md)
+and [authoring commands](wiki/development/screensaver-authoring.md).
+
+Local affected consumers build and14 focused CTests pass (31.37s), including17
+Python metadata cases,2978 construction assertions and15 native QML endpoint
+checks. The isolated walk records906 native Vulkan1920x1080 intervals through
+15.851s, max28.989ms, none over50ms. A separate main-edit cut-entry run covers
+92–116.139s:1404 intervals,p9517.482ms,max29.171ms,none over50ms. The failed direct
+vector/FBO approaches remain documented; they are not accepted performance.
+Source/prompt hashes and bounded receipts are in `docs/art/neon-confluence/`.
+
+This is one reusable rough performance. Counter/terminal art, alternate angles,
+cloth/facial acting, twenty finished animated settings, artistic acceptance and
+ordinary installation remain OPEN. Qinda preservation/verification is recorded
+in the exact-candidate handoff; no new model worker or main integration is claimed.
+
+## Kitchen attachment/camera repair — source candidate, 2026-10-18
+
+The kitchen now holds its four camera compositions and replaces the cook's
+whole-arm slide with a bounded registered forearm bend. Hand-only drawing
+replacement preserves the canonical cuff/forearm ink and the live CRT remains
+unobscured. [ADR-0415](wiki/adr/0415-bend-registered-limbs-with-canonical-attachment-art.md)
+records the passive rendering/metadata contract and software fallback.
+All affected consumers build;12 focused saver/animation/telemetry CTests pass
+(29.04s), including10 authoring rejection/validity cases. Seven native GPU frames
+pass readiness and two sleeve regions differ by at most one8-bit channel value
+across release. A separate uncaptured Vulkan1920x1080 run covers0–23.901s:
+1389 intervals, p9517.565ms, max28.796ms, none over50ms. Source hashes and bounded
+receipts are in `docs/art/neon-confluence/kitchen-joint-preview-20261019.json`.
+These are continuity/rendering repairs, not twenty finished animated settings,
+whole-edit pacing, artistic acceptance, main integration or ordinary installation.
+
+## Native layered animation study — source candidate, 2026-10-18
+
+A separate six-second fixed-camera acknowledgement study reuses canonical art
+with independent eye/mouth patches and parented neck/elbow/wrist motion. It
+keeps real readings in the painted CRT. The new source method, limits and launch
+command are in [screensaver authoring](wiki/development/screensaver-authoring.md)
+and [ADR-0414](wiki/adr/0414-reuse-painted-parts-with-parented-joints-and-facial-exposures.md).
+Five focused CTests pass (15.77s), including six Python metadata cases. Native
+frame review repaired a neck seam; a separate20s interactive Vulkan1920x1080
+preview measured1165 intervals, max24.60ms, none over50ms. The portable receipt is
+`docs/art/neon-confluence/layered-preview-20261019.json` and names source hashes.
+These are source/short-preview results: main35-cut artwork, artistic acceptance,
+ordinary installation and the wider desktop repair/release gates remain open.
+No new artwork generation or whole-character swaps were used for this study.
+
+## October 17 power/session settings audit completed; repairs open
+
+The [power, battery, screensaver, lock and login audit](wiki/development/power-session-audit-20261017.md)
+records the 65 short sleep cycles, rejected automatic-lock latch, external
+sleep/lock deadline mismatch, absent legacy policy consumers, disabled native
+idle execution, unsupported inhibition and ineffective Wayland login Numlock.
+It distinguishes current defects from the critical-battery ownership gap at
+future native cutover. Battery telemetry looks healthy. Audit only: no runtime
+settings or power transitions changed, and no repair or feature progress claimed.
+
 ## October 17 playback/saver compositor repair delivered
 
 Source `b331c826c` removes the controller plugin's approximately 450 ms

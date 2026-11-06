@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "tool": "built-in image_gen",
+  "createdUtc": "2026-10-19T07:55:25.309199+00:00",
+  "prompts": {
+    "underlap": "Edit this exact registered 1024x1536 anime character layer. Preserve every pixel, scale, camera, anatomy, pose and registration except the specified right arm (the flesh arm on the LEFT of the image). REMOVE that entire raised flesh arm and its red sleeve from the shoulder down, including the empty raised hand, forearm and elbow. Reconstruct the red torso coat beneath the arm with matching ink, folds, warm amber rimlight and dark cel shading. The near-side mechanical arm is already absent: keep that absent too. Keep the head, neck, collar, hood, torso, legs and boots in exactly their present positions; they are registration anchors, do not resize or recenter. This is a stationary underlap drawing for animation, not a new illustration. Keep real transparent alpha around the figure and no scene/background; don't add an arm, hand, object or a white silhouette. Output the exact same 1024x1536 canvas.",
+    "arm": "Using the reference's flesh right arm (LEFT side of image), paint a production anime animation part sheet on REAL TRANSPARENT alpha, landscape 1536x1024, three columns and two rows of equal 512x512 cells. Six isolated drawings of ONLY that complete red-coat sleeve plus bare human forearm and hand, from upper shoulder to fingertips; no head, torso, background, text or other body parts. Consistent identity, ink line weight, warm amber edge light, textured dark red technical coat. The shoulder is at local (400,70) in EVERY cell and remains fixed; include generous padding so nothing crosses cell borders. Match reference perspective: person faces LEFT; sleeve extends down-left from shoulder, bends at elbow, then forearm returns upward in initial pose. Cell 0: original raised loosely gesturing empty hand at chest height. Cell 1: anticipation, fingers relax and wrist drops. Cell 2: forearm halfway lowered. Cell 3: hand approaches lap. Cell 4: hand rests naturally across the thigh toward lower RIGHT, fingers loose and touching fabric. Cell 5: a slight settling/compression of the resting fingers. Shoulder and upper sleeve stay attached and same size through all drawings; forearm motion is real anatomical elbow rotation with coherent foreshortening, not rubber bending. Premium dark cyberpunk anime cel painting, precise five-finger hands, no duplicated limbs. Fit the whole complete arm in each cell. No solid backdrop, no checkerboard baked in, no labels.",
+    "rooftop": [
+      [
+        "body",
+        "Use case: precise-object-edit / layered anime production.\nReference/edit target: the attached rooftop repair scene. Extract ONLY the crouching adult male cyborg mechanic as a transparent stationary BODY UNDERLAP, at exactly his ORIGINAL position, size and perspective in the1672x941 canvas. Keep the original empty space around him; do not center or enlarge him. His original body roughly spans x780..1190,y165..590.\nKeep his black wet technical jacket, straps, crouched knees, backpack and far arm unchanged. REMOVE his head/hair/neck and the NEAR visible arm from the near shoulder through rolled black sleeve, pale augmented forearm and black glove. Reconstruct the jacket/torso/knee surfaces behind the removed arm so new head/arm drawings can be layered above. Preserve the far-side hand that braces the machinery. No environment, machinery, sky, cables, platform, shadows, glow or scenery fragments: real transparent alpha outside the remaining body. The original body itself must remain in its precise1672x941 source coordinates.\nMatch the exact dark painterly hand-drawn anime style of the source, cold wet highlights and restrained deep colours. This is one stationary registered underpainting, not a new pose or character design. No text or grid."
+      ],
+      [
+        "heads",
+        "Use case: precise-object-edit / anime replacement drawings.\nReference: the attached rooftop scene's crouching adult male cyborg mechanic. Match exactly his angular face, dark undercut with long wet fringe, temple/ear implant, dark tired eyes and cold rain lighting; preserve the painterly anime ink/shadow language of the source. He faces SCREEN RIGHT, seen in the same three-quarter profile as the scene.\nDeliver ONE transparent1536x1024 atlas, exactly3columns by2rows of512x512 cells, no labels/grid/text. Only isolated head/hair/short neck in each cell. Same head volume/implant/hairstyle and scale; registration neck attachment at(256,440) in every cell. All hair fits inside each cell with12px transparent margin. No torso, hands, tools or scenery; no glow, backdrops, photo or3D look.\nSix connected acting drawings in reading order:1 original focused downward-right gaze at his hands;2 eyes lead up/right toward a distant rooftop signal while head still mostly down;3 first anatomical head lift, chin up about12degrees;4 clear alert glance out toward the right-hand skyline, head lifted about28degrees from rest, brow attentive, lips barely parted;5 same alert extreme with a natural closed-eye blink (eyelids drawn, not a scaled face);6 eyes reopen, gaze returning toward the machine with head partway lowered. Draw actual cheek/nose/jaw and wet hair overlap changes for the turn. He remains unmistakably the SAME mechanic, not six redesigned faces. Real transparent alpha."
+      ],
+      [
+        "arms",
+        "Use case: precise-object-edit / anime replacement drawings.\nReference: the attached rooftop scene. Match the cyborg mechanic's NEAR arm exactly: black rolled technical-jacket upper sleeve, pale augmented forearm with dark interfaces/straps, black tactical mechanical glove. It reaches toward SCREEN RIGHT into the machine. Do not turn it into a red sleeve or generic robot arm.\nDeliver ONE transparent1536x1024 atlas, exactly3columns by2rows of512x512 cells. Every cell contains ONLY this whole near arm from shoulder through upper sleeve, elbow, forearm, wrist and black-gloved hand holding a compact ratchet driver. No body/head/props beyond the small driver, no scene or backdrop/glow, no grid/text.\nSame shoulder anchor at(85,80) in every cell; hand/driver contact landmark around(435,340) stays fixed while he applies torque. Fixed limb lengths, garment seams, hardware and perspective; original cold rain lighting and painterly anime detail. Keep all pixels at least12px inside cell boundaries.\nSix sequential drawn poses:1 seated repair rest, driver held on the bolt;2 fingers tighten their grip and wrist loads slightly;3 elbow lifts subtly as the wrist turns the driver partway clockwise;4 torque extreme around12degrees clockwise, forearm muscles/skin and sleeve folds react naturally, hand still on the same bolt;5 the ratchet returns with less tension, elbow eases down;6 fingers loosen slightly to settle, the arm returns near pose1. This is a convincing restrained mechanical repair action, not a giant waving arm or rubber bend. Actual new drawings for grip/foreshortening; preserve model construction in all six. Genuine transparent alpha outside the arm."
+      ]
+    ],
+    "rooftopBodyV2": "Use case: precise-object-edit / layered anime underpainting.\nEdit target: the attached ORIGINAL rooftop repair scene, same1672x941 canvas, original entire camera composition unchanged. Do NOT extract, enlarge, recenter, reframe or reposition the mechanic. Preserve the entire skyline, machinery, lights, laptop, platform, wet metal and the man's body, backpack, crouching legs and far arm EXACTLY at their original source positions.\nMake only these local edits to the mechanic: remove his head/hair/neck within approximately x1008..1190,y150..339; fill that small region with the matching background behind him. Remove his NEAR arm from the shoulder around(902,295), through the rolled near sleeve/pale augmented forearm, to the black glove around(1135,470). Reconstruct only the jacket/torso/knee and machine/background surfaces that this near arm concealed, wherever each belongs. The far-side arm/hand remains untouched. Leave a plausible collar opening for a separately drawn head.\nThis full-size image is a stationary registered BODY UNDERLAY; we will select only his remaining body pixels using the original source mask. Accurate unchanged perspective/size/position is mandatory. No new characters, no new pose, no body extraction, no text, no shifts to the environment, no changes to the wet painterly anime style. Return the full original scene with ONLY those two local parts removed and underpainted."
+  },
+  "assets": [
+    {
+      "path": "data/screensavers/neon-confluence/city/kitchen/response-underlap-v2.png",
+      "sha256": "94ac6b8fb1ea94c8e5f0709a4078d2a12773b3e7168c120879f3b827018a8f11"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/kitchen/response-flesh-arm-v1.png",
+      "sha256": "b44aa6e92a41ff34c44f67e5f53b54696ab2a09580067ec2de4501f45c91ccd0"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/rooftop/arms-v1.png",
+      "sha256": "f51f5b4ddc1b61fd03838060834a1681acb4b46b8ea84ac1fa20ceb5bdad16b7"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/rooftop/body-underlap-v2.png",
+      "sha256": "8828706c8959d746caf3dbd6c37b61270fb2100f1b600b8e7d6c1a28ed5a959a"
+    },
+    {
+      "path": "data/screensavers/neon-confluence/city/cast/rooftop/heads-v1.png",
+      "sha256": "15c11be3360189313f5425887803878fe545ef77349b23671aa97a2735eaad25"
+    }
+  ],
+  "scope": "Reviewed kitchen repairs: foreground collar occlusion, six flesh-arm drawings with torso occlusion and hand-on-lap contact, shared 12px bowl/receiver weight dip. Rooftop: canonical registered body with six head and six tool-arm drawings, separated from environment. Native still review only; no final artistic or normal-speed acceptance. Initial rooftop body extraction was rejected and is not included.",
+  "reviewSourceCommit": "6b7e60866c9b273def337a161f58a236db6d63fe",
+  "observations": [
+    "Hour-one Astra and actual claude-opus-5-5 inspected exactly three supplied stills; their reviews are archived unchanged.",
+    "Response flesh-arm native frames0,13,18,22,26 exported; parent inspected0/26.",
+    "Rooftop12-frame native GPU contact sheet inspected.",
+    "Hardware offscreen captures require QT_QUICK_BACKEND=rhi and QSG_RHI_BACKEND=opengl; software path cannot validate Shape fill textures.",
+    "Cook/receiver hand size mismatch remains a visual caveat."
+  ]
+}

@@ -236,11 +236,11 @@ ColumnLayout {
         canEdit: root.editable
         settingsKey: "appearance.containerTitleLayout"
         choiceObjectName: "appearanceContainerTitleLayout"
-        hint: qsTr("One shared bar, or the container's name on a tab at the left with its tabs stacked like cards on the right")
+        hint: qsTr("Use any theme with a full-width shared bar or a BeOS name tab with a card deck")
         choices: [
             { token: "theme", label: qsTr("Theme") },
-            { token: "classic", label: qsTr("Shared bar") },
-            { token: "split-deck", label: qsTr("Name tab and card deck") }
+            { token: "classic", label: qsTr("Full width") },
+            { token: "split-deck", label: qsTr("BeOS tab and deck") }
         ]
     }
 

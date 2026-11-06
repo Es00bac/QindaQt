@@ -5,15 +5,11 @@
 
 #include <KIdleTime>
 
-#include <QDBusInterface>
-#include <QDBusReply>
 #include <QTextStream>
 
 namespace QindaQt::Session::DesktopControls {
 namespace {
 
-constexpr auto kScreenSaverService = "org.freedesktop.ScreenSaver";
-constexpr auto kScreenSaverPath = "/ScreenSaver";
 constexpr int millisecondsPerMinute = 60'000;
 // A saver that dies sooner than this did not really run.
 constexpr qint64 shortRunMilliseconds = 5'000;
@@ -24,9 +20,9 @@ constexpr int maximumQuickExits = 3;
 ScreensaverLauncher::ScreensaverLauncher(QDBusConnection sessionBus,
                                          ScreensaverPreferencesProvider &preferences,
                                          const ScreensaverCatalog &catalog,
-                                         QObject *parent)
+                                         Power::PowerClient &power, QObject *parent)
     : QObject(parent), m_bus(std::move(sessionBus)), m_preferences(preferences),
-      m_catalog(catalog)
+      m_catalog(catalog), m_gate(m_bus, power)
 {
     m_process.setProcessChannelMode(QProcess::ForwardedChannels);
     m_killTimer.setSingleShot(true);
@@ -42,7 +38,7 @@ ScreensaverLauncher::ScreensaverLauncher(QDBusConnection sessionBus,
     connect(&m_relaunchTimer, &QTimer::timeout, this, [this] {
         // The saver exits on an output topology change; bring it back while
         // the session is still idle and unlocked.
-        if (m_idle && !m_locked && m_current.enabled()) {
+        if (m_idle && m_gate.allowsPlayback() && m_current.enabled()) {
             launch();
         }
     });
@@ -54,7 +50,7 @@ ScreensaverLauncher::ScreensaverLauncher(QDBusConnection sessionBus,
             m_quickExits = 0;
         }
         m_runtime.invalidate();
-        if (!m_idle || m_locked || !m_current.enabled()) {
+        if (!m_idle || !m_gate.allowsPlayback() || !m_current.enabled()) {
             return;
         }
         if (m_quickExits >= maximumQuickExits) {
@@ -76,6 +72,10 @@ ScreensaverLauncher::ScreensaverLauncher(QDBusConnection sessionBus,
         }
     });
 
+    connect(&m_gate, &SaverActivityGate::changed, this, [this] {
+        if (!m_gate.allowsPlayback()) { m_relaunchTimer.stop(); stop(); }
+        else if (m_idle && m_current.enabled()) launch();
+    });
     auto *const idleTime = KIdleTime::instance();
     connect(idleTime, &KIdleTime::timeoutReached, this, [this](int identifier, int) {
         if (identifier != m_idleToken) {
@@ -83,7 +83,7 @@ ScreensaverLauncher::ScreensaverLauncher(QDBusConnection sessionBus,
         }
         m_idle = true;
         KIdleTime::instance()->catchNextResumeEvent();
-        if (!m_locked && !sessionLocked()) {
+        if (m_gate.allowsPlayback()) {
             launch();
         }
     });
@@ -100,6 +100,8 @@ ScreensaverLauncher::ScreensaverLauncher(QDBusConnection sessionBus,
 
 ScreensaverLauncher::~ScreensaverLauncher()
 {
+    // Stop before member destruction: gate notifications may stop m_process.
+    m_gate.stop();
     disarmIdleTimeout();
     if (m_process.state() != QProcess::NotRunning) {
         m_process.kill();
@@ -109,9 +111,7 @@ ScreensaverLauncher::~ScreensaverLauncher()
 
 void ScreensaverLauncher::start()
 {
-    m_bus.connect(QString::fromLatin1(kScreenSaverService), QString::fromLatin1(kScreenSaverPath),
-                  QString::fromLatin1(kScreenSaverService), QStringLiteral("ActiveChanged"), this,
-                  SLOT(lockChanged(bool)));
+    m_gate.start();
     applyPreferences(m_preferences.currentPreferences());
     m_preferences.refresh();
 }
@@ -153,18 +153,9 @@ void ScreensaverLauncher::disarmIdleTimeout()
     }
 }
 
-bool ScreensaverLauncher::sessionLocked() const
-{
-    QDBusInterface locker(QString::fromLatin1(kScreenSaverService),
-                          QString::fromLatin1(kScreenSaverPath),
-                          QString::fromLatin1(kScreenSaverService), m_bus);
-    const QDBusReply<bool> reply = locker.call(QStringLiteral("GetActive"));
-    return reply.isValid() && reply.value();
-}
-
 void ScreensaverLauncher::launch()
 {
-    if (m_process.state() != QProcess::NotRunning || !m_current.enabled()) {
+    if (m_process.state() != QProcess::NotRunning || !m_current.enabled() || !m_idle || !m_gate.allowsPlayback()) {
         return;
     }
     // AGENT-GUARD: the program and its arguments come from the discovered
@@ -176,7 +167,7 @@ void ScreensaverLauncher::launch()
     }
     m_killTimer.stop();
     m_runtime.start();
-    m_process.start(entry->token, entry->arguments);
+    m_process.start(entry->executable.isEmpty() ? entry->token : entry->executable, entry->arguments);
 }
 
 void ScreensaverLauncher::stop()
@@ -186,16 +177,6 @@ void ScreensaverLauncher::stop()
     }
     m_process.terminate();
     m_killTimer.start();
-}
-
-// The Q_SLOT the D-Bus signal connects to: KScreenLocker's ActiveChanged.
-void ScreensaverLauncher::lockChanged(bool active)
-{
-    m_locked = active;
-    if (active) {
-        m_relaunchTimer.stop();
-        stop();
-    }
 }
 
 } // namespace QindaQt::Session::DesktopControls

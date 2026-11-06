@@ -15,6 +15,7 @@ T.Page {
     id: root
     objectName: "appearancePage"
 
+    property var themeWorkbench: null
     required property var appearanceSettings
     property var windowDecorationSettings: null
     property var navigation: null
@@ -343,6 +344,7 @@ T.Page {
     Component {
         id: themesPage
         AppearanceThemeSection {
+            themeWorkbench: root.themeWorkbench
             appearanceSettings: root.appearanceSettings
             windowDecorationSettings: root.windowDecorationSettings
             editorBusy: root.editorBusy

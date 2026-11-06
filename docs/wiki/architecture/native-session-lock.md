@@ -1,5 +1,10 @@
 # Native session locking
 
+The [October 17 session audit](../development/power-session-audit-20261017.md)
+records the installed native owners, automatic-lock rejection latch and external
+sleep deadline exposure. Its findings remain open; protected output/PAM
+authority and request admission are separate from those runtime policy gaps.
+
 [ADR-0294](../adr/0294-native-session-lock-authority.md) defines the target native
 lock boundary. Candidate server evidence differs from integrated session and
 package readiness. The released session retains its existing services until the
@@ -412,7 +417,12 @@ Selected Lock signals request native admission. Unlock signals only refresh
 observation; they provide no authentication. LockedHint follows authenticated
 Unlocked or physically protected Locked state. PrepareForSleep(true) retains
 its delay FD until native protection; false evaluates confirmed resume policy
-and rearms. No timeout, property boolean, logind hint or successful native
+and rearms. The external protection attempt uses the authenticated current
+logind owner's `InhibitDelayMaxUSec`, less a 250 ms delivery margin and capped
+at the runtime's 15-second manual limit. Missing or wrongly typed budgets
+permit only an immediate protected receipt. Expiry retires the callback; late
+protection cannot release its FD. The FD remains held until resume or authority
+loss, while logind may independently exhaust its finite delay. No timeout, property boolean, logind hint or successful native
 request admission supplies a protected receipt. The finite logind deadline
 still bounds an external privileged caller.
 
@@ -421,9 +431,9 @@ Session1. The facade resolves the actual caller UID, serializes one request,
 waits for native protection, repeats logind CanSuspend, and reports the
 conclusive Suspend reply or an explicit Uncertain error after unconfirmed
 dispatch. Advisory Changed invalidations converge asynchronous startup
-availability without polling; the coordinator emits them only when
-`canSuspend()` actually changes, so an idle session sends none (the superseded
-revoke loop sent eight per second). Protection is rechecked after CanSuspend; authority
+availability without polling; the facade emits them only when its request
+admission or preferred source/mode stamp changes, so an idle session sends
+none (the superseded revoke loop sent eight per second). Protection is rechecked after CanSuspend; authority
 loss cancels the callback. Unknown/Locking refuses a new manual action. This
 does not enable idle-suspend policy or advertise Power1 inhibitor scopes.
 
@@ -437,7 +447,21 @@ receipt and dispatch noninteractively; capability hints never replace protection
 Explicit cancellation fences the exact mode/request serial.
 [Critical battery policy](power-policy.md#native-critical-battery-countdown)
 uses the public SessionActions protected Suspend/Hibernate route (ADR-0331).
-Lid and idle policy remain separate prerequisites, with no PF2 completion claim.
+Preferred `Sleep`/`CanSleep` selects the current confirmed per-source
+`power.sleep.<source>.mode`; explicit methods retain their meaning. Source or
+preference authority changes cancel only that preferred request's owned token.
+`GetCapabilities` returns one typed five-boolean batch. SessionActions accepts
+legacy CanSuspend/CanHibernate probing only when that batch method/interface
+is absent. Native lid cutover remains a separate gate.
 
 The distribution-owned policy package is defined by
 [ADR-0349](../adr/0349-package-native-lock-authentication-policy.md).
+
+## Automatic request recovery
+
+[ADR-0398](../adr/0398-reconcile-failed-automatic-locks-before-retry.md) repairs
+the audit A2 idle-cycle latch. Failed admission schedules bounded recovery and
+re-resolves the native authority before using a fresh Unlocked receipt to
+retry. Locking/Locked consumes the cycle; unknown cached state never replays a
+request. Activity and stop cancel recovery, and accepted cycles do not relock
+after authentication without a new idle cycle.

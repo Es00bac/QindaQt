@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include "profile_policy_bus.h"
+#include "idle_fixture_consumers.h"
 #include "fake_upower_service.h"
 #include "profile_settings_source.h"
 #include "critical_action_wire.h"
@@ -43,6 +44,7 @@ struct CriticalRuntime {
     std::unique_ptr<Power::QtPowerTransport> powerTransport;
     std::unique_ptr<Power::PowerClient> power;
     QProcess process;
+    std::unique_ptr<IdleFixtureConsumers> consumers;
     bool presenterRegistered = false;
     ~CriticalRuntime() {
         process.terminate();
@@ -96,11 +98,12 @@ struct CriticalRuntime {
             env.insert(key, bus.root.path());
         process.setProcessEnvironment(env);
         QStringList args{QStringLiteral("--upstream=production"), QStringLiteral("--backlight-root=") + bus.root.filePath(QStringLiteral("backlight"))};
-        if (enabled) args.append(QStringLiteral("--critical-policy=native-exclusive"));
+        if (enabled) args << QStringLiteral("--critical-policy=native-exclusive") << QStringLiteral("--idle-policy=native-exclusive");
         process.start(QStringLiteral(QINDAQT_POWER_SERVICE_EXECUTABLE), args);
         if (!process.waitForStarted()) return false;
         qInfo().noquote() << "critical-power-service pid" << process.processId() << "root" << bus.root.path();
         power->start();
+        if (enabled) consumers = std::make_unique<IdleFixtureConsumers>(actionBus);
         return true;
     }
     void source(bool battery, uint warning = 2) {

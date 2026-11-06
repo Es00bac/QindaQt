@@ -1,6 +1,7 @@
 #include <qindaqt/session/native_lock_runtime/native_lock_runtime.h>
 #include <qindaqt/services/power_client/power_client.h>
 #include <algorithm>
+#include <utility>
 namespace QindaQt::Session::NativeLockRuntime {
 using Services::SessionLockState::LockState;
 Runtime::Runtime(Services::LockPreferences::PreferencesProvider &preferences,
@@ -17,9 +18,27 @@ Runtime::Runtime(Services::LockPreferences::PreferencesProvider &preferences,
   connect(&m_preferences, &Services::LockPreferences::PreferencesProvider::changed,
           this, &Runtime::refreshPreferences);
   connect(&m_idle, &Platform::Idle::IdleObservation::changed, this, &Runtime::idleChanged);
+  connect(&m_automaticRecovery, &Platform::Recovery::RecoveryBackoff::retry, this, [this] {
+    if (!m_started || !m_values || !m_values->automaticLock || !m_idle.idle()) return;
+    // AGENT-GUARD: a queued request is not protection. Re-resolve the exact
+    // native authority and await fresh state before retrying a failed idle
+    // attempt, including an uncertain one (ADR-0398).
+    m_automaticRecoveryReadback = true;
+    m_state.refresh();
+  });
   connect(&m_request, &Services::NativeLock::NativeLockRequest::completed, this,
           [this](const auto result) {
     m_requestPending = false;
+    const bool automatic = std::exchange(m_automaticRequestPending, false);
+    if (automatic && m_started) {
+      if (result == Services::NativeLock::RequestResult::Admitted) {
+        m_automaticRecovery.reset();
+      } else {
+        m_automaticCycleRequested = false;
+        m_automaticRecovery.schedule();
+        m_status = QStringLiteral("automatic lock awaiting authoritative recovery");
+      }
+    }
     Q_EMIT lockFinished(result);
     if (result != Services::NativeLock::RequestResult::Admitted && m_suspendDispatch)
       finishSuspend(false);
@@ -54,10 +73,14 @@ void Runtime::stop() {
   if (!m_started) return;
   m_started = false;
   m_grace.stop();
+  m_automaticRecovery.reset();
+  m_automaticRecoveryReadback = false;
   m_suspendDeadline.stop();
   cancelSuspend();
   m_request.cancel();
   m_requestPending = false;
+  m_automaticRequestPending = false;
+  m_automaticCycleRequested = false;
   m_preparingForSleep = false;
   m_resumeLockPending = false;
   m_idle.setTimeout(0);
@@ -77,6 +100,8 @@ void Runtime::refreshPreferences() {
   m_values = m_preferences.preferences();
   if (!m_values || !m_values->lockOnResume) m_resumeLockPending = false;
   m_grace.stop();
+  m_automaticRecovery.reset();
+  m_automaticRecoveryReadback = false;
   m_automaticCycleRequested = false;
   if (m_values && m_values->automaticLock) {
     const qint64 ms = std::min<qint64>(m_values->idleTimeoutSeconds * 1000,
@@ -95,8 +120,11 @@ void Runtime::idleChanged() {
   if (!m_started || !m_values || !m_values->automaticLock ||
       !m_idle.available() || !m_idle.idle()) {
     m_automaticCycleRequested = false;
+    m_automaticRecovery.reset();
+    m_automaticRecoveryReadback = false;
     return;
   }
+  if (m_automaticRecovery.pending() || m_automaticRecoveryReadback) return;
   // A live Power1 owner may already hold accepted leases while its snapshot
   // query is pending or has failed. Do not race that unknown state by firing
   // an automatic lock stage; owner disappearance revokes those leases.
@@ -123,15 +151,17 @@ void Runtime::graceExpired() {
   if (!m_started || !m_values || !m_values->automaticLock ||
       !m_idle.available() || !m_idle.idle() || m_automaticCycleRequested) return;
   m_automaticCycleRequested = acquireForReason(QStringLiteral("idle"));
+  if (!m_automaticCycleRequested) m_automaticRecovery.schedule();
 }
 bool Runtime::acquireForReason(const QString &reason) {
-  Q_UNUSED(reason);
   if (!m_started || m_requestPending || m_state.state() != LockState::Unlocked) {
     m_status = QStringLiteral("native lock state unavailable or request busy");
     Q_EMIT stateChanged();
     return false;
   }
+  m_automaticRequestPending = reason == QStringLiteral("idle");
   m_requestPending = m_request.request();
+  if (!m_requestPending) m_automaticRequestPending = false;
   m_status = m_requestPending ? QStringLiteral("native lock admission pending")
                               : QStringLiteral("native lock request unavailable");
   Q_EMIT stateChanged();
@@ -143,14 +173,18 @@ bool Runtime::requestManualLock() {
   return acquireForReason(QStringLiteral("manual"));
 }
 bool Runtime::requestSuspend(std::function<void()> dispatch) {
-  if (!m_started || !dispatch || m_suspendDispatch) return false;
+  return requestSuspend(std::move(dispatch), 15000);
+}
+bool Runtime::requestSuspend(std::function<void()> dispatch, int protectionDeadlineMs) {
+  if (!m_started || !dispatch || m_suspendDispatch ||
+      protectionDeadlineMs < 1 || protectionDeadlineMs > 15000) return false;
   if (m_state.presentationProtected()) {
     dispatch();
     Q_EMIT suspendDispatchFinished(true);
     return true;
   }
   m_suspendDispatch = std::move(dispatch);
-  m_suspendDeadline.start(15000);
+  m_suspendDeadline.start(protectionDeadlineMs);
   if (m_state.state() == LockState::Unlocked) {
     if (!acquireForReason(QStringLiteral("suspend"))) finishSuspend(false);
   } else if (m_state.state() == LockState::Unknown || m_state.state() == LockState::Locking) {
@@ -164,6 +198,11 @@ void Runtime::nativeProtectionChanged() {
   if (m_suspendDispatch && m_state.presentationProtected()) finishSuspend(true);
 }
 void Runtime::nativeStateChanged() {
+  if (m_automaticRecoveryReadback && m_state.state() != LockState::Unknown) {
+    m_automaticRecoveryReadback = false;
+    m_automaticCycleRequested = m_state.state() != LockState::Unlocked;
+    if (m_automaticCycleRequested) m_automaticRecovery.reset();
+  }
   Q_EMIT stateChanged();
   if (m_resumeLockPending && m_values && m_values->lockOnResume) {
     if (m_state.state() == LockState::Unlocked) {

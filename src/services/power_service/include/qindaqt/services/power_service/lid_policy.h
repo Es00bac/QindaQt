@@ -31,6 +31,7 @@ private:
     LidHandlingAuthority &m_handling;
     Services::SessionActions::SessionActionsClient &m_actions;
     QString m_lineage;
+    QString m_capabilityPreference;
     bool m_native = false, m_scheduled = false, m_armed = false;
     bool m_pending = false, m_quarantined = false;
 };

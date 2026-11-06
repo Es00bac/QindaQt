@@ -19,12 +19,14 @@ class ScreensaverRouteComposition final : public QObject {
     QML_ELEMENT
     QML_SINGLETON
     Q_PROPERTY(QObject *model READ model CONSTANT)
+    Q_PROPERTY(QObject *saverOptions READ saverOptions CONSTANT)
     Q_PROPERTY(QObject *screenLockSettings READ screenLockSettings CONSTANT)
 
 public:
     explicit ScreensaverRouteComposition(QObject *parent = nullptr);
     ~ScreensaverRouteComposition() override;
     [[nodiscard]] QObject *model() const;
+    [[nodiscard]] QObject *saverOptions() const;
     [[nodiscard]] QObject *screenLockSettings() const;
 
 private:

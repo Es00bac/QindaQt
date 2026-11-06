@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include "profile_policy_bus.h"
+#include "idle_fixture_consumers.h"
 #include "fake_upower_service.h"
 #include "lid_logind_wire.h"
 #include "lid_session_wire.h"
@@ -26,6 +27,7 @@ struct LidRuntime {
     std::unique_ptr<Power::QtPowerTransport> powerTransport;
     std::unique_ptr<Power::PowerClient> power;
     QProcess process;
+    std::unique_ptr<IdleFixtureConsumers> consumers;
     ~LidRuntime() { stopResident(); }
     void stopResident() {
         process.terminate();
@@ -54,7 +56,7 @@ struct LidRuntime {
         settingsTransport = std::make_unique<Services::SettingsClient::QtSettingsTransport>(clientBus);
         QStringList keys;
         for (const auto &s : {QStringLiteral("ac"), QStringLiteral("battery"), QStringLiteral("lowBattery")})
-            keys << QStringLiteral("power.lid.") + s + QStringLiteral(".action") << QStringLiteral("power.lid.") + s + QStringLiteral(".dockedAction");
+            keys << QStringLiteral("power.lid.") + s + QStringLiteral(".action") << QStringLiteral("power.lid.") + s + QStringLiteral(".dockedAction") << QStringLiteral("power.lid.") + s + QStringLiteral(".nativeEnabled");
         settings = std::make_unique<Services::SettingsClient::SettingsClient>(*settingsTransport, keys);
         if (!settings->start()) return false;
         powerTransport = std::make_unique<Power::QtPowerTransport>(clientBus);
@@ -69,11 +71,12 @@ struct LidRuntime {
         for (const auto &key : {QStringLiteral("DISPLAY"), QStringLiteral("WAYLAND_DISPLAY"), QStringLiteral("DBUS_STARTER_ADDRESS"), QStringLiteral("DBUS_STARTER_BUS_TYPE")}) env.remove(key);
         process.setProcessEnvironment(env);
         QStringList args{QStringLiteral("--upstream=production"), QStringLiteral("--backlight-root=") + bus.root.filePath(QStringLiteral("backlight"))};
-        if (enabled) args << QStringLiteral("--lid-policy=native-exclusive");
+        if (enabled) args << QStringLiteral("--lid-policy=native-exclusive") << QStringLiteral("--idle-policy=native-exclusive");
         process.start(QString::fromUtf8(installed ? QINDAQT_POWER_SERVICE_EXECUTABLE : QINDAQT_LID_PRIVATE_RESIDENT), args);
         if (!process.waitForStarted()) return false;
         qInfo().noquote() << "lid-power-service pid" << process.processId() << "root" << bus.root.path();
         power->start();
+        if (enabled) consumers = std::make_unique<IdleFixtureConsumers>(sessionBus);
         return true;
     }
     void source(bool battery, uint warning = 2) {

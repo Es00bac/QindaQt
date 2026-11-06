@@ -25,6 +25,9 @@ ResidentLockService::ResidentLockService(
     : QObject(parent),
       d(std::make_unique<Private>(std::move(bus), monitor, request)) {}
 ResidentLockService::~ResidentLockService() { stop(); }
+void ResidentLockService::setIdleInhibitors(Power::IdleInhibitorClient *client) {
+  d->screenSaver.setIdleInhibitors(client);
+}
 bool ResidentLockService::start(QString *error) {
   if (d->started)
     return true;
@@ -62,6 +65,7 @@ bool ResidentLockService::start(QString *error) {
 }
 void ResidentLockService::stop() {
   d->started = false;
+  d->screenSaver.clearIdleInhibitors();
   d->gateway.cancel();
   for (const auto &name : std::as_const(d->names))
     d->bus.unregisterService(name);

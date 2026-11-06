@@ -465,6 +465,11 @@ hardware hotkeys remain release evidence.
 
 ## Platform defaults while native policy is not exclusive
 
+The [October 17 settings audit](../development/power-session-audit-20261017.md)
+compares these configured defaults with the laptop's actual short sleep/wake
+cycles and records the remaining settings/ownership gaps. Configured policy
+is not evidence of successful suspend or hibernation.
+
 Installed builds keep Power1's native lid, idle and critical policies off, so
 logind and UPower act. On the laptop, the `sys-power/qindaqt-power-defaults`
 package supplies battery-safe defaults

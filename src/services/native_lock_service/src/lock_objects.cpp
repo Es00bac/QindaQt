@@ -177,9 +177,4 @@ uint ScreenSaverObject::Throttle(const QString &, const QString &) {
 }
 void ScreenSaverObject::UnThrottle(uint) { unsupported(); }
 void ScreenSaverObject::SimulateUserActivity() { unsupported(); }
-uint ScreenSaverObject::Inhibit(const QString &, const QString &) {
-  unsupported();
-  return 0;
-}
-void ScreenSaverObject::UnInhibit(uint) { unsupported(); }
 } // namespace QindaQt::Services::NativeLock

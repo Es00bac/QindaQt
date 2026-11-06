@@ -16,7 +16,8 @@ enum class PowerSourceProfile {
 };
 
 // Uses only a validated Power1 snapshot. AC takes precedence whenever the
-// admitted source is not on battery. On battery, LowBattery is the bounded
+// admitted source is not on battery and AC presence is confirmed. Missing
+// Supplies capability or neither known source selects no profile. On battery, LowBattery is the bounded
 // default at Power1 WarningLevel::Low or worse; unknown warning stays Battery.
 [[nodiscard]] std::optional<PowerSourceProfile>
 selectPowerSourceProfile(const Power::Snapshot &snapshot);

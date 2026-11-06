@@ -1,5 +1,9 @@
 # QindaQt Settings — Login screen route
 
+The [October 17 runtime audit](../development/power-session-audit-20261017.md)
+records current laptop wiring defects and the distinction between saved
+configuration and effective policy. Its proposed repairs are not implemented.
+
 `qindaqt-settings --page login-screen` configures the SDDM greeter the whole
 machine shows before anyone logs in: the login theme, the session automatic
 login starts, automatic login itself, the numeric-lock state, and the cursor
@@ -38,6 +42,9 @@ and only then does the control move.
 - **Numeric lock** and **cursor theme** are the `[General] Numlock`
   (`on`/`off`/`none`) and `[Theme] CursorTheme` keys SDDM documents — no
   invented configuration.
+  The current Wayland SDDM keyboard backend does not apply Numlock. The
+  route does not yet gate this control by backend capability; audit finding
+  A11 records the exact installed upstream revision and ineffective save.
 
 When a file that sorts after the route's own drop-in also sets one of these
 keys, the page says which keys lose and which file wins, because the write

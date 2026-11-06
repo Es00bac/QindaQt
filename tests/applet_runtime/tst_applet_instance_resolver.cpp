@@ -359,8 +359,10 @@ void AppletInstanceResolverTests::stockProfilesPlaceOneResolvedLauncher()
              qPrintable(error));
     // One stock profile per distinct feel: Classic Taskbar, Centered Taskbar,
     // Minimal, Menu and Dock, XFCE, Unity, GNOME overview, NeXT dock, Corner
-    // Bar, Program Groups (ADR-0268), and the QindaQt signature layout.
-    QCOMPARE(profiles.profiles().size(), 11);
+    // Bar, Program Groups (ADR-0268), the QindaQt signature layout, and the
+    // Harmony line's Neon Confluence profile with its vertical Shelf variant
+    // (neon-confluence, neon-confluence-shelf).
+    QCOMPARE(profiles.profiles().size(), 13);
 
     for (const auto &profile : profiles.profiles()) {
         // AGENT-NOTE: the menu slot is the launcher by default, but the Bliss
@@ -571,7 +573,9 @@ void AppletInstanceResolverTests::globalMenuUsesLeastAuthorityAndStockTopPanels(
             ++enabledFamilies;
         }
     }
-    QCOMPARE(enabledFamilies, 3);
+    // Menu and Dock, Unity, QindaQt, and both Neon Confluence profiles opt
+    // into the global menu workflow.
+    QCOMPARE(enabledFamilies, 5);
 }
 
 void AppletInstanceResolverTests::globalMenuResolvesOnVerticalPanelsWithLeastAuthority()
@@ -712,7 +716,9 @@ void AppletInstanceResolverTests::agentUsageResolvesBesideStatusAcrossAllProfile
         QCOMPARE(count, 1);
         ++hosted;
     }
-    QCOMPARE(hosted, 11);
+    // One Agent Usage placement per stock profile (13; see
+    // stockProfilesPlaceOneResolvedLauncher).
+    QCOMPARE(hosted, 13);
 }
 
 void AppletInstanceResolverTests::firewallAppletResolvesWithSecurityReadOnly()

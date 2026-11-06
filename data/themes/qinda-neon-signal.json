@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 2,
+  "id": "qinda-neon-signal",
+  "name": "Neon Signal",
+  "variant": "dark",
+  "iconTheme": "QindaFacet",
+  "fontFamily": "Noto Sans",
+  "monoFontFamily": "JetBrains Mono",
+  "cornerRadius": 3,
+  "motionDuration": 110,
+  "blurEnabled": false,
+  "colors": {
+    "canvas": "#10151F",
+    "surface": "#192331",
+    "surfaceRaised": "#263346",
+    "border": "#71859C",
+    "text": "#E8EDF4",
+    "textMuted": "#B9C8D8",
+    "accent": "#8AD4CE",
+    "accentText": "#102B2D",
+    "danger": "#F399B2"
+  },
+  "decoration": {
+    "buttonPlacement": "right",
+    "tabDirection": "left-to-right",
+    "buttonStyle": "symbols",
+    "hoverGlyphs": false,
+    "titleBarColor": "#263346",
+    "titleBarInactiveColor": "#192331",
+    "closeColor": "#F399B2",
+    "minimizeColor": "#8AD4CE",
+    "maximizeColor": "#94CBB3",
+    "containerTitleLayout": "split-deck",
+    "titleDoubleClick": "maximize",
+    "containerTitleDoubleClick": "roll-up"
+  },
+  "variants": {
+    "light": "qinda-neon-signal-day",
+    "dark": "qinda-neon-signal"
+  },
+  "surfaces": {
+    "panel": {
+      "opacity": 1,
+      "blur": false,
+      "border": 0.75,
+      "highlight": true,
+      "shadow": 0.7
+    },
+    "popup": {
+      "opacity": 1,
+      "blur": false,
+      "border": 0.75,
+      "highlight": false,
+      "shadow": 0.7
+    },
+    "menu": {
+      "opacity": 1,
+      "blur": false,
+      "border": 0.75,
+      "highlight": false,
+      "shadow": 0.7
+    },
+    "containerChrome": {
+      "opacity": 1,
+      "blur": false,
+      "border": 0.75,
+      "highlight": true,
+      "shadow": 0.7
+    },
+    "decoration": {
+      "opacity": 1,
+      "blur": false,
+      "border": 0.75,
+      "highlight": true,
+      "shadow": 0.7
+    }
+  },
+  "radii": {
+    "panel": 3,
+    "popup": 4,
+    "menu": 3,
+    "containerChrome": 2,
+    "decoration": 2
+  },
+  "motion": {
+    "popup": {
+      "duration": 120,
+      "easing": "decelerate"
+    },
+    "menu": {
+      "duration": 90,
+      "easing": "decelerate"
+    },
+    "rollup": {
+      "duration": 140,
+      "easing": "standard"
+    },
+    "hover": {
+      "duration": 70,
+      "easing": "linear"
+    }
+  },
+  "accent": {
+    "mode": "fixed"
+  }
+}

@@ -21,6 +21,8 @@
 #include <memory>
 #include <optional>
 
+namespace QindaQt::Themes { class LiveThemeCatalog; }
+
 class QGuiApplication;
 class QScreen;
 
@@ -330,6 +332,7 @@ private:
     // Theme catalog directories, low to high precedence; named by the saved
     // theme fallback warning so a shadowing directory is visible in the log.
     QStringList m_themeCatalogDirectories;
+    std::unique_ptr<Themes::LiveThemeCatalog> m_liveThemes;
     bool m_profileLockedByCli = false;
     QFileSystemWatcher m_profileStoreWatch;
     QTimer m_profileAdoptDebounce;

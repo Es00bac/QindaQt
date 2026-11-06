@@ -84,6 +84,8 @@ const QList<PreferenceField> &preferenceFields()
             {ChromePreferenceKeys::ContainerTitleLayout,
              &ChromePreferences::containerTitleLayout,
              {theme, QStringLiteral("classic"), QStringLiteral("split-deck")}},
+            {ChromePreferenceKeys::WindowTitleShape, &ChromePreferences::windowTitleShape,
+             {theme, QStringLiteral("full-width"), QStringLiteral("tab")}},
         };
     }();
     return fields;
@@ -214,6 +216,8 @@ DecorationChrome applyWindowPreferences(DecorationChrome chrome,
     }
     chrome.buttons = preferences.windowButtons;
     chrome.titleAlignment = preferences.windowTitleAlignment;
+    if (preferences.windowTitleShape != QLatin1String("theme"))
+        chrome.titleShape = preferences.windowTitleShape;
     // Title-bar options (ADR-0264). "theme" keeps what the theme and its
     // decoration document resolved, so untouched chrome stays byte-identical.
     if (preferences.windowButtonSize == QLatin1String("small")) {

@@ -3,6 +3,7 @@
 #include "session_actions_internal.h"
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
+#include <QDBusVariant>
 namespace QindaQt::Services::SessionActions {
 using namespace Detail;
 struct SessionActionsClient::RefreshQuery final {
@@ -36,7 +37,7 @@ void SessionActionsClient::refreshAvailability()
     query->outstanding = (screenSaverOwner.isEmpty() ? 0 : 1)
         + (sessionOwner.isEmpty() ? 0 : 1)
         + (logindOwner.isEmpty() ? 0 : 2)
-        + (sleepOwner.isEmpty() ? 0 : 2);
+        + (sleepOwner.isEmpty() ? 0 : 1);
     if (query->outstanding == 0) {
         publishAvailability(query->availability);
         refreshFinished();
@@ -95,23 +96,39 @@ void SessionActionsClient::refreshAvailability()
                 });
     }
 
-    for (const auto mode : {SessionAction::Suspend, SessionAction::Hibernate}) {
-        if (sleepOwner.isEmpty()) break;
+    if (!sleepOwner.isEmpty()) {
         auto call = QDBusMessage::createMethodCall(sleepOwner, QString::fromLatin1(SleepPath),
-            QString::fromLatin1(SleepInterface), QStringLiteral("Can") + sleepMethod(mode));
-        auto *watcher = new QDBusPendingCallWatcher(m_sessionBus.asyncCall(call, 750), this);
-        connect(watcher, &QDBusPendingCallWatcher::finished, this,
-            [this, watcher, query, sleepOwner, mode] {
-                const QDBusPendingReply<bool> reply = *watcher;
-                watcher->deleteLater();
-                if (query->serial != m_refreshSerial || !m_running) return;
-                const bool admitted = !reply.isError() && reply.value() &&
-                    currentOwner(SessionAction::Suspend) == sleepOwner &&
-                    query->sleepEpoch == m_sleepEpoch;
-                if (mode == SessionAction::Suspend) query->availability.suspend = admitted;
-                else query->availability.hibernate = admitted;
-                completeRefresh(query);
-            });
+            QString::fromLatin1(SleepInterface), QStringLiteral("GetCapabilities"));
+        auto *watcher = new QDBusPendingCallWatcher(m_sessionBus.asyncCall(call, 2000), this);
+        connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher, query, sleepOwner] {
+            const QDBusPendingReply<QVariantMap> reply = *watcher; watcher->deleteLater();
+            if (query->serial != m_refreshSerial || !m_running) return;
+            const bool same = currentOwner(SessionAction::Suspend) == sleepOwner && query->sleepEpoch == m_sleepEpoch;
+            if (same && reply.isError() && (reply.error().type() == QDBusError::UnknownMethod || reply.error().type() == QDBusError::UnknownInterface)) {
+                // Compatibility with older Sleep1 owners. A timeout or malformed
+                // new map never becomes a fallback probe/replayed mutation.
+                query->outstanding += 2; queryLegacySleepAvailability(query, sleepOwner);
+            } else if (same && !reply.isError()) {
+                auto map = reply.value();
+                const QStringList keys{QStringLiteral("suspend"), QStringLiteral("hibernate"), QStringLiteral("hybrid-sleep"),
+                    QStringLiteral("suspend-then-hibernate"), QStringLiteral("sleep")};
+                bool valid = map.size() == keys.size();
+                for (const auto &key : keys) {
+                    auto value = map.value(key);
+                    if (value.metaType() == QMetaType::fromType<QDBusVariant>()) value = value.value<QDBusVariant>().variant();
+                    if (value.metaType().id() != QMetaType::Bool) valid = false;
+                    map.insert(key, value);
+                }
+                if (valid) {
+                    query->availability.suspend = map.value("suspend").toBool();
+                    query->availability.hibernate = map.value("hibernate").toBool();
+                    query->availability.hybridSleep = map.value("hybrid-sleep").toBool();
+                    query->availability.suspendThenHibernate = map.value("suspend-then-hibernate").toBool();
+                    query->availability.sleep = map.value("sleep").toBool();
+                }
+            }
+            completeRefresh(query);
+        });
     }
 
     for (const SessionAction action : {SessionAction::Reboot,
@@ -139,6 +156,9 @@ void SessionActionsClient::refreshAvailability()
                     case SessionAction::Reboot: query->availability.reboot = admitted; break;
                     case SessionAction::PowerOff: query->availability.powerOff = admitted; break;
                     case SessionAction::Hibernate:
+                    case SessionAction::HybridSleep:
+                    case SessionAction::SuspendThenHibernate:
+                    case SessionAction::Sleep:
                     case SessionAction::Lock:
                     case SessionAction::Logout: break;
                     }
@@ -146,6 +166,30 @@ void SessionActionsClient::refreshAvailability()
                 });
     }
 }
+
+void SessionActionsClient::queryLegacySleepAvailability(const std::shared_ptr<RefreshQuery> &query,
+                                                        const QString &sleepOwner)
+{
+    for (const auto mode : {SessionAction::Suspend, SessionAction::Hibernate}) {
+        if (sleepOwner.isEmpty()) break;
+        auto call = QDBusMessage::createMethodCall(sleepOwner, QString::fromLatin1(SleepPath),
+            QString::fromLatin1(SleepInterface), QStringLiteral("Can") + sleepMethod(mode));
+        auto *watcher = new QDBusPendingCallWatcher(m_sessionBus.asyncCall(call, 750), this);
+        connect(watcher, &QDBusPendingCallWatcher::finished, this,
+            [this, watcher, query, sleepOwner, mode] {
+                const QDBusPendingReply<bool> reply = *watcher;
+                watcher->deleteLater();
+                if (query->serial != m_refreshSerial || !m_running) return;
+                const bool admitted = !reply.isError() && reply.value() &&
+                    currentOwner(SessionAction::Suspend) == sleepOwner &&
+                    query->sleepEpoch == m_sleepEpoch;
+                if (mode == SessionAction::Suspend) query->availability.suspend = admitted;
+                else query->availability.hibernate = admitted;
+                completeRefresh(query);
+            });
+    }
+
+ }
 
 void SessionActionsClient::completeRefresh(const std::shared_ptr<RefreshQuery> &query)
 {

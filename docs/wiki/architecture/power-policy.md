@@ -13,12 +13,16 @@ per source (`ac`, `battery`, `lowBattery`). Lid actions are `none`, `suspend`,
 `hibernate`, `lock`, `screen-off`, or `power-off`; docked actions use the same
 set and default to `none`. Idle durations are seconds from 0 through 14400;
 sub-minute preferences are preserved. Each source has a sleep mode of
-`suspend`, `hybrid-sleep`, or `suspend-then-hibernate`.
+`suspend`, `hibernate`, `hybrid-sleep`, or `suspend-then-hibernate`, consumed
+by preferred Sleep1 and native idle/lid Sleep actions. Explicit named sleep
+operations retain their meaning. `power.lid.<source>.nativeEnabled` defaults
+false, preserving system ownership until the user enables custom rules.
 Critical action is none, suspend, hibernate, or power-off, with a countdown
 from 5 through 300 seconds. Power profile values are none (leave the
 provider's profile alone), or the admitted power-saver, balanced, and
-performance identifiers. The default is none, preserving PowerDevil's
-no-automatic-switch behavior when no PowerProfile key is stored.
+performance identifiers. The profile value defaults to none. The separate `power.profile.enabled`
+switch defaults false, preserving the manual profile even when legacy choices
+were imported before native cutover.
 
 Existing `power.idleDisplayOffMinutes`, `power.screensaver`, and
 `power.screensaverMinutes` remain schema keys for the current Settings route
@@ -87,7 +91,8 @@ separate work until their consumers are complete.
 
 [ADR-0330](../adr/0330-gate-native-source-profile-holds.md) composes the public
 SettingsClient with Power1's validated coordinator facts in the resident
-executable. Confirmed source facts select `power.profile.ac`,
+executable. Only the confirmed explicit `power.profile.enabled=true` preference enables
+automation. Confirmed source facts then select `power.profile.ac`,
 `power.profile.battery` or `power.profile.lowBattery`; Low, Critical and Action
 warnings choose low-battery only while on battery. Unknown source, unsupported
 profiles or unconfirmed Settings authority admit no new hold. The upstream
@@ -144,7 +149,7 @@ has its own optional composition below.
 a distinct policy from confirmed public Power1/Settings1 facts. A separate
 `--critical-policy=native-exclusive` option defaults off and shares the canonical
 PowerDevil absence guard. Only authenticated on-battery/present supply facts
-with WarningLevel Action admit the configured none/suspend/hibernate/power-off
+with WarningLevel Critical admit the configured none/suspend/hibernate/power-off
 action and 5–300-second countdown. None sends no notification or action.
 
 The deadline uses a monotonic clock and starts only after a confirmed
@@ -152,8 +157,9 @@ actionable notification. Updates replace the same owned notification. User
 cancellation/dismissal suppresses the entire critical episode. A started
 attempt is also withdrawn on unconfirmed/changed preferences or any source,
 provider, Settings, legacy or action-authority loss, without restarting on
-repeated facts. Authenticated AC or a known warning below Action resets the
-episode; Unknown cannot. Pending capability work is synchronously revoked
+repeated facts. Authenticated AC or a known warning below Critical resets the
+episode; Unknown cannot. WarningLevel Action retires the native countdown so
+it cannot race UPower's emergency action. Pending capability work is synchronously revoked
 before dispatch, and uncertain action quarantines the policy runtime.
 
 Confirmed notification closure and current policy lineage precede the public

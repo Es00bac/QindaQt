@@ -42,3 +42,9 @@ target_compile_definitions(
 qindaqt_enable_warnings(qindaqt_qt_settings_transport_adversarial_tests)
 add_test(NAME qindaqt.settings-qt-transport-adversarial
          COMMAND qindaqt_qt_settings_transport_adversarial_tests)
+
+qt_add_executable(qindaqt_confirmed_value_writer_tests tst_confirmed_value_writer.cpp
+    ../../support/settings_client_fixture.h)
+target_link_libraries(qindaqt_confirmed_value_writer_tests PRIVATE QindaQt::SettingsClient Qt6::Test)
+qindaqt_enable_warnings(qindaqt_confirmed_value_writer_tests)
+add_test(NAME qindaqt.settings-confirmed-value-writer COMMAND qindaqt_confirmed_value_writer_tests)

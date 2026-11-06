@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "diagnosis": "DirectBAT0/capacity reads reached65.912ms; same24-view ordinary run has no long intervals with sampler absent. CPU/GPU read probes were below1ms.",
+  "implementation": "Required scene readings combine current-owner Power1 battery projection with aggregateLinux telemetry excluding battery sysfs.",
+  "productionTelemetryRequired": true,
+  "ordinaryFullscreenWithRequiredTelemetry": {
+    "firstSequenceSeconds": 0,
+    "intervalsOver50ms": 0,
+    "lastSequenceSeconds": 53.865,
+    "longIntervals": [],
+    "maxMilliseconds": 29.437329,
+    "meanMilliseconds": 16.66732317822405,
+    "measurementLimited": false,
+    "p95Milliseconds": 19.747123,
+    "renderer": "Vulkan",
+    "reviewCaptureEnabled": false,
+    "sampleLimit": 40000,
+    "samples": 3187,
+    "scope": "First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency",
+    "warmupExcludedMilliseconds": 750
+  },
+  "privateSamplerIsolation": {
+    "firstSequenceSeconds": 0,
+    "intervalsOver50ms": 0,
+    "lastSequenceSeconds": 53.916,
+    "longIntervals": [],
+    "maxMilliseconds": 28.644217,
+    "meanMilliseconds": 16.6667991404389,
+    "measurementLimited": false,
+    "p95Milliseconds": 19.601892,
+    "renderer": "Vulkan",
+    "reviewCaptureEnabled": false,
+    "sampleLimit": 40000,
+    "samples": 3190,
+    "scope": "First contiguous native play after artwork readiness; Qt frameSwapped intervals, not physical scanout latency",
+    "warmupExcludedMilliseconds": 750
+  },
+  "sourceHashes": {
+    "src/screensaver_runtime/src/saver_environment.cpp": "730fd57e7754370a7a358ee8e5742d34a88846eea0944165c3db1ba219fd6c32",
+    "src/screensaver_runtime/src/battery_projection.cpp": "c9e85b8cb029d9e955a5bcb015d4f886c0be0fb944645c701238c01697d78ac2",
+    "src/platform/system_telemetry/src/linux_telemetry_sensors.cpp": "c6e149b518ef66c58d51887c0451891b94f1fa5bfeb955a4407286817ed757b8"
+  },
+  "coverage": "24-view people-study, one54s ordinary fullscreen run; not full283s mainedit or physical scanout. First fivefocused tests pass, scene duration fixture expectation repaired separately; final scene recheck pending at receipt creation."
+}

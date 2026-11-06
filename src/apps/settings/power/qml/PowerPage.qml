@@ -12,6 +12,7 @@ T.Page {
 
     required property var powerSettings
     required property var screenLockSettings
+    property var sourcePowerSettings: null
     required property var idleDisplaySettings
     signal closeRequested()
 
@@ -23,8 +24,10 @@ T.Page {
         ? (retryButton.visible && retryButton.enabled ? retryButton : root)
         : screenLockSection.firstActionTarget !== null
         ? screenLockSection.firstActionTarget
-        : lidPowerSection.firstActionTarget !== null
-        ? lidPowerSection.firstActionTarget
+        : nativeRules.item && nativeRules.item.firstActionTarget !== null
+        ? nativeRules.item.firstActionTarget
+        : legacyRules.item && legacyRules.item.firstActionTarget !== null
+        ? legacyRules.item.firstActionTarget
         : profileSection.firstActionTarget !== null
         ? profileSection.firstActionTarget
         : brightnessSection.firstActionTarget !== null
@@ -150,10 +153,32 @@ T.Page {
                         id: screenLockSection
                         screenLockSettings: root.screenLockSettings
                     }
-                    PowerLidPowerButtonSection {
-                        id: lidPowerSection
-                        powerSettings: root.powerSettings
-                        lidPolicy: root.powerSettings.lidPolicy
+                    Loader {
+                        id: nativeRules
+                        Layout.fillWidth: true
+                        active: root.sourcePowerSettings !== null
+                        sourceComponent: Component {
+                            PowerSourceRulesSection {
+                                policy: root.sourcePowerSettings
+                                lidPresent: root.powerSettings.lidPresent
+                            }
+                        }
+                    }
+                    Loader {
+                        id: legacyRules
+                        Layout.fillWidth: true
+                        // AGENT-GUARD: native composition has no legacy lid
+                        // port. Hidden controls still evaluate bindings, so
+                        // retire the component instead of only hiding it.
+                        active: root.sourcePowerSettings === null
+                                && root.powerSettings.lidPolicy !== null
+                        visible: active
+                        sourceComponent: Component {
+                            PowerLidPowerButtonSection {
+                                powerSettings: root.powerSettings
+                                lidPolicy: root.powerSettings.lidPolicy
+                            }
+                        }
                     }
                     PowerIdleDisplaySection {
                         id: idleDisplaySection
@@ -163,7 +188,7 @@ T.Page {
                     PowerProfileSection {
                         id: profileSection
                         powerSettings: root.powerSettings
-                        profilePolicy: root.powerSettings.profilePolicy
+                        profilePolicy: root.sourcePowerSettings === null ? root.powerSettings.profilePolicy : null
                     }
                     PowerBrightnessSection {
                         id: brightnessSection

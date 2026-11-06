@@ -33,6 +33,7 @@ T.ApplicationWindow {
     required property var quietingSettings
     required property var quietingSchedule
     property var applicationPolicies: null
+    property var themeWorkbench: null
     required property var appearanceSettings
     property var inputSettings: InputRouteComposition
     // AGENT-CONTRACT: InputShortcutRow -> InputShortcutsSection -> InputPage
@@ -49,6 +50,7 @@ T.ApplicationWindow {
     property var powerSettings: PowerRouteComposition.model
     property var screenLockSettings: PowerRouteComposition.screenLockSettings
     property var idleDisplaySettings: PowerRouteComposition.idleDisplaySettings
+    property var sourcePowerSettings: PowerRouteComposition.sourcePowerSettings
     property var clipboardSettings: ClipboardRouteComposition.model
     property var colorSettings: ColorRouteComposition.model
     property var accessibilitySettings: null
@@ -337,6 +339,7 @@ T.ApplicationWindow {
             windowDecorationSettings: root.windowDecorationSettings
             navigation: root.navigation
             onCloseRequested: root.close()
+            themeWorkbench: root.themeWorkbench
         }
     }
 
@@ -386,6 +389,7 @@ T.ApplicationWindow {
             screenLockSettings: root.screenLockSettings
             idleDisplaySettings: root.idleDisplaySettings
             onCloseRequested: root.close()
+            sourcePowerSettings: root.sourcePowerSettings
         }
     }
 

@@ -118,12 +118,12 @@ Item {
             objectName: "systemMenuSuspend"
             Layout.fillWidth: true
             iconName: "system-suspend"
-            text: qsTr("Suspend")
-            detail: qsTr("Suspend the computer now")
-            enabled: root.sessionEnabled("canSuspend")
+            text: qsTr("Sleep")
+            detail: qsTr("Use the current power source’s sleep mode")
+            enabled: root.sessionEnabled(root.session && root.session.canSleep !== undefined ? "canSleep" : "canSuspend")
             KeyNavigation.up: logoutRow
             KeyNavigation.down: restartRow
-            onActivated: { root.session.requestSuspend(); menu.close() }
+            onActivated: { if (typeof root.session.requestSleep === "function") root.session.requestSleep(); else root.session.requestSuspend(); menu.close() }
         }
 
         MenuRow {
