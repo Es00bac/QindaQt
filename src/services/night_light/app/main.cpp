@@ -7,6 +7,7 @@
 #include <qindaqt/services/display_client/qt_display_transport.h>
 
 #include <qindaqt/platform/recovery_backoff/recovery_backoff.h>
+#include <qindaqt/platform/service_watchdog/systemd_watchdog.h>
 
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -79,5 +80,11 @@ int main(int argc, char **argv)
     }
     QObject::connect(&application, &QCoreApplication::aboutToQuit,
                      &service, &NightLightScheduleService::stop);
+    // AGENT-CONTRACT (ADR-0445): with WatchdogSec= in this service's unit,
+    // systemd restarts the service when this event loop stops pinging, so a
+    // hung main thread ends in a restart instead of a silent dead service.
+    // Inert without systemd's watchdog contract (activation without a unit,
+    // tests). Keep it on the thread that serves the D-Bus requests.
+    QindaQt::Platform::ServiceWatchdog::SystemdWatchdog::engage(&application);
     return application.exec();
 }

@@ -91,9 +91,12 @@ a live session.
   to an ordinary top-level password window.
 
 A registration conflict with polkitd (another agent already holds the
-  session's slot) exits this agent with status 2 and a stderr line, never a
-  crash loop; the supervisor's shared one-restart budget for optional
-  children already bounds the retry.
+  session's slot) exits this agent with status 2 and a stderr line. The
+  supervisor restarts every exit on its paced schedule (1 s doubling to 30 s,
+  [ADR-0445](../adr/0445-recover-every-session-component-without-ending-the-session.md)),
+  so a standing conflict costs one short-lived process every 30 s, never a
+  tight loop, and a crashed agent (it crashed twice on 2026-10-31) is replaced
+  every time instead of only once.
 
 ## Evidence
 

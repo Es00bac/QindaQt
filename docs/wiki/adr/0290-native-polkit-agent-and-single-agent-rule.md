@@ -4,7 +4,7 @@
 - **Date:** 2026-09-28
 - **Owners:** Session supervision and platform
 - **Supersedes:** None
-- **Superseded by:** None
+- **Superseded by:** None; the one-restart budget it relies on is replaced by [ADR-0445](0445-recover-every-session-component-without-ending-the-session.md)
 
 ## Context
 

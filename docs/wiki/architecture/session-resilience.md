@@ -2,9 +2,13 @@
 
 [ADR-0379](../adr/0379-make-session-liveness-event-driven-and-self-healing.md)
 makes every session-side attachment, subscription and startup wait in the
-lock, sleep and session-supervision path event-driven and self-healing. This
-page is the map of that contract: who detects loss, how each part recovers, and
-which timers remain.
+lock, sleep and session-supervision path event-driven and self-healing.
+[ADR-0445](../adr/0445-recover-every-session-component-without-ending-the-session.md)
+extends the contract from connections to processes: every supervised process
+is restarted without limit and the resident services are watched for hangs.
+This page is the map of that contract: who detects loss, how each part
+recovers, which timers remain, what each process does after a crash or a hang,
+and what is deliberately not recovered.
 
 ## Why
 
@@ -65,6 +69,54 @@ Settings1 and NightLight run in their own systemd user units
 named by `SystemdService=` in their activation files, so an OOM kill in
 `dbus.service`'s cgroup cannot take them, or the bus, down together.
 
+## Process recovery by component
+
+Evidence for the audit is the live journals, `coredumpctl` and
+`systemctl --user show` of both hosts on 2026-11-05; see the ADR for the
+incidents. "Restart" always means the paced schedule 1, 2, 4, 8, 16, then 30
+seconds, started over by a run of 30 seconds (60 s for the compositor fork's
+broker).
+
+| Component | Supervised by | After a crash | After a hang | Clients |
+| --- | --- | --- | --- | --- |
+| `qindaqt-kwin` (compositor) | sddm, through `qindaqt-wm` | The session ends: every Wayland client loses its display and sddm shows the greeter. The compositor is non-dumpable by design, so no core is written. | Not detected | Shell and applications start again at the next login |
+| `qindaqt-session` | KWin (`--exit-with-session`) | The compositor exits and takes the session with it | Not detected | Same |
+| `qindaqt-shell` | `qindaqt-session` | Restart, no limit ([ADR-0103](../adr/0103-paced-shell-recovery.md)) | Not detected | Service clients are rebuilt by the new process |
+| `qindaqt-notification-host` | `qindaqt-session` | Restart, no limit, with the same in-memory token; shell and applications keep running (ADR-0445) | Not detected | `NotificationPresentationClient` re-authenticates when the owner changes |
+| Desktop controls, polkit agent, removable-media watcher, NightLight, XEmbed tray proxy, PowerDevil, KGlobalAccel, input method, network secret agent | `qindaqt-session` (`OptionalSessionChild`) | Restart, no limit (ADR-0445); a missing program is retried, not forgotten | Not detected | Each registers itself again on start: polkitd, NetworkManager's agent manager, the tray selection, `org.kde.kglobalaccel` |
+| Audio1, Display1, Clipboard1, Network1, Bluetooth1, Power1, Settings1, NightLight service | systemd user manager | `Restart=on-failure`, 1 s growing to 30 s, never parked by the start limit | `WatchdogSec=60s`: no ping from the main loop, SIGABRT (a core), restart | Every client transport watches the service name and re-syncs when an owner returns; Audio1, Power1 and Network1 clients also ask for activation each second while the owner is absent |
+| `xdg-desktop-portal-qindaqt` | systemd and D-Bus activation | Same unit policy. It also exits cleanly when the selected session owner leaves, by design, and the next session activates it | Same watchdog | `PortalSessionLifetime` re-attaches to each new owner (thirty attempts per owner) |
+| `qindaqt-portal-capture-backend` | the compositor fork (r7) | Relaunched without limit, 2 s growing to 60 s, reset after 10 s healthy | n/a | The capture watcher in `PortalSessionLifetime` |
+| `qindaqt-keyring` | PAM system unit (`Restart=no`, by design), the user unit (restart policy above), a session child (one bounded restart) and D-Bus activation | The Secret Service returns locked through activation; the session re-attaches to the new owner ([ADR-0348](../adr/0348-reattach-keyring-after-owner-replacement.md)) and the person unlocks through the native prompt | n/a | The keyring gateway watches `org.freedesktop.secrets` |
+| `gabbee-service` (`org.qindaqt.Voice1`) | Gabbee's own units and `gabbee-voice-watchdog.timer` (separate repository, not changed here) | Gabbee's policy | The watchdog timer probes every 30 s | `VoiceClient` watches the name |
+| Session bus daemon (`dbus.service`) | systemd user manager | `OOMPolicy=continue` keeps an OOM kill of a child from stopping the bus. If the daemon itself is killed, socket activation starts a new one and the activated services return, but see below | n/a | Clients reconnect only if they were written to |
+
+### What is deliberately not recovered
+
+1. **A compositor crash.** Wayland clients cannot survive their display, so
+   applications are lost either way. Relaunching the compositor straight from
+   `qindaqt-wm` would skip the greeter, and a session that was locked when the
+   compositor crashed would come back unlocked. It needs a persisted lock marker
+   that the new compositor honors before it shows anything; until then the
+   greeter (and its password) is the safe recovery.
+2. **A crash or hang of `qindaqt-session`.** KWin runs it with
+   `--exit-with-session` and exits when it ends, which also kills its children
+   through their parent-death signals. Relaunching it is a change to the
+   compositor fork (`ApplicationWayland::startSession` exits with the session
+   process). The second run would have to skip autostart and the welcome guide,
+   and every place in the compositor plugin that treats the session process as
+   an authority has to be reviewed against a new process id.
+3. **Loss of the session bus daemon.** On 2026-10-22 at 02:09 the OOM killer
+   killed the laptop's `dbus-daemon`. The activated services returned within
+   twenty seconds and the supervisor replaced the shell (which had crashed in
+   libdbus), but `qindaqt-session` keeps `QDBusConnection::sessionBus()`, which
+   Qt never reopens: Session1, the lock and sleep assembly and the
+   window-management bridge stay inert for the rest of the login. The fix is to
+   rebuild those collaborators on a new connection or to exit and be relaunched
+   (item 2); neither is built.
+4. **A hung shell.** Nothing pings it. A cheap probe needs the shell to answer
+   from its GUI thread, which is a shell change.
+
 ## Remaining timers
 
 The acceptance audit for ADR-0379 found no sub-second timer in these modules
@@ -85,6 +137,8 @@ that drives a synchronous bus call. The timers that remain:
 | Legacy ScreenSaver lock-state retry (`SessionLockStateMonitor`) | A fixed, bounded list of single shots | Only while the service object is not yet registered; asynchronous `GetActive` |
 | Window-management reconfigure debounce | 200 ms single shot | Event-driven; asynchronous reconfigure |
 | Screensaver launcher kill/relaunch | 2 s / 1 s | Child-process supervision, no bus calls |
+| Optional-child and notification-host restart (`RecoveryBackoff`) and the 30 s stable-run timers | Single shot, 1 s to 30 s, armed only after an exit | Process supervision, no bus calls; an idle session arms none |
+| `SystemdWatchdog` heartbeat (resident services) | One third of `WatchdogSec` (20 s) | Sends one datagram to `$NOTIFY_SOCKET`, never touches the bus; absent unless systemd set `WATCHDOG_USEC` |
 
 ## ScreenPower1
 
@@ -112,6 +166,11 @@ absent.
 | `qindaqt.session-resident-service-refresh` | Stale, fresh, stopped and missing units; only the stale one restarts |
 | `qindaqt.display-runtime-wayland-display-wait`, `qindaqt.display-runtime-session-safety-recovery` | Bounded wait for the published display; back-to-back suspend and Inhibit retry |
 | `qindaqt.night-light-schedule-service` | The real registration error is reported and a retry succeeds |
+| `qindaqt.session-optional-child` | Delays 1, 2, 4, 8, 16, 30, 30, 30, 30 s over nine real exits; a stable run resets the pacing and the count; stop cancels a pending restart; a vanished program is retried until it returns; a bounded policy ends; a missing program is declined |
+| `qindaqt.session-notification-host-recovery` | A killed host is replaced while the shell and session keep running; the replacement receives the same token (digest equal across three starts); six crashes in a row; pacing resets after a stable run; stop during the delay does not respawn; an unlaunchable host is retried until it can start; the shell restarts while the host is down |
+| `qindaqt.session-supervisor`, `qindaqt.session-*-lifetime` | Secret agent, desktop controls and polkit agent keep restarting; a new session starts the pacing over; logout, not a host crash, stops the tray proxy, shortcut daemon and removable-media watcher |
+| `qindaqt.service-watchdog` | The `sd_watchdog_enabled` contract (socket, deadline, `WATCHDOG_PID`), the exact `WATCHDOG=1` datagram to a filesystem socket, a blocked event loop stops the pings, an unreachable manager is counted and retried |
+| `qindaqt.unit-recovery-policy` (and two `-rejects-` rows) | Every session unit has `StartLimitIntervalSec=0`, a bounded backoff, and a watchdog whose program engages it; a new unit must be classified; the previous units are rejected |
 
 See also [compositor session](compositor-session.md),
 [native session locking](native-session-lock.md) and

@@ -22,7 +22,6 @@ namespace QindaQt::SessionSupervisor {
 namespace {
 
 constexpr int StopTimeoutMilliseconds = 2'000;
-constexpr int SecretAgentRestartLimit = 1;
 constexpr int ShellRestartInitialDelayMilliseconds = 1'000;
 constexpr int ShellRestartMaximumDelayMilliseconds = 30'000;
 // A shell must remain healthy for a meaningful interval before a crash loop
@@ -63,6 +62,8 @@ std::optional<QStringList> shellProcessArguments(const SessionProcessOptions &op
 
 SessionProcessSupervisor::SessionProcessSupervisor(SessionProcessOptions options, QObject *parent)
     : QObject(parent), m_options(std::move(options))
+      , m_networkSecretAgent(std::make_unique<OptionalSessionChild>(
+            QStringLiteral("network-secret-agent"), QStringList{}))
       , m_welcome(std::make_unique<FirstLaunchWelcome>())
       , m_autostart(std::make_unique<SessionAutostartRunner>(m_options.autostart))
       , m_desktopControls(std::make_unique<OptionalSessionChild>(
@@ -93,9 +94,32 @@ SessionProcessSupervisor::SessionProcessSupervisor(SessionProcessOptions options
                         QStringLiteral("/usr/libexec/ibus-dconf")}))
       , m_xembedTrayProxy(std::make_unique<OptionalSessionChild>(
             QStringLiteral("xembed-tray-proxy"), QStringList{}))
+      , m_hostRestartBackoff(Platform::Recovery::BackoffPolicy{
+            m_options.childRestart.initialDelay, m_options.childRestart.maximumDelay})
 {
+    // AGENT-CONTRACT (ADR-0445): every optional child restarts for as long as
+    // the session lives, with the options' pacing. The keyring child keeps its
+    // own bounded policy inside KeyringSessionLifetime.
+    for (OptionalSessionChild *child :
+         {m_networkSecretAgent.get(), m_desktopControls.get(), m_removableMedia.get(),
+          m_nightLight.get(), m_polkitAgent.get(), m_powerDevil.get(),
+          m_globalShortcutDaemon.get(), m_inputMethodDaemon.get(),
+          m_xembedTrayProxy.get()}) {
+        child->setRestartPolicy(m_options.childRestart);
+    }
     m_shellRestartTimer.setSingleShot(true);
     m_shellStableTimer.setSingleShot(true);
+    m_hostStableTimer.setSingleShot(true);
+    connect(&m_hostRestartBackoff, &Platform::Recovery::RecoveryBackoff::retry, this,
+            &SessionProcessSupervisor::attemptHostRestart);
+    connect(&m_hostStableTimer, &QTimer::timeout, this,
+            &SessionProcessSupervisor::resetHostRestartBackoff);
+    connect(m_networkSecretAgent.get(), &OptionalSessionChild::restarted, this,
+            [this](const QString &, qint64 previousProcessId, qint64 processId) {
+                Q_EMIT networkSecretAgentRestarted(previousProcessId, processId);
+            });
+    connect(m_networkSecretAgent.get(), &OptionalSessionChild::stopRequested, this,
+            [this](const QString &role) { Q_EMIT childStopRequested(role); });
     connect(&m_shellRestartTimer, &QTimer::timeout, this,
             &SessionProcessSupervisor::attemptShellRestart);
     connect(&m_shellStableTimer, &QTimer::timeout, this,
@@ -126,7 +150,6 @@ SessionProcessSupervisor::SessionProcessSupervisor(SessionProcessOptions options
             [this](const QString &role) { Q_EMIT childStopRequested(role); });
     m_host.setProcessChannelMode(QProcess::ForwardedChannels);
     m_shell.setProcessChannelMode(QProcess::ForwardedChannels);
-    m_networkSecretAgent.setProcessChannelMode(QProcess::ForwardedChannels);
     connect(&m_host, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status) {
         childFinished(ChildRole::NotificationHost, code, status);
     });
@@ -135,24 +158,6 @@ SessionProcessSupervisor::SessionProcessSupervisor(SessionProcessOptions options
     });
     connect(&m_shell, &QProcess::errorOccurred, this,
             &SessionProcessSupervisor::shellProcessError);
-    connect(&m_networkSecretAgent, &QProcess::finished, this,
-            [this](int, QProcess::ExitStatus) { networkSecretAgentEnded(); });
-    connect(&m_networkSecretAgent, &QProcess::started, this, [this] {
-        m_networkSecretAgentProcessId = m_networkSecretAgent.processId();
-        if (m_networkSecretAgentRestartCount > 0
-            && m_networkSecretAgentPreviousProcessId > 1) {
-            Q_EMIT networkSecretAgentRestarted(
-                m_networkSecretAgentPreviousProcessId,
-                m_networkSecretAgentProcessId);
-            m_networkSecretAgentPreviousProcessId = 0;
-        }
-    });
-    connect(&m_networkSecretAgent, &QProcess::errorOccurred, this,
-            [this](QProcess::ProcessError error) {
-                if (error == QProcess::FailedToStart) {
-                    networkSecretAgentEnded();
-                }
-            });
 }
 
 SessionProcessSupervisor::~SessionProcessSupervisor() { stop(); }
@@ -171,9 +176,13 @@ bool SessionProcessSupervisor::start(QString *error)
     m_shellPredecessorProcessId = 0;
     m_shellRestartTimer.stop();
     m_shellStableTimer.stop();
-    m_networkSecretAgentRestartCount = 0;
-    // AGENT-GUARD: optional budgets are per session; reset only now that any
-    // previous session's children were stopped by stop()/finishSession().
+    m_hostRestartBackoff.reset();
+    m_hostStableTimer.stop();
+    m_hostRestartCount = 0;
+    m_hostPredecessorProcessId = 0;
+    // AGENT-GUARD: restart pacing is per session; reset only now that any
+    // previous session's children were stopped by stop().
+    m_networkSecretAgent->resetRestartCount();
     m_desktopControls->resetRestartCount();
     m_removableMedia->resetRestartCount();
     m_keyring->resetRestartCount();
@@ -181,11 +190,10 @@ bool SessionProcessSupervisor::start(QString *error)
     m_polkitAgent->resetRestartCount();
     m_powerDevil->resetRestartCount();
     m_globalShortcutDaemon->resetRestartCount();
+    m_inputMethodDaemon->resetRestartCount();
     m_xembedTrayProxy->resetRestartCount();
     m_hostProcessId = 0;
     m_shellProcessId = 0;
-    m_networkSecretAgentProcessId = 0;
-    m_networkSecretAgentPreviousProcessId = 0;
     m_token = Services::NotificationPresentation::PresentationAccessToken::generate();
     const QString hostProgram = resolveExecutable(m_options.notificationHostExecutable);
     if (!TokenizedProcessLauncher::start(m_host, hostProgram, {}, *m_token, error)) {
@@ -239,14 +247,15 @@ void SessionProcessSupervisor::stop() noexcept
         Q_EMIT childStopRequested(QStringLiteral("shell"));
     }
     stopChild(m_shell);
+    // AGENT-GUARD: cancel a pending host replacement before stopping the host,
+    // or the host reappears after logout.
+    m_hostRestartBackoff.cancel();
+    m_hostStableTimer.stop();
     if (m_host.state() != QProcess::NotRunning) {
         Q_EMIT childStopRequested(QStringLiteral("notification-host"));
     }
     stopChild(m_host);
-    if (m_networkSecretAgent.state() != QProcess::NotRunning) {
-        Q_EMIT childStopRequested(QStringLiteral("network-secret-agent"));
-    }
-    stopChild(m_networkSecretAgent);
+    m_networkSecretAgent->stop();
     m_desktopControls->stop();
     m_capturePortal->stop();
     m_portal->stop();
@@ -265,15 +274,17 @@ void SessionProcessSupervisor::stop() noexcept
     m_xembedTrayProxy->stop();
     m_shellProcessId = 0;
     m_hostProcessId = 0;
-    m_networkSecretAgentProcessId = 0;
-    m_networkSecretAgentPreviousProcessId = 0;
+    m_hostRestartBackoff.reset();
+    m_hostRestartCount = 0;
+    m_hostPredecessorProcessId = 0;
     m_shellRestartCount = 0;
     m_shellRestartDelayMilliseconds = 0;
     m_shellPredecessorProcessId = 0;
     m_shellRestartTimer.stop();
     m_shellStableTimer.stop();
-    // All optional children are stopped above; their budgets belong to the
+    // All optional children are stopped above; their pacing belongs to the
     // next session.
+    m_networkSecretAgent->resetRestartCount();
     m_desktopControls->resetRestartCount();
     m_removableMedia->resetRestartCount();
     m_keyring->resetRestartCount();
@@ -281,6 +292,7 @@ void SessionProcessSupervisor::stop() noexcept
     m_polkitAgent->resetRestartCount();
     m_powerDevil->resetRestartCount();
     m_globalShortcutDaemon->resetRestartCount();
+    m_inputMethodDaemon->resetRestartCount();
     m_xembedTrayProxy->resetRestartCount();
     m_stopping = false;
 }
@@ -296,6 +308,13 @@ void SessionProcessSupervisor::requestLogout()
 
 QString SessionProcessSupervisor::resolveExecutable(const QString &configured) const
 {
+    // AGENT-GUARD: an empty option means "no such helper". Joined onto the
+    // application directory it becomes the directory itself, which reports
+    // itself executable, and a restartable child would then try to exec it
+    // forever. (ADR-0445 made the restarts unlimited and exposed this.)
+    if (configured.isEmpty()) {
+        return {};
+    }
     const QFileInfo requested(configured);
     if (requested.isAbsolute() || configured.contains(QLatin1Char('/'))) {
         return configured;
@@ -334,8 +353,7 @@ bool SessionProcessSupervisor::startShell(QString *error, qint64 predecessorProc
 void SessionProcessSupervisor::scheduleShellRestart(qint64 predecessorProcessId,
                                                     const QString &reason)
 {
-    if (!m_running || m_stopping || m_host.state() == QProcess::NotRunning
-        || m_shellRestartTimer.isActive()) {
+    if (!m_running || m_stopping || m_shellRestartTimer.isActive()) {
         return;
     }
     m_shellStableTimer.stop();
@@ -359,7 +377,7 @@ void SessionProcessSupervisor::scheduleShellRestart(qint64 predecessorProcessId,
 
 void SessionProcessSupervisor::attemptShellRestart()
 {
-    if (!m_running || m_stopping || m_host.state() == QProcess::NotRunning) {
+    if (!m_running || m_stopping) {
         return;
     }
     const qint64 predecessorProcessId = m_shellPredecessorProcessId;
@@ -396,18 +414,10 @@ void SessionProcessSupervisor::resetShellRestartBackoff()
 
 void SessionProcessSupervisor::startNetworkSecretAgent()
 {
-    QString program = resolveExecutable(m_options.networkSecretAgentExecutable);
     // Optional autostart is intentionally sibling-only for a bare production
     // name. Searching ambient PATH could launch a foreign development build.
-    if (program.isEmpty() || !QFileInfo(program).isExecutable()) {
-        m_networkSecretAgentProcessId = 0;
-        return;
-    }
-    QString ignored;
-    if (!SupervisedProcessLauncher::start(m_networkSecretAgent, program, {}, &ignored)) {
-        m_networkSecretAgentProcessId = 0;
-        return;
-    }
+    // OptionalSessionChild declines a missing or non-executable program.
+    m_networkSecretAgent->start(resolveExecutable(m_options.networkSecretAgentExecutable));
 }
 
 void SessionProcessSupervisor::startOptionalChildren()
@@ -438,9 +448,11 @@ void SessionProcessSupervisor::startOptionalChildren()
     // display itself, so starting it here rather than later is safe.
     m_xembedTrayProxy->start(resolveExecutable(m_options.xembedTrayProxyExecutable));
     m_desktopControls->start(resolveExecutable(m_options.desktopControlsExecutable));
-    // AGENT-NOTE (ADR-0290): a registration conflict exits the agent with
-    // status 2; ended() does not inspect the exit code, so the shared
-    // one-restart budget already bounds this to one retry, never a loop.
+    // AGENT-NOTE (ADR-0290, ADR-0445): a registration conflict exits the agent
+    // with status 2; OptionalSessionChild does not inspect the exit code, and
+    // its paced schedule (1 s doubling to 30 s) bounds the retries. A crashed
+    // agent is therefore replaced without limit, so a second crash no longer
+    // leaves the session without privilege prompts.
     m_polkitAgent->start(m_options.polkitAgentExecutable);
     m_keyring->start(m_options.keyringExecutable);
     m_portal->start(resolveExecutable(m_options.portalExecutable), qEnvironmentVariable("WAYLAND_DISPLAY"));
@@ -458,108 +470,85 @@ void SessionProcessSupervisor::startWelcome()
     m_welcome->start(resolveExecutable(m_options.welcomeExecutable));
 }
 
-void SessionProcessSupervisor::networkSecretAgentEnded()
-{
-    if (!m_running || m_stopping
-        || m_networkSecretAgentRestartCount >= SecretAgentRestartLimit) {
-        m_networkSecretAgentProcessId = 0;
-        return;
-    }
-    const qint64 previousProcessId = m_networkSecretAgentProcessId;
-    ++m_networkSecretAgentRestartCount;
-    m_networkSecretAgentProcessId = 0;
-    m_networkSecretAgentPreviousProcessId = previousProcessId;
-    startNetworkSecretAgent();
-}
-
 void SessionProcessSupervisor::childFinished(ChildRole role, int exitCode,
                                              QProcess::ExitStatus exitStatus)
 {
     if (!m_running || m_stopping) {
         return;
     }
-
-    if (role == ChildRole::Shell
-        && m_host.state() != QProcess::NotRunning) {
-        const qint64 previousProcessId = m_shellProcessId;
-        m_shellProcessId = 0;
-        scheduleShellRestart(previousProcessId,
-                             QStringLiteral("shell exited %1")
-                                 .arg(exitStatus == QProcess::NormalExit
-                                          ? QString::number(exitCode)
-                                          : QStringLiteral("abnormally")));
+    const QString how = exitStatus == QProcess::NormalExit ? QString::number(exitCode)
+                                                           : QStringLiteral("abnormally");
+    // AGENT-CONTRACT (ADR-0445, superseding ADR-0019/ADR-0103 on host exit):
+    // neither essential child ends the session. The host and the shell are
+    // replaced independently, on the same paced schedule, so a crash of one
+    // costs that process's state and nothing else. Only requestLogout() and
+    // supervisor/compositor death end a session.
+    if (role == ChildRole::NotificationHost) {
+        const qint64 previousProcessId = m_hostProcessId;
+        m_hostProcessId = 0;
+        m_hostStableTimer.stop();
+        scheduleHostRestart(previousProcessId,
+                            QStringLiteral("notification host exited %1").arg(how));
         return;
     }
-
-    finishSession(role, exitCode, exitStatus);
+    const qint64 previousProcessId = m_shellProcessId;
+    m_shellProcessId = 0;
+    scheduleShellRestart(previousProcessId, QStringLiteral("shell exited %1").arg(how));
 }
 
-void SessionProcessSupervisor::finishSession(ChildRole role, int exitCode,
-                                             QProcess::ExitStatus exitStatus, const QString &detail)
+void SessionProcessSupervisor::scheduleHostRestart(qint64 predecessorProcessId,
+                                                   const QString &reason)
 {
-    m_stopping = true;
-    m_running = false;
-    m_shellRestartTimer.stop();
-    m_shellStableTimer.stop();
-    m_shellPredecessorProcessId = 0;
-    m_token.reset();
-    if (m_welcome->isRunning()) {
-        Q_EMIT childStopRequested(QStringLiteral("welcome"));
+    if (!m_running || m_stopping) {
+        return;
     }
-    m_welcome->stop();
-    m_autostart->stop();
-    m_removableMedia->stop();
-    if (role == ChildRole::NotificationHost) {
-        if (m_shell.state() != QProcess::NotRunning) {
-            Q_EMIT childStopRequested(QStringLiteral("shell"));
-        }
-        stopChild(m_shell);
-        m_shellProcessId = 0;
-    } else {
-        if (m_host.state() != QProcess::NotRunning) {
-            Q_EMIT childStopRequested(QStringLiteral("notification-host"));
-        }
-        stopChild(m_host);
-        m_hostProcessId = 0;
+    if (predecessorProcessId > 1) {
+        m_hostPredecessorProcessId = predecessorProcessId;
     }
-    if (m_networkSecretAgent.state() != QProcess::NotRunning) {
-        Q_EMIT childStopRequested(QStringLiteral("network-secret-agent"));
+    if (m_hostRestartCount < std::numeric_limits<int>::max()) {
+        ++m_hostRestartCount;
     }
-    stopChild(m_networkSecretAgent);
-    m_networkSecretAgentProcessId = 0;
-    m_desktopControls->stop();
-    m_capturePortal->stop();
-    m_portal->stop();
-    m_keyring->stop();
-    m_nightLight->stop();
-    m_polkitAgent->stop();
-    m_powerDevil->stop();
-    // AGENT-GUARD: these two were omitted here, so an abnormal session end
-    // leaked them where an orderly stop() did not. Both hold a singleton the
-    // successor needs: the shortcut daemon owns KGlobalAccel's bus name, and
-    // the tray proxy owns `_NET_SYSTEM_TRAY_S0`. A survivor therefore makes
-    // the NEXT session quietly wrong - shortcuts dead, or every Wine/Proton
-    // tray icon missing because the new proxy found the selection taken and
-    // went inert by design (ADR-0229).
-    m_globalShortcutDaemon->stop();
-    m_inputMethodDaemon->stop();
-    m_xembedTrayProxy->stop();
-    if (role == ChildRole::NotificationHost) {
-        m_hostProcessId = 0;
-    } else {
-        m_shellProcessId = 0;
+    const auto delay = m_hostRestartBackoff.schedule();
+    qCInfo(SESSION_SUPERVISOR) << "notification host restart scheduled" << m_hostRestartCount
+                               << "in" << delay.count() << "ms:" << reason;
+}
+
+void SessionProcessSupervisor::attemptHostRestart()
+{
+    if (!m_running || m_stopping || !m_token.has_value()
+        || m_host.state() != QProcess::NotRunning) {
+        return;
     }
-    m_stopping = false;
-    const bool clean = exitStatus == QProcess::NormalExit && exitCode == 0;
-    const QString roleName = role == ChildRole::NotificationHost
-                                 ? QStringLiteral("notification host")
-                                 : QStringLiteral("shell");
-    const QString reason = detail.isEmpty()
-                               ? QStringLiteral("%1 exited %2")
-                                     .arg(roleName, clean ? QStringLiteral("unexpectedly")
-                                                          : QStringLiteral("with a failure"))
-                               : detail;
-    Q_EMIT finished(clean ? 1 : std::max(exitCode, 1), reason);
+    const qint64 predecessorProcessId = m_hostPredecessorProcessId;
+    QString error;
+    // AGENT-CONTRACT: the replacement host gets a new one-shot descriptor that
+    // carries the same in-memory session token. The shell keeps running and
+    // re-registers with the new owner (NotificationPresentationClient handles
+    // an owner change), so its token never has to leave the supervisor.
+    if (!TokenizedProcessLauncher::start(
+            m_host, resolveExecutable(m_options.notificationHostExecutable), {}, *m_token,
+            &error)) {
+        scheduleHostRestart(predecessorProcessId,
+                            QStringLiteral("could not start replacement: %1").arg(error));
+        return;
+    }
+    m_hostProcessId = m_host.processId();
+    m_hostPredecessorProcessId = 0;
+    m_hostStableTimer.start(m_options.childRestart.stableRun);
+    qCInfo(SESSION_SUPERVISOR) << "notification host replacement started" << m_hostProcessId;
+    Q_EMIT notificationHostRestarted(predecessorProcessId, m_hostProcessId);
+}
+
+void SessionProcessSupervisor::resetHostRestartBackoff()
+{
+    if (!m_running || m_stopping || m_host.state() == QProcess::NotRunning) {
+        return;
+    }
+    if (m_hostRestartCount != 0) {
+        qCInfo(SESSION_SUPERVISOR) << "notification host stable; resetting restart backoff";
+    }
+    m_hostRestartCount = 0;
+    m_hostRestartBackoff.reset();
 }
 
 void SessionProcessSupervisor::shellProcessError(QProcess::ProcessError error)

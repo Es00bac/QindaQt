@@ -4,7 +4,7 @@
 - **Date:** 2026-09-07
 - **Owners:** Session supervisor and notification presentation
 - **Supersedes:** [ADR-0019](0019-restart-the-production-shell-once.md)
-- **Superseded by:** None
+- **Superseded by:** [ADR-0445](0445-recover-every-session-component-without-ending-the-session.md) (notification-host exit no longer ends the session)
 
 ## Context
 

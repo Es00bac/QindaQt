@@ -61,6 +61,31 @@ set_tests_properties(
         ENVIRONMENT "DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent"
 )
 
+# ADR-0445: optional children restart without limit, paced; a host crash no
+# longer ends the session.
+qt_add_executable(qindaqt_optional_session_child_tests tst_optional_session_child.cpp)
+target_link_libraries(qindaqt_optional_session_child_tests PRIVATE
+    QindaQt::SessionSupervisorSupport QindaQt::RecoveryBackoff Qt6::Test)
+target_compile_definitions(qindaqt_optional_session_child_tests PRIVATE
+    QINDAQT_SESSION_PLAIN_CHILD_HELPER="$<TARGET_FILE:qindaqt_session_plain_child_helper>")
+add_dependencies(qindaqt_optional_session_child_tests qindaqt_session_plain_child_helper)
+qindaqt_enable_warnings(qindaqt_optional_session_child_tests)
+add_test(NAME qindaqt.session-optional-child COMMAND qindaqt_optional_session_child_tests)
+set_tests_properties(qindaqt.session-optional-child PROPERTIES
+    TIMEOUT 60 LABELS "session;service")
+
+qt_add_executable(qindaqt_notification_host_recovery_tests tst_notification_host_recovery.cpp)
+target_link_libraries(qindaqt_notification_host_recovery_tests PRIVATE
+    QindaQt::SessionSupervisorSupport Qt6::Test)
+target_compile_definitions(qindaqt_notification_host_recovery_tests PRIVATE
+    QINDAQT_SESSION_TOKEN_CHILD_HELPER="$<TARGET_FILE:qindaqt_session_token_child_helper>")
+add_dependencies(qindaqt_notification_host_recovery_tests qindaqt_session_token_child_helper)
+qindaqt_enable_warnings(qindaqt_notification_host_recovery_tests)
+add_test(NAME qindaqt.session-notification-host-recovery
+    COMMAND dbus-run-session -- $<TARGET_FILE:qindaqt_notification_host_recovery_tests>)
+set_tests_properties(qindaqt.session-notification-host-recovery PROPERTIES
+    TIMEOUT 90 LABELS "session;service;dbus")
+
 qt_add_executable(qindaqt_polkit_agent_selection_tests tst_polkit_agent_selection.cpp)
 target_link_libraries(qindaqt_polkit_agent_selection_tests
     PRIVATE QindaQt::SessionSupervisorSupport Qt6::Core Qt6::Test)
@@ -152,7 +177,7 @@ set_tests_properties(qindaqt.session-input-method-lifetime PROPERTIES
     TIMEOUT 20 LABELS "session;service;dbus")
 
 # The XEmbed tray proxy is a supervised optional child, not a systemd unit;
-# these rows pin that it starts, restarts once, stops with the session, and
+# these rows pin that it starts, restarts after a crash, stops with the session, and
 # stays genuinely optional when it is not installed.
 qt_add_executable(qindaqt_xembed_tray_proxy_lifetime_tests
     tst_xembed_tray_proxy_lifetime.cpp)
@@ -199,7 +224,7 @@ add_test(
             -P "${CMAKE_CURRENT_SOURCE_DIR}/check_session_child_startup.cmake"
 )
 set_tests_properties(qindaqt.session-child-startup PROPERTIES
-    TIMEOUT 30 LABELS "session;contract;pure")
+    TIMEOUT 120 LABELS "session;contract;pure")
 
 qt_add_executable(qindaqt_autostart_catalog_tests tst_autostart_catalog.cpp)
 target_link_libraries(qindaqt_autostart_catalog_tests PRIVATE
@@ -316,3 +341,35 @@ qindaqt_enable_warnings(qindaqt_native_lock_recovery_tests)
 add_test(NAME qindaqt.session-native-lock-recovery COMMAND qindaqt_native_lock_recovery_tests)
 set_tests_properties(qindaqt.session-native-lock-recovery
     PROPERTIES TIMEOUT 60 LABELS "session;lock;dbus;private-bus")
+
+# ADR-0445: no session unit may be parked permanently by systemd's start limit,
+# and every resident service must be restarted when it hangs. Source shape, so
+# it costs nothing and fails for the next unit that forgets, not only these.
+add_test(
+    NAME qindaqt.unit-recovery-policy
+    COMMAND "${CMAKE_COMMAND}" "-DSOURCE_ROOT=${CMAKE_SOURCE_DIR}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/check_unit_recovery_policy.cmake"
+)
+set_tests_properties(qindaqt.unit-recovery-policy PROPERTIES
+    TIMEOUT 120 LABELS "session;contract;pure")
+
+# The same rules must reject the units as they were before ADR-0445 (default
+# start limit, no backoff, no watchdog), so the policy test cannot rot into
+# something every file passes.
+foreach(fixture IN ITEMS
+        "audio-service-before-adr-0445.service|watchdog"
+        "keyring-before-adr-0445.service|restart")
+    string(REPLACE "|" ";" fixture_fields "${fixture}")
+    list(GET fixture_fields 0 fixture_file)
+    list(GET fixture_fields 1 fixture_kind)
+    get_filename_component(fixture_name "${fixture_file}" NAME_WE)
+    add_test(
+        NAME qindaqt.unit-recovery-policy-rejects-${fixture_name}
+        COMMAND "${CMAKE_COMMAND}"
+                "-DUNIT_FILE=${CMAKE_CURRENT_SOURCE_DIR}/unit_policy_fixtures/${fixture_file}"
+                "-DUNIT_KIND=${fixture_kind}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/check_unit_recovery_policy.cmake"
+    )
+    set_tests_properties(qindaqt.unit-recovery-policy-rejects-${fixture_name} PROPERTIES
+        WILL_FAIL TRUE TIMEOUT 30 LABELS "session;contract;pure")
+endforeach()

@@ -3,6 +3,8 @@
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QFile>
 #include <QTextStream>
 #include <QTimer>
 #include <QtDBus/QDBusConnection>
@@ -52,6 +54,19 @@ int main(int argc, char *argv[])
     }
     QTextStream(stdout) << "token-channel-ok "
                         << (shellRole ? "shell" : "host") << '\n';
+    // Test-only evidence that every generation received the same session
+    // token: one line per start with a digest, never the token itself.
+    const QString tokenLog = qEnvironmentVariable("QINDAQT_TEST_TOKEN_LOG");
+    if (!tokenLog.isEmpty()) {
+        QFile log(tokenLog);
+        if (log.open(QIODevice::Append | QIODevice::Text)) {
+            const QByteArray digest = QCryptographicHash::hash(
+                result.token->toHex().toUtf8(), QCryptographicHash::Sha256).toHex();
+            QTextStream(&log) << (shellRole ? "shell " : "host ")
+                              << QCoreApplication::applicationPid() << ' '
+                              << QString::fromLatin1(digest) << '\n';
+        }
+    }
     // The production supervisor always passes --profile to the shell helper,
     // so this test-only marker lets process tests keep both generations alive
     // without adding a recovery knob to the production API.

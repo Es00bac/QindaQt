@@ -520,8 +520,21 @@ and its injectable one-shot timer port (`QindaQt::RecoveryBackoff`), Qt Core
 only. The attachment's liveness is event-driven and it re-attaches a retained
 selection on that schedule; getters make no bus call and admission callbacks
 must not either. The lock-state monitor, logind sleep transport and Display1
-runtime use the same schedule. It owns no bus, process or policy state. See
+runtime use the same schedule, as do the session supervisor's optional children
+and its notification host ([ADR-0445](../adr/0445-recover-every-session-component-without-ending-the-session.md)).
+It owns no bus, process or policy state. See
 [ADR-0379](../adr/0379-make-session-liveness-event-driven-and-self-healing.md)
+and [session resilience](session-resilience.md).
+
+`src/platform/service_watchdog` (LGPL) owns the systemd keep-alive ping
+(`QindaQt::ServiceWatchdog`), Qt Core only: it reads the `sd_watchdog_enabled`
+contract from the environment and sends `WATCHDOG=1` to `$NOTIFY_SOCKET` from a
+timer on the thread that owns it. A resident service engages it just before
+`exec()`, on the thread that serves its D-Bus requests, and its unit sets
+`WatchdogSec=`. It makes no bus call, owns no process or policy state and does
+nothing when systemd is not watching the process. The unit and the program are
+checked together by `qindaqt.unit-recovery-policy`. See
+[ADR-0445](../adr/0445-recover-every-session-component-without-ending-the-session.md)
 and [session resilience](session-resilience.md).
 
 ## Programmable input actions

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "qindaqt/services/settings_service/resident_settings_service.h"
 #include "qindaqt/settings/settings_schema.h"
+#include <qindaqt/platform/service_watchdog/systemd_watchdog.h>
 
 #include <QCoreApplication>
 #include <QDir>
@@ -77,5 +78,11 @@ int main(int argc, char **argv)
         std::fprintf(stderr, "qindaqt-settings-service: ignored-user-override: %s: %s: %s\n",
                      qPrintable(storage), qPrintable(issue.key), qPrintable(issue.message));
     }
+    // AGENT-CONTRACT (ADR-0445): with WatchdogSec= in this service's unit,
+    // systemd restarts the service when this event loop stops pinging, so a
+    // hung main thread ends in a restart instead of a silent dead service.
+    // Inert without systemd's watchdog contract (activation without a unit,
+    // tests). Keep it on the thread that serves the D-Bus requests.
+    QindaQt::Platform::ServiceWatchdog::SystemdWatchdog::engage(&application);
     return application.exec();
 }

@@ -47,7 +47,7 @@ install(
 qt_add_executable(qindaqt-network-service app/main.cpp)
 target_link_libraries(
     qindaqt-network-service
-    PRIVATE QindaQt::NetworkManagerAdapter QindaQt::NetworkService Qt6::Core Qt6::DBus
+    PRIVATE QindaQt::NetworkManagerAdapter QindaQt::NetworkService QindaQt::ServiceWatchdog Qt6::Core Qt6::DBus
 )
 target_compile_definitions(
     qindaqt-network-service PRIVATE QINDAQT_VERSION="${PROJECT_VERSION}"

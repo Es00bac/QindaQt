@@ -51,7 +51,7 @@ install(
 qt_add_executable(qindaqt-display-service app/main.cpp)
 target_link_libraries(
     qindaqt-display-service
-    PRIVATE QindaQt::DisplayJournal QindaQt::DisplayRuntime Qt6::Core Qt6::DBus
+    PRIVATE QindaQt::DisplayJournal QindaQt::DisplayRuntime QindaQt::ServiceWatchdog Qt6::Core Qt6::DBus
 )
 target_compile_definitions(
     qindaqt-display-service PRIVATE QINDAQT_VERSION="${PROJECT_VERSION}"

@@ -3,6 +3,8 @@
 
 #include "qindaqt/services/notification_presentation/presentation_access_token.h"
 #include "qindaqt/session_autostart/autostart_catalog.h"
+#include "qindaqt/session_supervisor/session_optional_child.h"
+#include <qindaqt/platform/recovery_backoff/recovery_backoff.h>
 
 #include <QObject>
 #include <QProcess>
@@ -17,7 +19,6 @@
 namespace QindaQt::SessionSupervisor {
 
 class FirstLaunchWelcome;
-class OptionalSessionChild;
 class KeyringSessionLifetime;
 class PortalSessionLifetime;
 class SessionAutostartRunner;
@@ -76,6 +77,10 @@ struct SessionProcessOptions final {
     // Empty roots disable general autostart in a private session. Production
     // qindaqt-session fills this from XDG and starts one batch per login.
     SessionAutostart::ScanOptions autostart;
+    // Pacing for the notification host and every optional child (ADR-0445).
+    // The shell keeps ADR-0103's constants. Tests shorten it; production keeps
+    // the defaults.
+    ChildRestartPolicy childRestart;
     QString profileId;
     QString themeId;
     qint64 compositorProcessId = 0;
@@ -88,14 +93,16 @@ struct SessionProcessOptions final {
 
 // Owns the essential notification host and shell plus optional installed
 // network-secret-agent, desktop-controls, polkit-agent, PowerDevil and first-launch
-// Welcome children. The host is
-// session-resident; an unexpected shell exit schedules a paced replacement
-// with a fresh token descriptor while the host remains healthy. Retry delay is
-// bounded and resets after a stable shell run. Each optional agent has an
-// independent one-restart budget and never participates in readiness. Welcome
-// starts once after the shell, never restarts, and cannot end the session.
-// Host exit, explicit stop, and supervisor/compositor death still end the
-// complete session; repeated shell failures alone do not.
+// Welcome children. The host and the shell are session-resident and recover
+// independently (ADR-0103, ADR-0445): an unexpected exit of either schedules a
+// paced replacement with a fresh token descriptor while the other keeps
+// running, so applications and the other process survive. The token never
+// leaves supervisor memory; a replacement host presents the same token, and
+// the shell re-registers when it sees the new owner. Retry delay is bounded
+// and resets after a stable run. Each optional child restarts without limit,
+// paced the same way, and never participates in readiness. Welcome starts once
+// after the shell, never restarts, and cannot end the session. Only an
+// explicit stop or logout and supervisor/compositor death end the session.
 class SessionProcessSupervisor final : public QObject {
     Q_OBJECT
 
@@ -113,6 +120,7 @@ public:
     // Read-only process diagnostics never transfer ownership. A returned PID
     // is valid only while the corresponding child remains supervised.
     [[nodiscard]] qint64 notificationHostProcessId() const noexcept;
+    [[nodiscard]] int notificationHostRestartCount() const noexcept;
     [[nodiscard]] qint64 shellProcessId() const noexcept;
     [[nodiscard]] int shellRestartCount() const noexcept;
     [[nodiscard]] qint64 networkSecretAgentProcessId() const noexcept;
@@ -131,6 +139,7 @@ public:
     [[nodiscard]] qint64 removableMediaProcessId() const noexcept;
 
 Q_SIGNALS:
+    void notificationHostRestarted(qint64 previousProcessId, qint64 processId);
     void shellRestarted(qint64 previousProcessId, qint64 processId);
     void networkSecretAgentRestarted(qint64 previousProcessId,
                                      qint64 processId);
@@ -152,22 +161,21 @@ private:
                                const QString &reason);
     void attemptShellRestart();
     void resetShellRestartBackoff();
+    void scheduleHostRestart(qint64 predecessorProcessId, const QString &reason);
+    void attemptHostRestart();
+    void resetHostRestartBackoff();
     void startNetworkSecretAgent();
     void startOptionalChildren();
     void startWelcome();
-    void networkSecretAgentEnded();
     void childFinished(ChildRole role, int exitCode,
                        QProcess::ExitStatus exitStatus);
     void shellProcessError(QProcess::ProcessError error);
-    void finishSession(ChildRole role, int exitCode,
-                       QProcess::ExitStatus exitStatus,
-                       const QString &detail = {});
     static void stopChild(QProcess &process) noexcept;
 
     SessionProcessOptions m_options;
     QProcess m_host;
     QProcess m_shell;
-    QProcess m_networkSecretAgent;
+    std::unique_ptr<OptionalSessionChild> m_networkSecretAgent;
     std::unique_ptr<FirstLaunchWelcome> m_welcome;
     std::unique_ptr<SessionAutostartRunner> m_autostart;
     std::unique_ptr<OptionalSessionChild> m_desktopControls;
@@ -185,15 +193,18 @@ private:
         m_token;
     qint64 m_hostProcessId = 0;
     qint64 m_shellProcessId = 0;
-    qint64 m_networkSecretAgentProcessId = 0;
-    qint64 m_networkSecretAgentPreviousProcessId = 0;
+    // Host recovery: one armed retry on the shared bounded schedule, and a
+    // stable-run timer that returns the schedule to its first delay.
+    Platform::Recovery::RecoveryBackoff m_hostRestartBackoff;
+    QTimer m_hostStableTimer;
+    qint64 m_hostPredecessorProcessId = 0;
+    int m_hostRestartCount = 0;
     int m_shellRestartCount = 0;
     int m_shellRestartDelayMilliseconds = 0;
     qint64 m_shellPredecessorProcessId = 0;
     bool m_shellRestartAttemptInProgress = false;
     QTimer m_shellRestartTimer;
     QTimer m_shellStableTimer;
-    int m_networkSecretAgentRestartCount = 0;
     bool m_running = false;
     bool m_stopping = false;
 };

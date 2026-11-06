@@ -5,7 +5,7 @@
 // never activates that target, so systemd started it never: the proxy shipped
 // and nothing ran it, leaving `_NET_SYSTEM_TRAY_S0` unowned and every
 // Wine/Proton/Steam tray icon with nowhere to dock. These rows pin the
-// replacement: the supervisor starts it, restarts it once, stops it with the
+// replacement: the supervisor starts it, restarts it after a crash, stops it with the
 // session, and treats it as genuinely optional.
 
 #include "qindaqt/session_supervisor/session_process_supervisor.h"
@@ -43,13 +43,13 @@ class XembedTrayProxyLifetimeTest final : public QObject
 {
     Q_OBJECT
 private Q_SLOTS:
-    void theProxyStartsRestartsOnceAndStopsWithTheSession();
-    void anAbnormalSessionEndLeavesNoSelectionOwnerBehind();
+    void theProxyStartsRestartsAfterACrashAndStopsWithTheSession();
+    void aLogoutLeavesNoSelectionOwnerBehind();
     void anAbsentProxyNeverPreventsLogin();
 };
 
 void XembedTrayProxyLifetimeTest::
-    theProxyStartsRestartsOnceAndStopsWithTheSession()
+    theProxyStartsRestartsAfterACrashAndStopsWithTheSession()
 {
     qputenv("QINDAQT_TEST_PLAIN_CHILD_MILLISECONDS", "80000");
     SessionProcessOptions options = sessionHoldingTheShell();
@@ -63,7 +63,7 @@ void XembedTrayProxyLifetimeTest::
     QString error;
 
     // Twice, because a logout must leave the next session able to start it
-    // again with a fresh restart budget.
+    // again with fresh restart pacing.
     for (int session = 0; session != 2; ++session) {
         QVERIFY2(supervisor.start(&error), qPrintable(error));
         QTRY_VERIFY(supervisor.xembedTrayProxyProcessId() > 1);
@@ -99,13 +99,14 @@ void XembedTrayProxyLifetimeTest::
 }
 
 void XembedTrayProxyLifetimeTest::
-    anAbnormalSessionEndLeavesNoSelectionOwnerBehind()
+    aLogoutLeavesNoSelectionOwnerBehind()
 {
-    // An orderly stop() cleaned these up; the abnormal path - an essential
-    // child dying - did not, so both leaked. Each owns a singleton the NEXT
-    // session needs: `_NET_SYSTEM_TRAY_S0` for the proxy, KGlobalAccel's bus
-    // name for the shortcut daemon. A survivor makes the next login quietly
-    // wrong rather than loudly broken, which is why this row exists.
+    // A shell-requested logout is the one way a session ends from inside
+    // (ADR-0445: an essential child dying no longer ends it). Each child below
+    // owns a singleton the NEXT session needs: `_NET_SYSTEM_TRAY_S0` for the
+    // proxy, KGlobalAccel's bus name for the shortcut daemon. A survivor makes
+    // the next login quietly wrong rather than loudly broken, which is why
+    // this row exists.
     qputenv("QINDAQT_TEST_PLAIN_CHILD_MILLISECONDS", "80000");
     SessionProcessOptions options = sessionHoldingTheShell();
     options.xembedTrayProxyExecutable =
@@ -124,11 +125,19 @@ void XembedTrayProxyLifetimeTest::
     const auto proxy = supervisor.xembedTrayProxyProcessId();
     const auto shortcuts = supervisor.globalShortcutDaemonProcessId();
 
-    // Kill the notification host: an essential child, so the session ends.
-    QCOMPARE(::kill(static_cast<pid_t>(supervisor.notificationHostProcessId()),
-                    SIGKILL),
-             0);
-    QTRY_COMPARE(finished.size(), 1);
+    // A crashed notification host is replaced; it neither ends the session nor
+    // disturbs the children that own those singletons.
+    const auto host = supervisor.notificationHostProcessId();
+    QCOMPARE(::kill(static_cast<pid_t>(host), SIGKILL), 0);
+    QTRY_VERIFY_WITH_TIMEOUT(supervisor.notificationHostProcessId() > 1
+                                 && supervisor.notificationHostProcessId() != host,
+                             5'000);
+    QCOMPARE(finished.size(), 0);
+    QCOMPARE(supervisor.xembedTrayProxyProcessId(), proxy);
+    QCOMPARE(supervisor.globalShortcutDaemonProcessId(), shortcuts);
+
+    supervisor.requestLogout();
+    QCOMPARE(finished.size(), 1);
 
     QCOMPARE(supervisor.xembedTrayProxyProcessId(), qint64(0));
     QCOMPARE(supervisor.globalShortcutDaemonProcessId(), qint64(0));

@@ -97,7 +97,7 @@ install(
 
 qt_add_executable(qindaqt-power-service app/main.cpp)
 target_link_libraries(
-    qindaqt-power-service PRIVATE QindaQt::PowerService Qt6::Core Qt6::DBus
+    qindaqt-power-service PRIVATE QindaQt::PowerService QindaQt::ServiceWatchdog Qt6::Core Qt6::DBus
 )
 target_compile_definitions(
     qindaqt-power-service PRIVATE QINDAQT_VERSION="${PROJECT_VERSION}"

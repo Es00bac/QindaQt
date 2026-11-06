@@ -26,6 +26,15 @@ KeyringSessionLifetime::KeyringSessionLifetime(QObject *parent) : QObject(parent
     // asynchronous calls, so the tick never blocks the supervisor.
     admission_.setInterval(100);
     connect(&admission_, &QTimer::timeout, this, &KeyringSessionLifetime::attach);
+    // AGENT-NOTE (ADR-0445): the one session child that keeps a bounded budget.
+    // Its daemon is also started by D-Bus activation and by the PAM unit, and
+    // a second instance that loses the Secret Service name exits at once, so
+    // restarting it without limit would respawn a doomed process for the whole
+    // login. A crashed daemon returns through activation, and this class
+    // re-attaches to whichever owner appears (ADR-0348).
+    ChildRestartPolicy bounded;
+    bounded.maximumRestarts = 1;
+    child_.setRestartPolicy(bounded);
 }
 KeyringSessionLifetime::~KeyringSessionLifetime() { stop(); }
 void KeyringSessionLifetime::start(const QString &program) {

@@ -4,7 +4,7 @@
 - **Date:** 2026-09-07
 - **Owners:** Session supervision and platform
 - **Supersedes:** None
-- **Superseded by:** [ADR-0107](0107-delegate-print-to-spectacle.md) (Print ownership only)
+- **Superseded by:** [ADR-0107](0107-delegate-print-to-spectacle.md) (Print ownership only); [ADR-0445](0445-recover-every-session-component-without-ending-the-session.md) (the one-restart budget for optional children)
 
 ## Context
 

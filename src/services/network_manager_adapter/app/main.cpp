@@ -2,6 +2,7 @@
 
 #include <qindaqt/services/network_manager_adapter/network_manager_backend.h>
 #include <qindaqt/services/network_service/resident_network_service.h>
+#include <qindaqt/platform/service_watchdog/systemd_watchdog.h>
 
 #include <QtCore/QCoreApplication>
 #include <QtDBus/QDBusConnection>
@@ -60,5 +61,11 @@ int main(int argc, char **argv) {
   }
   QObject::connect(&application, &QCoreApplication::aboutToQuit, &service,
                    &ResidentNetworkService::stop);
+  // AGENT-CONTRACT (ADR-0445): with WatchdogSec= in this service's unit,
+  // systemd restarts the service when this event loop stops pinging, so a
+  // hung main thread ends in a restart instead of a silent dead service.
+  // Inert without systemd's watchdog contract (activation without a unit,
+  // tests). Keep it on the thread that serves the D-Bus requests.
+  QindaQt::Platform::ServiceWatchdog::SystemdWatchdog::engage(&application);
   return QCoreApplication::exec();
 }

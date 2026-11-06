@@ -2,6 +2,7 @@
 
 #include <qindaqt/services/display_journal/file_journal_store.h>
 #include <qindaqt/services/display_runtime/resident_display_runtime.h>
+#include <qindaqt/platform/service_watchdog/systemd_watchdog.h>
 #include <qindaqt/services/display_runtime/state_root.h>
 #include <qindaqt/services/display_service/display_service_ports.h>
 #include <qindaqt/services/display_writer/production_output_management_port.h>
@@ -170,5 +171,11 @@ int main(int argc, char **argv)
     }
     QObject::connect(&application, &QCoreApplication::aboutToQuit, &runtime,
                      &DisplayRuntime::ResidentDisplayRuntime::stop);
+    // AGENT-CONTRACT (ADR-0445): with WatchdogSec= in this service's unit,
+    // systemd restarts the service when this event loop stops pinging, so a
+    // hung main thread ends in a restart instead of a silent dead service.
+    // Inert without systemd's watchdog contract (activation without a unit,
+    // tests). Keep it on the thread that serves the D-Bus requests.
+    QindaQt::Platform::ServiceWatchdog::SystemdWatchdog::engage(&application);
     return QCoreApplication::exec();
 }

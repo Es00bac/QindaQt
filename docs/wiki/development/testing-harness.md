@@ -1075,8 +1075,11 @@ pending retry, and initial second-child startup failure rolls back the first. On
 unrelated-PID rejection, live shell-PID admission, Session1 logout reply and
 shell/host/optional-agent stop order, and the exact XML surface. A disposable
 non-secret helper proves the optional network secret agent never blocks
-readiness and consumes exactly one restart. These tests open no display and
-inject no input.
+readiness and is restarted after every exit (ADR-0445). A killed
+notification host is replaced without ending the session
+(`qindaqt.session-notification-host-recovery`), and
+`qindaqt.session-optional-child` checks the restart schedule with manual
+timers. These tests open no display and inject no input.
 
 `session.sessionbusbootstrap` pins the display-manager entry contract: an
 existing bus is preserved, while an absent address produces exactly

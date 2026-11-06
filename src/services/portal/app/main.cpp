@@ -8,6 +8,7 @@
 #include "qindaqt/services/settings_client/settings_client.h"
 
 #include <qindaqt/services/secret_portal/secret_portal_adaptor.h>
+#include <qindaqt/platform/service_watchdog/systemd_watchdog.h>
 #include <sys/prctl.h>
 #include <sys/resource.h>
 #include <QCoreApplication>
@@ -124,5 +125,11 @@ int main(int argc, char **argv)
                      qPrintable(error));
         return 3;
     }
+    // AGENT-CONTRACT (ADR-0445): with WatchdogSec= in this service's unit,
+    // systemd restarts the service when this event loop stops pinging, so a
+    // hung main thread ends in a restart instead of a silent dead service.
+    // Inert without systemd's watchdog contract (activation without a unit,
+    // tests). Keep it on the thread that serves the D-Bus requests.
+    QindaQt::Platform::ServiceWatchdog::SystemdWatchdog::engage(&application);
     return application.exec();
 }
