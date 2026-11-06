@@ -106,6 +106,14 @@ CANON = {
         GROUP, rect(10, 8, 44, 48, rx=6) + dot(32, 50, 2) + stroke("M40 40 54 54", width=4) + dot(54, 54, 2),
         rect(10, 8, 44, 48, rx=6, fill=VIOLET) + dot(32, 50, 2, PORCELAIN) + stroke("M40 40 54 54", color=INK, width=4) + dot(54, 54, 2, INK),
     ),
+    # QindaLink panel chip (ADR-0437, `phone-symbolic`) and Bluetooth settings' phone device class. The symbolic
+    # body is the artwork the chip first shipped as a hand-copied SVG; owning it here keeps a regeneration from
+    # deleting it. The color body is the same silhouette (outer bounds of the 6-wide outline) in the violet
+    # hardware material, with the home bar as its one detail.
+    "phone": Icon(
+        GROUP, rect(19, 8, 26, 48, rx=5) + stroke("M28 48h8", width=4),
+        rect(16, 5, 32, 54, rx=8, fill=VIOLET) + stroke("M28 48h8", color=PORCELAIN, width=4),
+    ),
     "drive-harddisk": Icon(
         GROUP, rect(8, 14, 48, 36, rx=6) + ring(32, 32, 11) + dot(32, 32, 2),
         rect(8, 14, 48, 36, rx=6, fill=VIOLET) + ring(32, 32, 11, color=PORCELAIN, width=4) + dot(32, 32, 2, PORCELAIN),
