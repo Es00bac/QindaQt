@@ -1,3 +1,63 @@
+## November 5 — Installed delivery line merged with main for r49
+
+Integration branch `integrate/login-stability-20261105` now joins hub main
+(`f6cd9f7d8`, plus the dock fix `f92723957` and the gamepad node-watch fix
+`23ef713e8`) with the installed delivery line `2e00b187e`
+(`package/firewall-applet-r47-20261031`; qinda runs r47 from it, the laptop r46
+from its ancestor `f0f875f5c`). That line is the Harmony source (October 17–19,
+through `89e341e46`) followed by copies of main candidates (`8ae1a235f`,
+`b783f312a`, `166945927`, the Firewall applet) and delivery records.
+
+- Every backported path takes main's newer version: ADR-0428 focused-application
+  controller ownership with the reconnect-safe node watch, programmable input,
+  Loader-owned input dialogs, QindaLink, the keyring request review and the
+  battery decoder.
+- Harmony content is kept: Neon Confluence and Tidal Observatory saver data,
+  runtime and studio, saver settings and admission, native lock recovery and
+  the shared idle lease (ADR-0398/0399), preferred sleep and native source power
+  rules, Power applet Sleep with other sleep modes, retired legacy lid controls,
+  Settings1 window-title-shape rejection, personal theme editing and the two
+  Neon Confluence stock profiles (13 stock profiles in all).
+- No ADR was renumbered: Harmony owns ADR-0398–0418, main skipped 0398–0425,
+  and ADR-0426/0427/0429–0431 are identical on both lines.
+- The delivery line had dropped Harmony's rows from
+  [module boundaries](wiki/architecture/module-boundaries.md) when it copied
+  `8ae1a235f`; they are restored.
+
+**r49 recipe:** the merged source already contains the r40 shortcuts PIC, r42
+dialog lifetime, r46 polkit session lifetime and r48 keyring request review
+patches (each reverse-applies cleanly), so r49 must not apply them again. It
+does **not** contain the r45 keyring activation patch that r46–r48 install. Its
+source is `fix/keyring-activation-ownership-20261030` (`eee0a23c8`), which is
+still review-blocked pending a real login, and its ADR-0430 number collides
+with main's ADR-0430. Keep that patch in r49 or integrate the branch under a
+new ADR number.
+
+Verification on qinda used `build/merge-r49` (Release, strict warnings, the
+release-page options, `-j10 -l30`). The full tree builds after two test-target
+repairs for breaks that predate the merge on main (`fcc6bb620`). Two Harmony
+counts that also fail on the installed line are reconciled (`8f0d63493`).
+Focused offscreen groups pass:
+
+- controllers 11
+- input actions and shortcuts 6
+- applet runtime, catalog and resolver 23
+- shell runtime and QML 14
+- shell panels and task list 29
+- Settings Input 14
+- Login Screen 4
+- saver and animation 23
+- lock and idle lease 23
+- themes, appearance and schema 26
+- desktop controls 32
+- power, sleep and session actions: 60 of 61
+
+`qindaqt.power-installed-package` has failed on both lines since `7f5dc6fbf`.
+Its staged consumer does not link the SessionActions and SettingsClient
+archives that `lid_policy.o` needs. `mkdocs build --strict` and
+`tools/validate-docs` pass. Not run: the standalone controller-editor QML
+fixture, nested compositor rows, a package build and a live login.
+
 ## November 2 — PlayStation battery report traced and coarse decoder corrected
 
 The connected DualSense on qinda reports battery step 1 and charging code 1 in
