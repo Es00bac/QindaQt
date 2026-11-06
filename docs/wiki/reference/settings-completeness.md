@@ -34,7 +34,7 @@ authority outside Settings1.
 | 20 | `login-screen` | [SDDM theme, autologin/session, numeric lock and cursor theme](../apps/login-screen-settings.md) | Privileged helper/polkit and SDDM configuration own writes; no live greeter reboot test is implied. |
 | 21 | `voice` | [Desktop voice opt-in, provider preference and panel transcript choice](../apps/voice-settings.md) | Confirmed preference gates QindaQt activation; an independently running provider is not terminated. |
 | 22 | `passwords-keys` | [Native Passwords & Keys](../apps/keyring-settings.md) | Uses the standard Secret Service client; password entry is delegated to its prompt and resident lock policy requires separately confirmed observation. |
-| 23 | `portal-permissions` | [Remembered ScreenCast and RemoteDesktop grants](../apps/portal-permissions-settings.md) | Existing frontend PermissionStore owns tokens. Revocation does not close active sessions; full executable route gate belongs to the integrated package build. |
+| 23 | `portal-permissions` | [Remembered ScreenCast, RemoteDesktop and GlobalShortcuts grants](../apps/portal-permissions-settings.md) | Existing frontend PermissionStore owns tokens. Revocation does not close active sessions; full executable route gate belongs to the integrated package build. |
 | 24 | `printers-scanners` | [Installed printer setup/jobs and Document Scanner entry](../apps/printers-scanners-settings.md) | Fixed public catalog/argv launch only; tool availability/submission is distinct from service/device/job success. Source fixtures, installed dependency and physical gates remain separately recorded. |
 
 The first ten routes keep Ctrl+1 through Ctrl+0 respectively. Routes 11–24

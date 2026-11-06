@@ -225,6 +225,11 @@ ShortcutsClient boundary, never Settings implementation. The explicit helper
 constructor leaves old callers unavailable and retains display/lock admission.
 Metadata remains held pending executable and live acceptance. See
 [ADR-0334](../adr/0334-native-shortcut-authority-and-consumers.md).
+[ADR-0446](../adr/0446-keep-shortcut-sessions-across-locks-and-remember-approvals.md)
+narrows its lock clause. A lock only fails an open editor and suppresses
+presses; bound sessions survive it. Approved shortcut sets are remembered in the
+frontend PermissionStore, so the same app and set bind again without a prompt
+(see [Portal service](portal-service.md#lifetime-and-remembered-approvals)).
 
 ## Independent families
 

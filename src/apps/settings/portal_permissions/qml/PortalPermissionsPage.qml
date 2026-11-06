@@ -25,7 +25,7 @@ T.Page {
         }
         Label {
             Layout.fillWidth: true
-            text: qsTr("Remembered screen sharing and remote desktop grants. Revoking a grant makes the application ask again; it does not stop an active session.")
+            text: qsTr("Remembered screen sharing, remote desktop and global shortcut grants. Revoking a grant makes the application ask again; it does not stop an active session.")
             wrapMode: Text.Wrap
         }
         Label {
@@ -64,8 +64,11 @@ T.Page {
                 required property var modelData
                 width: list.width
                 Label {
+                    objectName: "portalPermissionLabel"
                     Layout.fillWidth: true
+                    // detail names a remembered shortcut set's actions.
                     text: row.modelData.app + " — " + row.modelData.family
+                          + (row.modelData.detail ? "\n" + row.modelData.detail : "")
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
                     Accessible.name: text

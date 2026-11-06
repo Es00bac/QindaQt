@@ -4,6 +4,8 @@
 
 Proposed candidate for PF23–PF24; supplements [ADR-0317](0317-native-global-shortcut-registry.md). Runtime selection remains explicitly qualified by packaging, with the source option OFF until accepted tests and live compositor checks pass.
 
+[ADR-0446](0446-keep-shortcut-sessions-across-locks-and-remember-approvals.md) supersedes the lock part of the revocation list below ("lock loss revoke bindings"), including consent-authority loss caused by a lock. A lock now suppresses presses and fails an open editor, but it no longer ends bound sessions. ADR-0446 also adds remembered approvals.
+
 ## Context
 
 The pure native registry/store already exists. The earlier native-shortcuts fork candidate provides KF6-compatible codecs and D-Bus methods but lacks actual unique-owner cleanup, concrete legacy import and persistent runtime choices. QindaQt must preserve current shortcut behavior while adapting existing Plasma service logic into its own authority, Settings and portal boundaries.

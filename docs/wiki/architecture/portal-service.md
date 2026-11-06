@@ -234,3 +234,40 @@ The selected native backend must pass a real frontend request before live
 shortcut qualification. Transient bindings disappear on actual lifetime loss. See
 [ADR-0334](../adr/0334-native-shortcut-authority-and-consumers.md) and
 [portal foundation](portal-foundation.md).
+
+### Lifetime and remembered approvals
+
+[ADR-0446](../adr/0446-keep-shortcut-sessions-across-locks-and-remember-approvals.md)
+separates session lifetime from dispatch admission. A session ends on Close,
+caller loss, frontend replacement, session-display loss or replacement of the
+native Shortcuts1 authority. A lock, a lock-state re-query and an Access-helper
+fault do not end it. They fail an open editor, refuse a new editor, and suppress
+presses until unlock. A failed or retired request closes only a session that
+never bound. Before this change every lock unregistered Gabbee's dictation keys.
+A provider restarted behind the lock screen was then refused a session, so
+dictation stayed dead until the next login. `CreateSession` and a remembered
+bind now need only a live session display (`ShortcutUi::sessionLive()`). The
+editor and press delivery still need the unlocked `admitted()`.
+
+Approvals are remembered per application and exact shortcut set in the
+frontend PermissionStore table `qindaqt-global-shortcuts`. The identity is the
+app ID, or the `session_handle_token` for a host app with an empty ID. The row
+ID is that identity's UUIDv5, the permissions are `{app: ["yes"]}`, and the data
+is a version-1 JSON record of the requested and chosen keys. A bind offering
+the same ids, descriptions and preferred triggers registers the remembered
+choices without asking. Any other set opens the editor with unchanged rows
+prefilled, and approving it rewrites the row. Store reads and writes are
+asynchronous and time out after 2 seconds; failure only means the user is
+asked. New rows stop at 64. [Portal permissions](../apps/portal-permissions-settings.md)
+lists the rows and revokes them.
+
+Gates: `qindaqt.portal-shortcuts-approval` (codec and set rule), and
+`qindaqt.portal-shortcuts-lifetime` and `qindaqt.portal-shortcuts-remembered`.
+The last two run the real adaptor, registry and session lifetimes against fake
+authority, store and editor objects on a private bus without service
+directories. They cover a lock that keeps the binding while suppressing
+presses, a failed re-bind that keeps the bound session, the editor port that
+no longer turns consent loss into authority loss, an approved set that is not
+asked again, a changed set that is prefilled, revocation, a restart behind the
+lock screen, app-ID identity and the table bound. Installed lock, suspend and
+re-login qualification remains a manager gate.
