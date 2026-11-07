@@ -48,6 +48,39 @@ bool EventStore::isValidCalendarId(const QString &calendarId) {
   return true;
 }
 
+// AGENT-GUARD: A calendar whose existing .ics could not be read or parsed is
+// registered with a non-empty loadFailure and every mutation refuses it
+// (see unavailable()). Never insert an empty calendar for an unreadable file:
+// the next persistCalendar() would atomically replace the user's data.
+EventStore::CalendarData EventStore::loadOne(const CalendarInfo &info) const {
+  auto memoryCalendar = KCalendarCore::MemoryCalendar::Ptr(
+      new KCalendarCore::MemoryCalendar(QTimeZone::systemTimeZone()));
+  CalendarData data{info, memoryCalendar, {}};
+  const QString path = calendarFilePath(info.id);
+  // lstat-style existence: a dangling or unreadable path still counts as
+  // present, only a truly absent file is a clean first run.
+  const QFileInfo fileInfo(path);
+  if (!fileInfo.exists() && !fileInfo.isSymLink()) {
+    return data;
+  }
+  QFile file(path);
+  if (!file.open(QIODevice::ReadOnly)) {
+    data.loadFailure = file.errorString();
+    return data;
+  }
+  // Parse into a scratch calendar and swap it in only on success, so a
+  // malformed file can never leave a half-loaded calendar behind.
+  auto parsed = KCalendarCore::MemoryCalendar::Ptr(
+      new KCalendarCore::MemoryCalendar(QTimeZone::systemTimeZone()));
+  KCalendarCore::ICalFormat format;
+  if (format.fromRawString(parsed, file.readAll())) {
+    data.memoryCalendar = parsed;
+  } else {
+    data.loadFailure = QStringLiteral("calendar file is not valid iCalendar");
+  }
+  return data;
+}
+
 EventStoreLoadResult EventStore::loadAll(const QList<CalendarInfo> &calendars) {
   EventStoreLoadResult result;
   m_calendars.clear();
@@ -57,31 +90,40 @@ EventStoreLoadResult EventStore::loadAll(const QList<CalendarInfo> &calendars) {
           {info.id, QStringLiteral("calendar id is not a safe identifier")});
       continue;
     }
-
-    auto memoryCalendar = KCalendarCore::MemoryCalendar::Ptr(
-        new KCalendarCore::MemoryCalendar(QTimeZone::systemTimeZone()));
-    const QString path = calendarFilePath(info.id);
-    if (QFileInfo::exists(path)) {
-      QFile file(path);
-      if (!file.open(QIODevice::ReadOnly)) {
-        result.failures.append({info.id, file.errorString()});
-      } else {
-        // Parse into a scratch calendar and swap it in only on success, so a
-        // malformed file can never leave a half-loaded calendar behind.
-        auto parsed = KCalendarCore::MemoryCalendar::Ptr(
-            new KCalendarCore::MemoryCalendar(QTimeZone::systemTimeZone()));
-        KCalendarCore::ICalFormat format;
-        if (format.fromRawString(parsed, file.readAll())) {
-          memoryCalendar = parsed;
-        } else {
-          result.failures.append(
-              {info.id, QStringLiteral("calendar file is not valid iCalendar")});
-        }
-      }
+    CalendarData data = loadOne(info);
+    if (!data.loadFailure.isEmpty()) {
+      result.failures.append({info.id, data.loadFailure});
     }
-    m_calendars.insert(info.id, CalendarData{info, memoryCalendar});
+    m_calendars.insert(info.id, std::move(data));
   }
   return result;
+}
+
+EventStoreResult EventStore::reloadCalendar(const QString &calendarId) {
+  const auto it = m_calendars.find(calendarId);
+  if (it == m_calendars.end()) {
+    return storeFailure(EventStoreError::UnknownCalendar, calendarId);
+  }
+  if (it->loadFailure.isEmpty()) {
+    return {}; // Healthy calendars are never re-read over in-memory state.
+  }
+  CalendarData data = loadOne(it->info);
+  const QString failure = data.loadFailure;
+  *it = std::move(data);
+  return failure.isEmpty() ? EventStoreResult{}
+                           : storeFailure(EventStoreError::ReadFailed, failure);
+}
+
+QString EventStore::loadFailure(const QString &calendarId) const {
+  const auto it = m_calendars.constFind(calendarId);
+  return it == m_calendars.constEnd() ? QString() : it->loadFailure;
+}
+
+EventStoreResult EventStore::unavailable(const CalendarData &data) {
+  return storeFailure(
+      EventStoreError::Unavailable,
+      QStringLiteral("calendar %1 is read-only because it failed to load: %2")
+          .arg(data.info.id, data.loadFailure));
 }
 
 EventStoreResult EventStore::addCalendar(const CalendarInfo &info) {
@@ -97,7 +139,8 @@ EventStoreResult EventStore::addCalendar(const CalendarInfo &info) {
       CalendarData{info,
                    KCalendarCore::MemoryCalendar::Ptr(
                        new KCalendarCore::MemoryCalendar(
-                           QTimeZone::systemTimeZone()))});
+                           QTimeZone::systemTimeZone())),
+                   {}});
   return {};
 }
 
@@ -105,6 +148,9 @@ EventStoreResult EventStore::removeCalendar(const QString &calendarId) {
   const auto it = m_calendars.constFind(calendarId);
   if (it == m_calendars.constEnd()) {
     return storeFailure(EventStoreError::UnknownCalendar, calendarId);
+  }
+  if (!it->loadFailure.isEmpty()) {
+    return unavailable(*it);
   }
   const QString path = calendarFilePath(calendarId);
   if (QFileInfo::exists(path) && !QFile::remove(path)) {
@@ -145,6 +191,9 @@ EventStoreResult EventStore::addEvents(
   const auto it = m_calendars.find(calendarId);
   if (it == m_calendars.end()) {
     return storeFailure(EventStoreError::UnknownCalendar, calendarId);
+  }
+  if (!it->loadFailure.isEmpty()) {
+    return unavailable(*it);
   }
   const KCalendarCore::MemoryCalendar::Ptr memoryCalendar = it->memoryCalendar;
   QHash<QString, int> batchUids;
@@ -189,6 +238,9 @@ EventStoreResult EventStore::updateEvent(
   if (it == m_calendars.end()) {
     return storeFailure(EventStoreError::UnknownCalendar, calendarId);
   }
+  if (!it->loadFailure.isEmpty()) {
+    return unavailable(*it);
+  }
   if (!event || event->uid().isEmpty()) {
     return storeFailure(EventStoreError::Malformed,
                         QStringLiteral("event uid is empty"));
@@ -222,6 +274,9 @@ EventStoreResult EventStore::removeEvent(const QString &calendarId,
   if (it == m_calendars.end()) {
     return storeFailure(EventStoreError::UnknownCalendar, calendarId);
   }
+  if (!it->loadFailure.isEmpty()) {
+    return unavailable(*it);
+  }
   const KCalendarCore::MemoryCalendar::Ptr memoryCalendar = it->memoryCalendar;
   const KCalendarCore::Event::Ptr previous = memoryCalendar->event(eventUid);
   if (!previous) {
@@ -254,6 +309,9 @@ EventStoreResult EventStore::persistCalendar(const QString &calendarId) {
   const auto it = m_calendars.constFind(calendarId);
   if (it == m_calendars.constEnd()) {
     return storeFailure(EventStoreError::UnknownCalendar, calendarId);
+  }
+  if (!it->loadFailure.isEmpty()) {
+    return unavailable(*it);
   }
   if (!QDir().mkpath(m_rootDirectory)) {
     return storeFailure(EventStoreError::WriteFailed,

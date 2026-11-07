@@ -170,13 +170,10 @@ CalendarController::CalendarController(QString dataRoot,
   } else if (!collectionLoad.ok()) {
     m_loadError = collectionLoad.diagnostic;
   }
+  m_collectionLoadError = m_loadError;
   const EventStoreLoadResult storeLoad =
       m_store->loadAll(m_collection->calendars());
-  if (!storeLoad.ok()) {
-    const CalendarLoadFailure &first = storeLoad.failures.constFirst();
-    m_loadError = QStringLiteral("%1: %2").arg(first.calendarId,
-                                               first.diagnostic);
-  }
+  m_loadError = composeLoadError(storeLoad.failures);
 
   applyPreferenceDefaults();
   connect(m_preferences, &CalendarPreferences::preferencesChanged, this,
@@ -241,6 +238,41 @@ QString CalendarController::reminderBannerText() const {
 }
 
 QString CalendarController::loadError() const { return m_loadError; }
+
+// Reports every unavailable calendar (not just the first) after the
+// collection-level error, one "id: reason" entry per line.
+QString CalendarController::composeLoadError(
+    const QList<CalendarLoadFailure> &failures) const {
+  QStringList lines;
+  if (!m_collectionLoadError.isEmpty()) {
+    lines.append(m_collectionLoadError);
+  }
+  for (const CalendarLoadFailure &failure : failures) {
+    lines.append(QStringLiteral("%1: %2 (read-only; the file was left untouched)")
+                     .arg(failure.calendarId, failure.diagnostic));
+  }
+  return lines.join(u'\n');
+}
+
+bool CalendarController::retryLoad() {
+  QList<CalendarLoadFailure> remaining;
+  for (const CalendarInfo &info : m_store->calendars()) {
+    if (m_store->loadFailure(info.id).isEmpty()) {
+      continue;
+    }
+    const EventStoreResult reloaded = m_store->reloadCalendar(info.id);
+    if (!reloaded.ok()) {
+      remaining.append({info.id, m_store->loadFailure(info.id)});
+    }
+  }
+  const QString composed = composeLoadError(remaining);
+  if (composed != m_loadError) {
+    m_loadError = composed;
+    emit loadErrorChanged();
+  }
+  refreshOccurrences();
+  return remaining.isEmpty();
+}
 
 QVariantMap CalendarController::selectedEvent() const {
   if (m_selectedEventUid.isEmpty()) {

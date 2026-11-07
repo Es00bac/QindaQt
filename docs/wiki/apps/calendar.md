@@ -84,6 +84,19 @@ import/export (paths are plain text fields). Reminders fire only while the
 application runs; there is no background reminder daemon. Events cannot move
 between calendars in the editor.
 
+## Failed calendars are read-only
+
+A missing `.ics` is a clean first run and loads empty. A file that exists but
+cannot be opened (for example mode 000) or is not valid iCalendar marks that
+calendar as failed: `EventStore` keeps it registered but read-only, and every
+mutation (add, batch import, edit, delete, calendar removal, persist) returns
+`EventStoreError::Unavailable` without touching the file, so the user's data
+is never replaced by an empty calendar. Healthy calendars are unaffected.
+`CalendarController::loadError` lists every failed calendar (one line each,
+after any collection-level error) and the load-error card offers Retry, which
+calls `retryLoad()` to re-read only the failed calendars; it clears the error
+once each parses or the file is gone.
+
 ## Testing and qualification
 
 All rows carry the `calendar` label
@@ -92,6 +105,9 @@ All rows carry the `calendar` label
 - `qindaqt.calendar-event-store`, `-collection`, `-occurrence-expander`,
   `-reminder-scheduler`, `-reminder-delivery`: model-layer unit coverage,
   including atomic-persist rollback and bus-absent reminder fallback.
+- `qindaqt.calendar-event-store-load-failure`: unparsable and unreadable files
+  stay byte-identical after attempted mutations, absent files stay creatable,
+  all failures are reported, and reload recovers a repaired calendar.
 - `qindaqt.calendar-event-update`: uid stability, revision bumps, and
   recurrence/reminder persistence and clearing through
   `CalendarController::updateEvent()`, plus rejection cases and the

@@ -17,6 +17,11 @@ qindaqt_add_calendar_test(
     qindaqt.calendar-event-store
 )
 qindaqt_add_calendar_test(
+    qindaqt_calendar_event_store_load_failure_tests
+    tst_event_store_load_failure.cpp
+    qindaqt.calendar-event-store-load-failure
+)
+qindaqt_add_calendar_test(
     qindaqt_calendar_collection_tests
     tst_calendar_collection.cpp
     qindaqt.calendar-collection

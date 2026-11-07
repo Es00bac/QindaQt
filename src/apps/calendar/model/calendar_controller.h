@@ -2,6 +2,7 @@
 #pragma once
 
 #include "calendar_types.h"
+#include "event_store.h"
 
 #include <QDate>
 #include <QObject>
@@ -42,7 +43,7 @@ class CalendarController final : public QObject {
   Q_PROPERTY(QString reminderBannerText READ reminderBannerText NOTIFY
                  reminderBannerTextChanged)
   Q_PROPERTY(QString periodTitle READ periodTitle NOTIFY currentDateChanged)
-  Q_PROPERTY(QString loadError READ loadError CONSTANT)
+  Q_PROPERTY(QString loadError READ loadError NOTIFY loadErrorChanged)
   // Details of the selected event as a plain map (empty when nothing is
   // selected); re-evaluated whenever the selection or the store changes.
   Q_PROPERTY(QVariantMap selectedEvent READ selectedEvent NOTIFY
@@ -66,6 +67,10 @@ public:
   [[nodiscard]] QString periodTitle() const;
   [[nodiscard]] QString loadError() const;
   [[nodiscard]] QVariantMap selectedEvent() const;
+
+  // Re-reads every calendar that failed to load; true when none remain
+  // unavailable. Healthy calendars are untouched.
+  Q_INVOKABLE bool retryLoad();
 
   [[nodiscard]] Q_INVOKABLE bool setViewMode(const QString &viewMode);
   Q_INVOKABLE void goToday();
@@ -108,6 +113,7 @@ public:
                                                   const QString &calendarId);
 
 signals:
+  void loadErrorChanged();
   void currentDateChanged();
   void viewModeChanged();
   void calendarsChanged();
@@ -121,6 +127,8 @@ signals:
 
 private:
   void refreshOccurrences();
+  [[nodiscard]] QString composeLoadError(
+      const QList<CalendarLoadFailure> &failures) const;
   void applyPreferenceDefaults();
   void handleReminderDue(const QString &eventUid, const QString &summary,
                          const QDateTime &occurrenceStart);
@@ -140,6 +148,7 @@ private:
   int m_weekStart = 1; // Qt::Monday
   QString m_reminderBannerText;
   QString m_loadError;
+  QString m_collectionLoadError;
 };
 
 } // namespace QindaQt::Apps::Calendar

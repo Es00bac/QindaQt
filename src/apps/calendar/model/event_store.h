@@ -22,6 +22,8 @@ enum class EventStoreError {
   ReadFailed,
   WriteFailed,
   Malformed,
+  // The calendar failed to load and is read-only until reloadCalendar().
+  Unavailable,
 };
 
 struct EventStoreResult final {
@@ -66,9 +68,17 @@ public:
   [[nodiscard]] QString calendarFilePath(const QString &calendarId) const;
 
   // A missing root or missing .ics file is a clean first run: the calendar
-  // loads empty and no failure is recorded. A malformed file is reported per
-  // calendar and that calendar loads empty.
+  // loads empty and no failure is recorded. An existing file that cannot be
+  // opened or parsed is reported per calendar and that calendar is registered
+  // read-only (every mutation returns Unavailable and the file is never
+  // touched) until reloadCalendar() succeeds.
   [[nodiscard]] EventStoreLoadResult loadAll(const QList<CalendarInfo> &calendars);
+
+  // Re-reads a calendar that failed to load. No-op success for a healthy
+  // calendar; ReadFailed with the new diagnostic when it still fails.
+  [[nodiscard]] EventStoreResult reloadCalendar(const QString &calendarId);
+  // Empty when the calendar is healthy or unknown; else why it is read-only.
+  [[nodiscard]] QString loadFailure(const QString &calendarId) const;
 
   // Registers a new empty calendar in memory; the .ics file appears on the
   // first event mutation. Fails with DuplicateCalendar when the id is taken.
@@ -102,7 +112,11 @@ private:
   struct CalendarData {
     CalendarInfo info;
     KCalendarCore::MemoryCalendar::Ptr memoryCalendar;
+    QString loadFailure; // non-empty: read-only, see AGENT-GUARD in loadOne()
   };
+
+  [[nodiscard]] CalendarData loadOne(const CalendarInfo &info) const;
+  [[nodiscard]] static EventStoreResult unavailable(const CalendarData &data);
 
   [[nodiscard]] static bool isValidCalendarId(const QString &calendarId);
   [[nodiscard]] EventStoreResult persistCalendar(const QString &calendarId);

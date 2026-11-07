@@ -272,12 +272,21 @@ ApplicationWindow {
             Accessible.role: Accessible.AlertMessage
             Accessible.name: loadErrorLabel.text
 
-            Label {
-                id: loadErrorLabel
+            RowLayout {
                 anchors.fill: parent
                 anchors.margins: 6
-                wrapMode: Text.WordWrap
-                text: qsTr("Calendar storage problem") + " — " + root.calendarController.loadError
+                Label {
+                    id: loadErrorLabel
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: qsTr("Calendar storage problem") + " — " + root.calendarController.loadError
+                }
+                Button {
+                    objectName: "calendarRetryLoadButton"
+                    text: qsTr("Retry")
+                    Accessible.description: qsTr("Try loading the unavailable calendars again")
+                    onClicked: root.calendarController.retryLoad()
+                }
             }
         }
 
