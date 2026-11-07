@@ -35,6 +35,18 @@ class ShellPanelClientPolicyTest final : public QObject
 {
     Q_OBJECT
 private Q_SLOTS:
+    // Test builds admit the nested proof's probe in addition to the installed
+    // shell; an unset fixture admits nothing extra.
+    void fixtureExecutableIsAdmittedOnlyWhenSet()
+    {
+        const QString probe = QStringLiteral("/build/tests/compositor/probe");
+        auto policy = policyWith({{RealShellPid, InstalledShell}, {ImpostorPid, probe}});
+        QVERIFY(!policy.admits(ImpostorPid));
+        policy.admitFixtureExecutable(probe);
+        QVERIFY(policy.admits(ImpostorPid));
+        QVERIFY(policy.admits(RealShellPid));
+    }
+
     void installedShellIsAdmitted()
     {
         const auto policy = policyWith({{RealShellPid, InstalledShell}});

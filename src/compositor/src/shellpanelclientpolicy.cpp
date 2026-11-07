@@ -35,7 +35,9 @@ bool ShellPanelClientPolicy::admits(qint64 processId) const
     if (executable.endsWith(DeletedSuffix)) {
         executable.chop(DeletedSuffix.size());
     }
-    return !executable.isEmpty() && executable == m_installedShellPath;
+    return !executable.isEmpty()
+        && (executable == m_installedShellPath
+            || (!m_fixturePath.isEmpty() && executable == m_fixturePath));
 }
 
 std::optional<qint64> selectShellPanelOwner(const QList<ShellPanelCandidate> &candidates)

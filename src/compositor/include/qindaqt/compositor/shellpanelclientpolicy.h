@@ -39,6 +39,13 @@ public:
 
     [[nodiscard]] bool admits(qint64 processId) const;
 
+    // AGENT-GUARD: test builds only. The plugin calls this solely when CMake
+    // defined QINDAQT_PRIVATE_SHELL_PANEL_FIXTURE (BUILD_TESTING=ON), so the
+    // production-mode nested proof (compositor.kwin-shell-window-actions) can
+    // map its panel from the build-tree probe. Packaged builds configure with
+    // BUILD_TESTING=OFF and never admit anything but the installed shell.
+    void admitFixtureExecutable(QString path) { m_fixturePath = std::move(path); }
+
     // Target of /proc/<pid>/exe, empty when unreadable (process gone or not
     // ours). A running binary replaced by a package upgrade reads back as
     // "<path> (deleted)"; that suffix is stripped so a shell that survives an
@@ -48,6 +55,7 @@ public:
 
 private:
     QString m_installedShellPath;
+    QString m_fixturePath;
     bool m_developmentSession;
     ExecutableResolver m_resolver;
 };

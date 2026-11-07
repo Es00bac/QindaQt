@@ -111,6 +111,10 @@ QindaQtKWinPlugin::QindaQtKWinPlugin()
     m_shellCredentials = std::make_unique<QtBusShellCredentialSource>(m_bus);
     m_shellPanelClientPolicy = std::make_unique<ShellPanelClientPolicy>(
         QStringLiteral(QINDAQT_SHELL_EXECUTABLE_PATH), m_mutationsEnabled);
+#if defined(QINDAQT_PRIVATE_SHELL_PANEL_FIXTURE)
+    m_shellPanelClientPolicy->admitFixtureExecutable(
+        QStringLiteral(QINDAQT_PRIVATE_SHELL_PANEL_FIXTURE));
+#endif
     m_shellPanelOwner = std::make_unique<KWinShellPanelOwnerSource>(
         *m_shellPanelClientPolicy);
     m_windowInventoryAccess = std::make_unique<WindowInventoryAccess>(

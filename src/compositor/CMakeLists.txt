@@ -536,6 +536,15 @@ if(QINDAQT_BUILD_KWIN_PLUGIN)
             # ADR-0453: the one executable allowed to own the shell panels.
             QINDAQT_SHELL_EXECUTABLE_PATH="${CMAKE_INSTALL_FULL_BINDIR}/qindaqt-shell"
     )
+    if(BUILD_TESTING)
+        # Test builds only (packages configure BUILD_TESTING=OFF): lets the
+        # production-mode nested proof's probe own the panels (ADR-0453).
+        target_compile_definitions(
+            qindaqt_compositor
+            PRIVATE
+                QINDAQT_PRIVATE_SHELL_PANEL_FIXTURE="${CMAKE_BINARY_DIR}/tests/compositor/qindaqt_shell_window_actions_live_probe"
+        )
+    endif()
     set_target_properties(
         qindaqt_compositor
         PROPERTIES
