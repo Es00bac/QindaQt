@@ -5,6 +5,7 @@ if(NOT TARGET qindaqt_osk_core)
     message(FATAL_ERROR "Native locker requires the first-party pure OSK model")
 endif()
 set(_lock_greeter_sources authentication_controller.cpp authentication_controller.h authentication_ports.h
+    credential_draft.h
     greeter_log.cpp greeter_log.h input_activity_filter.cpp input_activity_filter.h
     native_authentication_ports.cpp native_authentication_ports.h
     output_window_supervisor.cpp output_window_supervisor.h retry_backoff.h
@@ -75,6 +76,7 @@ if(BUILD_TESTING)
     # The real Main.qml + controller + input filter on an offscreen window.
     qt_add_executable(tst_lock_greeter_ui tests/tst_lock_greeter_ui.cpp
         authentication_controller.cpp authentication_controller.h authentication_ports.h
+        credential_draft.h
         greeter_log.cpp greeter_log.h input_activity_filter.cpp input_activity_filter.h
         touch_keyboard.cpp touch_keyboard.h saver_presentation.cpp saver_presentation.h)
     qindaqt_lock_greeter_common(tst_lock_greeter_ui)

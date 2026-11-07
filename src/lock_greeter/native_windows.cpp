@@ -16,7 +16,7 @@ OutputKey keyOf(const QScreen *screen) { return screen; }
 NativeWindows::NativeWindows(QGuiApplication &app, LockWorkerClient::WorkerProcess &worker,
                              SaverPresentation &saver, QString user)
     : m_app(app), m_worker(worker), m_saver(saver), m_user(std::move(user)),
-      m_input(new InputActivityFilter(this)), m_runner(std::make_unique<WorkerAttemptRunner>(worker)),
+      m_input(new InputActivityFilter(this)), m_draft(new CredentialDraft(this)), m_runner(std::make_unique<WorkerAttemptRunner>(worker)),
       m_supervisor(*this, *this) {}
 NativeWindows::~NativeWindows() {
   // Views first: they hold context properties pointing at the controller.
@@ -104,6 +104,7 @@ OutputWindowFactory::Result NativeWindows::create(OutputKey output) {
   context->setContextProperty(QStringLiteral("keyboard"), &keyboard->model());
   context->setContextProperty(QStringLiteral("touchKeyboard"), keyboard);
   context->setContextProperty(QStringLiteral("saver"), &m_saver);
+  context->setContextProperty(QStringLiteral("credentialDraft"), m_draft);
   if (m_saver.visualEnvironment()) m_saver.visualEnvironment()->attach(*view);
   view->setSource(QUrl(QStringLiteral("qrc:/native-lock/Main.qml")));
   if (view->status() == QQuickView::Error) {

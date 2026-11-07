@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include "authentication_controller.h"
+#include "credential_draft.h"
 #include "input_activity_filter.h"
 #include "native_authentication_ports.h"
 #include "output_window_supervisor.h"
@@ -49,6 +50,7 @@ private:
   QHash<OutputKey, QQuickView *> m_windows;
   QHash<OutputKey, QTimer *> m_timers;
   InputActivityFilter *m_input;
+  CredentialDraft *m_draft;
   std::unique_ptr<WorkerAttemptRunner> m_runner;
   std::unique_ptr<ProtocolSession> m_session;
   std::unique_ptr<AuthenticationController> m_controller;

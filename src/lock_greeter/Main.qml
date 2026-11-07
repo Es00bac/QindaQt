@@ -19,7 +19,16 @@ Rectangle {
     // and clears the field itself through clearFields(). QML never inspects
     // prompt state, so Enter can never be dead.
     function submit() { authentication.submit(password.text) }
-    Component.onCompleted: { updateClock(); password.forceActiveFocus() }
+    // A greeter created later (an output plugged in while locked) starts from
+    // what was already typed on the other outputs.
+    Component.onCompleted: { updateClock(); syncFromDraft(); password.forceActiveFocus() }
+    // AGENT-CONTRACT (credential_draft.h): every output's field mirrors one
+    // shared entry, so typing survives keyboard focus moving between outputs.
+    function syncFromDraft() {
+        if (password.text === credentialDraft.text) return
+        password.text = credentialDraft.text
+        password.cursorPosition = password.text.length
+    }
     Timer { interval: 1000; running: true; repeat: true; onTriggered: root.updateClock() }
     Loader {
         id: saverLoader; anchors.fill: parent; asynchronous: true
@@ -69,6 +78,7 @@ Rectangle {
                     placeholderText: authentication.secret ? qsTr("Password") : qsTr("Response")
                     Accessible.name: authentication.secret ? qsTr("Session password") : qsTr("Authentication response")
                     onAccepted: root.submit()
+                    onTextChanged: if (credentialDraft.text !== text) credentialDraft.text = text
                 }
                 Tk.Label { text: authentication.status; visible: text.length > 0; Layout.fillWidth: true; wrapMode: Text.Wrap; textFormat: Text.PlainText }
                 Tk.Label { text: authentication.layout; Layout.fillWidth: true; textFormat: Text.PlainText }
@@ -122,6 +132,10 @@ Rectangle {
         // Return focus to the field after every state change (a button click
         // moves it), so the field is focused in every ready state.
         function onChanged() { password.forceActiveFocus() }
+    }
+    Connections {
+        target: credentialDraft
+        function onTextChanged() { root.syncFromDraft() }
     }
     Connections {
         target: touchKeyboard

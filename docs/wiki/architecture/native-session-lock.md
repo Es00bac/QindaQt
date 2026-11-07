@@ -161,7 +161,12 @@ prompt's lifecycle (PAM starts on the first key, click or touch, never at lock
 time, and a failure or timeout returns to a ready field) is owned by
 [Lock greeter lifecycle](lock-greeter.md). The QindaTK prompt displays a clock, real-UID
 account name, bounded PAM prompt/status and password field, plus the compositor's
-actual current XKB layout name. All views clear credential fields together.
+actual current XKB layout name. All views edit one shared credential entry and
+clear it together, so typing survives keyboard focus moving between outputs.
+The compositor gives a lock window keyboard focus once, when it first maps, and
+afterwards only when the pointer enters another output's lock window. Surface
+commits never move focus
+([ADR-0448](../adr/0448-keep-lock-keyboard-focus-steady-across-outputs.md)).
 
 The native controller receives lock state solely from its borrowed protocol
 client and authentication solely from its owned worker, through two narrow ports.

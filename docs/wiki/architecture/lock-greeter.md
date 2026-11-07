@@ -146,7 +146,7 @@ a person and must come before a prompt is expected. See the
 | Test | Covers |
 | --- | --- |
 | `lock.greeter-controller` | The state machine with fake ports: no attempt without input, input to attempt to timeout to ready again, Enter from every state, type-ahead, empty password, dead-on-arrival gate, cancel races, approval consumed once, finished lock |
-| `lock.greeter-ui` | The real `Main.qml`, controller and filter offscreen: field visible, enabled and focused in every state, first key starts one attempt and keeps its character, Enter always submits |
+| `lock.greeter-ui` | The real `Main.qml`, controller and filter offscreen: field visible, enabled and focused in every state, first key starts one attempt and keeps its character, Enter always submits; two views sharing one credential entry keep one password while focus moves between them ([ADR-0448](../adr/0448-keep-lock-keyboard-focus-steady-across-outputs.md)) |
 | `lock.greeter-input` | Which events count as input, and that the filter never consumes |
 | `lock.greeter-outputs` | Backoff schedule, per-output retry, removal, reentrancy |
 | `lock.protocol-configure` | The configure decision table |

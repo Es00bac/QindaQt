@@ -6,6 +6,7 @@
 // visible, enabled and focused in every state, the first key press starts the
 // attempt without losing the character, and Enter always submits.
 #include "authentication_controller.h"
+#include "credential_draft.h"
 #include "fake_authentication_ports.h"
 #include "input_activity_filter.h"
 #include "protocol_client.h"
@@ -39,9 +40,11 @@ struct Greeter {
   LockProtocol::ProtocolClient inertClient{nullptr, nullptr, 0}; // No Wayland: layout rows stay empty.
   TouchKeyboard keyboard{inertClient};
   InputActivityFilter filter;
+  CredentialDraft ownDraft;
   QQuickView view;
   bool loaded = false;
-  Greeter() {
+  // `shared` stands in for NativeWindows' one draft behind every output's view.
+  explicit Greeter(CredentialDraft *shared = nullptr) {
     view.engine()->setImportPathList({QStringLiteral("qrc:/qt/qml"), QLibraryInfo::path(QLibraryInfo::QmlImportsPath)});
     QObject::connect(&filter, &InputActivityFilter::activity, &controller, &AuthenticationController::noteInput);
     view.installEventFilter(&filter);
@@ -50,6 +53,7 @@ struct Greeter {
     context->setContextProperty(QStringLiteral("keyboard"), &keyboard.model());
     context->setContextProperty(QStringLiteral("touchKeyboard"), &keyboard);
     context->setContextProperty(QStringLiteral("saver"), &saver);
+    context->setContextProperty(QStringLiteral("credentialDraft"), shared ? shared : &ownDraft);
     view.setResizeMode(QQuickView::SizeRootObjectToView);
     view.setSource(QUrl(QStringLiteral("qrc:/native-lock/Main.qml")));
     loaded = view.status() == QQuickView::Ready;
@@ -84,6 +88,38 @@ class LockGreeterUiTest : public QObject {
   }
 private Q_SLOTS:
   void init() { QTest::failOnWarning(); }
+  // Owner report 2026-11-07: with two displays, keyboard focus moved between the
+  // outputs' greeters while typing and the password split across two fields.
+  // Every output's field now edits one shared entry.
+  void typingContinuesWhenFocusMovesToAnotherOutput() {
+    CredentialDraft draft;
+    Greeter left(&draft), right(&draft);
+    QVERIFY2(left.loaded && right.loaded, "Main.qml failed to load");
+    left.view.show();
+    right.view.show();
+    left.session.lock();
+    right.session.lock();
+    left.view.requestActivate();
+    QVERIFY(QTest::qWaitForWindowActive(&left.view));
+    left.type("hun");
+    QCOMPARE(right.text(), QStringLiteral("hun"));
+    right.view.requestActivate();
+    QVERIFY(QTest::qWaitForWindowActive(&right.view));
+    right.type("ter2");
+    QCOMPARE(right.text(), QStringLiteral("hunter2"));
+    QCOMPARE(left.text(), QStringLiteral("hunter2"));
+    QCOMPARE(draft.text(), QStringLiteral("hunter2"));
+    QMetaObject::invokeMethod(right.field(), "clear");
+    QCOMPARE(left.text(), QString());
+    QCOMPARE(draft.text(), QString());
+  }
+  void aGreeterAddedLaterShowsWhatWasAlreadyTyped() {
+    CredentialDraft draft;
+    draft.setText(QStringLiteral("abc"));
+    Greeter late(&draft);
+    QVERIFY2(late.loaded, "Main.qml failed to load");
+    QCOMPARE(late.text(), QStringLiteral("abc"));
+  }
   void fieldIsReadyTheMomentTheScreenLocks() {
     auto g = lockedGreeter();
     QVERIFY2(g->loaded, "Main.qml failed to load");

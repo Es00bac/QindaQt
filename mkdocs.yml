@@ -651,3 +651,4 @@ nav:
       - "0445: Recover every session component without ending the session": adr/0445-recover-every-session-component-without-ending-the-session.md
       - "0446: Keep shortcut sessions across locks and remember approvals": adr/0446-keep-shortcut-sessions-across-locks-and-remember-approvals.md
       - "0447: Separate programs started across a session boundary": adr/0447-separate-programs-started-across-a-session-boundary.md
+      - "0448: Keep lock keyboard focus steady across outputs": adr/0448-keep-lock-keyboard-focus-steady-across-outputs.md
