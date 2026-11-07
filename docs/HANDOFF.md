@@ -42,12 +42,26 @@ Owner reports:
 - Folder opens are instant.
 - QindaMouse per-app profiles still switch.
 
+**Ranks 6–10 fixed in r53** (`637fe2189`, with qindalink `pre20261107-r1`; installed on both hosts):
+- Login Screen saves complete when pkexec cannot start.
+- Link Unpair reports `StorageFailed`.
+- The polkit agent drops dead queued requests and keeps the open dialog.
+- Dock panels come only from the installed `qindaqt-shell` (ADR-0453; a
+  test-build-only fixture admits the nested probe).
+- The greeter treats `EAGAIN` as pending and exits for a relaunched greeter
+  after a failed unlock.
+
+**New open finding:** the nested `compositor.kwin-shell-window-actions` proof
+deadlocks at compositor startup. `NightLightManager` calls KGlobalAccel through
+`asyncCall`; that call is delivered in-process to the native shortcut service,
+which makes a blocking `QDBusConnectionInterface::serviceUid()` call on the
+main thread (eu-stack, libqindaqt-kwin). It reproduces on `da9548a38` without
+the r53 changes and is intermittent (it passed earlier the same day). It could
+in principle hang a real login; fix it in qindaqt-kwin's native shortcut
+authorization (use the asynchronous, cached caller identity, or skip the check
+for in-process calls).
+
 **Remaining bug-hunt findings, not yet fixed (severity 0–99):**
-- 36: the pkexec SDDM writer wedges when pkexec fails to start.
-- 35: Link unpair ignores a failed trust-store write.
-- 33: polkit cancel hits the active request.
-- 33: the dock layer-scope authority can be spoofed.
-- 30: the greeter is stranded after a failed unlock request.
 - 28 each: the polkit requester name is spoofable by exe basename; an idle
   lease can leak on a race; Avahi uses blocking calls; the voice-name
   authority can be squatted.
