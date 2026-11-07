@@ -102,6 +102,16 @@ bool FocusOwnership::passiveWebEngineHost(qint64 pid) {
     return p.passive;
 }
 bool FocusOwnership::ancestorOf(qint64 ancestor, qint64 descendant) {
+    // AGENT-GUARD (ADR-0447): ancestry relates two processes only inside one
+    // session. Every terminal tab and agent shell is a session leader, and one
+    // terminal process hosts all of its tabs, so without this rule a focused
+    // terminal "owned" every game launched beneath it, including headless test
+    // games in a virtual compositor, and paused the owner's pad (pointer and
+    // dictation) whenever the terminal was focused. A session id is inherited and
+    // a new one starts only at setsid(), so equal endpoints mean no boundary lies
+    // between them. gamescope and launchers keep their games in their session.
+    const auto session = sessionOf(ancestor);
+    if (session <= 0 || session != sessionOf(descendant)) return false;
     qint64 current = descendant;
     for (int depth = 0; depth < MaxAncestorDepth; ++depth) {
         const auto parent = parentOf(current);

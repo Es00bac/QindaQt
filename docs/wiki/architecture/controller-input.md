@@ -150,7 +150,7 @@ compositor's own session, cgroup and windows never relate anything:
 | Rule | The holder and the focused window's process |
 | --- | --- |
 | Same process | are one process |
-| Ancestry | are ancestor and descendant (at most 32 parent hops; the walk stops at pid 1, the compositor and other users' processes), which covers gamescope and launchers |
+| Ancestry | are ancestor and descendant **in the same session** (at most 32 parent hops; the walk stops at pid 1, the compositor and other users' processes), which covers gamescope and launchers; a terminal tab or agent shell starts a new session, so a focused terminal never owns what was launched beneath it ([ADR-0447](../adr/0447-relate-controller-holders-by-ancestry-only-within-one-session.md)) |
 | Private session | share a session id that is not the compositor's; shell launches each get their own session and their children inherit it |
 | Private cgroup | share a cgroup v2 path that is not a login `session-*.scope`, not the root and not the compositor's, such as a QindaLutris `systemd-run --user --scope` game |
 | Wine prefix | are both Wine processes (image `.exe`, or the `wine`/`wine64`/`wine-preloader`/`wine64-preloader` loader) with the same `WINEPREFIX`, unset meaning `~/.wine`; this joins `winedevice.exe`, which holds the HID nodes, to the game's window |
@@ -167,6 +167,11 @@ remapper daemons are not recognized, because nothing they hold is the focused
 application's input. The relation rules are heuristics over process facts; a
 window whose process the compositor cannot report (an X11 client without XRes)
 cannot own a game.
+
+Headless harnesses that run games in a virtual compositor should hide physical
+pads from SDL (`SDL_GAMECONTROLLER_IGNORE_DEVICES` and `SDL_HIDAPI_IGNORE_DEVICES`,
+e.g. `0x054c/0x0ce6,0x054c/0x0df2` for DualSense and DualSense Edge). They no longer
+pause desktop control, but otherwise the owner's presses leak into automated runs.
 
 The plugin never grabs controller nodes, never creates a virtual gamepad, never
 remaps input delivered to games, and does not change Steam configuration.
@@ -299,7 +304,8 @@ installed QindaQt KWin SDK. It does not compile the desktop or KWin.
 - `qindaqt.controller-focus-ownership`: fake `/proc` trees for background versus
   focused holders, each passive web-engine marker (including a marker across a read
   chunk and past the read bound), every relation rule with the compositor's
-  session and cgroup exclusions, the ancestry bounds, Wine prefixes, unknown
+  session and cgroup exclusions, the ancestry bounds and session boundary (the
+  reported terminal-hosted headless test game), Wine prefixes, unknown
   compositor identity and name sanitization.
 - `qindaqt.controller-bus`: private out-of-process provider, change-during-read
   convergence, mutation completion after readback, and dictation/command start, release and cancellation.

@@ -16,8 +16,10 @@ namespace QindaQt::Controllers {
 //    process once any page touches the Gamepad API. That open says nothing
 //    about what the user is doing, so it never pauses desktop control.
 //  - partOfFocusedApplication(): the process is the focused window's process or
-//    belongs to the same application: ancestry, a private session, a private
-//    cgroup, or one Wine prefix.
+//    belongs to the same application: ancestry within one session (ADR-0447), a
+//    private session, a private cgroup, or one Wine prefix. Ancestry never
+//    crosses a session boundary, so a terminal or agent shell never makes the
+//    games launched beneath it part of the terminal's application.
 //
 // Threading: observation worker only (ADR-0397). Not thread-safe; construct one
 // per scan. No SDL, KWin or input-sink access. Error behavior: a fact that

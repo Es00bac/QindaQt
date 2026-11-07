@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// ADR-0428: which holders of a controller node count as "a game" for the
+// ADR-0428/ADR-0447: which holders of a controller node count as "a game" for the
 // application that owns the focused window. Every case builds a fake proc tree;
 // nothing reads a live process.
 #include "fake_proc_tree.h"
@@ -98,36 +98,41 @@ private Q_SLOTS:
         QCOMPARE(game.gamePaths, QSet<QString>{event});
         QCOMPARE(game.gameConsumers.value(event), "mygame");
     }
+    // Ancestry fixtures share the compositor's session: that keeps them inside
+    // one session (ADR-0447) while the shared-session rule, which ignores the
+    // compositor's own session, cannot relate them by itself.
     void ruleTwoAncestryCountsInEitherDirection() {
+        constexpr qint64 S = FakeProcTree::CompositorSession;
         FakeProcTree proc;
         const auto event = proc.device("event3");
         // gamescope (the focused window) launched a shell that launched the game.
-        proc.add(5001, {.comm = "gamescope"});
-        proc.add(5002, {.comm = "sh", .parent = 5001});
-        proc.add(5003, {.comm = "mygame", .parent = 5002, .holds = {event}});
+        proc.add(5001, {.comm = "gamescope", .session = S});
+        proc.add(5002, {.comm = "sh", .parent = 5001, .session = S});
+        proc.add(5003, {.comm = "mygame", .parent = 5002, .session = S, .holds = {event}});
         QVERIFY(paused(proc, event, 5001));
         QVERIFY(paused(proc, event, 5002));
         // The holder as the ancestor: a launcher holding the pad while its child owns the window.
         FakeProcTree launcher;
         const auto node = launcher.device("event4");
-        launcher.add(6001, {.comm = "launcher", .holds = {node}});
-        launcher.add(6002, {.comm = "child", .parent = 6001});
+        launcher.add(6001, {.comm = "launcher", .session = S, .holds = {node}});
+        launcher.add(6002, {.comm = "child", .parent = 6001, .session = S});
         QVERIFY(paused(launcher, node, 6002));
         // Siblings are not ancestors of one another.
         FakeProcTree siblings;
         const auto sibling = siblings.device("event5");
-        siblings.add(7000, {.comm = "parent"});
-        siblings.add(7001, {.comm = "mygame", .parent = 7000, .holds = {sibling}});
-        siblings.add(7002, {.comm = "other", .parent = 7000});
+        siblings.add(7000, {.comm = "parent", .session = S});
+        siblings.add(7001, {.comm = "mygame", .parent = 7000, .session = S, .holds = {sibling}});
+        siblings.add(7002, {.comm = "other", .parent = 7000, .session = S});
         QVERIFY(!paused(siblings, sibling, 7002));
     }
     void ruleTwoWalkIsBoundedAndStopsAtThePidOneCompositorAndMissingProcesses() {
+        constexpr qint64 S = FakeProcTree::CompositorSession;
         const auto chain = [](int hops) {
             FakeProcTree proc;
             const auto event = proc.device("event3");
-            proc.add(8000, {.comm = "app"});
-            for (int hop = 1; hop < hops; ++hop) proc.add(8000 + hop, {.comm = "middle", .parent = 8000 + hop - 1});
-            proc.add(8000 + hops, {.comm = "mygame", .parent = 8000 + hops - 1, .holds = {event}});
+            proc.add(8000, {.comm = "app", .session = S});
+            for (int hop = 1; hop < hops; ++hop) proc.add(8000 + hop, {.comm = "middle", .parent = 8000 + hop - 1, .session = S});
+            proc.add(8000 + hops, {.comm = "mygame", .parent = 8000 + hops - 1, .session = S, .holds = {event}});
             return paused(proc, event, 8000);
         };
         QVERIFY(chain(32));
@@ -136,17 +141,68 @@ private Q_SLOTS:
         // focused process: the compositor's ancestry must not make them one app.
         FakeProcTree compositor;
         const auto event = compositor.device("event3");
-        compositor.add(6001, {.comm = "session"});
-        compositor.add(99, {.comm = "qindaqt-kwin", .parent = 6001});
-        compositor.add(5001, {.comm = "mygame", .parent = 99, .holds = {event}});
+        compositor.add(6001, {.comm = "session", .session = S});
+        compositor.add(99, {.comm = "qindaqt-kwin", .parent = 6001, .session = S});
+        compositor.add(5001, {.comm = "mygame", .parent = 99, .session = S, .holds = {event}});
         QVERIFY(!paused(compositor, event, 6001));
         QVERIFY(!paused(compositor, event, 99));
         // A vanished ancestor ends the walk without a relation or a crash.
         FakeProcTree vanished;
         const auto node = vanished.device("event4");
-        vanished.add(5001, {.comm = "mygame", .parent = 4999, .holds = {node}});
-        vanished.add(6001, {.comm = "app"});
+        vanished.add(5001, {.comm = "mygame", .parent = 4999, .session = S, .holds = {node}});
+        vanished.add(6001, {.comm = "app", .session = S});
         QVERIFY(!paused(vanished, node, 6001));
+    }
+    // ADR-0447, the reported failure: one terminal process hosts every tab; an
+    // agent in one tab ran a headless test game in a virtual compositor. With the
+    // terminal focused the game paused the owner's pad (pointer and dictation),
+    // while a focused browser did not. Each tab shell and each agent shell is a
+    // session leader, and ancestry must not cross those boundaries.
+    void ruleTwoNeverCrossesASessionBoundary() {
+        FakeProcTree proc;
+        const auto hidraw = proc.device("hidraw3");
+        proc.add(2067973, {.comm = "qqterm", .session = 2067972});
+        proc.add(2093411, {.comm = "zsh", .parent = 2067973});                      // tab: own session
+        proc.add(2093612, {.comm = "claude", .parent = 2093411, .session = 2093411});
+        proc.add(3773404, {.comm = "zsh", .parent = 2093612});                      // agent shell: own session
+        proc.add(3823652, {.comm = "python3", .parent = 3773404, .session = 3773404});
+        proc.add(3927050, {.comm = "dbus-run-sessio", .parent = 3823652, .session = 3773404});
+        proc.add(3927052, {.comm = "qindaqt-kwin", .parent = 3927050, .session = 3773404});
+        proc.add(3927201, {.comm = "session.sh", .parent = 3927052, .session = 3773404});
+        proc.add(3927289, {.comm = "qinda-origin", .parent = 3927201, .session = 3773404, .holds = {hidraw}});
+        const auto terminal = scan(proc, hidraw, 2067973);
+        QVERIFY(terminal.gamePaths.isEmpty());
+        QCOMPARE(terminal.busyPaths, QSet<QString>{hidraw});
+        QVERIFY(terminal.consumerPresent);
+        // The tab's own shell and the agent are other sessions too.
+        QVERIFY(!paused(proc, hidraw, 2093411));
+        QVERIFY(!paused(proc, hidraw, 2093612));
+        // Inside the agent's session the harness and the game are still one launch.
+        QVERIFY(paused(proc, hidraw, 3823652));
+        QVERIFY(paused(proc, hidraw, 3927289));
+        // A game the owner runs from a tab, on the real display, is the same shape:
+        // it pauses the pad only once its own window has the focus.
+        FakeProcTree tab;
+        const auto event = tab.device("event5");
+        tab.add(2067973, {.comm = "qqterm", .session = 2067972});
+        tab.add(4001, {.comm = "zsh", .parent = 2067973});
+        tab.add(4002, {.comm = "mygame", .parent = 4001, .session = 4001, .holds = {event}});
+        QVERIFY(!paused(tab, event, 2067973));
+        QVERIFY(paused(tab, event, 4002));
+        // A desktop-launched gamescope leads its own session and keeps its game in it.
+        FakeProcTree scope;
+        const auto pad = scope.device("event6");
+        scope.add(5001, {.comm = "gamescope"});
+        scope.add(5002, {.comm = "sh", .parent = 5001, .session = 5001});
+        scope.add(5003, {.comm = "mygame", .parent = 5002, .session = 5001, .holds = {pad}});
+        QVERIFY(paused(scope, pad, 5001));
+        // A session id that cannot be read never establishes ancestry.
+        FakeProcTree unreadable;
+        const auto node = unreadable.device("event7");
+        unreadable.add(6001, {.comm = "app", .session = FakeProcTree::CompositorSession});
+        unreadable.add(6002, {.comm = "mygame", .parent = 6001, .session = FakeProcTree::CompositorSession, .holds = {node}});
+        QFile::remove(unreadable.root() + "/6001/stat");
+        QVERIFY(!paused(unreadable, node, 6001));
     }
     void ruleThreeSharedSessionCountsExceptTheCompositorsOwn() {
         FakeProcTree proc;
