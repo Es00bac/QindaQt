@@ -215,13 +215,20 @@ void Hub::confirmPairing(const QString &deviceId, bool accept)
     }
 }
 
-void Hub::unpair(const QString &deviceId)
+// AGENT-CONTRACT: Link1Service::Unpair maps a false return to org.qindaqt.Link1.Error.StorageFailed and the
+// QindaLink app shows it. On false nothing changed: the pin is still trusted, the live session stays open
+// (closing it would tell the phone "unpaired" while it can reconnect) and devicesChanged is not emitted.
+bool Hub::unpair(const QString &deviceId)
 {
-    m_store.remove(deviceId);
+    if (!m_store.remove(deviceId)) {
+        qWarning("Link: could not persist the unpair of %.8s; the device stays paired", qPrintable(deviceId));
+        return false;
+    }
     if (Session *s = m_sessions.value(deviceId)) {
         s->close(QStringLiteral("unpaired"));
     }
     Q_EMIT devicesChanged();
+    return true;
 }
 
 void Hub::ring(const QString &deviceId, std::function<void(bool, const QString &)> done)

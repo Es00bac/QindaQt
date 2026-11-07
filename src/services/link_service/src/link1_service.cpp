@@ -138,7 +138,10 @@ void Link1Service::ConfirmPairing(const QString &id, bool accept)
 void Link1Service::Unpair(const QString &id)
 {
     if (!m_config.callerAuthority->authorize(message())) return;
-    m_hub->unpair(id);
+    if (!m_hub->unpair(id)) {
+        sendErrorReply(QStringLiteral("org.qindaqt.Link1.Error.StorageFailed"),
+                       QStringLiteral("could not save the trusted-device list; the phone is still paired"));
+    }
 }
 QString Link1Service::PendingPairings() const
 {

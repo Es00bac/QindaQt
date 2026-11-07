@@ -121,9 +121,9 @@ void DbusLinkApi::confirmPairing(const QString &id, bool accept)
     call(QString::fromLatin1(kMain), QString::fromLatin1(kRoot), QStringLiteral("ConfirmPairing"), {id, accept}, {});
 }
 
-void DbusLinkApi::unpair(const QString &id)
+void DbusLinkApi::unpair(const QString &id, Reply done)
 {
-    call(QString::fromLatin1(kMain), QString::fromLatin1(kRoot), QStringLiteral("Unpair"), {id}, {});
+    call(QString::fromLatin1(kMain), QString::fromLatin1(kRoot), QStringLiteral("Unpair"), {id}, std::move(done));
 }
 
 void DbusLinkApi::listThreads(const QString &device, int limit, qint64 before, qint64 beforeId, Reply done)

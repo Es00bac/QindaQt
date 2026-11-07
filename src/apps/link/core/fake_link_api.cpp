@@ -253,10 +253,12 @@ void FakeLinkApi::confirmPairing(const QString &id, bool accept)
     confirmations.insert(id, accept);
 }
 
-void FakeLinkApi::unpair(const QString &id)
+void FakeLinkApi::unpair(const QString &id, Reply done)
 {
     calls << QStringLiteral("unpair");
     unpaired << id;
+    if (fails(done)) return;
+    later([done] { if (done) done({}, {}); });
 }
 
 void FakeLinkApi::listThreads(const QString &, int limit, qint64 before, qint64 beforeId, Reply done)

@@ -3,6 +3,9 @@
 // injected timings, unpair, status validation and log redaction.
 #include "support/hub_fixture.h"
 
+#include <QtCore/QDir>
+#include <QtCore/QFile>
+
 using namespace QindaQt::Link;
 using namespace QindaQt::Link::Test;
 
@@ -166,6 +169,30 @@ private Q_SLOTS:
         QCOMPARE(bye.b.value(QStringLiteral("reason")).toString(), QStringLiteral("unpaired"));
         QVERIFY(!f.store.contains(phone.deviceId()));
         QVERIFY(f.hub.devices().isEmpty());
+    }
+
+    void unpairFailureKeepsTheDevicePaired()
+    {
+        HubFixture f;
+        ScriptedPhone phone;
+        QVERIFY(f.pair(phone));
+        // Swap devices.json for a directory so the atomic save fails, as on a full or read-only disk.
+        const QString file = QDir(f.dir.path()).filePath(QStringLiteral("devices.json"));
+        QVERIFY(QFile::rename(file, file + QStringLiteral(".saved")));
+        QVERIFY(QDir(f.dir.path()).mkdir(QStringLiteral("devices.json")));
+        QSignalSpy changed(&f.hub, &Hub::devicesChanged);
+        QVERIFY(!f.hub.unpair(phone.deviceId()));
+        QVERIFY(changed.isEmpty());
+        QVERIFY(f.store.contains(phone.deviceId()));
+        QCOMPARE(f.hub.devices().size(), 1);
+        QVERIFY(!phone.waitFor(QStringLiteral("bye"), nullptr, 200));  // session untouched
+        QVERIFY(phone.isConnected());
+        // Storage recovers: the same call now succeeds.
+        QVERIFY(QDir(f.dir.path()).rmdir(QStringLiteral("devices.json")));
+        QVERIFY(QFile::rename(file + QStringLiteral(".saved"), file));
+        QVERIFY(f.hub.unpair(phone.deviceId()));
+        QVERIFY(!changed.isEmpty());  // the session close may add its own signal
+        QVERIFY(!f.store.contains(phone.deviceId()));
     }
 
     void readyRepliesToUnknownRequestsAndBadStatus()

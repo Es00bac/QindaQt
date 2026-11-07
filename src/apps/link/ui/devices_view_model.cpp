@@ -170,7 +170,14 @@ void DevicesViewModel::decide(const QString &id, bool accept)
 
 void DevicesViewModel::unpair(const QString &id)
 {
-    m_api.unpair(id);
+    m_api.unpair(id, [this](const QString &, const QString &error) {
+        if (error.isEmpty()) return;
+        // The service keeps the phone paired when it cannot save the list; say so instead of staying silent.
+        setError(error == QLatin1String("storage-failed")
+                     ? tr("Could not unpair: the trusted-device list could not be saved. The phone is still paired.")
+                     : errorText(error));
+        Q_EMIT changed();
+    });
 }
 
 void DevicesViewModel::withSerial(std::function<void(const QString &)> use)

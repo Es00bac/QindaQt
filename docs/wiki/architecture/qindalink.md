@@ -279,6 +279,15 @@ pairing decisions need a caller whose executable is `qindaqt-link`,
 notification text, and every accepted text send raises a desktop notice and
 counts against a per-device rate limit.
 
+### Unpair failure contract
+
+`Hub::unpair` returns false when the trust store cannot be written (disk full, read-only,
+permissions). Nothing changes in that case: the pin stays trusted in memory and on disk, the live
+session stays open (closing it would announce "unpaired" to a phone that can reconnect), and
+`devicesChanged` is not emitted. `Link1.Unpair` then replies with
+`org.qindaqt.Link1.Error.StorageFailed`, and the QindaLink Devices page shows that the phone is
+still paired. Success keeps the old behaviour: bye `unpaired`, then `devicesChanged`.
+
 ## Connection and pairing
 
 - The phone engine always tries `127.0.0.1:47160` first. That address works

@@ -71,7 +71,9 @@ public:
     // Pairing requests waiting for the desktop user: [{id,name,model,code}].
     [[nodiscard]] QJsonArray pendingPairings() const;
     void confirmPairing(const QString &deviceId, bool accept);
-    void unpair(const QString &deviceId);
+    // Forgets the pin and closes its session with bye{unpaired}. False (and no state change, no
+    // devicesChanged) when the trust store cannot be written: the device is still paired.
+    bool unpair(const QString &deviceId);
     void ring(const QString &deviceId, std::function<void(bool ok, const QString &code)> done);
     [[nodiscard]] Session *session(const QString &deviceId) const { return m_sessions.value(deviceId); }
     [[nodiscard]] const DeviceIdentity &identity() const { return m_identity; }

@@ -33,7 +33,7 @@ public:
     // Link1.PendingPairings, added by the caller-policy slice. An older service answers "unsupported".
     virtual void pendingPairings(Reply done) = 0;
     virtual void confirmPairing(const QString &id, bool accept) = 0;
-    virtual void unpair(const QString &id) = 0;
+    virtual void unpair(const QString &id, Reply done) = 0;
 
     virtual void listThreads(const QString &device, int limit, qint64 before, qint64 beforeId, Reply done) = 0;
     virtual void listMessages(const QString &device, qint64 thread, int limit, qint64 before,

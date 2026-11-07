@@ -31,7 +31,7 @@ public:
     void devices(Reply done) override;
     void pendingPairings(Reply done) override;
     void confirmPairing(const QString &id, bool accept) override;
-    void unpair(const QString &id) override;
+    void unpair(const QString &id, Reply done) override;
     void listThreads(const QString &device, int limit, qint64 before, qint64 beforeId, Reply done) override;
     void listMessages(const QString &device, qint64 thread, int limit, qint64 before, const QString &beforeKind,
                       qint64 beforeId, Reply done) override;
