@@ -18,6 +18,7 @@
 namespace QindaQt::Compositor {
 class ContainerControlBridge;
 class ControlEndpoint;
+class WindowInventoryAccess;
 }
 
 namespace KWin {
@@ -90,6 +91,9 @@ public:
     void setDevelopmentCompositorReinitializer(
         DevelopmentCompositorReinitializer reinitializer);
     void setWorkspaceChooserHandler(WorkspaceChooserHandler handler);
+    // ADR-0452: admission policy for Windows(). Borrowed; must outlive the
+    // endpoint. Unset means every D-Bus caller is denied (fail closed).
+    void setWindowInventoryAccess(const WindowInventoryAccess *access);
 
 
     // Process-local compositor policy uses this path during lifecycle
@@ -151,6 +155,7 @@ private:
     // Bus-daemon credential for the current call; 0 when unavailable.
     [[nodiscard]] qint64 callerProcessId() const;
 
+    const WindowInventoryAccess *m_windowInventoryAccess = nullptr;
     WorkspaceChooserHandler m_workspaceChooser;
     DevelopmentInputController m_developmentInput;
     DevelopmentOutputController m_developmentOutput;

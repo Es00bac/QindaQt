@@ -66,3 +66,5 @@ session-bus peer and still leave authorization separate from actions. Polling
 would add latency and load without repairing coherence. Fabricating a single
 output/workspace or dropping malformed windows would turn missing authority
 into false desktop truth.
+
+Note: [ADR-0452](0452-restrict-the-compositor-window-inventory-to-the-shell.md) later closed `Compositor1.Windows` to unauthorized callers, enforcing this rejection.

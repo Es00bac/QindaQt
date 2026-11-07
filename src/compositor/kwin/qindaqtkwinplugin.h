@@ -18,6 +18,7 @@ class ContainerControlBridge;
 class ShellWindowActionController;
 class ShellWindowIdentityController;
 class ShellTaskFactsController;
+class WindowInventoryAccess;
 }
 
 namespace QindaQt::Compositor::KWinIntegration {
@@ -77,6 +78,7 @@ private:
     std::unique_ptr<KWinShellTaskFactsPublisher> m_shellTaskFacts;
     std::unique_ptr<QtBusShellCredentialSource> m_shellCredentials;
     std::unique_ptr<KWinShellPanelOwnerSource> m_shellPanelOwner;
+    std::unique_ptr<WindowInventoryAccess> m_windowInventoryAccess;
     std::unique_ptr<KWinShellWindowRegistry> m_shellActionRegistry;
     std::unique_ptr<KWinShellWindowActionExecutor> m_shellActionExecutor;
     std::unique_ptr<ShellWindowActionController> m_shellActionController;

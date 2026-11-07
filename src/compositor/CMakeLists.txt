@@ -21,6 +21,7 @@ add_library(qindaqt_compositor_shell_actions STATIC
     src/peicon.cpp
     src/wineidentitycache.cpp
     src/shellcredentialcache.cpp
+    src/windowinventoryaccess.cpp
 )
 add_library(QindaQt::CompositorShellActions ALIAS qindaqt_compositor_shell_actions)
 target_sources(
@@ -40,6 +41,7 @@ target_sources(
             include/qindaqt/compositor/peicon.h
             include/qindaqt/compositor/wineidentitycache.h
             include/qindaqt/compositor/shellcredentialcache.h
+            include/qindaqt/compositor/windowinventoryaccess.h
 )
 target_compile_features(qindaqt_compositor_shell_actions PUBLIC cxx_std_20)
 # Qt6::Gui serves the ADR-0230 PE-icon extraction (QImage decode/encode);

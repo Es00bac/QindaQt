@@ -28,6 +28,7 @@
 #include "qindaqt/compositor/shellwindowactions.h"
 #include "qindaqt/compositor/shellwindowidentity.h"
 #include "qindaqt/compositor/shelltaskfacts.h"
+#include "qindaqt/compositor/windowinventoryaccess.h"
 
 #include "windowcontainer.h"
 
@@ -108,6 +109,9 @@ QindaQtKWinPlugin::QindaQtKWinPlugin()
             });
     m_shellCredentials = std::make_unique<QtBusShellCredentialSource>(m_bus);
     m_shellPanelOwner = std::make_unique<KWinShellPanelOwnerSource>();
+    m_windowInventoryAccess = std::make_unique<WindowInventoryAccess>(
+        m_mutationsEnabled, *m_shellCredentials, *m_shellPanelOwner);
+    m_endpoint->setWindowInventoryAccess(m_windowInventoryAccess.get());
     m_shellIdentity = std::make_unique<KWinShellWindowIdentityPublisher>(
         *m_shellVisibility);
     m_shellTaskFacts = std::make_unique<KWinShellTaskFactsPublisher>(
@@ -318,6 +322,7 @@ QindaQtKWinPlugin::~QindaQtKWinPlugin()
     // The copied ID list also prevents ownership mutation from invalidating
     // teardown iteration.
     disconnect(m_registry.get(), nullptr, this, nullptr);
+    m_endpoint->setWindowInventoryAccess(nullptr);
     m_endpoint->setHybridDiagnosticsProvider({});
     m_endpoint->setHybridStateProviders({}, {});
     m_endpoint->setDevelopmentCompositorReinitializer({});

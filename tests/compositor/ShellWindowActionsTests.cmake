@@ -108,3 +108,16 @@ if(TARGET qindaqt_compositor AND TARGET qindaqt-wm)
         )
     endif()
 endif()
+
+qt_add_executable(qindaqt_window_inventory_access_tests tst_windowinventoryaccess.cpp)
+target_link_libraries(
+    qindaqt_window_inventory_access_tests
+    PRIVATE QindaQt::CompositorShellActions Qt6::Test
+)
+add_test(
+    NAME compositor.window-inventory-access
+    COMMAND qindaqt_window_inventory_access_tests
+)
+set_tests_properties(
+    compositor.window-inventory-access PROPERTIES LABELS "unit;compositor"
+)

@@ -14,6 +14,7 @@
 #include "qindaqt/compositor/controlcodec.h"
 #include "qindaqt/compositor/controlendpoint.h"
 #include "qindaqt/compositor/controllimits.h"
+#include "qindaqt/compositor/windowinventoryaccess.h"
 
 #include "windowcontainer.h"
 
@@ -213,8 +214,22 @@ QByteArray KWinControlEndpoint::Capabilities() const
     return ControlCodec::compactJson(capabilities);
 }
 
+void KWinControlEndpoint::setWindowInventoryAccess(const WindowInventoryAccess *access)
+{
+    m_windowInventoryAccess = access;
+}
+
 QByteArray KWinControlEndpoint::Windows() const
 {
+    // AGENT-GUARD (ADR-0452): authenticate before touching the registry. An
+    // in-process call has no bus message and is the compositor itself.
+    if (calledFromDBus()
+        && (m_windowInventoryAccess == nullptr
+            || !m_windowInventoryAccess->admits(message().service()))) {
+        sendErrorReply(QDBusError::AccessDenied,
+                       QStringLiteral("window inventory is limited to the shell"));
+        return {};
+    }
     // AGENT-GUARD: Default plugins and --exit-with-session clients can start in
     // either order. A public inventory read is also a safe reconciliation point.
     m_registry.synchronize();
