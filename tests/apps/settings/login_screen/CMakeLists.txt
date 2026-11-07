@@ -55,3 +55,16 @@ set_tests_properties(
     ENVIRONMENT "DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent;DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent"
     LABELS "settings;login-screen" TIMEOUT 60
 )
+
+qindaqt_login_screen_test(
+    qindaqt_settings_login_screen_pkexec_writer_test
+    SOURCES tst_pkexec_sddm_config_writer.cpp
+)
+target_include_directories(qindaqt_settings_login_screen_pkexec_writer_test
+    PRIVATE "${PROJECT_SOURCE_DIR}/src/apps/settings/login_screen")
+add_test(NAME qindaqt.settings-login-screen-pkexec-writer
+         COMMAND qindaqt_settings_login_screen_pkexec_writer_test)
+set_tests_properties(
+    qindaqt.settings-login-screen-pkexec-writer PROPERTIES
+    LABELS "settings;login-screen" TIMEOUT 60
+)

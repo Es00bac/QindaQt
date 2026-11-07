@@ -28,6 +28,7 @@ public:
 
 private:
   void onFinished(int exitCode, QProcess::ExitStatus status);
+  void onStartFailed();
 
   QString m_pkexecPath;
   QString m_helperPath;

@@ -62,6 +62,9 @@ compile-time constant — `/etc/sddm.conf.d/zzz-qindaqt-settings.conf` — and
 it re-scans and re-validates everything after elevating. The drop-in is
 patched line-wise so comments, blank lines, foreign keys, and drop-ins such
 as `01gentoo.conf` survive verbatim; `/etc/sddm.conf` is never written.
+Every save completes with one result, including when `pkexec` cannot be
+started at all. That case reports that the helper could not be started and
+frees the page for the next save (`qindaqt.settings-login-screen-pkexec-writer`).
 
 At open, the route asks polkit whether this process may use the action and
 renders read-only with the plain reason until the answer is yes — no pkexec,

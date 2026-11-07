@@ -36,13 +36,33 @@ void PkexecSddmConfigWriter::write(const SddmOwnedChangeSet &changes) {
   m_process = new QProcess(this);
   connect(m_process, &QProcess::finished, this,
           &PkexecSddmConfigWriter::onFinished);
+  // AGENT-GUARD: QProcess reports a launch failure (pkexec missing, not
+  // executable, fork/exec failed) only through errorOccurred(FailedToStart);
+  // finished() never follows. Without this the request never completed and
+  // every later save reported "Another change is still being saved" until
+  // Settings restarted (bug hunt 2026-11-07). Other errors are followed by
+  // finished(), which onFinished() handles.
+  connect(m_process, &QProcess::errorOccurred, this,
+          [this](const QProcess::ProcessError processError) {
+            if (processError == QProcess::FailedToStart && m_process != nullptr)
+              onStartFailed();
+          });
   m_process->start(m_pkexecPath, {m_helperPath});
   m_process->write(payload.toUtf8());
   m_process->closeWriteChannel();
 }
 
+void PkexecSddmConfigWriter::onStartFailed() {
+  m_process->deleteLater();
+  m_process = nullptr;
+  Q_EMIT writeFinished(false,
+                       QStringLiteral("The login screen helper could not be "
+                                      "started (is pkexec installed?)"));
+}
+
 void PkexecSddmConfigWriter::onFinished(const int exitCode,
                                         const QProcess::ExitStatus status) {
+  if (m_process == nullptr) return; // Already completed as a start failure.
   QString error;
   const QString stderrText =
       QString::fromLocal8Bit(m_process->readAllStandardError()).trimmed();
