@@ -47,7 +47,20 @@ refocuses the field and starts a fresh attempt automatically, with the
 dialog staying open; this agent never enforces a retry limit itself --
 polkitd stops the dialog by cancelling the request once it gives up. A
 second `initiateAuthentication` call while one dialog is open is queued, not
-dropped, and takes over the moment the first is resolved. The password is
+dropped, and takes over the moment the first is resolved.
+
+polkit-qt's `Listener::cancelAuthentication()` carries no cookie, so the agent
+cannot be told which request polkitd cancelled. Each request records its
+requesting process (pid plus `/proc/<pid>/stat` start time, which survives pid
+reuse). On a cancel, `PolkitRequestQueue::handlePolkitCancel()` drops queued
+requests whose process is gone, completing their `AsyncResult` with an error
+and never showing a dialog, and leaves the open dialog alone; it cancels the
+open dialog only if its own process is gone or it is the only outstanding
+request. The same liveness check runs before every queued request activates.
+Residual limitation: with several requests whose processes all still exist, a
+cancel is ambiguous and ignored until the dead one is detected at activation;
+a still-living caller that polkitd cancelled (a timeout, say) can therefore
+keep a stale dialog until it is answered or dismissed. The password is
 never logged, never kept in any model past the call that uses it, and
 cleared from the field after every attempt, success or failure alike.
 
@@ -107,8 +120,12 @@ A registration conflict with polkitd (another agent already holds the
   `completed` emission and is released afterwards.
 - `qindaqt.polkit-agent-request-queue` (unit): a second request queues
   while one is open and activates when it completes; `cancelActive`
-  promotes the next queued request; a resolved request's controller and
+  promotes the next queued request; a polkit cancel for a dead queued
+  request keeps the live dialog, dead queued requests are dropped without a
+  prompt, and a lone request's cancel still works; a resolved request's controller and
   attempt outlive the emission that resolved them.
+- `qindaqt.polkit-agent-subject-liveness` (unit): start-time parsing past a
+  comm containing `)`, pid reuse, and unknown-subject-counts-as-alive.
 - `qindaqt.polkit-agent-requester-resolver` (unit): pid-to-program
   resolution against a fake `/proc` root and applications directory,
   including the honest-empty case for an unreadable pid.

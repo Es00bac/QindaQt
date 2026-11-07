@@ -2,6 +2,7 @@
 #include "polkit_request_queue.h"
 
 #include <QPointer>
+#include <QSet>
 #include <QtTest>
 
 using namespace QindaQt::Apps::PolkitAgent;
@@ -50,7 +51,103 @@ private Q_SLOTS:
     void secondRequestQueuesWhileFirstIsActive();
     void cancelActivePromotesTheQueuedRequest();
     void completedRequestOutlivesItsOwnCompletedSignal();
+    void polkitCancelWithDeadQueuedRequestKeepsTheActiveDialog();
+    void deadQueuedRequestIsDroppedAtActivationWithoutPrompt();
+    void polkitCancelOfOnlyRequestStillCancelsIt();
+    void polkitCancelWithDeadActiveRequestCancelsIt();
+    void polkitCancelIsNoOpWhenSeveralAreAliveAndAmbiguous();
 };
+
+namespace {
+// Fake request validator: cookies in `dead` have lost their caller.
+struct Harness {
+    QSet<QString> dead;
+    QList<FakeAttempt *> created;
+    QStringList dropped;
+    std::unique_ptr<PolkitRequestQueue> queue;
+    Harness()
+    {
+        queue = std::make_unique<PolkitRequestQueue>([this](const AuthenticationRequest &request) {
+            return std::make_unique<PolkitAttemptController>(
+                request.identities, 0, [this](const QString &) {
+                    auto attempt = std::make_unique<FakeAttempt>();
+                    created.append(attempt.get());
+                    return attempt;
+                });
+        });
+        queue->setRequestValidator(
+            [this](const AuthenticationRequest &r) { return !dead.contains(r.cookie); });
+        QObject::connect(queue.get(), &PolkitRequestQueue::requestDropped, queue.get(),
+                         [this](const AuthenticationRequest &r) { dropped.append(r.cookie); });
+    }
+};
+} // namespace
+
+void PolkitRequestQueueTest::polkitCancelWithDeadQueuedRequestKeepsTheActiveDialog()
+{
+    Harness h;
+    h.queue->enqueue(makeRequest(QStringLiteral("a")));
+    h.queue->enqueue(makeRequest(QStringLiteral("b")));
+    h.dead.insert(QStringLiteral("b")); // caller of B pressed Ctrl-C
+    h.queue->handlePolkitCancel();
+    QCOMPARE(h.created.constFirst()->cancelCount, 0); // A's dialog untouched
+    QCOMPARE(h.queue->activeRequest()->cookie, QStringLiteral("a"));
+    QCOMPARE(h.queue->pendingCount(), 0);
+    QCOMPARE(h.dropped, QStringList{QStringLiteral("b")});
+}
+
+void PolkitRequestQueueTest::deadQueuedRequestIsDroppedAtActivationWithoutPrompt()
+{
+    Harness h;
+    QSignalSpy activated(h.queue.get(), &PolkitRequestQueue::requestActivated);
+    QSignalSpy idle(h.queue.get(), &PolkitRequestQueue::queueIdle);
+    h.queue->enqueue(makeRequest(QStringLiteral("a")));
+    h.queue->enqueue(makeRequest(QStringLiteral("b")));
+    h.queue->enqueue(makeRequest(QStringLiteral("c")));
+    h.dead.insert(QStringLiteral("b"));
+    h.created.constFirst()->completed(true);
+    QCOMPARE(h.queue->activeRequest()->cookie, QStringLiteral("c"));
+    QCOMPARE(activated.count(), 2); // a, c -- never b
+    QCOMPARE(h.dropped, QStringList{QStringLiteral("b")});
+    QCOMPARE(h.created.size(), 2);
+    // A dead last request leaves the queue idle with nothing activated.
+    h.dead.insert(QStringLiteral("d"));
+    h.queue->enqueue(makeRequest(QStringLiteral("d")));
+    h.created.at(1)->completed(true);
+    QCOMPARE(idle.count(), 1);
+    QVERIFY(!h.queue->hasActive());
+    QCOMPARE(h.dropped, (QStringList{QStringLiteral("b"), QStringLiteral("d")}));
+}
+
+void PolkitRequestQueueTest::polkitCancelOfOnlyRequestStillCancelsIt()
+{
+    Harness h;
+    h.queue->enqueue(makeRequest(QStringLiteral("a")));
+    h.queue->handlePolkitCancel();
+    QCOMPARE(h.created.constFirst()->cancelCount, 1);
+}
+
+void PolkitRequestQueueTest::polkitCancelWithDeadActiveRequestCancelsIt()
+{
+    Harness h;
+    h.queue->enqueue(makeRequest(QStringLiteral("a")));
+    h.queue->enqueue(makeRequest(QStringLiteral("b")));
+    h.dead.insert(QStringLiteral("a"));
+    h.queue->handlePolkitCancel();
+    QCOMPARE(h.created.constFirst()->cancelCount, 1);
+    QCOMPARE(h.queue->pendingCount(), 1); // B survives
+}
+
+void PolkitRequestQueueTest::polkitCancelIsNoOpWhenSeveralAreAliveAndAmbiguous()
+{
+    Harness h;
+    h.queue->enqueue(makeRequest(QStringLiteral("a")));
+    h.queue->enqueue(makeRequest(QStringLiteral("b")));
+    h.queue->handlePolkitCancel();
+    QCOMPARE(h.created.constFirst()->cancelCount, 0);
+    QCOMPARE(h.queue->pendingCount(), 1);
+    QVERIFY(h.dropped.isEmpty());
+}
 
 void PolkitRequestQueueTest::secondRequestQueuesWhileFirstIsActive()
 {

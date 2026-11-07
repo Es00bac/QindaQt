@@ -19,8 +19,30 @@ void PolkitRequestQueue::enqueue(AuthenticationRequest request)
     }
 }
 
+bool PolkitRequestQueue::isValid(const AuthenticationRequest &request) const
+{
+    return !m_validator || m_validator(request);
+}
+
+void PolkitRequestQueue::dropDeadPending()
+{
+    for (auto it = m_pending.begin(); it != m_pending.end();) {
+        if (isValid(*it)) {
+            ++it;
+            continue;
+        }
+        const AuthenticationRequest dead = std::move(*it);
+        it = m_pending.erase(it);
+        Q_EMIT requestDropped(dead);
+    }
+}
+
 void PolkitRequestQueue::activateNext()
 {
+    // AGENT-GUARD: a request whose caller died while it waited must never
+    // prompt; polkit-qt's cancelAuthentication() carries no cookie, so this
+    // filter is what keeps a dead cookie off the screen.
+    dropDeadPending();
     if (m_pending.empty()) {
         return;
     }
@@ -38,10 +60,11 @@ void PolkitRequestQueue::activateNext()
         // emission has unwound.
         m_active->disconnect(this);
         m_active.release()->deleteLater();
-        if (m_pending.empty()) {
+        // Checked after activateNext(): it may drop dead requests and leave
+        // nothing to activate even though m_pending was non-empty.
+        activateNext();
+        if (!m_active) {
             Q_EMIT queueIdle();
-        } else {
-            activateNext();
         }
     });
     Q_EMIT requestActivated(m_activeRequest, m_active.get());
@@ -52,6 +75,21 @@ void PolkitRequestQueue::cancelActive()
 {
     if (m_active) {
         m_active->cancelExternally();
+    }
+}
+
+void PolkitRequestQueue::handlePolkitCancel()
+{
+    const qsizetype outstanding = pendingCount() + (m_active ? 1 : 0);
+    const qsizetype pendingBefore = pendingCount();
+    dropDeadPending();
+    if (pendingCount() != pendingBefore) {
+        return; // the cancelled request was a queued one; A stays.
+    }
+    if (m_active && !isValid(m_activeRequest)) {
+        cancelActive();
+    } else if (outstanding == 1) {
+        cancelActive();
     }
 }
 

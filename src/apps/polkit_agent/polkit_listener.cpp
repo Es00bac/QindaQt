@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "polkit_listener.h"
+#include "polkit_subject_liveness.h"
 
 #include <PolkitQt1/Agent/Session>
 #include <PolkitQt1/Subject>
@@ -130,6 +131,20 @@ PolkitListener::PolkitListener(PolkitRequesterResolver &requesterResolver,
               });
       })
 {
+    m_queue.setRequestValidator([](const AuthenticationRequest &request) {
+        return isProcessStillAlive(QStringLiteral("/proc"), request.subjectPid,
+                                   request.subjectStartTicks);
+    });
+    // AGENT-GUARD: every AsyncResult must be completed exactly once. A request
+    // dropped before activation has no controller to do it, so complete it
+    // here (error, then completed) or polkitd waits on it forever.
+    connect(&m_queue, &PolkitRequestQueue::requestDropped, this,
+           [this](const AuthenticationRequest &request) {
+               if (PolkitQt1::Agent::AsyncResult *result = m_pendingResults.take(request.cookie)) {
+                   result->setError(QStringLiteral("Authentication request cancelled"));
+                   result->setCompleted();
+               }
+           });
     connect(&m_queue, &PolkitRequestQueue::requestActivated, this,
            [this](const AuthenticationRequest &request, PolkitAttemptController *controller) {
                const QString cookie = request.cookie;
@@ -163,7 +178,10 @@ void PolkitListener::initiateAuthentication(
     request.vendorName = detailValue(details, QStringLiteral("polkit.action_vendor"));
     request.cookie = cookie;
     request.identities = translateIdentities(identities);
-    request.requester = m_requesterResolver.resolve(subjectPid(details));
+    const qint64 pid = subjectPid(details);
+    request.requester = m_requesterResolver.resolve(pid);
+    request.subjectPid = pid;
+    request.subjectStartTicks = processStartTicks(QStringLiteral("/proc"), pid);
 
     m_pendingResults.insert(cookie, result);
     m_queue.enqueue(std::move(request));
@@ -180,7 +198,9 @@ bool PolkitListener::initiateAuthenticationFinish()
 
 void PolkitListener::cancelAuthentication()
 {
-    m_queue.cancelActive();
+    // AGENT-NOTE: polkit-qt hands no cookie here, so the queue infers which
+    // request polkitd cancelled; see PolkitRequestQueue::handlePolkitCancel().
+    m_queue.handlePolkitCancel();
 }
 
 } // namespace QindaQt::Apps::PolkitAgent

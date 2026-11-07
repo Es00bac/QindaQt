@@ -24,6 +24,8 @@ target_sources(
         polkit_dialog_view_model.h
         polkit_request_queue.cpp
         polkit_request_queue.h
+        polkit_subject_liveness.cpp
+        polkit_subject_liveness.h
         polkit_requester_resolver.cpp
         polkit_requester_resolver.h
 )
@@ -146,6 +148,20 @@ if(BUILD_TESTING)
     qindaqt_enable_warnings(qindaqt_polkit_request_queue_tests)
     add_test(NAME qindaqt.polkit-agent-request-queue COMMAND qindaqt_polkit_request_queue_tests)
     set_tests_properties(qindaqt.polkit-agent-request-queue PROPERTIES LABELS "apps;polkit;model;pure")
+
+    qt_add_executable(
+        qindaqt_polkit_subject_liveness_tests tests/tst_polkit_subject_liveness.cpp
+    )
+    target_link_libraries(
+        qindaqt_polkit_subject_liveness_tests PRIVATE qindaqt_polkit_agent_core Qt6::Test
+    )
+    qindaqt_enable_warnings(qindaqt_polkit_subject_liveness_tests)
+    add_test(
+        NAME qindaqt.polkit-agent-subject-liveness COMMAND qindaqt_polkit_subject_liveness_tests
+    )
+    set_tests_properties(
+        qindaqt.polkit-agent-subject-liveness PROPERTIES LABELS "apps;polkit;model;pure"
+    )
 
     qt_add_executable(
         qindaqt_polkit_requester_resolver_tests tests/tst_polkit_requester_resolver.cpp
