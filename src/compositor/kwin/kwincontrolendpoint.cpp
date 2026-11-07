@@ -221,15 +221,13 @@ void KWinControlEndpoint::setWindowInventoryAccess(const WindowInventoryAccess *
 
 QByteArray KWinControlEndpoint::Windows() const
 {
-    // AGENT-GUARD (ADR-0452): authenticate before touching the registry. An
-    // in-process call has no bus message and is the compositor itself.
-    if (calledFromDBus()
-        && (m_windowInventoryAccess == nullptr
-            || !m_windowInventoryAccess->admits(message().service()))) {
-        sendErrorReply(QDBusError::AccessDenied,
-                       QStringLiteral("window inventory is limited to the shell"));
-        return {};
-    }
+    // AGENT-GUARD (ADR-0452): only the shell (or a development session) gets
+    // the full inventory. Every other peer gets WindowInventoryAccess::peerView,
+    // the focused application's id alone. An in-process call has no bus
+    // message and is the compositor itself.
+    const bool fullInventory = !calledFromDBus()
+        || (m_windowInventoryAccess != nullptr
+            && m_windowInventoryAccess->admits(message().service()));
     // AGENT-GUARD: Default plugins and --exit-with-session clients can start in
     // either order. A public inventory read is also a safe reconciliation point.
     m_registry.synchronize();
@@ -244,7 +242,9 @@ QByteArray KWinControlEndpoint::Windows() const
          {QStringLiteral("revision"),
           QString::number(m_shellVisibility.revision())},
          {QStringLiteral("generationAvailable"), m_shellVisibility.available()},
-         {QStringLiteral("windows"), m_registry.windowsJson()}});
+         {QStringLiteral("windows"),
+          fullInventory ? m_registry.windowsJson()
+                        : WindowInventoryAccess::peerView(m_registry.windowsJson())}});
 }
 
 QByteArray KWinControlEndpoint::Outputs() const

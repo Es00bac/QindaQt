@@ -2,6 +2,8 @@
 #include "qindaqt/compositor/windowinventoryaccess.h"
 
 #include <QHash>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QTest>
 
 using namespace QindaQt::Compositor;
@@ -79,6 +81,27 @@ private Q_SLOTS:
         FakePanelOwner owner;
         const WindowInventoryAccess access(true, credentials, owner);
         QVERIFY(access.admits(QStringLiteral(":1.9")));
+    }
+    // A non-admitted peer (QindaMouse's profile tracker) still learns the
+    // focused application's id, and nothing else.
+    void peerViewKeepsOnlyTheFocusedApplicationId()
+    {
+        const QJsonArray windows{
+            QJsonObject{{QStringLiteral("applicationId"), QStringLiteral("org.mozilla.firefox")},
+                        {QStringLiteral("caption"), QStringLiteral("Bank - Private")},
+                        {QStringLiteral("active"), false},
+                        {QStringLiteral("x"), 10}},
+            QJsonObject{{QStringLiteral("applicationId"), QStringLiteral("qqterm")},
+                        {QStringLiteral("caption"), QStringLiteral("~/secret")},
+                        {QStringLiteral("active"), true},
+                        {QStringLiteral("x"), 20}}};
+        const QJsonArray view = WindowInventoryAccess::peerView(windows);
+        QCOMPARE(view.size(), 1);
+        const QJsonObject focused = view.first().toObject();
+        QCOMPARE(focused.keys(), (QStringList{QStringLiteral("active"), QStringLiteral("applicationId")}));
+        QCOMPARE(focused.value(QStringLiteral("applicationId")).toString(), QStringLiteral("qqterm"));
+        QVERIFY(focused.value(QStringLiteral("active")).toBool());
+        QVERIFY(WindowInventoryAccess::peerView(QJsonArray{windows.first()}).isEmpty());
     }
 };
 

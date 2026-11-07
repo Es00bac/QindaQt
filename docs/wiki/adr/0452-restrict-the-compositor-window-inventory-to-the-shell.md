@@ -25,17 +25,21 @@ development harness, live probes and session proofs call it.
    test-scenario gate that enables the `Compositor1` mutators), or when the bus
    daemon's credentials put the caller in the process that owns the production
    shell panels (the `CompositorShell1` authority).
-2. Any other caller receives the standard D-Bus error
-   `org.freedesktop.DBus.Error.AccessDenied`. The check runs before the
-   registry is synchronized, so a denied peer cannot drive that work.
+2. Any other caller receives a reduced inventory, `WindowInventoryAccess::peerView`:
+   only the focused window, as `{applicationId, active}`. It has no captions,
+   geometry, ids or other open applications. QindaMouse's per-application
+   profile tracker reads exactly these two fields, so it keeps working. A
+   refusal (`AccessDenied`) would have silently broken its profiles.
 3. The policy is the small `WindowInventoryAccess` class, injected into the
-   endpoint. An unset policy denies every D-Bus caller (fail closed).
+   endpoint. An unset policy gives every D-Bus caller the reduced view (fail
+   closed).
 4. The method list, reply schema and `WindowsChanged` hint are unchanged.
 
 ## Consequences
 
-- Production unprivileged peers lose the inventory; `busctl` checks of a
-  production session must run as the shell or use a development session.
+- Production unprivileged peers see only the focused application's id. `busctl`
+  checks that need the full inventory must run as the shell or in a development
+  session.
 - Nested and development sessions, the harness and the probes work unchanged.
 - `WindowsChanged` is still a no-payload hint, so it leaks only timing.
 - Test: `compositor.window-inventory-access`.

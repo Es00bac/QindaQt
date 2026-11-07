@@ -37,7 +37,7 @@ keyboard docking.
 | Method | Input | Current result |
 | --- | --- | --- |
 | `Capabilities` | None | Protocol, KWin ABI, methods, events, operations, limits, control mode, and optional Hybrid diagnostics |
-| `Windows` | None | Restricted to development/test sessions and the shell panel owner; any other D-Bus caller gets `AccessDenied` ([ADR-0452](../adr/0452-restrict-the-compositor-window-inventory-to-the-shell.md)). Schema-2 normal-window inventory plus the current shell-action epoch/revision fence, UUID, title, application ID, current/requested frames, minimized/active/task/switcher state, absolute stack index, container owner, server-decoration flag, and live decoration class |
+| `Windows` | None | Full inventory only for development/test sessions and the shell panel owner; any other D-Bus caller gets only the focused window as `{applicationId, active}` ([ADR-0452](../adr/0452-restrict-the-compositor-window-inventory-to-the-shell.md)). Schema-2 normal-window inventory plus the current shell-action epoch/revision fence, UUID, title, application ID, current/requested frames, minimized/active/task/switcher state, absolute stack index, container owner, server-decoration flag, and live decoration class |
 | `Outputs` | None | One generation of ordered outputs with stable identity, logical geometry, mode, priority, and display metadata |
 | `InputCapabilities` | None | Schema-1 sanitized device inventory and observer properties |
 | `ShellVisibilitySnapshot` | None | One revisioned, atomic output/window/scope generation for shell panel visibility policy |
