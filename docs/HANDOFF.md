@@ -1,4 +1,69 @@
-## November 5: login and stability round — RESUME HERE (Claude ⇄ Codex)
+## November 7: lock focus, System Monitor, file chooser, folder speed, bug hunt — RESUME HERE (Claude ⇄ Codex)
+
+Owner reports:
+- The lock screen flips between two monitors, so a password can't be typed;
+  unplugging the second display was the only way in.
+- System Monitor needs customizable charts, more sensor displays and a layout
+  that fits 720p through 4K.
+- The file chooser can't navigate (no Up, no Home, no places, no bookmarks, no
+  preview).
+- File Manager takes seconds to open a folder.
+- A bug hunt was requested; the top five findings were fixed.
+
+| Change | Where | Root cause / outcome |
+| --- | --- | --- |
+| Lock focus (ADR-0448) | qindaqt-kwin `ac4872d87d` | `SessionLockWindow::committed()` activated and raised on every commit; greeters commit every frame, so two outputs stole focus continuously. Now focus is taken on first map only, then on pointer entry |
+| Shared credential entry (ADR-0448) | container-wm `b950150d9` | One `CredentialDraft` backs every output's password field |
+| System Monitor charts (ADR-0449) | `698838f17` | Chart styles, value displays, Sensors panel, persisted options, responsive layout |
+| File chooser (ADR-0450) | `8295194e6` | Navigation bar, places, File Manager and GTK bookmarks, preview |
+| Launcher theme environment | `d3627411e` | The child allowlist dropped `QT_QPA_PLATFORMTHEME` and the style |
+| Link duplicate session | `31eb641ce` | A refused or replaced session notified the router for the live device |
+| Calendar load failure | `de9027415` | A failed calendar was registered empty and writable, so the next save overwrote the `.ics` |
+| UPower coalescing | `202f263df` | Every PropertiesChanged ran a full refresh and an unconditional publish |
+| Compositor1.Windows (ADR-0452) | `b7ea08fd4`, `4d9aa25fe` | Any peer read titles. Non-shell peers now get only `{applicationId, active}` of the focused window (QindaMouse profiles keep working) |
+| File Manager latency (ADR-0451) | `7cbeb9adb` | Live QML property re-materialization, an uncached mime lookup, GUI-thread listing, Columns parent re-reads |
+
+**Delivered:**
+- Both hosts: `qindaqt-kwin-6.6.6_p1-r8`, `qindaqt-desktop-r51` and
+  `qindaqt-system-monitor-0.1.0_pre20261107`. The laptop installed signed
+  binpkgs from qinda, which also pulled `glibc-2.43-r4`.
+- `qindaqt-desktop-r52` and `qindalink-0.1.0_pre20261107` are built on qinda
+  from `7cbeb9adb`; the laptop install follows from the binhost.
+- r50, the controller-only repack, is superseded by r51/r52, which carry
+  ADR-0447 from source.
+- Cuts were made by hand; the overlay was pushed to the hub only, not GitHub.
+- Adoption needs a reboot, as for r49.
+
+**After the reboot, check:**
+- With two displays, the lock keeps focus on one output while typing, and
+  moving the pointer hands it over.
+- System Monitor at 720p and 4K.
+- The file chooser's Up/Home/places/bookmarks/preview.
+- Folder opens are instant.
+- QindaMouse per-app profiles still switch.
+
+**Remaining bug-hunt findings, not yet fixed (severity 0–99):**
+- 36: the pkexec SDDM writer wedges when pkexec fails to start.
+- 35: Link unpair ignores a failed trust-store write.
+- 33: polkit cancel hits the active request.
+- 33: the dock layer-scope authority can be spoofed.
+- 30: the greeter is stranded after a failed unlock request.
+- 28 each: the polkit requester name is spoofable by exe basename; an idle
+  lease can leak on a race; Avahi uses blocking calls; the voice-name
+  authority can be squatted.
+- 22 each: keyring rekey `wasLocked` is hard-coded; Link send has no
+  backpressure; mount-unit newline injection.
+- 15: voice history drops a repeated phrase.
+- 12: IPv6 SFTP `What=` lacks brackets.
+- 10: network mount sync order.
+- 8: the dev layer-surface list grows.
+
+**Pre-existing test failures seen:**
+- `qindaqt.launcher-contract-text`: `applet-runtime.md` lacks "registry
+  contains thirty audited entry points" since `c394552ed`.
+- Five file-manager UI rows fail identically on `8295194e6`.
+
+## November 5: login and stability round
 
 Owner report: the dock does not reveal in a new session until an app opens;
 wired/Bluetooth gamepads stop working; dictation hotkeys die; the shortcut
