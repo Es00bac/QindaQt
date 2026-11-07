@@ -29,12 +29,27 @@ bool isForwardedVariable(const QString &name)
     QStringLiteral("XDG_CONFIG_DIRS"),
     QStringLiteral("XDG_SESSION_TYPE"),
     QStringLiteral("XDG_SESSION_ID"),
+    QStringLiteral("XDG_SESSION_DESKTOP"),
     QStringLiteral("XDG_CURRENT_DESKTOP"),
     QStringLiteral("WAYLAND_DISPLAY"),
     QStringLiteral("DISPLAY"),
     QStringLiteral("DBUS_SESSION_BUS_ADDRESS"),
     QStringLiteral("QT_QPA_PLATFORM"),
     QStringLiteral("QT_SCALE_FACTOR"),
+    // AGENT-GUARD: the toolkit appearance variables must reach launched apps.
+    // sessionenvironment.cpp sets QT_QPA_PLATFORMTHEME=qindaqt and the Quick
+    // Controls style for the whole session; stripping them here left every app
+    // started from the dock or launcher unthemed while the same app started
+    // from a terminal was themed (bug hunt 2026-11-07). The others are user
+    // toolkit overrides that keep authority over the session defaults.
+    QStringLiteral("QT_QPA_PLATFORMTHEME"),
+    QStringLiteral("QT_QUICK_CONTROLS_STYLE"),
+    QStringLiteral("QT_STYLE_OVERRIDE"),
+    QStringLiteral("QT_SCREEN_SCALE_FACTORS"),
+    QStringLiteral("QT_FONT_DPI"),
+    QStringLiteral("GTK_THEME"),
+    QStringLiteral("XCURSOR_THEME"),
+    QStringLiteral("XCURSOR_SIZE"),
     // AGENT-GUARD: the input-method variables must reach every launched
     // application. A toolkit reads them once at startup to build its input
     // context, so an app that starts without them can never receive

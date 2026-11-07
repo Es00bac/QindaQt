@@ -242,9 +242,14 @@ The child-environment allowlist forwards session identity (`HOME`, `PATH`,
 `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME`, `XDG_STATE_HOME`,
 `XDG_CURRENT_DESKTOP`), locale (`LANG`, `LC_ALL`, `LC_*`), display
 (`WAYLAND_DISPLAY`, `DISPLAY`, `XAUTHORITY`), authentication-agent socket
-(`SSH_AUTH_SOCK`), `DBUS_SESSION_BUS_ADDRESS`, and Qt platform
-selection (`QT_QPA_PLATFORM`, `QT_SCALE_FACTOR`) — nothing else, including
-QindaQt's own development overrides. Activation (startup-notification)
+(`SSH_AUTH_SOCK`), `DBUS_SESSION_BUS_ADDRESS`, Qt platform
+selection (`QT_QPA_PLATFORM`, `QT_SCALE_FACTOR`, `QT_SCREEN_SCALE_FACTORS`,
+`QT_FONT_DPI`), input methods (`QT_IM_MODULE`, `GTK_IM_MODULE`, `XMODIFIERS`),
+and toolkit appearance (`QT_QPA_PLATFORMTHEME`, `QT_QUICK_CONTROLS_STYLE`,
+`QT_STYLE_OVERRIDE`, `GTK_THEME`, `XCURSOR_THEME`, `XCURSOR_SIZE`), so an app
+started from the dock or launcher gets the session's QindaQt theme exactly as
+one started from a terminal does. Nothing else is forwarded, including QindaQt's
+own development overrides and `QT_PLUGIN_PATH`. Activation (startup-notification)
 tokens are a later slice; the D-Bus platform-data map is empty today. Tests
 never start real applications: the seams are interfaces, and the only real
 children any test starts are the inert `/bin/true` and `/bin/false` fixtures.

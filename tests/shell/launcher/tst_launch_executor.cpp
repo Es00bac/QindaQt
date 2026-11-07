@@ -25,6 +25,7 @@ private Q_SLOTS:
     void spawnerFailureIsTruthful();
     void productionSpawnerRunsOnlyTheFixtureExecutable();
     void sanitizedEnvironmentDropsUnlistedVariables();
+    void sanitizedEnvironmentKeepsToolkitAppearance();
 };
 
 void LaunchExecutorTests::spawnsPlannedArgvWithEntryPath()
@@ -312,6 +313,29 @@ void LaunchExecutorTests::sanitizedEnvironmentDropsUnlistedVariables()
         QVERIFY2(sanitized.contains(name), qPrintable(name));
         QCOMPARE(sanitized.value(name), base.value(name));
     }
+}
+
+// Bug hunt 2026-11-07: apps started from the dock or launcher lost the
+// session's Qt platform theme and Quick Controls style, so they were unthemed
+// while the same app started from a terminal was themed.
+void LaunchExecutorTests::sanitizedEnvironmentKeepsToolkitAppearance()
+{
+    const QStringList appearance {QStringLiteral("QT_QPA_PLATFORMTHEME"),
+        QStringLiteral("QT_QUICK_CONTROLS_STYLE"), QStringLiteral("QT_STYLE_OVERRIDE"),
+        QStringLiteral("QT_SCREEN_SCALE_FACTORS"), QStringLiteral("QT_FONT_DPI"),
+        QStringLiteral("GTK_THEME"), QStringLiteral("XCURSOR_THEME"),
+        QStringLiteral("XCURSOR_SIZE"), QStringLiteral("XDG_SESSION_DESKTOP")};
+    QProcessEnvironment base;
+    for (const QString &name : appearance)
+        base.insert(name, QStringLiteral("fixture-") + name);
+    base.insert(QStringLiteral("QT_PLUGIN_PATH"), QStringLiteral("/tmp/poison"));
+    const QProcessEnvironment sanitized = sanitizedChildEnvironment(base);
+    for (const QString &name : appearance) {
+        QVERIFY2(sanitized.contains(name), qPrintable(name));
+        QCOMPARE(sanitized.value(name), base.value(name));
+    }
+    // A plugin search path is a code-loading override, not appearance.
+    QVERIFY(!sanitized.contains(QStringLiteral("QT_PLUGIN_PATH")));
 }
 
 QTEST_GUILESS_MAIN(LaunchExecutorTests)
