@@ -15,6 +15,14 @@ Envelope statusFrame(int level)
                           {QStringLiteral("charging"), false}, {QStringLiteral("plugged"), QStringLiteral("none")}}}};
     return e;
 }
+// Records which device ids the router reported closed (per-device feature teardown).
+class CloseRecorder final : public FeatureHandler {
+public:
+    [[nodiscard]] QString ns() const override { return QStringLiteral("closerec"); }
+    void handle(Session &, const Envelope &) override {}
+    void sessionClosed(const QString &deviceId) override { closedIds.append(deviceId); }
+    QStringList closedIds;
+};
 QJsonObject firstDevice(HubFixture &f) { return f.hub.devices().first().toObject(); }
 }
 
@@ -54,6 +62,56 @@ private Q_SLOTS:
         QVERIFY(lan.waitClosed());
         QVERIFY(usb.isConnected());
         QCOMPARE(firstDevice(f).value(QStringLiteral("transport")).toString(), QStringLiteral("usb"));
+    }
+
+    // A refused duplicate must not tear down the surviving session's per-device feature state.
+    void refusedDuplicateDoesNotNotifyFeaturesOfTheSurvivor()
+    {
+        HubFixture f;
+        CloseRecorder rec;
+        f.hub.addFeature(&rec);
+        QVERIFY(f.hub.listen(QHostAddress::LocalHost, 0, Origin::Lan));
+        ScriptedPhone usb;
+        QVERIFY(f.pair(usb));
+        ScriptedPhone lan(usb.identity());
+        QVERIFY(lan.connectTo(f.hub.port(1)));
+        Envelope bye;
+        QVERIFY(lan.waitFor(QStringLiteral("bye"), &bye));
+        QVERIFY(lan.waitClosed());
+        QTest::qWait(100);
+        QVERIFY2(rec.closedIds.isEmpty(), "refused LAN duplicate notified the router");
+        QVERIFY(usb.isConnected());
+        // Closing the live session still notifies, exactly once.
+        usb.sendRaw(QByteArray::fromHex("00000000"));
+        QVERIFY(usb.waitClosed());
+        QVERIFY(waitUntil([&] { return !rec.closedIds.isEmpty(); }));
+        QCOMPARE(rec.closedIds, QStringList{usb.deviceId()});
+    }
+
+    // A replaced older session releases its own state once; the replacement is then untouched.
+    void replacedOlderSessionNotifiesOnceAndSurvivorStaysLive()
+    {
+        HubFixture f;
+        CloseRecorder rec;
+        f.hub.addFeature(&rec);
+        ScriptedPhone first;
+        QVERIFY(f.pair(first));
+        ScriptedPhone second(first.identity());
+        QVERIFY(second.connectTo(f.port()) && second.waitFor(QStringLiteral("hello")));
+        second.sendHello(true, {QStringLiteral("status")});
+        QVERIFY(first.waitClosed());
+        QVERIFY(waitUntil([&] { return firstDevice(f).value(QStringLiteral("ready")).toBool(); }));
+        QTest::qWait(100);
+        QCOMPARE(rec.closedIds.size(), 1);  // the replaced session's own teardown
+        // A further refused duplicate (unpinned-path LAN is not needed: loopback replaces) leaves the survivor alone.
+        second.send(statusFrame(7));
+        QVERIFY(waitUntil([&] {
+            return firstDevice(f).value(QStringLiteral("battery")).toObject().value(QStringLiteral("level")).toInt() == 7;
+        }));
+        QCOMPARE(rec.closedIds.size(), 1);
+        second.sendRaw(QByteArray::fromHex("00000000"));
+        QVERIFY(second.waitClosed());
+        QVERIFY(waitUntil([&] { return rec.closedIds.size() == 2; }));
     }
 
     void lanConnectsWhenNoLoopbackIsLive()

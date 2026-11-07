@@ -125,6 +125,7 @@ void Hub::adopt(QSslSocket *socket, Origin origin)
         m_sessions.remove(id);
         existing->close(QStringLiteral("replaced"));
     }
+    session->markRouted();
     m_sessions.insert(id, session);
     wire(session);
 }

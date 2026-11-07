@@ -88,6 +88,10 @@ public:
     void request(Envelope envelope, std::function<void(const Envelope &)> reply);
     // The local user's accept/reject of the pending pairing code.
     void confirmPairing(bool accept);
+    // AGENT-CONTRACT: Hub::adopt calls this once, only for a session it registers as the device's routed
+    // session. close() notifies the FeatureRouter only for a registered session; a refused duplicate never
+    // owns the per-device feature state, which belongs to the surviving session with the same deviceId.
+    void markRouted() { m_routed = true; }
     // Sends bye{reason} (when non-empty) and closes after flushing.
     void close(const QString &byeReason);
     [[nodiscard]] bool pairingPending() const;
@@ -125,6 +129,7 @@ private:
     QTimer m_deadTimer;
     QTimer m_helloTimer;
     QTimer m_lifetimeTimer;
+    bool m_routed = false;  // see markRouted()
     bool m_ownsPairingSlot = false;
     qint64 m_nextId = 1;
     QHash<qint64, std::function<void(const Envelope &)>> m_pending;

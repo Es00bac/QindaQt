@@ -170,7 +170,12 @@ void Session::close(const QString &byeReason)
     if (m_pairing != nullptr) {
         m_pairing->disconnect(this);
     }
-    m_policy.router()->notifyClosed(m_deviceId);
+    // AGENT-GUARD: only a registered (routed) session may notify. Features key their state by deviceId, so a
+    // refused duplicate (LAN vs live USB, unpaired cap) would otherwise wipe the survivor's input session,
+    // vault typing job, macro and status.
+    if (m_routed) {
+        m_policy.router()->notifyClosed(m_deviceId);
+    }
     if (m_socket->state() != QAbstractSocket::UnconnectedState) {
         m_socket->disconnect(this);
         // AGENT-GUARD: a bye written from inside a readyRead slot is lost when

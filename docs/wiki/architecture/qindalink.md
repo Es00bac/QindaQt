@@ -115,6 +115,16 @@ whose namespace the handler does not own or whose capability the peer did not
 advertise. `status` is the first such feature (`StatusFeature`). Core frames
 (`hello`, `bye`, `ping`, `pong`, `ok`, `error`, `pair.*`) stay in `Session`.
 
+**Session replacement and feature teardown.** One session per device id is
+routed. `Hub::adopt` marks a session routed only when it registers it; a
+duplicate it refuses (a LAN connection against a live USB one, or the
+unauthenticated cap) is never marked. `FeatureHandler::sessionClosed()` fires
+only from a routed session's `close()`, because features key their state
+(input session, vault typing job, macro, status) by device id: a refused
+duplicate closing must not wipe the surviving session's state. A replaced older
+session is closed before its successor is registered, so it still releases its
+own state exactly once. Regression: `tst_link_session.cpp`.
+
 **Phone app maturity (M1c, 2026-11).** Built and installed as a debug APK;
 the Java codec and pairing math pass all golden vectors, and a JVM loopback
 test drives the whole phone session (pairing, pin, status, `ring` refused).
