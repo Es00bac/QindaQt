@@ -25,6 +25,10 @@ Control {
 
     property int iconSize: 64
     signal zoomRequested(int steps)
+    // ADR-0451: only the view on screen holds the listing. FolderViewStack
+    // keeps all four views alive, and a hidden view bound to the entries
+    // rebuilt its delegates on every folder open.
+    property bool active: true
 
     ViewportNavigation {
         id: keyboardNavigation
@@ -145,10 +149,15 @@ Control {
                 focus: true
                 keyNavigationEnabled: false
                 currentIndex: root.selection.currentIndex
+                // AGENT-GUARD: a model swap (this view becoming active, or a
+                // new listing) resets GridView's own index without
+                // re-evaluating the binding; re-bind so it follows the
+                // selection again.
+                onModelChanged: currentIndex = Qt.binding(() => root.selection.currentIndex)
                 function selectEntry(index) { root.selection.selectOnly(index) }
                 cellWidth: Math.max(1, width / Math.max(1, Math.floor(width / (root.iconSize + 72))))
                 cellHeight: root.iconSize + 80
-                model: root.selection.entries
+                model: root.active ? root.selection.entries : []
 
                 ScrollBar.vertical: ViewportScrollBar {
                     objectName: "entryGridScrollBar"

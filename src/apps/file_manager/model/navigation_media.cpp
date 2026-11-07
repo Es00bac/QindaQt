@@ -13,7 +13,9 @@ void NavigationController::invalidateMediaLocation(const QString &message) {
     m_guestActive = false;
     m_guestStatusText.clear();
     m_listedEntries.clear();
+    m_listedPath.clear();
     m_entries.clear();
+    ++m_entriesRevision;
     m_nameFilter.clear();
     m_hiddenFilteredCount = 0;
     m_truncated = false;

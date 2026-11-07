@@ -162,6 +162,7 @@ private Q_SLOTS:
   void detailsSortsGroupsAndChoosesColumns();
   void aFolderKeepsItsViewAndUseAsDefaultsSharesIt();
   void columnsWalkFolderLevelsWithArrows();
+  void aFolderOpenReadsTheListingOncePerChange();
 
 private:
   std::unique_ptr<QTemporaryDir> m_temporary;
@@ -402,6 +403,40 @@ void ViewsUiTests::columnsWalkFolderLevelsWithArrows() {
   // Arriving any other way, the folder opens in its own view.
   w.navigation.navigateTo(files + QStringLiteral("/inner"));
   QTRY_COMPARE(w.navigation.viewMode(), QStringLiteral("gallery"));
+}
+
+// ADR-0451: the window copies the listing into JavaScript once per change.
+// Holding the QVariantList property instead (a live sequence reference)
+// re-read entries() -- the whole folder -- from every delegate and selection
+// check, which made a 300-entry folder take ~120 ms and /usr/bin 1.5 s.
+void ViewsUiTests::aFolderOpenReadsTheListingOncePerChange() {
+  const QString many = m_temporary->filePath(QStringLiteral("many"));
+  QVERIFY(QDir().mkpath(many));
+  for (int i = 0; i < 300; ++i) {
+    QVERIFY(touch(many + QStringLiteral("/file-%1.txt").arg(i)));
+  }
+  QVERIFY(open());
+  auto &w = *m_window;
+  for (const char *mode : {"grid", "list", "columns", "gallery"}) {
+    w.navigation.setViewMode(QString::fromLatin1(mode));
+    w.navigation.navigateTo(m_temporary->filePath(QStringLiteral("files")));
+    QTRY_VERIFY(!w.navigation.listingPending());
+    QSignalSpy changes(&w.navigation, &NavigationController::entriesChanged);
+    const quint64 reads = w.navigation.entriesReads();
+    const quint64 marshals = w.navigation.entriesMarshals();
+    w.navigation.navigateTo(many);
+    QTRY_VERIFY(!w.navigation.listingPending());
+    static_cast<void>(w.window->grabWindow());
+    auto *selection = w.object("entrySelection");
+    QVERIFY(QMetaObject::invokeMethod(selection, "selectAll"));
+    static_cast<void>(w.window->grabWindow());
+    QCOMPARE(w.navigation.entryCount(), 300);
+    const auto opened = static_cast<quint64>(changes.count());
+    QVERIFY2(w.navigation.entriesReads() - reads <= opened,
+             qPrintable(QStringLiteral("%1: %2 reads for %3 changes").arg(QString::fromLatin1(mode))
+                            .arg(w.navigation.entriesReads() - reads).arg(opened)));
+    QVERIFY(w.navigation.entriesMarshals() - marshals <= opened);
+  }
 }
 
 QTEST_MAIN(ViewsUiTests)

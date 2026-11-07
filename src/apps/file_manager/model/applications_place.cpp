@@ -21,6 +21,11 @@ ListingResult ApplicationsDirectoryLister::list(const QString &absolutePath) con
   return m_inner->list(absolutePath);
 }
 
+bool ApplicationsDirectoryLister::listsOffThread(const QString &absolutePath) const {
+  // AGENT-GUARD: the catalog source is a GUI-thread QObject.
+  return !ApplicationsLocation::isLocation(absolutePath) && m_inner->listsOffThread(absolutePath);
+}
+
 ApplicationsFileLauncher::ApplicationsFileLauncher(FileLauncherPtr inner, Opener open)
     : m_inner(std::move(inner)), m_open(std::move(open)) {
   Q_ASSERT(m_inner);

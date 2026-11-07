@@ -22,8 +22,24 @@ QtObject {
     required property var views
     required property var coordinator
 
+    // A reveal waiting for its folder's off-thread read (ADR-0451):
+    // {folder, names, action}, finished by the listing that arrives.
+    property var pending: null
+    property Connections listing: Connections {
+        target: root.navigationController
+        function onEntriesChanged() {
+            const waiting = root.pending
+            if (waiting === null || root.navigationController.listingPending)
+                return
+            root.pending = null
+            if (root.navigationController.currentPath === waiting.folder)
+                root.select(waiting.names, waiting.action)
+        }
+    }
+
     function reveal(folder, names, action) {
         const navigation = root.navigationController
+        root.pending = null
         let hidden = false
         for (const name of names)
             hidden = hidden || String(name).startsWith(".")
@@ -36,6 +52,15 @@ QtObject {
             navigation.refresh() // an entry saved since the last listing, a download above all
         if (navigation.currentPath !== folder)
             return false
+        if (navigation.listingPending)
+            root.pending = { "folder": folder, "names": names, "action": action }
+        else
+            root.select(names, action)
+        return true
+    }
+
+    function select(names, action) {
+        const navigation = root.navigationController
         const indexes = []
         for (const name of names) {
             const index = navigation.indexOfName(String(name))
@@ -56,6 +81,5 @@ QtObject {
         // is there any more, the action would describe something else: skip.
         if (String(action).length > 0 && (names.length === 0 || indexes.length > 0))
             root.coordinator.activateAction(String(action))
-        return true
     }
 }

@@ -6,6 +6,7 @@
 #include "file_manager_types.h"
 #include "launch_intent.h"
 #include "listing_order.h"
+#include "local_listing_worker.h"
 #include "navigation_history.h"
 #include "navigation_status.h"
 #include "recents_place.h"
@@ -21,6 +22,7 @@
 #include "../network/remote_rename_controller.h"
 #include "../network/remote_renamer.h"
 
+#include <QDate>
 #include <QObject>
 #include <QUrl>
 #include <QVariantList>
@@ -29,11 +31,16 @@
 namespace QindaQt::Apps::FileManager {
 
 // AGENT-CONTRACT: This GUI-thread QObject owns the injected lister/launcher
-// and all navigation/listing state for one window. It never blocks longer
-// than one synchronous local directory read, never shows a dialog, and
-// publishes every failure as a typed status plus a human-readable message
-// instead of throwing or leaving stale entries visible after a failed
-// navigation. It never chooses which entry is selected; QML owns
+// and all navigation/listing state for one window. ADR-0451: a local folder
+// the lister may read off-thread is read by LocalListingWorker; this object
+// waits at most LocalListingWorker::synchronousBudgetMs for it and otherwise
+// publishes Loading (an empty listing for a new folder; the old rows for a
+// refresh of the same folder) and applies the rows when they arrive, fenced
+// by listing generation. Other listers are still read synchronously. It
+// never blocks longer than that budget or one such synchronous read, never
+// shows a dialog, and publishes every failure as a typed status plus a
+// human-readable message instead of throwing or leaving stale entries visible
+// after a failed navigation. It never chooses which entry is selected; QML owns
 // presentation-only selection/focus and may query indexOfName() to restore a
 // deterministic selection across a refresh.
 class NavigationController final : public QObject {
@@ -47,6 +54,9 @@ class NavigationController final : public QObject {
   Q_PROPERTY(QString statusKey READ statusKey NOTIFY entriesChanged FINAL)
   Q_PROPERTY(QString statusMessage READ statusMessage NOTIFY entriesChanged FINAL)
   Q_PROPERTY(QVariantList entries READ entries NOTIFY entriesChanged FINAL)
+  // ADR-0451: true while a local folder is still being read off-thread; the
+  // rows (or the folder's failure) arrive with a later entriesChanged.
+  Q_PROPERTY(bool listingPending READ listingPending NOTIFY entriesChanged FINAL)
   Q_PROPERTY(QString launchError READ launchError NOTIFY launchErrorChanged FINAL)
   Q_PROPERTY(QString sortColumn READ sortColumn NOTIFY presentationChanged FINAL)
   Q_PROPERTY(QString sortDirection READ sortDirection NOTIFY presentationChanged FINAL)
@@ -270,6 +280,12 @@ public:
     return m_remoteMove != nullptr && m_remoteMove->busy();
   }
   [[nodiscard]] quint64 listingGeneration() const { return m_listingGeneration; }
+  [[nodiscard]] bool listingPending() const { return m_pendingLocalGeneration != 0; }
+  // Work counters for the ADR-0451 regression tests: reads handed to the
+  // worker thread, entries() calls, and how many of those marshalled rows.
+  [[nodiscard]] quint64 offThreadListings() const { return m_localListing.workerReads(); }
+  [[nodiscard]] quint64 entriesReads() const { return m_variants.reads; }
+  [[nodiscard]] quint64 entriesMarshals() const { return m_variants.marshals; }
 
   // Test seams independent of QML's QVariantList marshalling. entryCount and
   // entryAt expose the visible (filtered and sorted) listing QML sees.
@@ -289,6 +305,9 @@ signals:
 
 private:
   void reload(bool resetFilter = false);
+  void applyLocalListing(const ListingResult &result);
+  void onLocalListingReady(quint64 generation, const QString &path,
+                           const ListingResult &result);
   void clearMediaRevocation();
   // Re-derives the visible listing from m_listedEntries under the active
   // filter/order and republishes statusMessage. Callers emit entriesChanged
@@ -321,7 +340,9 @@ private:
   void onRemoteOperationRefreshRequested();
   void onRemoteOperationFailed(const QString &message);
 
-  DirectoryListerPtr m_lister;
+  // Shared with LocalListingWorker's jobs so a read stuck in the kernel can
+  // outlive this window without touching freed memory (ADR-0451).
+  std::shared_ptr<const DirectoryLister> m_lister;
   FileLauncherPtr m_launcher;
   NetworkDirectoryBackendPtr m_networkBackend;
   RemoteFileOpenerPtr m_remoteOpener;
@@ -341,6 +362,25 @@ private:
   QString m_statusMessage;
   QVector<DirectoryEntry> m_listedEntries;
   QVector<DirectoryEntry> m_entries;
+  // AGENT-GUARD: bump whenever m_entries changes; entries() serves a cached
+  // marshal keyed on this, the generation and today's date, so a missed bump
+  // shows stale rows.
+  quint64 m_entriesRevision = 0;
+  // The local folder m_listedEntries were read from; empty for remote,
+  // search-result and revoked listings, so only a true refresh keeps rows.
+  QString m_listedPath;
+  struct VariantCache {
+    quint64 revision = ~quint64{0};
+    quint64 generation = 0;
+    QDate date;
+    QVariantList rows;
+    quint64 reads = 0;
+    quint64 marshals = 0;
+  };
+  mutable VariantCache m_variants;
+  LocalListingWorker m_localListing;
+  // The generation whose off-thread read may still be applied; 0 when none.
+  quint64 m_pendingLocalGeneration = 0;
   QString m_launchError;
   ListingOrder m_order;
   bool m_showHidden = false;

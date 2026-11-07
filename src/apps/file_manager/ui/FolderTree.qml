@@ -9,11 +9,12 @@ import QtQuick.Layouts
 // (or Right and Left) shows or hides its subfolders. Rows scroll with the
 // rest of the sidebar.
 //
-// AGENT-NOTE: the rows come from ColumnListing (ADR-0270): one bounded
-// synchronous read per open folder, re-read whenever the tree is rebuilt
-// (a navigation, or a folder opened or closed), so the tree never keeps a
-// stale copy of a folder. Local folders only; a network location shows no
-// branch of its own.
+// AGENT-NOTE: the rows come from ColumnListing (ADR-0270, ADR-0451), asked
+// again whenever the tree is rebuilt (a navigation, a folder opened or
+// closed, or a background read landing). ColumnListing answers from a cache
+// checked against each folder's stat stamp and re-read off the GUI thread, so
+// a navigation never re-reads every open folder. Local folders only; a
+// network location shows no branch of its own.
 FocusScope {
     id: root
     objectName: "folderTree"
@@ -114,6 +115,12 @@ FocusScope {
     Connections {
         target: root.navigationController
         function onNavigationChanged() { root.reveal() }
+    }
+    // A branch read off the GUI thread landed (ADR-0451).
+    Connections {
+        target: root.columnListing
+        ignoreUnknownSignals: true
+        function onRevisionChanged() { root.rebuild() }
     }
     onNavigationControllerChanged: root.reveal()
     Component.onCompleted: root.reveal()

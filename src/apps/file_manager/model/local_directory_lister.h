@@ -17,6 +17,8 @@ public:
   static constexpr qsizetype maximumEntries = 20000;
 
   [[nodiscard]] ListingResult list(const QString &absolutePath) const override;
+  // Pure POSIX/QFileInfo reads of stateless inputs (ADR-0451).
+  [[nodiscard]] bool listsOffThread(const QString &) const override { return true; }
 
   // ADR-0270: copies the Details view's extra facts (created, accessed,
   // owner and group ids) out of a QFileInfo whose stat is already cached, so

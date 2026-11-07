@@ -32,5 +32,9 @@ private:
 };
 bool previewIdentityMatches(const DirectoryEntry &entry);
 QString previewUrl(const DirectoryEntry &entry, quint64 generation);
+// Memoized by name (ADR-0451); safe from any thread.
 QString entryIconName(const DirectoryEntry &entry);
+// How many MIME glob matches entryIconName() has run in this process: the
+// regression tests prove a listing's names are matched off the GUI thread.
+quint64 entryIconNameMatchCount();
 } // namespace QindaQt::Apps::FileManager

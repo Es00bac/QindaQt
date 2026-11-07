@@ -144,8 +144,19 @@ QVariantList NavigationController::entries() const {
   // Marshalling lives in EntryPresentation (model/entry_presentation.h) so
   // this controller stays under the project's source-size invariant; the
   // identity-field AGENT-GUARD moved with it.
+  // ADR-0451: marshalled once per listing change, not once per read; every
+  // window surface that reads this property shares the one list.
+  ++m_variants.reads;
   const QDate today = QDate::currentDate();
-  return EntryPresentation::entryListToVariants(
+  if (m_variants.revision == m_entriesRevision &&
+      m_variants.generation == m_listingGeneration && m_variants.date == today) {
+    return m_variants.rows;
+  }
+  ++m_variants.marshals;
+  m_variants.revision = m_entriesRevision;
+  m_variants.generation = m_listingGeneration;
+  m_variants.date = today;
+  return m_variants.rows = EntryPresentation::entryListToVariants(
       m_entries, m_listingGeneration,
       [this](const DirectoryEntry &entry) { return entryIconName(entry); },
       [this](const DirectoryEntry &entry, quint64 generation) {

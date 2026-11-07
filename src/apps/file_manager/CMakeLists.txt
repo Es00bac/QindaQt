@@ -146,6 +146,8 @@ target_sources(
         model/applications_place_order.cpp
         model/navigation_controller.cpp
         model/navigation_media.cpp
+        model/navigation_listing.cpp
+        model/local_listing_worker.cpp
         model/navigation_presentation.cpp
         model/workspace_chooser_client.cpp
         model/navigation_history.cpp
@@ -231,6 +233,7 @@ target_sources(
         model/launch_intent.h
         model/listing_order.h
         model/local_directory_lister.h
+        model/local_listing_worker.h
         model/navigation_controller.h
         model/open_with_controller.h
         model/open_with_launcher.h

@@ -56,8 +56,10 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         focus: true
         keyNavigationEnabled: false
-        model: root.view.selection.entries
+        model: root.view.active ? root.view.selection.entries : []
         currentIndex: root.view.selection.currentIndex
+        // AGENT-GUARD: see IconsView -- a model swap resets the index.
+        onModelChanged: currentIndex = Qt.binding(() => root.view.selection.currentIndex)
         function selectEntry(index) { root.view.selection.selectOnly(index) }
 
         ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }

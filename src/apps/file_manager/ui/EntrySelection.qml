@@ -5,11 +5,17 @@ import QtQuick
 QtObject {
     id: root
     required property var navigationController
-    // AGENT-NOTE (ADR-0270): the one JavaScript copy of the visible listing,
-    // taken once per listing change. Reading navigationController.entries
-    // marshals every row again, so views, delegates and this object read
-    // `entries` and `indexByKey` instead: a per-row read of the controller
-    // made a 10,000-entry folder cost O(n) for every visible delegate.
+    // AGENT-NOTE (ADR-0270, ADR-0451): the one JavaScript copy of the
+    // visible listing, taken once per listing change. Views, delegates and
+    // this object read `entries` and `indexByKey`, never the controller.
+    //
+    // AGENT-GUARD: `entries` must be a plain JavaScript array of plain
+    // objects. navigationController.entries is a QVariantList property, which
+    // QML exposes as a *live sequence reference*: every element read converts
+    // a whole QVariantMap again, and the first read after any entriesChanged
+    // re-marshals the entire listing in C++ (Array.from() over it is O(n^2)).
+    // Keeping that reference here made a 300-entry folder take ~120 ms and
+    // /usr/bin ~1.5 s to open. copyListing() reads each row exactly once.
     property var entries: []
     property var indexByKey: ({})
     property var selected: ({})
@@ -20,12 +26,16 @@ QtObject {
     property Connections changes: Connections {
         target: root.navigationController
         function onEntriesChanged() { root.reconcile() }
-        function onNavigationChanged() { root.reconcile() }
+        // A navigation always publishes its listing (entriesChanged) first,
+        // so only the folder's selection authority needs checking here;
+        // re-reading the unchanged listing doubled every folder open.
+        function onNavigationChanged() { root.settleFolder() }
     }
     Component.onCompleted: reconcile()
 
     function key(entry) {
         // Recursive results can contain same-name hard links in different folders.
+        // AGENT-CONTRACT: runtime/selection_ui_probe.cpp parses this JSON array.
         return entry ? JSON.stringify([entry.path, entry.name, entry.device, entry.inode]) : ""
     }
     function indexOfKey(value) {
@@ -134,16 +144,28 @@ QtObject {
         if (!isSelected(index)) selectOnly(index)
         focusIndex(index)
     }
-    function reconcile() {
+    function settleFolder() {
         // AGENT-GUARD: Navigation changes the authority of every row. Clear
         // selection even if the destination has identical names or inodes.
-        if (folder !== navigationController.currentPath) {
-            folder = navigationController.currentPath
-            selected = ({})
-            currentKey = ""
-            anchorKey = ""
-        }
-        const entries = navigationController.entries
+        if (folder === navigationController.currentPath)
+            return false
+        folder = navigationController.currentPath
+        selected = ({})
+        currentKey = ""
+        anchorKey = ""
+        return true
+    }
+    function copyListing() {
+        const live = navigationController.entries
+        const count = live.length
+        const copy = new Array(count)
+        for (let i = 0; i < count; ++i)
+            copy[i] = live[i]
+        return copy
+    }
+    function reconcile() {
+        settleFolder()
+        const entries = copyListing()
         const byKey = ({})
         for (let i = 0; i < entries.length; ++i)
             byKey[key(entries[i])] = i

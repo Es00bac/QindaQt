@@ -64,6 +64,8 @@ public:
   RecentsDirectoryLister(DirectoryListerPtr inner, QString storePath);
 
   [[nodiscard]] ListingResult list(const QString &absolutePath) const override;
+  // Its own place stays on the calling thread; every other path is inner's.
+  [[nodiscard]] bool listsOffThread(const QString &absolutePath) const override;
 
 private:
   DirectoryListerPtr m_inner;

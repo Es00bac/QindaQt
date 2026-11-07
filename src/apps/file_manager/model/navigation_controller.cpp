@@ -32,6 +32,8 @@ NavigationController::NavigationController(DirectoryListerPtr lister,
       m_mover(std::move(mover)) {
   Q_ASSERT(m_lister);
   Q_ASSERT(m_launcher);
+  connect(&m_localListing, &LocalListingWorker::listingReady, this,
+          &NavigationController::onLocalListingReady);
   if (m_networkBackend) {
     connect(m_networkBackend.get(), &NetworkDirectoryBackend::listingReady, this,
             &NavigationController::onNetworkListingReady);
@@ -331,6 +333,7 @@ void NavigationController::showGuestListing(
   m_status = NavigationStatus::Ready;
   m_truncated = false;
   m_listedEntries = entries;
+  m_listedPath.clear();
   rebuildVisibleEntries();
   emit entriesChanged();
 }
@@ -381,7 +384,9 @@ void NavigationController::requestRemoteListing() {
   ++m_listingGeneration;
   m_truncated = false;
   m_listedEntries.clear();
+  m_listedPath.clear();
   m_entries.clear();
+  ++m_entriesRevision;
   m_hiddenFilteredCount = 0;
   if (!m_networkBackend) {
     m_status = NavigationStatus::Unavailable;
@@ -418,61 +423,6 @@ void NavigationController::onNetworkListingReady(quint64 generation, const QUrl 
     m_statusMessage = NetworkLocation::boundedDiagnostic(result.diagnostic);
   }
   emit entriesChanged();
-}
-
-void NavigationController::reload(bool resetFilter) {
-  if (m_mediaLocationRevoked) return;
-  const bool filterChanged = resetFilter && !m_nameFilter.isEmpty();
-  if (filterChanged) {
-    m_nameFilter.clear();
-  }
-  m_guestActive = false;
-  m_guestStatusText.clear();
-  ++m_listingGeneration;
-  const ListingResult result = m_lister->list(m_history.currentPath());
-  m_status = NavigationPresentation::statusFor(result);
-  m_truncated = result.ok() && result.truncated;
-  m_listedEntries = result.ok() ? result.entries : QVector<DirectoryEntry>{};
-  rebuildVisibleEntries();
-  if (!result.ok()) {
-    m_statusMessage = result.diagnostic;
-  }
-  if (filterChanged) {
-    emit presentationChanged();
-  }
-  emit entriesChanged();
-}
-
-void NavigationController::rebuildVisibleEntries() {
-  m_entries.clear();
-  m_entries.reserve(m_listedEntries.size());
-  m_hiddenFilteredCount = 0;
-  for (const auto &entry : m_listedEntries) {
-    if (!m_showHidden && entry.isHidden) {
-      ++m_hiddenFilteredCount;
-      continue;
-    }
-    if (!m_nameFilter.isEmpty() &&
-        !entry.name.contains(m_nameFilter, Qt::CaseInsensitive)) {
-      continue;
-    }
-    m_entries.append(entry);
-  }
-  sortListing(m_entries, m_order, QDate::currentDate());
-  // AGENT-GUARD: Presentation-only changes must retain a failed listing's
-  // diagnostic. No matches is a Ready projection, never an empty directory.
-  if (m_status != NavigationStatus::Ready && m_status != NavigationStatus::Empty) {
-    return;
-  }
-  if (m_guestActive) {
-    // Guest (search-result) listings carry their producer's status text; the
-    // hidden/name-filter/sort projection above still applies unchanged.
-    m_statusMessage = m_guestStatusText;
-    return;
-  }
-  m_statusMessage = EntryPresentation::listingNotices(
-      !m_nameFilter.isEmpty() && m_status == NavigationStatus::Ready, m_entries.size(),
-      m_truncated, m_listedEntries.size(), m_hiddenFilteredCount);
 }
 
 } // namespace QindaQt::Apps::FileManager

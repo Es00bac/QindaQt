@@ -71,6 +71,7 @@ StackLayout {
 
     IconsView {
         id: icons
+        active: root.modeIndex === 0
         iconSize: root.navigationController.iconSize
         onZoomRequested: (steps) => root.navigationController.zoomBy(steps)
         selection: root.selection
@@ -84,6 +85,7 @@ StackLayout {
 
     DetailsView {
         id: details
+        active: root.modeIndex === 1
         iconSize: root.navigationController.iconSize
         onZoomRequested: (steps) => root.navigationController.zoomBy(steps)
         selection: root.selection

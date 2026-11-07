@@ -147,4 +147,8 @@ ListingResult RecentsDirectoryLister::list(const QString &absolutePath) const {
   return m_inner->list(absolutePath);
 }
 
+bool RecentsDirectoryLister::listsOffThread(const QString &absolutePath) const {
+  return !RecentsLocation::isLocation(absolutePath) && m_inner->listsOffThread(absolutePath);
+}
+
 } // namespace QindaQt::Apps::FileManager

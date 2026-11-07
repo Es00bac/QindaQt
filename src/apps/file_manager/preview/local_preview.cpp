@@ -5,7 +5,10 @@
 #include <QImageReader>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QHash>
 #include <QMimeDatabase>
+#include <QMutex>
+#include <QMutexLocker>
 #include <algorithm>
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -84,6 +87,23 @@ QImage LocalPreviewDecoder::decode(const DirectoryEntry &entry,
   return result.scaled(m_maximumEdge, m_maximumEdge, Qt::KeepAspectRatio,
                        Qt::SmoothTransformation);
 }
+namespace {
+// ADR-0451: the icon of a non-folder row depends only on its name (MIME by
+// extension, never by content), and the glob match costs up to ~0.1 ms per
+// name. LocalListingWorker resolves a listing's names on its worker thread;
+// the GUI-thread marshal then finds them here.
+// AGENT-GUARD: shared by the GUI and worker threads; touch only under the
+// mutex. The bound keeps a walk through huge folders from growing it forever.
+constexpr qsizetype maximumMemoizedIconNames = 65536;
+QMutex iconNameMutex;
+QHash<QString, QString> iconNameMemo;
+quint64 iconNameMatches = 0;
+[[nodiscard]] QString iconNameForMime(const QString &name);
+} // namespace
+quint64 entryIconNameMatchCount() {
+  const QMutexLocker lock(&iconNameMutex);
+  return iconNameMatches;
+}
 QString entryIconName(const DirectoryEntry &entry) {
   // ADR-0262: an application row carries its own theme icon (never previewed:
   // it has no identity size, so previewUrl() below declines it).
@@ -91,8 +111,24 @@ QString entryIconName(const DirectoryEntry &entry) {
     return entry.iconName;
   if (entry.isDirectory)
     return QStringLiteral("folder");
-  const auto mime = QMimeDatabase().mimeTypeForFile(
-      entry.name, QMimeDatabase::MatchExtension);
+  {
+    const QMutexLocker lock(&iconNameMutex);
+    if (const auto found = iconNameMemo.constFind(entry.name); found != iconNameMemo.cend())
+      return *found;
+  }
+  // Matched outside the lock: QMimeDatabase is thread-safe, and two threads
+  // racing on one name only compute the same answer twice.
+  const QString icon = iconNameForMime(entry.name);
+  const QMutexLocker lock(&iconNameMutex);
+  ++iconNameMatches;
+  if (iconNameMemo.size() >= maximumMemoizedIconNames)
+    iconNameMemo.clear();
+  iconNameMemo.insert(entry.name, icon);
+  return icon;
+}
+namespace {
+QString iconNameForMime(const QString &name) {
+  const auto mime = QMimeDatabase().mimeTypeForFile(name, QMimeDatabase::MatchExtension);
   if (mime.name().startsWith(QLatin1String("image/")))
     return QStringLiteral("image-x-generic");
   if (mime.name().startsWith(QLatin1String("audio/")))
@@ -113,6 +149,7 @@ QString entryIconName(const DirectoryEntry &entry) {
     return QStringLiteral("text-x-generic");
   return QStringLiteral("application-octet-stream");
 }
+} // namespace
 QString previewUrl(const DirectoryEntry &entry, quint64 generation) {
   if (entry.isDirectory || entry.isSymlink || entry.identitySize <= 0 ||
       entry.identitySize > LocalPreviewDecoder::maximumBytes ||

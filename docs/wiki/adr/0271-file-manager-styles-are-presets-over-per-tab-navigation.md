@@ -80,7 +80,11 @@ a folder, history, listing and selection of their own at the same time.
   background Commander pane that re-reads its folder shows icons until the
   user works in it.
 - The tree re-reads its open folders (one bounded synchronous read each)
-  whenever it is rebuilt; it keeps no stale copy.
+  whenever it is rebuilt; it keeps no stale copy. *Amended by
+  [ADR-0451](0451-read-local-folders-off-the-gui-thread-and-copy-listings-once.md):
+  branches now come from `ColumnListing`'s cache, which is checked against
+  each folder's stat stamp and read off the GUI thread. A stale answer is
+  re-read in the background.*
 - Tabs have keys and a tab bar but no menu entries yet: the menu catalog is
   shared with the desktop (ADR-0260), which has no tabs.
 - The File Manager links the static profile loader.

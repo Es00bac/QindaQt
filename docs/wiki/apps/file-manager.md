@@ -355,7 +355,73 @@ Defaults (Ctrl+Shift+J) makes the folder's view the defaults.
 **Large folders.** Every view is virtualised; `EntrySelection` copies the
 listing once per change (reading `NavigationController.entries` marshals every
 row), and lazily read facts cover visible rows only, so a 20,000-entry folder
-costs what its visible rows cost.
+costs what its visible rows cost. See [Folder-open pipeline](#folder-open-pipeline)
+for what runs where when a folder opens.
+
+### Folder-open pipeline
+
+ADR-0451 fixed multi-second folder opens. A click on a folder runs this
+pipeline:
+
+1. **Read (worker thread).** `NavigationController::reload()` asks the lister
+   `listsOffThread(path)`. For a local folder, `LocalListingWorker` runs
+   `LocalDirectoryLister::list()` on a pool thread (one `readdir`, then a
+   `QFileInfo` stat and an `lstat` identity per entry). It then resolves each
+   row's icon name with `entryIconName()`, which memoizes MIME-by-extension
+   matches in a bounded table shared by both threads. Content is never
+   sniffed. The GUI thread waits at most
+   `LocalListingWorker::synchronousBudgetMs` (50 ms, counted from when the pool
+   picks the job up). Within that budget, the rows are applied in the same call
+   as before.
+2. **Slow reads.** If the budget runs out, the window stays responsive:
+   `listingPending` is true and the status is Loading, with an empty listing
+   for a new folder or the current rows for a refresh of the same folder. The
+   rows arrive with a later `entriesChanged`, and the listing generation and
+   location fence them, so a superseded read never lands. Applications and
+   Recents, and any lister that is not thread-safe, are still read
+   synchronously.
+3. **Marshal (GUI thread, once).** `entries()` builds its `QVariantList` once
+   per listing change and caches it, keyed by entries revision, generation and
+   date.
+4. **Copy (QML, once).** `EntrySelection.copyListing()` copies the rows into a
+   plain JavaScript array by index. Only the view on screen binds its model to
+   it; hidden views hold `[]`.
+
+   > **Warning:** Never keep `navigationController.entries` itself in QML or
+   > iterate it with `Array.from()`. QML exposes the property as a live
+   > reference that re-marshals the folder on later reads.
+
+   `navigationChanged` only clears the previous folder's selection, because
+   the listing has already been delivered.
+5. **Glimpses.** The Columns view's ancestor and preview columns and the
+   Explorer tree come from `ColumnListing`. It answers from a per-folder cache
+   checked against the folder's stat stamp, reads changed or unknown folders
+   on a private pool (20 ms synchronous budget), re-reads answers older than
+   5 s in the background, and bumps `revision` only when an answer changes.
+   The Columns view keeps ancestor columns in a `ListModel`, so moving down a
+   level adds one column instead of rebuilding them all.
+
+Measured offscreen on qinda with a warm cache (Icons view; open plus first
+frame), using `qindaqt_file_manager_folder_open_bench`:
+
+| Folder | Before | After |
+|---|---|---|
+| 315 entries | 97-149 ms | 41-87 ms |
+| 3,150 entries | ~710 ms | ~155 ms |
+| `/usr/bin` (3,202) | ~1.45 s | 126-139 ms |
+| `/usr/lib64` (4,487) | ~1.43 s | 190-200 ms (GUI blocked ~53 ms) |
+| Tiny folder, Columns, six levels deep | 72 ms | 9 ms |
+
+Opening a large folder still copies all of its rows into JavaScript before
+any delegate is created, about 100 ms for 3,000 rows on qinda. Showing the
+first screenful before the rest needs a batched list model; ADR-0451 records
+this as a bounded deferral. The benchmark is built only on request:
+
+```sh
+ninja -C <build> qindaqt_file_manager_folder_open_bench
+QT_QPA_PLATFORM=offscreen <build>/tests/apps/file_manager/qindaqt_file_manager_folder_open_bench /usr/bin
+BENCH_TINY_LOOP=columns QT_QPA_PLATFORM=offscreen <build>/tests/apps/file_manager/qindaqt_file_manager_folder_open_bench
+```
 
 **Theme.** The File Manager publishes no QST tokens (ADR-0116), so
 `ToolkitTheme.qml` feeds the window palette into `Tk.Theme`'s base roles.
@@ -1192,7 +1258,11 @@ banners, the Nearby section, and the preferences window with all four pages.
   current-path bookkeeping plus pure lexical parent and breadcrumb-segment
   computation. It performs no I/O and displays no UI, mirroring the Text
   Editor's `DocumentState` separation of policy from I/O.
-- `DirectoryLister` is an injected synchronous boundary.
+- `DirectoryLister` is an injected boundary whose `list()` call is synchronous.
+  `listsOffThread(path)` (ADR-0451) declares when `NavigationController` may
+  run that call on a worker thread through `LocalListingWorker`:
+  `LocalDirectoryLister` returns true, and the Applications and Recents
+  decorators return true only for paths other than their own places.
   `LocalDirectoryLister` performs one bounded local `QDir` read (at most
   `LocalDirectoryLister::maximumEntries`, currently 20000, entries; beyond
   that `ListingResult::truncated` is set rather than silently dropping
@@ -1719,11 +1789,16 @@ schemes. It validates the file clipboard only through the production action seam
 The ADR-0270 view rows (`tests/apps/file_manager/ViewsTests.cmake`) are
 `qindaqt.file-manager-listing-groups` (new sort columns and Group By),
 `qindaqt.file-manager-entry-facts` (lazily read facts and `ColumnListing`),
+`qindaqt.file-manager-listing-latency` (ADR-0451: off-thread reads,
+generation fencing, one marshal per change and the `ColumnListing` cache,
+all counted rather than timed),
 `qindaqt.file-manager-views-qml` (Details headings and column edits, Columns
 levels, the Gallery strip) and `qindaqt.file-manager-views-ui` (production
 `Main.qml`: selection, keyboard and context menu in all four views, the
 switcher and View menu, Details sorting, grouping and columns, per-folder
-views and Use as Defaults); `qindaqt.file-manager-preferences-store` and
+views and Use as Defaults, and ADR-0451's bound of at most one `entries()`
+read and marshal per listing change in every view);
+`qindaqt.file-manager-preferences-store` and
 `-controller` cover `preferences-v2`, its limits and the v1 migration.
 
 The ADR-0271 rows (`tests/apps/file_manager/StylesTests.cmake`) are

@@ -35,6 +35,10 @@ Control {
     property var entryFacts: null
 
     property int iconSize: 64
+    // ADR-0451: only the view on screen holds the listing. FolderViewStack
+    // keeps all four views alive, and a hidden view bound to the entries
+    // rebuilt its delegates on every folder open.
+    property bool active: true
     signal zoomRequested(int steps)
 
     readonly property bool applicationsPlace: navigationController.applicationsPlace === true
@@ -63,7 +67,7 @@ Control {
     }
     // The table's rows, and the row that shows each entry.
     readonly property var rowModel: {
-        const entries = root.selection.entries
+        const entries = root.active ? root.selection.entries : []
         const rows = []
         const rowOf = []
         let last = null

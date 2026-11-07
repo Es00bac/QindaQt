@@ -50,12 +50,36 @@ Item {
         return false
     }
 
+    // A file to select once its folder's off-thread read lands (ADR-0451).
+    property string pendingReveal: ""
+    Connections {
+        target: root.navigationController
+        function onEntriesChanged() {
+            if (root.pendingReveal.length === 0 || root.navigationController.listingPending)
+                return
+            const path = root.pendingReveal
+            root.pendingReveal = ""
+            const folder = path.substring(0, path.lastIndexOf("/")) || "/"
+            if (root.navigationController.currentPath === folder)
+                root.selectFile(path)
+        }
+    }
+
     // Opens the folder holding path and selects and reveals it there.
     function revealFile(path) {
         const slash = path.lastIndexOf("/")
         if (slash < 0)
             return
+        root.pendingReveal = ""
         root.navigationController.navigateTo(slash === 0 ? "/" : path.substring(0, slash))
+        if (root.navigationController.listingPending)
+            root.pendingReveal = path
+        else
+            root.selectFile(path)
+    }
+
+    function selectFile(path) {
+        const slash = path.lastIndexOf("/")
         const index = root.navigationController.indexOfName(path.substring(slash + 1))
         if (index < 0)
             return

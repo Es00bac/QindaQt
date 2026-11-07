@@ -64,10 +64,39 @@ Control {
         return out
     }
 
+    // AGENT-NOTE (ADR-0451): reading `revision` makes every binding that
+    // calls this ask again when an off-thread folder read lands; children()
+    // answers from ColumnListing's cache, so a navigation never re-reads the
+    // unchanged folders above it.
+    // AGENT-NOTE (ADR-0451): the Repeater's model is kept in step with
+    // `ancestors` instead of bound to it, so a move keeps every column whose
+    // folder is still above the browsed one; rebuilding all of them (each a
+    // ListView with its rows) cost ~35 ms per click on a six-level path.
+    ListModel { id: ancestorModel }
+    onAncestorsChanged: root.syncAncestors()
+    Component.onCompleted: root.syncAncestors()
+    function syncAncestors() {
+        const next = root.ancestors
+        let keep = 0
+        while (keep < next.length && keep < ancestorModel.count
+               && ancestorModel.get(keep).path === next[keep].path)
+            ++keep
+        if (ancestorModel.count > keep)
+            ancestorModel.remove(keep, ancestorModel.count - keep)
+        for (let i = 0; i < keep; ++i) {
+            if (ancestorModel.get(i).childPath !== next[i].childPath)
+                ancestorModel.setProperty(i, "childPath", next[i].childPath)
+        }
+        for (let i = keep; i < next.length; ++i)
+            ancestorModel.append({ "path": next[i].path, "childPath": next[i].childPath })
+    }
+
     function listing(path) {
         const navigation = root.navigationController
-        return root.columnListing === null ? []
-            : root.columnListing.children(path, navigation.showHidden === true,
+        if (root.columnListing === null)
+            return []
+        void root.columnListing.revision
+        return root.columnListing.children(path, navigation.showHidden === true,
                                           String(navigation.sortColumn || "name"),
                                           String(navigation.sortDirection || "ascending"),
                                           navigation.directoriesFirst !== false)
@@ -187,19 +216,20 @@ Control {
                 spacing: 1
 
                 Repeater {
-                    model: root.ancestors
+                    model: ancestorModel
                     delegate: FolderColumn {
-                        required property var modelData
+                        required property string path
+                        required property string childPath
                         width: root.columnWidth
                         height: columns.height
-                        rows: root.listing(modelData.path)
-                        highlightPath: modelData.childPath
+                        rows: root.listing(path)
+                        highlightPath: childPath
                         rowHeight: root.rowHeight
                         rowIconSize: root.rowIconSize
                         showExtensions: root.showExtensions
                         mutationController: root.mutationController
                         clipboardController: root.clipboardController
-                        onRowActivated: (row) => root.openFrom(modelData.path, row)
+                        onRowActivated: (row) => root.openFrom(path, row)
                     }
                 }
 
