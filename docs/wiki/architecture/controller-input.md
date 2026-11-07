@@ -147,11 +147,19 @@ activation. A holder is **part of the focused application** when any of these
 holds; a relation that needs an unreadable fact does not exist, and the
 compositor's own session, cgroup and windows never relate anything:
 
+**Session boundary first** ([ADR-0447](../adr/0447-separate-programs-started-across-a-session-boundary.md)): when one of the two
+processes descends from the other across a `setsid()` boundary (a terminal tab, an
+agent shell, a detached launch), they are separate programs and only the Wine-prefix
+rule can still relate them. One terminal process hosts every tab, so a focused
+terminal never owns a game started from any tab, on any display and in any cgroup;
+gamescope, launchers and their games stay related through their shared session.
+
+
 | Rule | The holder and the focused window's process |
 | --- | --- |
 | Same process | are one process |
-| Ancestry | are ancestor and descendant **in the same session** (at most 32 parent hops; the walk stops at pid 1, the compositor and other users' processes), which covers gamescope and launchers; a terminal tab or agent shell starts a new session, so a focused terminal never owns what was launched beneath it ([ADR-0447](../adr/0447-relate-controller-holders-by-ancestry-only-within-one-session.md)) |
-| Private session | share a session id that is not the compositor's; shell launches each get their own session and their children inherit it |
+| Ancestry | are ancestor and descendant in the same session (at most 32 parent hops; the walk stops at pid 1, the compositor and other users' processes); outside the compositor's session the private-session rule already covers this |
+| Private session | share a session id that is not the compositor's; shell launches each get their own session and their children inherit it, which covers gamescope and launchers with their games |
 | Private cgroup | share a cgroup v2 path that is not a login `session-*.scope`, not the root and not the compositor's, such as a QindaLutris `systemd-run --user --scope` game |
 | Wine prefix | are both Wine processes (image `.exe`, or the `wine`/`wine64`/`wine-preloader`/`wine64-preloader` loader) with the same `WINEPREFIX`, unset meaning `~/.wine`; this joins `winedevice.exe`, which holds the HID nodes, to the game's window |
 
@@ -304,8 +312,9 @@ installed QindaQt KWin SDK. It does not compile the desktop or KWin.
 - `qindaqt.controller-focus-ownership`: fake `/proc` trees for background versus
   focused holders, each passive web-engine marker (including a marker across a read
   chunk and past the read bound), every relation rule with the compositor's
-  session and cgroup exclusions, the ancestry bounds and session boundary (the
-  reported terminal-hosted headless test game), Wine prefixes, unknown
+  session and cgroup exclusions, the ancestry bounds, the session boundary (the
+  reported terminal-hosted headless test game in a login scope and in an app
+  scope, a detached launcher, Wine across sessions), Wine prefixes, unknown
   compositor identity and name sanitization.
 - `qindaqt.controller-bus`: private out-of-process provider, change-during-read
   convergence, mutation completion after readback, and dictation/command start, release and cancellation.

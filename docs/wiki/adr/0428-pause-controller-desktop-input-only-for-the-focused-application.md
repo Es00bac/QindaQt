@@ -5,7 +5,7 @@
 - Owners: Controller runtime and compositor integration
 - Supersedes: [ADR-0347](0347-controller-desktop-integration.md), only its clause that any other same-user open of a related input/js/hidraw node suppresses desktop output
 - Superseded by: None
-- Amended by: [ADR-0447](0447-relate-controller-holders-by-ancestry-only-within-one-session.md) (ancestry applies only within one session)
+- Amended by: [ADR-0447](0447-separate-programs-started-across-a-session-boundary.md) (a session boundary separates programs; ancestry applies only within one session)
 - Related: [ADR-0397](0397-observe-controller-consumers-off-the-compositor-thread.md) (observation threading and invalidation, kept as is); [ADR-0426](0426-dualsense-desktop-layout-and-held-actions.md); [ADR-0427](0427-share-programmable-input-actions-and-controller-layers.md)
 
 ## Context

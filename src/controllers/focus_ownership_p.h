@@ -16,10 +16,10 @@ namespace QindaQt::Controllers {
 //    process once any page touches the Gamepad API. That open says nothing
 //    about what the user is doing, so it never pauses desktop control.
 //  - partOfFocusedApplication(): the process is the focused window's process or
-//    belongs to the same application: ancestry within one session (ADR-0447), a
-//    private session, a private cgroup, or one Wine prefix. Ancestry never
-//    crosses a session boundary, so a terminal or agent shell never makes the
-//    games launched beneath it part of the terminal's application.
+//    belongs to the same application: ancestry within one session, a private
+//    session, a private cgroup, or one Wine prefix. A process that the other
+//    started through a session boundary (a terminal tab, an agent shell) is a
+//    separate program that only one Wine prefix can still relate (ADR-0447).
 //
 // Threading: observation worker only (ADR-0397). Not thread-safe; construct one
 // per scan. No SDL, KWin or input-sink access. Error behavior: a fact that
@@ -61,7 +61,14 @@ private:
     qint64 sessionOf(qint64 pid);
     const QString &cgroupOf(qint64 pid);
     bool sameUser(qint64 pid);
+    // Bounded parent walk only (32 hops, stops at pid 1, the compositor and
+    // other users); sessions are not consulted.
+    bool descendsFrom(qint64 ancestor, qint64 descendant);
+    // descendsFrom() in one known session (ADR-0447).
     bool ancestorOf(qint64 ancestor, qint64 descendant);
+    // One descends from the other and both sessions are known and differ: a
+    // setsid() boundary separates two programs (ADR-0447).
+    bool startedAcrossSessions(qint64 first, qint64 second);
     bool shareSession(qint64 first, qint64 second);
     bool shareCgroup(qint64 first, qint64 second);
     bool shareWinePrefix(qint64 holder, qint64 focused);

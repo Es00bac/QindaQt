@@ -8,6 +8,8 @@
 #include "qindaqt/controllers/game_priority.h"
 #include <QDir>
 #include <QtTest>
+#include <memory>
+#include <utility>
 #include <unistd.h>
 using namespace QindaQt::Controllers;
 using namespace QindaQt::Controllers::Testing;
@@ -157,52 +159,72 @@ private Q_SLOTS:
     // agent in one tab ran a headless test game in a virtual compositor. With the
     // terminal focused the game paused the owner's pad (pointer and dictation),
     // while a focused browser did not. Each tab shell and each agent shell is a
-    // session leader, and ancestry must not cross those boundaries.
-    void ruleTwoNeverCrossesASessionBoundary() {
-        FakeProcTree proc;
-        const auto hidraw = proc.device("hidraw3");
-        proc.add(2067973, {.comm = "qqterm", .session = 2067972});
-        proc.add(2093411, {.comm = "zsh", .parent = 2067973});                      // tab: own session
-        proc.add(2093612, {.comm = "claude", .parent = 2093411, .session = 2093411});
-        proc.add(3773404, {.comm = "zsh", .parent = 2093612});                      // agent shell: own session
-        proc.add(3823652, {.comm = "python3", .parent = 3773404, .session = 3773404});
-        proc.add(3927050, {.comm = "dbus-run-sessio", .parent = 3823652, .session = 3773404});
-        proc.add(3927052, {.comm = "qindaqt-kwin", .parent = 3927050, .session = 3773404});
-        proc.add(3927201, {.comm = "session.sh", .parent = 3927052, .session = 3773404});
-        proc.add(3927289, {.comm = "qinda-origin", .parent = 3927201, .session = 3773404, .holds = {hidraw}});
-        const auto terminal = scan(proc, hidraw, 2067973);
+    // session leader; nothing may relate processes across that boundary.
+    void aSessionBoundarySeparatesProgramsByEveryRule() {
+        const auto incident = [](const QString &cgroup) {
+            auto proc = std::make_unique<FakeProcTree>();
+            const auto hidraw = proc->device("hidraw3");
+            proc->add(2067973, {.comm = "qqterm", .cgroup = cgroup});                // desktop launch: own session
+            proc->add(2093411, {.comm = "zsh", .parent = 2067973, .cgroup = cgroup}); // tab: own session
+            proc->add(2093612, {.comm = "claude", .parent = 2093411, .session = 2093411, .cgroup = cgroup});
+            proc->add(3773404, {.comm = "zsh", .parent = 2093612, .cgroup = cgroup}); // agent shell: own session
+            proc->add(3823652, {.comm = "python3", .parent = 3773404, .session = 3773404, .cgroup = cgroup});
+            proc->add(3927050, {.comm = "dbus-run-sessio", .parent = 3823652, .session = 3773404, .cgroup = cgroup});
+            proc->add(3927052, {.comm = "qindaqt-kwin", .parent = 3927050, .session = 3773404, .cgroup = cgroup});
+            proc->add(3927201, {.comm = "session.sh", .parent = 3927052, .session = 3773404, .cgroup = cgroup});
+            proc->add(3927289, {.comm = "qinda-origin", .parent = 3927201, .session = 3773404, .cgroup = cgroup, .holds = {hidraw}});
+            return std::pair{std::move(proc), hidraw};
+        };
+        // As measured: the terminal and its tabs share the login session scope.
+        const auto [proc, hidraw] = incident("/user.slice/user-1000.slice/session-45233.scope");
+        const auto terminal = scan(*proc, hidraw, 2067973);
         QVERIFY(terminal.gamePaths.isEmpty());
         QCOMPARE(terminal.busyPaths, QSet<QString>{hidraw});
         QVERIFY(terminal.consumerPresent);
-        // The tab's own shell and the agent are other sessions too.
-        QVERIFY(!paused(proc, hidraw, 2093411));
-        QVERIFY(!paused(proc, hidraw, 2093612));
-        // Inside the agent's session the harness and the game are still one launch.
-        QVERIFY(paused(proc, hidraw, 3823652));
-        QVERIFY(paused(proc, hidraw, 3927289));
-        // A game the owner runs from a tab, on the real display, is the same shape:
-        // it pauses the pad only once its own window has the focus.
+        QVERIFY(!paused(*proc, hidraw, 2093411));   // the tab's shell
+        QVERIFY(!paused(*proc, hidraw, 2093612));   // the agent
+        // Inside the agent's session (private-session rule) and the game itself.
+        QVERIFY(paused(*proc, hidraw, 3823652));
+        QVERIFY(paused(*proc, hidraw, 3927289));
+        // A terminal launched into its own app scope shares that private cgroup
+        // with everything its tabs start; the boundary must still separate them.
+        const auto [scoped, node] = incident("/user.slice/user-1000.slice/user@1000.service/app.slice/app-qqterm-2067973.scope");
+        QVERIFY(!paused(*scoped, node, 2067973));
+        QVERIFY(!paused(*scoped, node, 2093612));
+        QVERIFY(paused(*scoped, node, 3927289));
+        // A game the owner runs from a tab, on the real display, is the same
+        // shape: it pauses the pad only once its own window has the focus.
         FakeProcTree tab;
         const auto event = tab.device("event5");
-        tab.add(2067973, {.comm = "qqterm", .session = 2067972});
+        tab.add(2067973, {.comm = "qqterm"});
         tab.add(4001, {.comm = "zsh", .parent = 2067973});
         tab.add(4002, {.comm = "mygame", .parent = 4001, .session = 4001, .holds = {event}});
         QVERIFY(!paused(tab, event, 2067973));
         QVERIFY(paused(tab, event, 4002));
-        // A desktop-launched gamescope leads its own session and keeps its game in it.
-        FakeProcTree scope;
-        const auto pad = scope.device("event6");
-        scope.add(5001, {.comm = "gamescope"});
-        scope.add(5002, {.comm = "sh", .parent = 5001, .session = 5001});
-        scope.add(5003, {.comm = "mygame", .parent = 5002, .session = 5001, .holds = {pad}});
-        QVERIFY(paused(scope, pad, 5001));
+        // A launcher that detaches its game into a new session and a private
+        // scope: the game in front pauses the pad; the launcher in front does not.
+        const QString scope = "/user.slice/user-1000.slice/user@1000.service/app.slice/run-r9f2.scope";
+        FakeProcTree detached;
+        const auto pad = detached.device("event6");
+        detached.add(6001, {.comm = "launcher", .cgroup = scope});
+        detached.add(6002, {.comm = "mygame", .parent = 6001, .cgroup = scope, .holds = {pad}});
+        detached.add(6003, {.comm = "game-window", .parent = 6002, .session = 6002, .cgroup = scope});
+        QVERIFY(!paused(detached, pad, 6001));
+        QVERIFY(paused(detached, pad, 6003));       // ancestry inside the game's session
+        // Wine spans sessions by design; one prefix still joins the processes.
+        FakeProcTree wine;
+        const auto hid = wine.device("hidraw5");
+        const QByteArray prefix = QByteArray("PATH=/usr/bin") + '\0' + "WINEPREFIX=/home/u/Games/pfx" + '\0';
+        wine.add(7001, {.comm = "Game.exe", .environment = prefix});
+        wine.add(7002, {.comm = "winedevice.exe", .parent = 7001, .environment = prefix, .holds = {hid}});
+        QVERIFY(paused(wine, hid, 7001));
         // A session id that cannot be read never establishes ancestry.
         FakeProcTree unreadable;
-        const auto node = unreadable.device("event7");
-        unreadable.add(6001, {.comm = "app", .session = FakeProcTree::CompositorSession});
-        unreadable.add(6002, {.comm = "mygame", .parent = 6001, .session = FakeProcTree::CompositorSession, .holds = {node}});
-        QFile::remove(unreadable.root() + "/6001/stat");
-        QVERIFY(!paused(unreadable, node, 6001));
+        const auto unknown = unreadable.device("event7");
+        unreadable.add(8001, {.comm = "app", .session = FakeProcTree::CompositorSession});
+        unreadable.add(8002, {.comm = "mygame", .parent = 8001, .session = FakeProcTree::CompositorSession, .holds = {unknown}});
+        QFile::remove(unreadable.root() + "/8001/stat");
+        QVERIFY(!paused(unreadable, unknown, 8001));
     }
     void ruleThreeSharedSessionCountsExceptTheCompositorsOwn() {
         FakeProcTree proc;

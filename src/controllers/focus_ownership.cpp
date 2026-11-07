@@ -101,17 +101,7 @@ bool FocusOwnership::passiveWebEngineHost(qint64 pid) {
     if (!p.mapsRead) scanMaps(p);
     return p.passive;
 }
-bool FocusOwnership::ancestorOf(qint64 ancestor, qint64 descendant) {
-    // AGENT-GUARD (ADR-0447): ancestry relates two processes only inside one
-    // session. Every terminal tab and agent shell is a session leader, and one
-    // terminal process hosts all of its tabs, so without this rule a focused
-    // terminal "owned" every game launched beneath it, including headless test
-    // games in a virtual compositor, and paused the owner's pad (pointer and
-    // dictation) whenever the terminal was focused. A session id is inherited and
-    // a new one starts only at setsid(), so equal endpoints mean no boundary lies
-    // between them. gamescope and launchers keep their games in their session.
-    const auto session = sessionOf(ancestor);
-    if (session <= 0 || session != sessionOf(descendant)) return false;
+bool FocusOwnership::descendsFrom(qint64 ancestor, qint64 descendant) {
     qint64 current = descendant;
     for (int depth = 0; depth < MaxAncestorDepth; ++depth) {
         const auto parent = parentOf(current);
@@ -124,6 +114,17 @@ bool FocusOwnership::ancestorOf(qint64 ancestor, qint64 descendant) {
         current = parent;
     }
     return false;
+}
+bool FocusOwnership::ancestorOf(qint64 ancestor, qint64 descendant) {
+    // ADR-0447: ancestry relates two processes only inside one session. A
+    // session id is inherited and a new one starts only at setsid(), so equal
+    // endpoints mean no session boundary lies between them.
+    const auto session = sessionOf(ancestor);
+    return session > 0 && session == sessionOf(descendant) && descendsFrom(ancestor, descendant);
+}
+bool FocusOwnership::startedAcrossSessions(qint64 first, qint64 second) {
+    const auto a = sessionOf(first), b = sessionOf(second);
+    return a > 0 && b > 0 && a != b && (descendsFrom(first, second) || descendsFrom(second, first));
 }
 bool FocusOwnership::shareSession(qint64 first, qint64 second) {
     const auto session = sessionOf(first);
@@ -184,8 +185,18 @@ bool FocusOwnership::shareWinePrefix(qint64 holder, qint64 focused) {
 bool FocusOwnership::partOfFocusedApplication(qint64 pid) {
     // The compositor's own windows are not an application that can own a game.
     if (m_focused <= 0 || m_focused == m_compositor.pid) return false;
-    return pid == m_focused
-        || ancestorOf(pid, m_focused) || ancestorOf(m_focused, pid)
+    if (pid == m_focused) return true;
+    // AGENT-GUARD (ADR-0447): a program one process started through a session
+    // boundary (setsid: a terminal tab, an agent shell, a detached launch) is a
+    // separate program, and no shared session or cgroup may join them again.
+    // One terminal process hosts every tab; without this a focused terminal
+    // owned every game run from any tab, including headless test games in a
+    // virtual compositor, and paused the owner's pad (pointer, dictation). A
+    // shared app scope would otherwise recreate that through the cgroup rule.
+    // Only one Wine prefix still relates them: Wine spans sessions by design
+    // (winedevice.exe holds the pad, the game's .exe owns the window).
+    if (startedAcrossSessions(pid, m_focused)) return shareWinePrefix(pid, m_focused);
+    return ancestorOf(pid, m_focused) || ancestorOf(m_focused, pid)
         || shareSession(pid, m_focused)
         || shareCgroup(pid, m_focused)
         || shareWinePrefix(pid, m_focused);
