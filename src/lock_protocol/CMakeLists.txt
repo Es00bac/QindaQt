@@ -42,6 +42,13 @@ if(BUILD_TESTING)
     qindaqt_enable_warnings(tst_lock_protocol_configure)
     add_test(NAME lock.protocol-configure COMMAND tst_lock_protocol_configure)
     set_tests_properties(lock.protocol-configure PROPERTIES ENVIRONMENT "QT_FATAL_WARNINGS=1" TIMEOUT 30 LABELS "lock;protocol")
+    # Full-socket (EAGAIN) unlock delivery over a real wl_display; no compositor.
+    qt_add_executable(tst_lock_protocol_unlock_flush tests/tst_unlock_flush.cpp)
+    target_include_directories(tst_lock_protocol_unlock_flush PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(tst_lock_protocol_unlock_flush PRIVATE qindaqt_lock_protocol Qt6::Test PkgConfig::LockWayland)
+    qindaqt_enable_warnings(tst_lock_protocol_unlock_flush)
+    add_test(NAME lock.protocol-unlock-flush COMMAND tst_lock_protocol_unlock_flush)
+    set_tests_properties(lock.protocol-unlock-flush PROPERTIES ENVIRONMENT "QT_FATAL_WARNINGS=0" TIMEOUT 30 LABELS "lock;protocol")
     # The real Qt Wayland client and this integration plugin against a fake
     # ext-session-lock compositor (libwayland-server). Skipped (exit 77) when the
     # wayland platform plugin is unavailable.

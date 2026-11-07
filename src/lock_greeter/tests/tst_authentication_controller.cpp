@@ -355,10 +355,19 @@ private Q_SLOTS:
     h.session.unlockAccepted = false;
     h.promptReady();
     h.controller.submit(QStringLiteral("pw"));
-    QTest::ignoreMessage(QtWarningMsg, "the compositor refused the standard unlock request");
+    QTest::ignoreMessage(QtWarningMsg, "the standard unlock request could not be delivered; the locker exits so "
+                                       "the compositor relaunches a fresh greeter");
     h.runner.finish(Outcome::Authenticated);
     QCOMPARE(h.session.unlocks, 1);
     QCOMPARE(h.controller.status(), QStringLiteral("Unlock unavailable."));
+    // Never stranded on a dead prompt: the locker ends (the compositor relaunches
+    // it while the session stays locked) and the approval is never replayed.
+    QCOMPARE(h.finished.size(), 1);
+    h.runner.finish(Outcome::Authenticated, h.runner.current);
+    h.controller.noteInput();
+    h.controller.submit(QStringLiteral("typed"));
+    QCOMPARE(h.session.unlocks, 1);
+    QCOMPARE(h.runner.starts, 1);
   }
   void transportFailureIsNeverApproval() {
     Harness h;

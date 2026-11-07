@@ -57,6 +57,16 @@ tells the person why:
 | Timed out (90 s) | Timed out; the field is cleared | Starts a fresh attempt |
 | Unavailable | Authentication unavailable | Starts a fresh attempt, or Enter if no prompt was ever shown |
 | Cancelled (Escape, Cancel) | none; the field is cleared | Starts a fresh attempt |
+| Approved, but the unlock request could not be delivered | Unlock unavailable | None: the locker exits and the compositor relaunches a fresh greeter |
+
+An approval is spent the moment it is consumed, so a failed unlock cannot be
+retried from the same greeter: it would show a dead prompt over a locked screen.
+The greeter logs the reason and ends instead (`finished`), and the compositor,
+which keeps the session locked, relaunches a locker
+([ADR-0386](../adr/0386-supervise-compositor-owned-locker-and-capture-broker.md)).
+A full socket (`EAGAIN`) is not such a failure: the request stays queued in the
+Wayland connection and is flushed when the socket becomes writable. Only a real
+connection error, at once or later, counts as lost.
 
 Nothing restarts an attempt without input. An attempt that died before any prompt
 is retried only by an explicit submit, so mashing keys cannot spawn workers.
@@ -114,6 +124,7 @@ under the categories `qindaqt.lock.greeter` and `qindaqt.lock.protocol`:
 | Exit | Log line |
 | --- | --- |
 | Authenticated unlock processed | `unlock processed by the compositor; the locker is finished` |
+| Unlock request not deliverable | `the standard unlock request could not be delivered; the locker exits so the compositor relaunches a fresh greeter` |
 | Compositor finished the lock | `the compositor finished the session lock; the locker exits without unlocking` |
 | Security precondition not met (exit 2) | `refusing to start (exit 2): <reason>`, one reason per check |
 | Event loop ended | `event loop ended normally (exit N)` |
@@ -151,6 +162,7 @@ a person and must come before a prompt is expected. See the
 | `lock.greeter-outputs` | Backoff schedule, per-output retry, removal, reentrancy |
 | `lock.protocol-configure` | The configure decision table |
 | `lock.protocol-integration` | The real Qt Wayland client and integration plugin against a fake compositor: unusable configures, role release, finished lock |
+| `lock.protocol-unlock-flush` | A real `wl_display` over a socketpair whose peer stops reading: `EAGAIN` keeps the unlock pending, it is delivered exactly once when the peer drains, a second call never re-sends, and a broken connection is a failure |
 | `lock.greeter-process` | The real private greeter binary (real plugin, QML, `NativeWindows`, filter and PAM worker with a 3 s deadline) against a fake compositor: ready and silent when locked, a 0x0 configure survived, the first key starts an attempt, the deadline returns to ready and the next key brings the prompt back, an authenticated response unlocks and the process exits 0 |
 | `lock.worker-process`, `lock.worker-channel` | `TimedOut`, kill-before-close, the failure-path witness |
 

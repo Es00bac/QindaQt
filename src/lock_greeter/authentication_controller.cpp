@@ -221,8 +221,18 @@ void AuthenticationController::complete(AttemptToken token, Outcome outcome) {
     // AGENT-CONTRACT: this is the sole native call site for standard unlock.
     // No QObject method accepts an authentication result from QML or D-Bus.
     if (!m_session.unlockAuthenticated()) {
+      // AGENT-GUARD: never strand. The coordinator approval is already spent
+      // (m_locked is false), so no later attempt can start and the prompt would
+      // be dead while the screen stays locked. Ending the locker is the only
+      // honest recovery: the compositor keeps the session locked and relaunches
+      // a fresh greeter (ADR-0386, native-session-lock.md). The approval is
+      // never replayed to retry the request.
       m_status = tr("Unlock unavailable.");
-      qCWarning(lcGreeter, "the compositor refused the standard unlock request");
+      qCWarning(lcGreeter, "the standard unlock request could not be delivered; the locker exits so the "
+                           "compositor relaunches a fresh greeter");
+      Q_EMIT changed();
+      Q_EMIT finished();
+      return;
     }
   } else {
     // An attempt that died before any prompt (locked-out account, deny-only

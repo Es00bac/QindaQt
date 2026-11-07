@@ -2,8 +2,13 @@
 #include "protocol_client.h"
 #include "keyboard_layout.h"
 #include "ext-session-lock-v1-client-protocol.h"
+#include <QLoggingCategory>
+#include <QSocketNotifier>
 #include <wayland-client.h>
+#include <cerrno>
+#include <cstring>
 namespace QindaQt::LockProtocol {
+Q_LOGGING_CATEGORY(lcClient, "qindaqt.lock.protocol")
 ProtocolClient::ProtocolClient(wl_display *display, wl_registry *registry, unsigned managerName)
     : m_display(display) {
   if (!display || !registry || !managerName) return;
@@ -55,7 +60,39 @@ bool ProtocolClient::unlockAuthenticated() {
   if (!m_sync) return false;
   static const wl_callback_listener listener{onSync};
   wl_callback_add_listener(m_sync, &listener, this);
-  return wl_display_flush(m_display) >= 0;
+  return flushUnlock();
+}
+bool ProtocolClient::flushUnlock() {
+  if (wl_display_flush(m_display) >= 0) return true;
+  const int error = errno;
+  // AGENT-GUARD: EAGAIN means the socket buffer is full, NOT that the request was
+  // lost: libwayland keeps the bytes queued. Reporting it as failure made the
+  // greeter drop an approval whose unlock was in fact on its way (or strand a
+  // dead prompt). Finish the flush when the socket is writable; only a real
+  // error (EPIPE, ECONNRESET...) is a failure.
+  if (error != EAGAIN) {
+    qCWarning(lcClient, "unlock request could not be flushed: %s", std::strerror(error));
+    return false;
+  }
+  qCInfo(lcClient, "socket full; the unlock request stays queued until it is writable");
+  if (!m_writable) {
+    m_writable = new QSocketNotifier(wl_display_get_fd(m_display), QSocketNotifier::Write, this);
+    connect(m_writable, &QSocketNotifier::activated, this, &ProtocolClient::onWritable);
+  }
+  return true;
+}
+void ProtocolClient::onWritable() {
+  if (wl_display_flush(m_display) >= 0) {
+    delete m_writable;
+    return;
+  }
+  const int error = errno;
+  if (error == EAGAIN) return; // Still full: stay armed.
+  delete m_writable;
+  qCWarning(lcClient, "queued unlock request could not be flushed: %s", std::strerror(error));
+  // The request is lost with the connection; the compositor stays locked
+  // (fail-closed). rejected() makes the owner end the locker for a fresh one.
+  Q_EMIT rejected();
 }
 void ProtocolClient::onSync(void *data, wl_callback *callback, unsigned) {
   auto *self = static_cast<ProtocolClient *>(data);

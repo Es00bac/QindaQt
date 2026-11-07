@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include <QObject>
+#include <QPointer>
+#include <QSocketNotifier>
 #include <QVariantList>
 #include <memory>
 struct wl_display;
@@ -27,6 +29,10 @@ public:
   ext_session_lock_surface_v1 *createSurface(wl_surface *surface, wl_output *output);
   bool isLocked() const { return m_locked; }
   bool available() const { return m_lock && !m_finished; }
+  // true: the unlock_and_destroy request is queued on the connection. It is
+  // either already flushed or, when the socket is full (EAGAIN), flushed as soon
+  // as the socket is writable. Only a genuinely lost request returns false (or,
+  // later, emits rejected()); callers must then exit rather than keep a prompt.
   bool unlockAuthenticated();
   void observeKeyboard(wl_registry *registry, unsigned seatName, unsigned version);
   QString keyboardLayout() const;
@@ -39,12 +45,15 @@ Q_SIGNALS:
 private:
   static void onLocked(void *data, ext_session_lock_v1 *lock);
   static void onFinished(void *data, ext_session_lock_v1 *lock);
+  void onWritable();
+  bool flushUnlock();
   static void onSync(void *data, wl_callback *callback, unsigned serial);
   std::unique_ptr<KeyboardLayout> m_keyboard;
   wl_display *m_display;
   ext_session_lock_manager_v1 *m_manager = nullptr;
   ext_session_lock_v1 *m_lock = nullptr;
   wl_callback *m_sync = nullptr;
+  QPointer<QSocketNotifier> m_writable; // Only while an unlock flush is pending.
   bool m_locked = false, m_finished = false, m_unlocking = false;
 };
 inline constexpr char nativeResource[] = "qindaqt-session-lock-client";
