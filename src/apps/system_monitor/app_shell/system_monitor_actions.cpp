@@ -71,6 +71,11 @@ QList<AppShell::ActionSpec> systemMonitorActions(bool singlePanel) {
       action("view.interval-fast", "view", "View", "Fast (500 ms)", "Ctrl+1", 0, 2),
       action("view.interval-normal", "view", "View", "Normal (1 s)", "Ctrl+2", 0, 3),
       action("view.interval-relaxed", "view", "View", "Relaxed (3 s)", "Ctrl+3", 0, 4),
+      // Display options (chart styles, value displays, sensor choices) are
+      // per user, not per window, so this is offered in single-panel windows
+      // too. The handler is DisplayPreferences::reset(), reached from QML.
+      action("view.reset-display", "view", "View", "Reset display options",
+             "Ctrl+Alt+D", 0, 5),
       action("help.about", "help", "Help", "About System Monitor", "F1", 2, 0),
   };
   actions[0] = checkable(actions.at(0), false);

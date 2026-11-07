@@ -30,7 +30,11 @@ Tk.Flex {
         width: row.labelWidth
         elide: Text.ElideRight
         color: Tk.Theme.color.textMuted
-        Tk.Flex.shrink: 0
+        // The label gives way before the meter or the figure do: a clipped
+        // number is a wrong number, an elided name is only a short one.
+        Tk.Flex.basis: row.labelWidth
+        Tk.Flex.shrink: 1
+        Tk.Flex.minWidth: 0
     }
     Tk.Meter {
         id: bar
@@ -49,6 +53,7 @@ Tk.Flex {
         width: row.valueWidth
         horizontalAlignment: Text.AlignRight
         color: row.ramp !== null ? bar.valueColor : Tk.Theme.color.text
+        Tk.Flex.basis: row.valueWidth
         Tk.Flex.shrink: 0
     }
     Tk.Flex {

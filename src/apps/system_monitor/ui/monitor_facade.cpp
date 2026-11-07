@@ -61,6 +61,12 @@ MonitorFacade::~MonitorFacade() {
   m_watcher->waitForFinished();
 }
 
+void MonitorFacade::injectHardware(const QVariantMap &hardware) {
+  m_hardware = hardware;
+  m_sampled = true;
+  Q_EMIT hardwareChanged();
+}
+
 int MonitorFacade::hardwareInterval() const { return m_timer.interval(); }
 
 void MonitorFacade::setHardwareInterval(int milliseconds) {

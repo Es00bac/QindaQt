@@ -4,9 +4,9 @@ import QindaTK as Tk
 import QindaQt.SystemMonitor
 import "../parts" as Parts
 
-// Network: received above the line, sent below it, on one shared auto-scaled
-// axis so the two directions are directly comparable -- which is the whole
-// question when something is saturating a link.
+// Network: received and sent on one shared scale so the two directions are
+// directly comparable -- which is the whole question when something is
+// saturating a link. Graph style, window and scale are the reader's choice.
 Parts.MonitorPanel {
     id: panel
 
@@ -50,10 +50,17 @@ Parts.MonitorPanel {
     summary: "▼ " + Facade.rate(panel.current.rxRate)
              + "   ▲ " + Facade.rate(panel.current.txRate)
 
+    settings: Parts.ChartSettings {
+        scope: "network.trace"
+        kind: "rate"
+        title: qsTr("Network graph")
+        styles: ["mirrored", "line", "area", "stacked", "bars", "step"]
+    }
+
     controls: Tk.ComboBox {
         objectName: "interfaceSelector"
         small: true
-        implicitWidth: 110
+        implicitWidth: Tk.Theme.size.panelMinWidth * 0.55
         model: {
             const names = []
             for (let i = 0; i < panel.interfaces.length; ++i) {
@@ -71,42 +78,22 @@ Parts.MonitorPanel {
         direction: Tk.Flex.Column
         gap: Tk.Theme.space.sm
 
-        Tk.Flex {
+        // AGENT-NOTE: the default style is `mirrored` -- received above the
+        // centre line, sent below, on ONE shared scale, because a 1 KiB/s
+        // upload must not look as large as a 100 MiB/s download. Every other
+        // style plots both channels too; `stacked` is valid (rx + tx is the
+        // link's total traffic).
+        Parts.Chart {
+            objectName: "networkTrace"
+            scope: "network.trace"
+            kind: "rate"
             Tk.Flex.grow: 1
-            Tk.Flex.minHeight: Tk.Theme.size.graphMinHeight
-            direction: Tk.Flex.Column
-            gap: 0
-
-            // AGENT-GUARD: both traces must share one ceiling or the mirror
-            // lies -- a 1 KiB/s upload would otherwise look the same size as
-            // a 100 MiB/s download. `scale` is computed across both.
-            Parts.TraceGraph {
-                id: rxTrace
-                Tk.Flex.grow: 1
-                autoScale: false
-                maxValue: panel.scale
-                scaleFormat: "rate"
-                cornerText: qsTr("received")
-                Tk.GraphSeries {
-                    id: rxSeries
-                    ramp: Tk.Theme.ramp.network
-                    fillOpacity: 0.5
-                }
-            }
-            Parts.TraceGraph {
-                id: txTrace
-                Tk.Flex.grow: 1
-                autoScale: false
-                maxValue: panel.scale
-                mirrored: true
-                scaleFormat: ""
-                cornerText: qsTr("sent")
-                Tk.GraphSeries {
-                    id: txSeries
-                    color: Tk.Theme.color.warning
-                    fillOpacity: 0.45
-                }
-            }
+            Tk.Flex.basis: 0
+            Tk.Flex.minHeight: Tk.Theme.size.graphMinHeight * 1.5
+            autoFloor: 65536
+            channels: ["net." + panel.current.name + ".rx", "net." + panel.current.name + ".tx"]
+            labels: [qsTr("Received"), qsTr("Sent")]
+            colors: [Tk.Theme.ramp.network.forValue(60, 0, 100), Tk.Theme.color.warning]
         }
 
         Tk.Flex {
@@ -131,21 +118,6 @@ Parts.MonitorPanel {
                 label: qsTr("Sent")
                 value: Facade.bytes(panel.current.txBytes)
             }
-        }
-    }
-
-    // One ceiling for both directions, with headroom, never below a floor so
-    // an idle link does not magnify its own noise.
-    property real scale: Math.max(65536, Math.max(rxSeries.peak, txSeries.peak) * 1.2)
-
-    Connections {
-        target: Monitor
-        function onUpdated() {
-            if (Monitor.paused) {
-                return
-            }
-            rxSeries.append(Facade.known(panel.current.rxRate) ? panel.current.rxRate : 0)
-            txSeries.append(Facade.known(panel.current.txRate) ? panel.current.txRate : 0)
         }
     }
 }

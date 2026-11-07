@@ -18,6 +18,10 @@ Tk.Panel {
     property string panelId: ""
     default property alias content: bodyHost.data
     property alias controls: controlHost.data
+    // AGENT-CONTRACT: the panel's display options. Whatever is placed here
+    // (ChartSettings, option rows) appears in a Tk.Popover opened by the
+    // settings button in this panel's header. No settings content, no button.
+    property alias settings: settingsFlex.data
     // A short reading shown beside the title -- "98%", "31.2 GiB".
     property string summary: ""
     property color summaryColor: Tk.Theme.color.textMuted
@@ -93,12 +97,37 @@ Tk.Panel {
             visible: controlHost.children.length > 0
         }
         Tk.IconButton {
+            id: settingsButton
+            objectName: "panelSettingsButton"
+            visible: settingsFlex.children.length > 0
+            iconName: "sliders-horizontal"
+            small: true
+            ghost: true
+            tooltip: qsTr("Display options for this panel")
+            onClicked: settingsPopover.opened ? settingsPopover.close() : settingsPopover.open()
+        }
+        Tk.IconButton {
             visible: panel.detachable
             iconName: "external-link"
             small: true
             ghost: true
             tooltip: qsTr("Open this panel in its own window")
             onClicked: panel.detachRequested(panel.panelId)
+        }
+    }
+
+    Tk.Popover {
+        id: settingsPopover
+        objectName: "panelSettingsPopover"
+        anchorItem: settingsButton
+        placement: "bottom"
+        Tk.Flex {
+            id: settingsFlex
+            // Sized from the theme, not a pixel count, so the popover grows
+            // with density and scale factor and still fits a 720p window.
+            width: Tk.Theme.size.panelMinWidth * 1.25
+            direction: Tk.Flex.Column
+            gap: Tk.Theme.space.sm
         }
     }
 }

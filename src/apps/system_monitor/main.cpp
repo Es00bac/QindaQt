@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "chart_registration.h"
+#include "display_preferences.h"
+#include "history_store.h"
 #include "monitor_engine.h"
+#include "sensor_catalog.h"
 #include "system_monitor_actions.h"
 #include "monitor_facade.h"
 #include "process_table_model.h"
 
 #include <QCommandLineOption>
 #include <QCommandLineParser>
+#include <QDateTime>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QQmlApplicationEngine>
@@ -34,7 +39,7 @@ const QStringList &panelIds() {
       QStringLiteral("dashboard"), QStringLiteral("cpu"),
       QStringLiteral("memory"),    QStringLiteral("disks"),
       QStringLiteral("network"),   QStringLiteral("processes"),
-      QStringLiteral("hardware")};
+      QStringLiteral("hardware"),  QStringLiteral("sensors")};
   return ids;
 }
 
@@ -42,7 +47,7 @@ const QStringList &panelIds() {
 
 int main(int argc, char **argv) {
   // AGENT-NOTE: multisampling is requested before the application exists
-  // because Tk.Graph draws its traces as scene-graph geometry, which the
+  // because Tk.Sparkline (process table) draws its traces as scene-graph geometry, which the
   // renderer does not antialias on its own. Without this every plot line is
   // visibly stepped. Qt falls back silently when the driver refuses.
   QSurfaceFormat format = QSurfaceFormat::defaultFormat();
@@ -141,6 +146,28 @@ int main(int argc, char **argv) {
                    publishCheckedState);
   publishCheckedState();
 
+  // AGENT-CONTRACT: three display-side singletons, all GUI-thread, all
+  // owned here. History is fed from the two samplers below; Prefs persists
+  // beside the dock layout (QSettings, same key space); Sensors is policy
+  // over the hardware list and Prefs. QML names: History, Prefs, Sensors.
+  registerChartTypes();
+  HistoryStore history;
+  DisplayPreferences preferences;
+  SensorCatalog sensorCatalog(&preferences);
+  QObject::connect(&engine, &MonitorEngine::updated, &history, [&engine, &history] {
+    // Same rule the panels followed before: a paused monitor keeps what is on
+    // screen, including after an explicit refresh.
+    if (!engine.paused()) {
+      history.ingestSnapshot(engine.snapshot());
+    }
+  });
+  QObject::connect(&facade, &MonitorFacade::hardwareChanged, &history,
+                   [&facade, &history] {
+    history.ingestHardware(facade.hardware(), QDateTime::currentMSecsSinceEpoch());
+  });
+  qmlRegisterSingletonInstance("QindaQt.SystemMonitor", 1, 0, "History", &history);
+  qmlRegisterSingletonInstance("QindaQt.SystemMonitor", 1, 0, "Prefs", &preferences);
+  qmlRegisterSingletonInstance("QindaQt.SystemMonitor", 1, 0, "Sensors", &sensorCatalog);
   qmlRegisterSingletonInstance("QindaQt.SystemMonitor", 1, 0, "Monitor", &engine);
   qmlRegisterSingletonInstance("QindaQt.SystemMonitor", 1, 0, "Facade", &facade);
   qmlRegisterSingletonInstance("QindaQt.SystemMonitor", 1, 0, "Processes",

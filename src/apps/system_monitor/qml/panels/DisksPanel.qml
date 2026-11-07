@@ -52,6 +52,14 @@ Parts.MonitorPanel {
     }
 
     property bool showAllMounts: false
+    readonly property real glyph: Tk.Theme.font.small * 0.62
+
+    settings: Parts.ChartSettings {
+        scope: "disks.trace"
+        kind: "rate"
+        title: qsTr("Disk throughput graph")
+        styles: ["line", "area", "stacked", "bars", "step"]
+    }
 
     panelId: "disks"
     title: qsTr("Storage")
@@ -76,6 +84,20 @@ Parts.MonitorPanel {
             direction: Tk.Flex.Column
             gap: Tk.Theme.space.sm
 
+            Parts.Chart {
+                objectName: "diskTrace"
+                scope: "disks.trace"
+                kind: "rate"
+                width: parent.width
+                // A share of the panel, so the graph is taller on a 4K
+                // display and keeps a floor on a 720p one.
+                implicitHeight: Math.max(Tk.Theme.size.graphMinHeight * 1.5, panel.height * 0.25)
+                autoFloor: 65536
+                channels: ["disk.read", "disk.write"]
+                labels: [qsTr("Read"), qsTr("Write")]
+                colors: [Tk.Theme.ramp.io.forValue(60, 0, 100), Tk.Theme.color.warning]
+            }
+
             Tk.SectionHeader {
                 width: parent.width
                 title: qsTr("Filesystems")
@@ -93,8 +115,8 @@ Parts.MonitorPanel {
 
                     width: parent.width
                     label: fs.modelData.path
-                    labelWidth: 110
-                    valueWidth: 96
+                    labelWidth: panel.glyph * 12
+                    valueWidth: panel.glyph * 14
                     amount: fs.used
                     // The figure is what is LEFT, because that is the number
                     // a full disk makes you want; the bar already shows used.
@@ -103,7 +125,7 @@ Parts.MonitorPanel {
 
                     trailing: Tk.Mono {
                         text: Facade.percent(fs.used, 0)
-                        width: 38
+                        width: panel.glyph * 4
                         horizontalAlignment: Text.AlignRight
                         color: Tk.Theme.ramp.memory.forValue(fs.used, 0, 100)
                     }
@@ -118,24 +140,29 @@ Parts.MonitorPanel {
 
             Repeater {
                 model: panel.disks
+                // Wraps: name and meter on one line, then the two rates, so a
+                // narrow panel never clips a figure or overflows sideways.
                 delegate: Tk.Flex {
                     id: device
                     required property var modelData
                     width: parent.width
                     align: Tk.Flex.Center
                     gap: Tk.Theme.space.sm
+                    wrap: Tk.Flex.Wrap
                     implicitHeight: Tk.Theme.size.row
 
                     Tk.Mono {
                         text: device.modelData.name
-                        width: 84
                         elide: Text.ElideRight
                         color: Tk.Theme.color.textMuted
-                        Tk.Flex.shrink: 0
+                        Tk.Flex.basis: panel.glyph * 8
+                        Tk.Flex.shrink: 1
+                        Tk.Flex.minWidth: 0
                     }
                     Tk.Meter {
                         Tk.Flex.grow: 1
-                        Tk.Flex.minWidth: 20
+                        Tk.Flex.basis: panel.glyph * 6
+                        Tk.Flex.minWidth: Tk.Theme.size.meter * 3
                         implicitHeight: Tk.Theme.size.meter
                         value: Facade.known(device.modelData.busy) ? device.modelData.busy : 0
                         ramp: Tk.Theme.ramp.io
@@ -144,14 +171,14 @@ Parts.MonitorPanel {
                     }
                     Tk.Mono {
                         text: "R " + Facade.rate(device.modelData.readRate)
-                        width: 96
                         horizontalAlignment: Text.AlignRight
+                        Tk.Flex.basis: panel.glyph * 14
                         Tk.Flex.shrink: 0
                     }
                     Tk.Mono {
                         text: "W " + Facade.rate(device.modelData.writeRate)
-                        width: 96
                         horizontalAlignment: Text.AlignRight
+                        Tk.Flex.basis: panel.glyph * 14
                         Tk.Flex.shrink: 0
                     }
                 }

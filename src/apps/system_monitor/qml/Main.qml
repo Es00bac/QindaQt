@@ -27,8 +27,10 @@ Tk.AppWindow {
         return actions
     }
 
+    // 1280x720 is the smallest supported window; everything is sized from
+    // the theme and the space available, so this is only the opening size.
     width: window.single ? 560 : 1280
-    height: window.single ? 600 : 860
+    height: window.single ? 600 : 800
     visible: true
     title: window.single
            ? qsTr("%1 — System Monitor").arg(window.panel)
@@ -51,6 +53,10 @@ Tk.AppWindow {
         const interval = Facade.intervalForAction(actionId)
         if (interval > 0) {
             Monitor.interval = interval
+            return
+        }
+        if (actionId === "view.reset-display") {
+            Prefs.reset()
             return
         }
         if (actionId === "layout.reset" && dashboardLoader.item !== null) {
@@ -140,7 +146,8 @@ Tk.AppWindow {
                                : window.panel === "memory" ? memoryOnly
                                : window.panel === "disks" ? disksOnly
                                : window.panel === "network" ? networkOnly
-                               : window.panel === "hardware" ? hardwareOnly : processesOnly
+                               : window.panel === "hardware" ? hardwareOnly
+                               : window.panel === "sensors" ? sensorsOnly : processesOnly
             }
         }
     }
@@ -150,6 +157,7 @@ Tk.AppWindow {
     Component { id: disksOnly; Panels.DisksPanel { detachable: false } }
     Component { id: networkOnly; Panels.NetworkPanel { detachable: false } }
     Component { id: hardwareOnly; Panels.HardwarePanel { detachable: false } }
+    Component { id: sensorsOnly; Panels.SensorsPanel { detachable: false } }
     Component {
         id: processesOnly
         Panels.ProcessPanel {

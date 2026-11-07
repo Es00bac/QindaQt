@@ -4,8 +4,9 @@ import QindaTK as Tk
 import QindaQt.SystemMonitor
 import "../parts" as Parts
 
-// Processor: the whole-machine trace, every logical CPU, and the figures
-// that put them in context.
+// Processor: the whole-machine trace, every logical CPU (bars or heatmap),
+// and the figures that put them in context. Graph style/window/scale and the
+// total's display are the reader's choices (settings button).
 Parts.MonitorPanel {
     id: panel
 
@@ -41,30 +42,76 @@ Parts.MonitorPanel {
     summary: Facade.percent(panel.snapshot.cpu, 0)
     summaryColor: Tk.Theme.ramp.load.forValue(panel.usage, 0, 100)
 
+    settings: [
+        Parts.ChartSettings {
+            scope: "cpu.trace"
+            kind: "percent"
+            title: qsTr("Processor graph")
+            styles: ["line", "area", "bars", "step"]
+        },
+        Parts.DisplayChoice { scope: "cpu.total"; title: qsTr("Total load shown as") },
+        Tk.Flex {
+            direction: Tk.Flex.Column
+            gap: Tk.Theme.space.xs
+            Tk.Caption { text: qsTr("Per-core view") }
+            Tk.Segmented {
+                id: coreView
+                small: true
+                stretch: true
+                model: [qsTr("Bars"), qsTr("Heatmap")]
+                onActivated: function(index) {
+                    Prefs.setValue("cpu.cores", "coreView", index === 1 ? "heatmap" : "bars")
+                }
+            }
+            Binding {
+                target: coreView
+                property: "currentIndex"
+                value: { Prefs.revision; return Prefs.value("cpu.cores", "coreView") === "heatmap" ? 1 : 0 }
+            }
+        }
+    ]
+
     Tk.Flex {
         anchors.fill: parent
         direction: Tk.Flex.Column
         gap: Tk.Theme.space.sm
 
-        Parts.TraceGraph {
-            // A fixed band rather than a share: the trace stops being more
-            // legible past about ninety pixels, while the core list keeps
-            // earning every row it is given.
-            Tk.Flex.shrink: 0
-            implicitHeight: 78
-            maxValue: 100
+        // The trace takes a share of the panel height (not a fixed band), so
+        // a tall 4K panel gets a tall graph while a 720p one keeps a floor.
+        Tk.Flex {
+            Tk.Flex.grow: 1
+            Tk.Flex.basis: 0
+            Tk.Flex.minHeight: Tk.Theme.size.graphMinHeight * 1.5
+            gap: Tk.Theme.space.md
+            align: Tk.Flex.Stretch
 
-            Tk.GraphSeries {
-                id: cpuSeries
+            Parts.ValueDisplay {
+                objectName: "cpuTotal"
+                scope: "cpu.total"
+                label: qsTr("Total")
+                value: panel.usage
+                text: Facade.percent(panel.snapshot.cpu, 0)
                 ramp: Tk.Theme.ramp.load
-                fillOpacity: 0.55
-                lineWidth: 1.5
+                channel: "cpu"
+                Tk.Flex.shrink: 0
+                Tk.Flex.alignSelf: Tk.Flex.Center
+            }
+            Parts.Chart {
+                objectName: "cpuTrace"
+                scope: "cpu.trace"
+                Tk.Flex.grow: 1
+                Tk.Flex.minWidth: 0
+                channels: ["cpu"]
+                labels: [qsTr("CPU")]
+                colors: [Tk.Theme.ramp.load.forValue(70, 0, 100)]
+                ramp: Tk.Theme.ramp.load
             }
         }
 
         Parts.CoreGrid {
-            Tk.Flex.grow: 1
+            Tk.Flex.grow: 2
             Tk.Flex.basis: 0
+            Tk.Flex.minHeight: Tk.Theme.size.row * 3
             cores: panel.cores
             temperatures: panel.temperatures
         }
@@ -75,27 +122,6 @@ Parts.MonitorPanel {
             Tk.Flex.shrink: 0
             snapshot: panel.snapshot
             coreCount: panel.cores.length
-        }
-    }
-
-    // Seed from the retained history so a freshly opened panel shows the last
-    // few minutes rather than filling in from the right over two minutes.
-    Component.onCompleted: {
-        const history = Monitor.snapshot.history
-        if (history === undefined) {
-            return
-        }
-        for (let i = 0; i < history.length; ++i) {
-            cpuSeries.append(Facade.known(history[i].cpu) ? history[i].cpu : 0)
-        }
-    }
-
-    Connections {
-        target: Monitor
-        function onUpdated() {
-            if (!Monitor.paused) {
-                cpuSeries.append(panel.usage)
-            }
         }
     }
 }

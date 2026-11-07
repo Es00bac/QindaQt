@@ -20,6 +20,8 @@ Parts.MonitorPanel {
     readonly property real swapTotal: Facade.known(memory.swapTotal) ? memory.swapTotal : 0
     readonly property real swapPercent:
         swapTotal > 0 ? 100 * (Facade.known(memory.swapUsed) ? memory.swapUsed : 0) / swapTotal : 0
+    readonly property string traceStyle: { Prefs.revision; return Prefs.options("memory.trace").style }
+    readonly property real glyph: Tk.Theme.font.small * 0.62
 
     panelId: "memory"
     title: qsTr("Memory")
@@ -27,22 +29,58 @@ Parts.MonitorPanel {
     summary: Facade.bytes(panel.memory.used) + " / " + Facade.bytes(panel.memory.total)
     summaryColor: Tk.Theme.ramp.memory.forValue(panel.usedPercent, 0, 100)
 
-    Tk.Flex {
-        anchors.fill: parent
+    settings: [
+        Parts.ChartSettings {
+            scope: "memory.trace"
+            kind: "percent"
+            title: qsTr("Memory graph")
+            styles: ["line", "area", "stacked", "bars", "step"]
+        },
+        Parts.DisplayChoice { scope: "memory.used"; title: qsTr("Used memory shown as") }
+    ]
+
+    // AGENT-GUARD: the body scrolls vertically instead of compressing. At
+    // 1280x720 this panel gets ~130 px; a shrinking Flex stacked the meter
+    // rows on top of each other. Scrolling keeps every row whole, and the
+    // graph takes a share of the height so a tall 4K panel gets a tall graph.
+    Tk.Scroll {
+      anchors.fill: parent
+
+      Tk.Flex {
+        width: parent.width
         direction: Tk.Flex.Column
         gap: Tk.Theme.space.sm
 
-        Parts.TraceGraph {
-            Tk.Flex.grow: 1
-            Tk.Flex.minHeight: Tk.Theme.size.graphMinHeight
-            Tk.Flex.maxHeight: 120
-            maxValue: 100
+        Tk.Flex {
+            Tk.Flex.shrink: 0
+            implicitHeight: Math.max(Tk.Theme.size.graphMinHeight * 1.5, panel.height * 0.35)
+            gap: Tk.Theme.space.md
 
-            Tk.GraphSeries {
-                id: memorySeries
+            Parts.ValueDisplay {
+                objectName: "memoryUsed"
+                scope: "memory.used"
+                label: qsTr("Used")
+                value: panel.usedPercent
+                text: Facade.percent(panel.usedPercent, 0)
                 ramp: Tk.Theme.ramp.memory
-                fillOpacity: 0.5
-                lineWidth: 1.5
+                channel: "mem.used"
+                Tk.Flex.shrink: 0
+                Tk.Flex.alignSelf: Tk.Flex.Center
+            }
+            // Stacked needs additive series, so it plots applications and
+            // cache (which sum to used); every other style plots used with
+            // cache drawn over it as the subset it is.
+            Parts.Chart {
+                objectName: "memoryTrace"
+                scope: "memory.trace"
+                Tk.Flex.grow: 1
+                Tk.Flex.minWidth: 0
+                channels: panel.traceStyle === "stacked" ? ["mem.app", "mem.cached"]
+                                                         : ["mem.used", "mem.cached"]
+                labels: panel.traceStyle === "stacked" ? [qsTr("Applications"), qsTr("Cache")]
+                                                       : [qsTr("Used"), qsTr("Cache")]
+                colors: [Tk.Theme.ramp.memory.forValue(60, 0, 100), Tk.Theme.color.textMuted]
+                ramp: panel.traceStyle === "stacked" ? null : Tk.Theme.ramp.memory
             }
         }
 
@@ -52,16 +90,16 @@ Parts.MonitorPanel {
 
             Parts.MeterRow {
                 label: qsTr("Used")
-                labelWidth: 68
-                valueWidth: 78
+                labelWidth: panel.glyph * 7
+                valueWidth: panel.glyph * 9
                 amount: panel.usedPercent
                 value: Facade.bytes(panel.memory.used)
                 ramp: Tk.Theme.ramp.memory
             }
             Parts.MeterRow {
                 label: qsTr("Cached")
-                labelWidth: 68
-                valueWidth: 78
+                labelWidth: panel.glyph * 7
+                valueWidth: panel.glyph * 9
                 amount: panel.total > 0 && Facade.known(panel.memory.cached)
                         ? 100 * panel.memory.cached / panel.total : 0
                 value: Facade.bytes(panel.memory.cached)
@@ -69,8 +107,8 @@ Parts.MonitorPanel {
             }
             Parts.MeterRow {
                 label: qsTr("Available")
-                labelWidth: 68
-                valueWidth: 78
+                labelWidth: panel.glyph * 7
+                valueWidth: panel.glyph * 9
                 amount: panel.total > 0 && Facade.known(panel.memory.available)
                         ? 100 * panel.memory.available / panel.total : 0
                 value: Facade.bytes(panel.memory.available)
@@ -79,8 +117,8 @@ Parts.MonitorPanel {
             Parts.MeterRow {
                 visible: panel.swapTotal > 0
                 label: qsTr("Swap")
-                labelWidth: 68
-                valueWidth: 78
+                labelWidth: panel.glyph * 7
+                valueWidth: panel.glyph * 9
                 amount: panel.swapPercent
                 value: Facade.bytes(panel.memory.swapUsed)
                 ramp: Tk.Theme.ramp.memory
@@ -89,6 +127,7 @@ Parts.MonitorPanel {
 
         Tk.Flex {
             gap: Tk.Theme.space.lg
+            wrap: Tk.Flex.Wrap
 
             Parts.Readout {
                 label: qsTr("Total")
@@ -101,24 +140,6 @@ Parts.MonitorPanel {
                                            : qsTr("none")
             }
         }
-    }
-
-    Component.onCompleted: {
-        const history = Monitor.snapshot.history
-        if (history === undefined) {
-            return
-        }
-        for (let i = 0; i < history.length; ++i) {
-            memorySeries.append(Facade.known(history[i].memory) ? history[i].memory : 0)
-        }
-    }
-
-    Connections {
-        target: Monitor
-        function onUpdated() {
-            if (!Monitor.paused) {
-                memorySeries.append(panel.usedPercent)
-            }
-        }
+      }
     }
 }

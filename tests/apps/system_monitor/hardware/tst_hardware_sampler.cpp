@@ -46,6 +46,7 @@ private slots:
     void unsupportedGpuDoesNotClaimEngineOrTelemetryValues();
     void cpuAndSensorsRemainAvailableWithoutDrm();
     void multipleGpusKeepStableIdsAndUniqueSensors();
+    void sensorsCarryChipGroupAndHwmonLimits();
 };
 
 void HardwareSamplerTest::amdSnapshotReadsRealCapabilities()
@@ -202,6 +203,34 @@ void HardwareSamplerTest::multipleGpusKeepStableIdsAndUniqueSensors()
                  .value(QStringLiteral("value"))
                  .toDouble(),
              50.0);
+}
+
+void HardwareSamplerTest::sensorsCarryChipGroupAndHwmonLimits()
+{
+    QTemporaryDir sys;
+    QTemporaryDir proc;
+    QVERIFY(sys.isValid());
+    const QString hwmon = sys.filePath(QStringLiteral("class/hwmon/hwmon0"));
+    writeFile(hwmon + QStringLiteral("/name"), "coretemp\n");
+    writeFile(hwmon + QStringLiteral("/temp1_input"), "61000\n");
+    writeFile(hwmon + QStringLiteral("/temp1_max"), "80000\n");
+    writeFile(hwmon + QStringLiteral("/temp1_crit"), "100000\n");
+    writeFile(hwmon + QStringLiteral("/temp2_input"), "40000\n");
+    writeFile(hwmon + QStringLiteral("/temp2_crit"), "0\n"); // 0 means unset
+    writeFile(hwmon + QStringLiteral("/fan1_input"), "1200\n");
+    writeFile(hwmon + QStringLiteral("/fan1_max"), "5000\n"); // a speed, not a limit
+    const QVariantList sensors
+        = HardwareSampler(sys.path(), proc.path()).sample().value(QStringLiteral("sensors")).toList();
+    const QVariantMap t1 = sensorById(sensors, QStringLiteral("chip:coretemp/temp1_input"));
+    QCOMPARE(t1.value(QStringLiteral("chip")).toString(), QStringLiteral("coretemp"));
+    QCOMPARE(t1.value(QStringLiteral("group")).toString(), QStringLiteral("chip:coretemp"));
+    QCOMPARE(t1.value(QStringLiteral("max")).toDouble(), 80.0);
+    QCOMPARE(t1.value(QStringLiteral("crit")).toDouble(), 100.0);
+    const QVariantMap t2 = sensorById(sensors, QStringLiteral("chip:coretemp/temp2_input"));
+    QVERIFY(!t2.contains(QStringLiteral("crit")));
+    QVERIFY(!t2.contains(QStringLiteral("max")));
+    const QVariantMap fan = sensorById(sensors, QStringLiteral("chip:coretemp/fan1_input"));
+    QVERIFY(!fan.contains(QStringLiteral("max")));
 }
 
 QTEST_MAIN(HardwareSamplerTest)

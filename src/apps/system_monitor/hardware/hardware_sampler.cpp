@@ -75,14 +75,46 @@ QString ueventValue(const QString &path, const QString &key)
     return {};
 }
 
+// AGENT-CONTRACT: a sensor entry is {id, name, kind, value, unit, chip, group}
+// plus `max` and `crit` ONLY when hwmon publishes <prefix><n>_max / _crit for
+// it. `group` is the stable device prefix of `id` (the Sensors panel groups
+// and persists by it); `chip` is the hwmon `name`. A missing limit is
+// omitted, never zero -- SensorCatalog treats absence as "no default
+// threshold". Consumers: charts/sensor_catalog.cpp, qml/panels/SensorsPanel.qml.
 void addSensor(QVariantList *sensors, const QString &id, const QString &name,
-               const QString &kind, double value, const QString &unit)
+               const QString &kind, double value, const QString &unit,
+               const QString &chip, const QString &group,
+               const std::optional<double> &max, const std::optional<double> &crit)
 {
-    sensors->append(QVariantMap{{QStringLiteral("id"), id},
-                                {QStringLiteral("name"), name},
-                                {QStringLiteral("kind"), kind},
-                                {QStringLiteral("value"), value},
-                                {QStringLiteral("unit"), unit}});
+    QVariantMap sensor{{QStringLiteral("id"), id},
+                       {QStringLiteral("name"), name},
+                       {QStringLiteral("kind"), kind},
+                       {QStringLiteral("value"), value},
+                       {QStringLiteral("unit"), unit},
+                       {QStringLiteral("chip"), chip},
+                       {QStringLiteral("group"), group}};
+    if (max.has_value()) {
+        sensor.insert(QStringLiteral("max"), *max);
+    }
+    if (crit.has_value()) {
+        sensor.insert(QStringLiteral("crit"), *crit);
+    }
+    sensors->append(sensor);
+}
+
+// Reads <prefix><index>_<suffix> scaled like the input. Zero and negative
+// limits are treated as absent: several drivers publish 0 for "unset", and a
+// 0 degC warning threshold would paint every temperature critical.
+std::optional<double> readLimit(const QString &directory, const QString &prefix,
+                                int index, const char *suffix, double divisor)
+{
+    qlonglong raw = 0;
+    if (!readInteger(directory + QLatin1Char('/') + prefix + QString::number(index)
+                         + QLatin1Char('_') + QLatin1String(suffix), &raw)
+        || raw <= 0) {
+        return std::nullopt;
+    }
+    return static_cast<double>(raw) / divisor;
 }
 
 struct HwmonReading
@@ -162,7 +194,17 @@ HwmonSnapshot collectHwmon(const QString &sysRoot)
             const QString fallback = chipName.isEmpty() ? kind : chipName;
             const QString label = sensorLabel(directory, kindPrefix, index, fallback);
             const QString id = sensorPrefix + QLatin1Char('/') + entry;
-            addSensor(&snapshot.sensors, id, label, kind, value, unit);
+            // Fans publish _max as a speed ceiling, which is not a warning.
+            std::optional<double> limitMax;
+            std::optional<double> limitCrit;
+            if (kind != QLatin1String("fan")) {
+                const double divisor = kind == QLatin1String("temperature") ? 1000.0
+                                     : kind == QLatin1String("power") ? 1000000.0 : 1000.0;
+                limitMax = readLimit(directory, kindPrefix, index, "max", divisor);
+                limitCrit = readLimit(directory, kindPrefix, index, "crit", divisor);
+            }
+            addSensor(&snapshot.sensors, id, label, kind, value, unit, chipName,
+                      sensorPrefix, limitMax, limitCrit);
             if (kind == QLatin1String("temperature") && !reading.temperature.has_value()) {
                 reading.temperature = value;
             }

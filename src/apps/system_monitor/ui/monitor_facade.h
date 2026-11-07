@@ -43,6 +43,10 @@ public:
   void setPaused(bool paused);
 
   Q_INVOKABLE void refreshHardware();
+  /// Replaces the hardware map and publishes it, as if a sample had arrived.
+  /// The seam for layout tests and screenshots that need a known sensor set;
+  /// pause() the facade afterwards or the next real sample replaces it.
+  void injectHardware(const QVariantMap &hardware);
 
   /// Starts another instance showing one panel (ADR-0108's detachable
   /// views). Returns false when the process could not be started.

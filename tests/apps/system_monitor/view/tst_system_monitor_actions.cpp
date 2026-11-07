@@ -17,6 +17,7 @@ private slots:
   void everyActionCarriesAShortcut();
   void intervalIdsRoundTrip();
   void singlePanelWindowsOfferNoLayoutCommands();
+  void resetDisplayOptionsIsOfferedInEveryWindow();
   void menusAreOrderedAndNamed();
 };
 
@@ -26,6 +27,19 @@ void TestSystemMonitorActions::catalogIsAcceptedByTheRegistry() {
     const auto error = registry.replaceActions(systemMonitorActions(singlePanel));
     QVERIFY2(error.ok(), qPrintable(error.message));
     QVERIFY(!registry.menus().isEmpty());
+  }
+}
+
+void TestSystemMonitorActions::resetDisplayOptionsIsOfferedInEveryWindow() {
+  for (const bool singlePanel : {false, true}) {
+    bool found = false;
+    for (const auto &spec : systemMonitorActions(singlePanel)) {
+      if (spec.id == QStringLiteral("view.reset-display")) {
+        found = true;
+        QCOMPARE(spec.menuId, QStringLiteral("view"));
+      }
+    }
+    QVERIFY(found);
   }
 }
 

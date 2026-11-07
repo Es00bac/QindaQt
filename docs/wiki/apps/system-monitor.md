@@ -27,8 +27,10 @@ another view.
   the two directions are directly comparable.
 - **Processes:** filter, sort, fold into a tree, and act. Each row carries a
   small trace of its own recent CPU use.
-- **Hardware:** GPU utilization, video memory, temperatures, fan speeds and
-  power, from whatever the installed driver exposes.
+- **Graphics:** GPU utilization, video memory, temperature and power, from
+  whatever the installed driver exposes.
+- **Sensors:** every hwmon/thermal sensor the machine exposes, grouped by
+  chip or device (see [Sensors](#sensors)).
 
 Every reading is coloured by its magnitude, so a core at 95% and a filesystem
 at 98% look urgent without your having to read the number first.
@@ -56,7 +58,85 @@ qindaqt-system-monitor --panel network
 ```
 
 Panel names are `dashboard`, `cpu`, `memory`, `disks`, `network`,
-`processes` and `hardware`.
+`processes`, `hardware` (the Graphics panel) and `sensors`.
+
+## Graphs
+
+Every time-series graph (processor, memory, storage throughput, network,
+graphics, sensor trends) is the same chart component, drawn from history
+held in the application's C++ ring buffers. Each panel header has a
+**display options** button (sliders icon) that opens a popover with that
+graph's options:
+
+| Option | Choices |
+|---|---|
+| Style | Line, filled area, stacked area, bars, step; network adds mirrored |
+| History | 30 s, 1 min, 5 min, 15 min |
+| Scale | Auto, or fixed 0-100% (percentage graphs) / logarithmic (rate graphs) |
+| Grid lines, Legend, Smoothing | on / off |
+
+Stacked area sums its series, so it is offered where that is honest: memory
+plots applications and cache (which add up to used memory) when stacked, and
+used memory with cache drawn over it otherwise; network stacks received and
+sent. **Mirrored** (the network default) draws received above a centre line
+and sent below it on one shared scale. A graph whose scale is auto prints its
+current ceiling in the corner. A gap in the data stays a gap; it is never
+drawn as zero.
+
+The processor panel can show per-core load as the bar grid or as a
+**heatmap** (cores down, time across, coloured by load), using the same
+history window as the processor graph.
+
+## Single readings
+
+CPU total, memory used, and GPU busy, memory, temperature and power can each
+be shown as a **number**, a **bar**, a **radial gauge** or a **sparkline with
+the value**; choose it in the owning panel's options popover. Magnitude
+colouring is the same in every form.
+
+## Sensors
+
+The Sensors panel lists every sensor from hwmon, grouped by chip or device
+(two identical chips are told apart by their address). For each sensor:
+
+- the eye-off button hides it; the panel's options (or the "N hidden" button)
+  bring hidden sensors back;
+- the options button chooses number, gauge or **trend graph** (a graph shares
+  the Sensors panel's trend-graph style and history window), and edits the
+  warning and critical thresholds;
+- thresholds default to the driver's own `*_max` (warning) and `*_crit`
+  (critical) where it publishes them; a value above a threshold turns the
+  reading and the card's border amber or red whatever the magnitude colour
+  says. A sensor with no published limits and none set is never threshold-
+  coloured. "Use the device's own limits" drops your values.
+
+The panel option **Temperature unit** switches every temperature between
+degrees Celsius and Fahrenheit. Thresholds are kept in Celsius, so changing
+the unit never moves them.
+
+## Customizing and resetting
+
+All display options are per user and remembered between sessions, in the same
+settings store as the dock arrangement. **View -> Reset display options**
+(`Ctrl+Alt+D`) puts every graph, reading and sensor choice back to its
+default; **Reset this graph** in a popover resets only that graph. Reset does
+not move panels (**Layout -> Reset arrangement** does that). A stored value
+that is not valid (an edited file, a newer version) is ignored rather than
+trusted.
+
+## Screen sizes
+
+The dashboard is built for 1280x720 up to 3840x2160 at scale factors 1, 1.5
+and 2, with no horizontal scrolling and no clipped figures. Sizes come from
+the theme and from the room available, not pixel counts: the initial panel
+sizes are fractions of the window (clamped), the per-core grid and the sensor
+grid choose their column count from their width (about one column per
+170-240 logical pixels, up to eight and six), and graphs take a share of
+their panel's height, so a 4K window shows more columns and taller graphs
+rather than the same small content stretched. A panel too short for all its
+rows (memory and storage at 720p) scrolls vertically instead of squeezing
+rows together. If you have moved or resized a panel, your arrangement wins;
+the window-size fitting applies only to panels still at their default size.
 
 ## Managing processes
 
@@ -122,6 +202,13 @@ the interface is QindaTK. Linux sampling and process actions belong to the
 app's core; GPU and sensor adapters to its hardware module. The interface
 consumes published snapshots and process models and never reads procfs
 itself. Sampling runs away from the GUI thread and retains bounded history.
+
+History, display preferences and sensor policy live in the application's
+`charts/` module ([ADR-0449](../adr/0449-draw-monitor-graphs-with-one-chart-component-and-persisted-preferences.md)):
+a ring-buffer history store fed by both samplers, a validated preference
+model, a sensor catalog, and the two painted items (chart, heatmap). QML only
+presents them. The layout and rendering tests load the real `Dashboard.qml`
+against fake telemetry at each target size.
 
 `--grab <file.png>` renders one frame and exits, which is how the interface
 is reviewed and tested without a display.

@@ -3,6 +3,7 @@ find_package(Qt6 REQUIRED COMPONENTS Concurrent DBus Gui Qml Quick)
 
 add_subdirectory(core)
 add_subdirectory(hardware)
+add_subdirectory(charts)
 
 # The view model is a library, not part of the executable, so tests can link
 # it without dragging in a QML engine or a window.
@@ -28,6 +29,9 @@ qindaqt_enable_warnings(qindaqt_system_monitor_view)
 
 qt_add_executable(qindaqt-system-monitor main.cpp)
 
+# AGENT-CONTRACT: charts/ (QindaQt::SystemMonitorCharts) owns history, display
+# preferences and the chart items; the QML here only presents them.
+#
 # AGENT-CONTRACT: the interface is QML built on QindaTK (dev-libs/qindatk),
 # which supplies the telemetry primitives -- Tk.Graph, Tk.Meter, Tk.Sparkline,
 # Tk.DataTable -- and the QindaTK.QindaQt bridge that feeds the desktop's
@@ -45,23 +49,29 @@ qt_add_qml_module(qindaqt-system-monitor
         qml/panels/NetworkPanel.qml
         qml/panels/ProcessPanel.qml
         qml/panels/HardwarePanel.qml
+        qml/panels/SensorsPanel.qml
         qml/parts/MonitorPanel.qml
         qml/parts/Readout.qml
         qml/parts/MeterRow.qml
-        qml/parts/TraceGraph.qml
+        qml/parts/Chart.qml
+        qml/parts/ChartSettings.qml
+        qml/parts/DisplayChoice.qml
+        qml/parts/RingGauge.qml
+        qml/parts/ValueDisplay.qml
+        qml/parts/SensorCard.qml
         qml/parts/ProcessDetails.qml
         qml/parts/ProcessActions.qml
         qml/parts/MonitorMenuBar.qml
         qml/parts/CoreGrid.qml
         qml/parts/CpuSummary.qml
         qml/parts/GpuCard.qml
-        qml/parts/SensorList.qml
 )
 
 target_link_libraries(qindaqt-system-monitor
     PRIVATE
         QindaQt::SystemMonitorCore
         QindaQt::SystemMonitorHardware
+        QindaQt::SystemMonitorCharts
         QindaQt::SystemMonitorView
         QindaQt::AppShell
         QindaQt::AppShellMenuExport
