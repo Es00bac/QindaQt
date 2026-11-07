@@ -25,6 +25,7 @@
 #include "managedwindowregistry.h"
 #include "mutationcontrol.h"
 #include "qindaqt/compositor/containercontrolbridge.h"
+#include "qindaqt/compositor/shellpanelclientpolicy.h"
 #include "qindaqt/compositor/shellwindowactions.h"
 #include "qindaqt/compositor/shellwindowidentity.h"
 #include "qindaqt/compositor/shelltaskfacts.h"
@@ -108,7 +109,10 @@ QindaQtKWinPlugin::QindaQtKWinPlugin()
                 }
             });
     m_shellCredentials = std::make_unique<QtBusShellCredentialSource>(m_bus);
-    m_shellPanelOwner = std::make_unique<KWinShellPanelOwnerSource>();
+    m_shellPanelClientPolicy = std::make_unique<ShellPanelClientPolicy>(
+        QStringLiteral(QINDAQT_SHELL_EXECUTABLE_PATH), m_mutationsEnabled);
+    m_shellPanelOwner = std::make_unique<KWinShellPanelOwnerSource>(
+        *m_shellPanelClientPolicy);
     m_windowInventoryAccess = std::make_unique<WindowInventoryAccess>(
         m_mutationsEnabled, *m_shellCredentials, *m_shellPanelOwner);
     m_endpoint->setWindowInventoryAccess(m_windowInventoryAccess.get());

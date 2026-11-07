@@ -17,6 +17,7 @@ class QDBusServiceWatcher;
 
 namespace QindaQt::Compositor {
 class ShellCredentialCache;
+class ShellPanelClientPolicy;
 }
 
 namespace KWin {
@@ -66,7 +67,10 @@ class KWinShellPanelOwnerSource final : public QObject,
     Q_OBJECT
 
 public:
-    explicit KWinShellPanelOwnerSource(QObject *parent = nullptr);
+    // Borrows policy; it must outlive this source. Only clients it admits can
+    // ever hold the panel authority (ADR-0453).
+    explicit KWinShellPanelOwnerSource(const ShellPanelClientPolicy &policy,
+                                       QObject *parent = nullptr);
     [[nodiscard]] std::optional<qint64> shellPanelProcessId() const override;
 
 Q_SIGNALS:
@@ -76,7 +80,13 @@ private:
     void track(KWin::LayerSurfaceV1Interface *surface);
     void refreshPanelOwner();
     void retireClient();
-    QList<QPointer<KWin::LayerSurfaceV1Interface>> m_surfaces;
+    const ShellPanelClientPolicy &m_policy;
+    struct TrackedPanel
+    {
+        QPointer<KWin::LayerSurfaceV1Interface> surface;
+        bool admitted = false;   // ShellPanelClientPolicy verdict at creation
+    };
+    QList<TrackedPanel> m_surfaces;
     std::optional<qint64> m_lastPublishedOwner;
 };
 

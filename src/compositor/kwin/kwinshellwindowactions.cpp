@@ -15,6 +15,7 @@
 #include <workspace.h>
 
 #include "qindaqt/compositor/shellcredentialcache.h"
+#include "qindaqt/compositor/shellpanelclientpolicy.h"
 
 #include <QDBusArgument>
 #include <QDBusMessage>
@@ -99,8 +100,10 @@ std::optional<qint64> QtBusShellCredentialSource::lookup(const QString &uniqueNa
     return static_cast<qint64>(processId);
 }
 
-KWinShellPanelOwnerSource::KWinShellPanelOwnerSource(QObject *parent)
+KWinShellPanelOwnerSource::KWinShellPanelOwnerSource(
+    const ShellPanelClientPolicy &policy, QObject *parent)
     : QObject(parent)
+    , m_policy(policy)
 {
     auto *const server = KWin::waylandServer();
     auto *const layerShell = server
@@ -120,7 +123,18 @@ void KWinShellPanelOwnerSource::track(KWin::LayerSurfaceV1Interface *surface)
     // set_scope request. Retain every layer role here and filter committed
     // dock roles at the authorization decision; filtering at creation would
     // permanently miss the real production panels.
-    m_surfaces.append(surface);
+    //
+    // AGENT-GUARD (ADR-0453): record the executable verdict now, per client,
+    // never per scope. Layer-shell is open to every client, so an impostor
+    // "dock" surface is still tracked (to retire cleanly) but flagged
+    // not-admitted; selectShellPanelOwner() then ignores it entirely. The
+    // executable is read once, at surface creation, for the peer-credential
+    // pid, not on every frame commit.
+    auto *const creationClient = surface->surface()
+        ? surface->surface()->client() : nullptr;
+    const bool admitted = creationClient
+        && m_policy.admits(static_cast<qint64>(creationClient->processId()));
+    m_surfaces.append({surface, admitted});
     if (surface->surface()) {
         connect(surface->surface(), &KWin::SurfaceInterface::committed,
                 this, &KWinShellPanelOwnerSource::refreshPanelOwner);
@@ -128,7 +142,9 @@ void KWinShellPanelOwnerSource::track(KWin::LayerSurfaceV1Interface *surface)
     if (auto *waylandSurface = surface->surface()) {
         connect(waylandSurface, &KWin::SurfaceInterface::aboutToBeDestroyed,
                 this, [this, surface] {
-                    m_surfaces.removeAll(surface);
+                    m_surfaces.removeIf([surface](const TrackedPanel &tracked) {
+                        return !tracked.surface || tracked.surface == surface;
+                    });
                     refreshPanelOwner();
                 });
         if (auto *client = waylandSurface->client()) {
@@ -145,7 +161,9 @@ void KWinShellPanelOwnerSource::track(KWin::LayerSurfaceV1Interface *surface)
                 if (surface->surface()) {
                     disconnect(surface->surface(), nullptr, this, nullptr);
                 }
-                m_surfaces.removeAll(surface);
+                m_surfaces.removeIf([surface](const TrackedPanel &tracked) {
+                    return !tracked.surface || tracked.surface == surface;
+                });
                 refreshPanelOwner();
             });
 }
@@ -153,9 +171,9 @@ void KWinShellPanelOwnerSource::track(KWin::LayerSurfaceV1Interface *surface)
 void KWinShellPanelOwnerSource::retireClient()
 {
     const auto *client = qobject_cast<KWin::ClientConnection *>(sender());
-    m_surfaces.removeIf([client](const auto &tracked) {
-        return !tracked || !tracked->surface()
-            || tracked->surface()->client() == client;
+    m_surfaces.removeIf([client](const TrackedPanel &tracked) {
+        return !tracked.surface || !tracked.surface->surface()
+            || tracked.surface->surface()->client() == client;
     });
     refreshPanelOwner();
 }
@@ -176,28 +194,19 @@ void KWinShellPanelOwnerSource::refreshPanelOwner()
 
 std::optional<qint64> KWinShellPanelOwnerSource::shellPanelProcessId() const
 {
-    QSet<qint64> owners;
-    for (const auto &tracked : m_surfaces) {
-        const auto *surface = tracked.data();
+    QList<ShellPanelCandidate> candidates;
+    for (const TrackedPanel &tracked : m_surfaces) {
+        const auto *surface = tracked.surface.data();
         if (!surface || surface->scope() != QLatin1StringView(PanelScope)) {
             continue;
         }
-        auto *client = surface && surface->surface()
-            ? surface->surface()->client() : nullptr;
-        if (!surface || !surface->isCommitted() || !client || client->tearingDown()) {
+        auto *client = surface->surface() ? surface->surface()->client() : nullptr;
+        if (!surface->isCommitted() || !client || client->tearingDown()) {
             continue;
         }
-        const qint64 processId = static_cast<qint64>(client->processId());
-        if (processId <= 1) {
-            return std::nullopt;
-        }
-        owners.insert(processId);
-        if (owners.size() > 1) {
-            return std::nullopt;
-        }
+        candidates.append({static_cast<qint64>(client->processId()), tracked.admitted});
     }
-    return owners.size() == 1
-        ? std::optional<qint64>(*owners.cbegin()) : std::nullopt;
+    return selectShellPanelOwner(candidates);
 }
 
 KWinShellWindowRegistry::KWinShellWindowRegistry(

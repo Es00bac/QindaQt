@@ -121,3 +121,16 @@ add_test(
 set_tests_properties(
     compositor.window-inventory-access PROPERTIES LABELS "unit;compositor"
 )
+
+qt_add_executable(qindaqt_shell_panel_client_policy_tests tst_shellpanelclientpolicy.cpp)
+target_link_libraries(
+    qindaqt_shell_panel_client_policy_tests
+    PRIVATE QindaQt::CompositorShellActions Qt6::Test
+)
+add_test(
+    NAME compositor.shell-panel-client-policy
+    COMMAND qindaqt_shell_panel_client_policy_tests
+)
+set_tests_properties(
+    compositor.shell-panel-client-policy PROPERTIES LABELS "unit;compositor;security"
+)

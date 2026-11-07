@@ -22,6 +22,7 @@ add_library(qindaqt_compositor_shell_actions STATIC
     src/wineidentitycache.cpp
     src/shellcredentialcache.cpp
     src/windowinventoryaccess.cpp
+    src/shellpanelclientpolicy.cpp
 )
 add_library(QindaQt::CompositorShellActions ALIAS qindaqt_compositor_shell_actions)
 target_sources(
@@ -42,6 +43,7 @@ target_sources(
             include/qindaqt/compositor/wineidentitycache.h
             include/qindaqt/compositor/shellcredentialcache.h
             include/qindaqt/compositor/windowinventoryaccess.h
+            include/qindaqt/compositor/shellpanelclientpolicy.h
 )
 target_compile_features(qindaqt_compositor_shell_actions PUBLIC cxx_std_20)
 # Qt6::Gui serves the ADR-0230 PE-icon extraction (QImage decode/encode);
@@ -529,7 +531,10 @@ if(QINDAQT_BUILD_KWIN_PLUGIN)
     endif()
     target_compile_definitions(
         qindaqt_compositor
-        PRIVATE QINDAQT_KWIN_ABI_VERSION="${_qindaqt_kwin_abi_version}"
+        PRIVATE
+            QINDAQT_KWIN_ABI_VERSION="${_qindaqt_kwin_abi_version}"
+            # ADR-0453: the one executable allowed to own the shell panels.
+            QINDAQT_SHELL_EXECUTABLE_PATH="${CMAKE_INSTALL_FULL_BINDIR}/qindaqt-shell"
     )
     set_target_properties(
         qindaqt_compositor

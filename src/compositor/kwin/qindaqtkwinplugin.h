@@ -15,6 +15,7 @@ class InputDevice;
 
 namespace QindaQt::Compositor {
 class ContainerControlBridge;
+class ShellPanelClientPolicy;
 class ShellWindowActionController;
 class ShellWindowIdentityController;
 class ShellTaskFactsController;
@@ -77,6 +78,9 @@ private:
     std::unique_ptr<KWinShellWindowIdentityPublisher> m_shellIdentity;
     std::unique_ptr<KWinShellTaskFactsPublisher> m_shellTaskFacts;
     std::unique_ptr<QtBusShellCredentialSource> m_shellCredentials;
+    // Declared before m_shellPanelOwner: the owner borrows it, so it must be
+    // destroyed after the owner.
+    std::unique_ptr<Compositor::ShellPanelClientPolicy> m_shellPanelClientPolicy;
     std::unique_ptr<KWinShellPanelOwnerSource> m_shellPanelOwner;
     std::unique_ptr<WindowInventoryAccess> m_windowInventoryAccess;
     std::unique_ptr<KWinShellWindowRegistry> m_shellActionRegistry;

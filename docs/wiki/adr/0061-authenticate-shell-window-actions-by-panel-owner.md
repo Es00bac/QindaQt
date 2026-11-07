@@ -4,7 +4,7 @@
 - **Date:** 2026-09-02
 - **Owners:** Compositor integration and shell clients
 - **Supersedes:** None
-- **Superseded by:** None
+- **Superseded by:** None (the client-admission rule is refined by [ADR-0453](0453-admit-dock-panels-only-from-the-installed-shell-executable.md))
 
 ## Context
 

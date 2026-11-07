@@ -311,7 +311,8 @@ The KWin plugin provides:
   workspace/activity, Hybrid whole-group maximize state, and a per-service
   epoch behind one coalesced Compositor1 invalidation;
 - a separately authenticated shell-only action object whose bus credential PID
-  must equal the sole committed `dock` layer-surface owner, with exact
+  must equal the sole committed `dock` layer-surface owner, counting only
+  clients that run the installed shell executable (ADR-0453), with exact
   visibility-generation fencing and Hybrid-policy routing;
 - sanitized input-device capabilities and a non-consuming lifecycle-safe
   `InputEventSpy` with no key text/native scan codes/serials or public event
