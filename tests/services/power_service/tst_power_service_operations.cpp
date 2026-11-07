@@ -519,7 +519,11 @@ void PowerServiceOperationTests::successCarriesCurrentObservedLineage()
          .value = 0});
     // Facts arrive between dispatch and completion; the success must observe
     // the current lineage, never an earlier revision.
-    harness.session.publish(fixtureSessionFacts());
+    // The facts must differ from the published ones: the coordinator
+    // deliberately drops an equal assembled snapshot without a revision bump.
+    SessionFacts changedSession = fixtureSessionFacts();
+    changedSession.docked = !changedSession.docked;
+    harness.session.publish(changedSession);
     harness.profiles.finish(submission.operationId, succeededOutcome());
     QTRY_COMPARE(completed.size(), 1);
     const OperationResult result = completed.first().at(1).value<OperationResult>();

@@ -139,6 +139,7 @@ bool FakeUpowerService::handleMessage(const QDBusMessage &message,
 
     if (message.interface() == QString::fromLatin1(kServiceInterface)) {
         if (member == QStringLiteral("EnumerateDevices")) {
+            ++m_enumerateCount;
             QList<QDBusObjectPath> paths;
             for (const DeviceSpec &device : m_devices) {
                 paths.push_back(QDBusObjectPath(device.path));

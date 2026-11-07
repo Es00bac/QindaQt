@@ -5,12 +5,14 @@
 #include <qindaqt/services/power_service/power_collaborators.h>
 
 #include <QtCore/QObject>
+#include <QtCore/QTimer>
 #include <QtDBus/QDBusConnection>
 #include <QtDBus/QDBusMessage>
 #include <QtDBus/QDBusObjectPath>
 #include <QtDBus/QDBusServiceWatcher>
 
 #include <memory>
+#include <optional>
 
 namespace QindaQt::Power::Upstream {
 
@@ -27,6 +29,12 @@ namespace QindaQt::Power::Upstream {
 // Unsupported operation outcomes. Startup asynchronously activates a dormant
 // installed service on that injected bus, with bounded calls; stop/restart and
 // owner changes discard the superseded startup result before publishing truth.
+// AGENT-NOTE: UPower emits PropertiesChanged for every Percentage/Energy/
+// Voltage tick of every device. Refresh triggers are throttled (leading edge
+// immediate, at most one trailing refresh per kRefreshWindowMs) and a refresh
+// whose facts equal the last published facts emits nothing, so a quiet battery
+// does not make the coordinator bump revision and every client refetch. See
+// docs/wiki/architecture/power-service.md.
 class UpowerBatteryCollaborator final : public BatteryCollaborator
 {
     Q_OBJECT
@@ -49,6 +57,9 @@ private:
     void scheduleUnavailable(quint64 generation, const QString &reasonCode);
     [[nodiscard]] bool subscribeServiceSignals();
     void beginRefresh();
+    void requestRefresh();
+    void resetRefreshThrottle();
+    void onRefreshWindowElapsed();
     void resolveOwner(const std::shared_ptr<RefreshCycle> &cycle,
                       bool allowActivation);
     void activateService(const std::shared_ptr<RefreshCycle> &cycle);
@@ -77,6 +88,13 @@ private:
     bool m_running = false;
     bool m_signalsSubscribed = false;
     bool m_epochAdvancedForLoss = false;
+    QTimer m_refreshWindow;
+    bool m_refreshPending = false;
+    // AGENT-GUARD: cleared on start(), owner change and any failed refresh, so
+    // the coordinator, which treats those as lost truth, always receives the
+    // next successful facts even when they equal the earlier ones.
+    std::optional<BatteryFacts> m_lastFacts;
+    std::optional<PeripheralFacts> m_lastPeripherals;
 
 private Q_SLOTS:
     void onAnyPropertiesChanged(const QDBusMessage &message);

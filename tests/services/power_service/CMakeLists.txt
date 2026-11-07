@@ -427,3 +427,25 @@ target_link_libraries(qindaqt_peripheral_service_tests PRIVATE QindaQt::PowerSer
 target_include_directories(qindaqt_peripheral_service_tests PRIVATE "${PROJECT_SOURCE_DIR}/src/services/power_service/src/adapters")
 add_test(NAME qindaqt.peripheral-service COMMAND qindaqt_peripheral_service_tests)
 set_tests_properties(qindaqt.peripheral-service PROPERTIES LABELS "power;peripheral" TIMEOUT 30)
+
+qt_add_executable(
+    qindaqt_power_upower_refresh_tests
+    tst_power_upower_refresh.cpp
+    support/fake_power_collaborators.h
+    support/fake_upower_service.cpp
+    support/fake_upower_service.h
+    support/private_bus.h
+)
+target_link_libraries(
+    qindaqt_power_upower_refresh_tests
+    PRIVATE QindaQt::PowerService Qt6::DBus Qt6::Test
+)
+qindaqt_enable_warnings(qindaqt_power_upower_refresh_tests)
+add_test(
+    NAME qindaqt.power-service-upower-refresh
+    COMMAND qindaqt_power_upower_refresh_tests
+)
+set_tests_properties(
+    qindaqt.power-service-upower-refresh
+    PROPERTIES LABELS "service;power;dbus" TIMEOUT 60
+)

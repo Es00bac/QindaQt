@@ -37,6 +37,8 @@ public:
     void emitDeviceRemoved(const QString &path);
     void emitDevicePropertiesChanged(const QString &path);
     void emitServicePropertiesChanged();
+    // Number of EnumerateDevices calls served: one per adapter refresh cycle.
+    [[nodiscard]] int enumerateCount() const { return m_enumerateCount; }
 
     QString introspect(const QString &path) const override;
     bool handleMessage(const QDBusMessage &message,
@@ -50,6 +52,7 @@ private:
     QDBusConnection m_connection;
     QList<DeviceSpec> m_devices;
     bool m_onBattery = false;
+    int m_enumerateCount = 0;
 };
 
 } // namespace QindaQt::Tests

@@ -47,6 +47,10 @@ void PowerServiceCoordinator::publishPeripherals(PeripheralSnapshot value)
         value.availability=Availability::Degraded;
         value.reasonCode=QStringLiteral("peripherals-malformed");
     }
+    // AGENT-GUARD: equal content (ignoring revision) must not bump revision or
+    // emit peripheralsInvalidated; clients would refetch for nothing.
+    PeripheralSnapshot unchanged=value; unchanged.revision=m_peripheralSnapshot.revision;
+    if (unchanged==m_peripheralSnapshot) return;
     m_peripheralSnapshot=std::move(value);
     Q_EMIT peripheralsInvalidated(m_peripheralSnapshot.epoch,m_peripheralSnapshot.revision);
 }

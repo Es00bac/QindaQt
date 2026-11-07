@@ -38,6 +38,8 @@ struct PeripheralFacts {
   QList<PeripheralBattery> devices;
   quint32 omittedCount = 0;
   bool truncated = false;
+
+  friend bool operator==(const PeripheralFacts &, const PeripheralFacts &) = default;
 };
 
 struct BatteryFacts {
@@ -46,6 +48,8 @@ struct BatteryFacts {
   QList<PowerSupply> supplies;
   QList<KeyboardBacklight> keyboardBacklights;
   QList<InternalBacklight> internalBacklights;
+
+  friend bool operator==(const BatteryFacts &, const BatteryFacts &) = default;
 };
 
 // Facts owned by the power-profile authority: supported profiles, the active

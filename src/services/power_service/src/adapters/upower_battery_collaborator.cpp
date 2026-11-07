@@ -25,6 +25,7 @@ namespace {
 
 constexpr char kService[] = "org.freedesktop.UPower";
 constexpr int kStartupCallTimeoutMs = 3000;
+constexpr int kRefreshWindowMs = 300;
 constexpr char kRootPath[] = "/org/freedesktop/UPower";
 constexpr char kRootInterface[] = "org.freedesktop.UPower";
 constexpr char kDeviceInterface[] = "org.freedesktop.UPower.Device";
@@ -51,6 +52,10 @@ UpowerBatteryCollaborator::UpowerBatteryCollaborator(
     : BatteryCollaborator(parent)
     , m_connection(upstreamConnection)
 {
+    m_refreshWindow.setSingleShot(true);
+    m_refreshWindow.setInterval(kRefreshWindowMs);
+    connect(&m_refreshWindow, &QTimer::timeout, this,
+            &UpowerBatteryCollaborator::onRefreshWindowElapsed);
 }
 
 UpowerBatteryCollaborator::~UpowerBatteryCollaborator()
@@ -69,6 +74,7 @@ quint64 UpowerBatteryCollaborator::start()
     m_activeOwner.clear();
     m_lastOwner.clear();
     m_epochAdvancedForLoss = false;
+    resetRefreshThrottle();
 
     if (!m_connection.isConnected()) {
         scheduleUnavailable(m_generation, QStringLiteral("upower-bus-unavailable"));
@@ -95,6 +101,7 @@ void UpowerBatteryCollaborator::stop()
     m_running = false;
     m_refresh.reset();
     m_activeOwner.clear();
+    resetRefreshThrottle();
 }
 
 void UpowerBatteryCollaborator::submitSetKeyboardBrightness(
@@ -177,6 +184,36 @@ void UpowerBatteryCollaborator::beginRefresh()
     cycle->serial = m_nextRefresh;
     m_refresh = cycle;
     resolveOwner(cycle, true);
+}
+
+void UpowerBatteryCollaborator::resetRefreshThrottle()
+{
+    m_refreshWindow.stop();
+    m_refreshPending = false;
+    m_lastFacts.reset();
+    m_lastPeripherals.reset();
+}
+
+void UpowerBatteryCollaborator::requestRefresh()
+{
+    if (!m_running) {
+        return;
+    }
+    if (m_refreshWindow.isActive()) {
+        m_refreshPending = true;
+        return;
+    }
+    m_refreshWindow.start();
+    beginRefresh();
+}
+
+void UpowerBatteryCollaborator::onRefreshWindowElapsed()
+{
+    if (m_refreshPending && m_running) {
+        m_refreshPending = false;
+        m_refreshWindow.start();
+        beginRefresh();
+    }
 }
 
 void UpowerBatteryCollaborator::resolveOwner(
@@ -374,6 +411,8 @@ void UpowerBatteryCollaborator::failRefresh(
         return;
     }
     cycle->failed = true;
+    m_lastFacts.reset();
+    m_lastPeripherals.reset();
     Q_EMIT statusUnavailable(cycle->generation, reasonCode);
 }
 
@@ -406,9 +445,15 @@ void UpowerBatteryCollaborator::tryPublish(
         } else peripherals.devices.push_back(cycle->peripherals.value(path));
     }
     QPointer<UpowerBatteryCollaborator> guard(this);
-    Q_EMIT factsChanged(cycle->generation, facts);
+    if (m_lastFacts != facts) {
+        m_lastFacts = facts;
+        Q_EMIT factsChanged(cycle->generation, facts);
+    }
     if (!guard || m_refresh != cycle || !runningGeneration(cycle->generation)) return;
-    Q_EMIT peripheralFactsChanged(cycle->generation, peripherals);
+    if (m_lastPeripherals != peripherals) {
+        m_lastPeripherals = peripherals;
+        Q_EMIT peripheralFactsChanged(cycle->generation, peripherals);
+    }
 }
 
 void UpowerBatteryCollaborator::onAnyPropertiesChanged(
@@ -421,7 +466,7 @@ void UpowerBatteryCollaborator::onAnyPropertiesChanged(
     if ((message.path() == QString::fromLatin1(kRootPath)
          && interfaceName == QString::fromLatin1(kRootInterface))
         || interfaceName == QString::fromLatin1(kDeviceInterface)) {
-        beginRefresh();
+        requestRefresh();
     }
 }
 
@@ -435,6 +480,8 @@ void UpowerBatteryCollaborator::onUpowerOwnerChanged(
         return;
     }
     m_refresh.reset();
+    m_lastFacts.reset();
+    m_lastPeripherals.reset();
     const QDBusReply<QString> resolved =
         m_connection.interface()->serviceOwner(QString::fromLatin1(kService));
     const QString currentOwner = resolved.isValid() ? resolved.value() : QString();
@@ -461,14 +508,14 @@ void UpowerBatteryCollaborator::onUpowerOwnerChanged(
 void UpowerBatteryCollaborator::onDeviceAdded(const QDBusObjectPath &device)
 {
     if (m_running && !device.path().isEmpty()) {
-        beginRefresh();
+        requestRefresh();
     }
 }
 
 void UpowerBatteryCollaborator::onDeviceRemoved(const QDBusObjectPath &device)
 {
     if (m_running && !device.path().isEmpty()) {
-        beginRefresh();
+        requestRefresh();
     }
 }
 

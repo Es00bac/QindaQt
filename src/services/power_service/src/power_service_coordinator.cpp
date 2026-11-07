@@ -428,6 +428,15 @@ void PowerServiceCoordinator::publishAssembled()
         candidate.reasonCode = QStringLiteral("snapshot-malformed");
         makePendingUncertain(QStringLiteral("snapshot-malformed"));
     }
+    // AGENT-GUARD: an assembled snapshot equal to the published one (ignoring
+    // the revision this call would assign) publishes nothing. Bumping revision
+    // and emitting Changed here makes every client refetch for no new truth.
+    // Restart/epoch publications go through other paths and still always emit.
+    Snapshot unchanged = candidate;
+    unchanged.revision = m_snapshot.revision;
+    if (unchanged == m_snapshot) {
+        return;
+    }
     m_snapshot = candidate;
     Q_EMIT snapshotChanged(m_snapshot);
     Q_EMIT invalidated(m_snapshot.epoch, m_snapshot.revision);

@@ -212,6 +212,37 @@ gate exercises dormant production composition, activation failure/timeout,
 competing owner arrival, and stopped/restarted/destroyed adapter lifetimes,
 without starting or stopping host daemons.
 
+### Refresh coalescing and change suppression
+
+UPower emits `PropertiesChanged` for every `Percentage`, `Energy`,
+`EnergyRate`, `TimeToEmpty` and `Voltage` tick of every device, battery or
+peripheral. Each refresh costs `GetNameOwner`, a root `GetAll`,
+`EnumerateDevices` and a `GetAll` per device, and every published change makes
+each `Power1` client refetch, so the adapter and coordinator bound that
+traffic in three layers:
+
+1. **Throttle.** `PropertiesChanged`, `DeviceAdded` and `DeviceRemoved` request
+   a refresh through a 300 ms leading-edge throttle: the first request starts a
+   refresh immediately (so AC plug/unplug and the first refresh after start are
+   not delayed), later requests inside the window only mark one trailing
+   refresh, and a superseded in-flight cycle is discarded rather than stacked.
+   Start, stop and owner changes bypass and reset the throttle.
+2. **Adapter equality.** A finished refresh whose `BatteryFacts` or
+   `PeripheralFacts` equal the last published value emits nothing. The cached
+   value is cleared on start/stop, owner change and any failed refresh, so
+   truth re-established after a loss is always published.
+3. **Coordinator equality.** `publishAssembled()` and the peripheral publisher
+   compare the candidate with the published snapshot ignoring `revision`; an
+   equal candidate does not bump the revision or emit `snapshotChanged`,
+   `invalidated` or `peripheralsInvalidated`, so no D-Bus `Changed` signal is
+   sent. Restart, epoch and stop publications are unaffected.
+
+The `power-service-upower-refresh` gate counts `EnumerateDevices` calls on the
+fake service: a burst of 10 device property changes 20 ms apart causes at
+most two refresh cycles, identical facts produce zero snapshot or invalidation signals,
+a real percentage change publishes exactly once, and an `OnBattery` change is
+published well under the throttle window.
+
 Power Profiles prefers the modern
 `org.freedesktop.UPower.PowerProfiles` name, path, and interface, then falls
 back to `net.hadess.PowerProfiles`. `ActiveProfileHolds` (legacy `Holds`) is
