@@ -173,6 +173,9 @@ composeMutationController(const QString &trashRoot) {
 // The one app-local state root: bookmarks, saved network locations and
 // preferences are separate schemas in the same $XDG_STATE_HOME directory
 // (ADR-0090/0194/0198).
+// AGENT-CONTRACT: public/bookmarks_reader.cpp bookmarksStateDirectory() must
+// return this same path; the portal file chooser reads bookmarks from there
+// (ADR-0450).
 [[nodiscard]] QString fileManagerStateDirectory() {
   return QDir(QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation))
       .filePath(QStringLiteral("qindaqt-file-manager"));

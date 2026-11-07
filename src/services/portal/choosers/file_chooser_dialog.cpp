@@ -1,9 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "file_chooser_dialog.h"
+#include "chooser_location.h"
+#include "chooser_places.h"
+#include "chooser_nav_bar.h"
+#include "chooser_places_sidebar.h"
+#include "chooser_preview_pane.h"
 #include "choice_controls.h"
 #include "media_presenter.h"
 #include "media_sidebar.h"
+#include <QColor>
+#include <QGuiApplication>
 #include <QHBoxLayout>
+#include <QInputDialog>
+#include <QScreen>
+#include <QShortcut>
+#include <QSplitter>
+#include <QToolButton>
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QDir>
@@ -13,6 +25,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSet>
+#include <QHeaderView>
 #include <QTreeView>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -22,18 +35,27 @@ FileChooserDialog::FileChooserDialog(FileChooserRequest request, QindaQt::Remova
       m_proxy(new FileFilterProxy(this)), m_view(new QTreeView(this)), m_folder(new QLineEdit(this)),
       m_name(new QLineEdit(this)), m_filters(new QComboBox(this)), m_choices(new ChoiceControls(m_request.question.choices, this)) {
     auto *layout = new QVBoxLayout(this);
-    layout->addWidget(new QLabel(tr("Folder"), this)); layout->addWidget(m_folder);
+    m_nav = new ChooserNavBar(this); m_nav->setLocationField(m_folder); layout->addWidget(m_nav);
+    m_locationError = new QLabel(this); m_locationError->setObjectName(QStringLiteral("portalLocationError"));
+    m_locationError->setTextFormat(Qt::PlainText); m_locationError->setWordWrap(true); m_locationError->hide();
+    { auto palette = m_locationError->palette(); palette.setColor(QPalette::WindowText, QColor(0xc0, 0x39, 0x2b)); m_locationError->setPalette(palette); }
+    layout->addWidget(m_locationError);
+    m_folder->setClearButtonEnabled(true); m_folder->setPlaceholderText(tr("Type a path or ~/folder and press Enter"));
+    m_folder->setCompleter(ChooserLocation::makeDirectoryCompleter(m_folder));
     m_folder->setObjectName(QStringLiteral("portalFolder")); m_folder->setAccessibleName(tr("Folder"));
-    m_files->setFilter(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden); m_files->setReadOnly(true);
+    m_files->setFilter(QDir::AllEntries | QDir::NoDotAndDotDot); m_files->setReadOnly(true);
     m_proxy->setSourceModel(m_files); m_view->setModel(m_proxy);
     m_view->setObjectName(QStringLiteral("portalFiles")); m_view->setAccessibleName(tr("Files and folders"));
     m_view->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_view->setSelectionMode(m_request.multiple ? QAbstractItemView::ExtendedSelection : QAbstractItemView::SingleSelection);
     m_view->setRootIsDecorated(false); m_view->setSortingEnabled(true); m_view->sortByColumn(0, Qt::AscendingOrder);
-    auto *browse = new QHBoxLayout;
+    auto *split = new QSplitter(Qt::Horizontal, this); split->setObjectName(QStringLiteral("portalSplitter"));
+    auto *side = new QWidget(split); auto *sideLayout = new QVBoxLayout(side); sideLayout->setContentsMargins(0, 0, 0, 0);
+    m_places = new ChooserPlacesSidebar(ChooserPlaces::build(ChooserPlaces::defaultFileManagerStateDirectory(), ChooserPlaces::defaultGtkBookmarksFile()), side);
+    sideLayout->addWidget(m_places, 1);
     if (mediaSource) {
         m_media = new ChooserMediaPresenter(*mediaSource, m_request.mode != FileChooserMode::Open, this);
-        browse->addWidget(new ChooserMediaSidebar(*m_media, this));
+        sideLayout->addWidget(new ChooserMediaSidebar(*m_media, side));
         connect(m_media, &ChooserMediaPresenter::navigateRequested, this, [this](const QString &root) { m_name->clear(); navigate(root); });
         connect(m_media, &ChooserMediaPresenter::locationInvalidated, this, [this] {
             ++m_selectionGeneration;
@@ -42,7 +64,12 @@ FileChooserDialog::FileChooserDialog(FileChooserRequest request, QindaQt::Remova
         connect(m_media, &ChooserMediaPresenter::changed, this, &FileChooserDialog::updateMediaRestriction);
         connect(this, &QDialog::finished, m_media, &ChooserMediaPresenter::closeInterest);
     }
-    browse->addWidget(m_view, 1); layout->addLayout(browse, 1);
+    split->addWidget(side); split->addWidget(m_view);
+    m_preview = new ChooserPreviewPane(split); split->addWidget(m_preview);
+    split->setStretchFactor(0, 0); split->setStretchFactor(1, 1); split->setStretchFactor(2, 0);
+    split->setChildrenCollapsible(false); split->setSizes({190, 520, 200});
+    layout->addWidget(split, 1);
+    m_view->setAllColumnsShowFocus(true); m_view->header()->setStretchLastSection(false); m_view->setColumnWidth(0, 300);
     m_mediaRestriction = new QLabel(this); m_mediaRestriction->setObjectName(QStringLiteral("portalMediaRestriction"));
     m_mediaRestriction->setTextFormat(Qt::PlainText); m_mediaRestriction->setWordWrap(true); layout->addWidget(m_mediaRestriction);
     m_name->setObjectName(QStringLiteral("portalFilename")); m_name->setAccessibleName(tr("File name"));
@@ -60,7 +87,49 @@ FileChooserDialog::FileChooserDialog(FileChooserRequest request, QindaQt::Remova
     buttons->button(QDialogButtonBox::Cancel)->setObjectName(QStringLiteral("portalChooserCancel"));
     layout->addWidget(buttons); connect(buttons, &QDialogButtonBox::accepted, this, &FileChooserDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
-    connect(m_folder, &QLineEdit::returnPressed, this, [this] { navigate(m_folder->text()); });
+    connect(m_folder, &QLineEdit::returnPressed, this, &FileChooserDialog::openLocation);
+    connect(m_folder, &QLineEdit::textEdited, this, [this] { showLocationError({}); });
+    connect(m_places, &ChooserPlacesSidebar::placeRequested, this, [this](const QString &path) { m_name->clear(); navigate(path); });
+    connect(m_nav->back(), &QToolButton::clicked, this, [this] {
+        const auto target = m_history.back();
+        if (!target.isEmpty() && !navigate(target, false)) { m_history.forget(target); updateNavigationState(); }
+    });
+    connect(m_nav->forward(), &QToolButton::clicked, this, [this] {
+        const auto target = m_history.forward();
+        if (!target.isEmpty() && !navigate(target, false)) { m_history.forget(target); updateNavigationState(); }
+    });
+    connect(m_nav->up(), &QToolButton::clicked, this, [this] { if (m_currentFolder != QLatin1String("/")) navigate(QFileInfo(m_currentFolder).dir().absolutePath()); });
+    connect(m_nav->home(), &QToolButton::clicked, this, [this] { navigate(QDir::homePath()); });
+    connect(m_nav->hidden(), &QToolButton::toggled, this, &FileChooserDialog::setShowHidden);
+    connect(m_nav->preview(), &QToolButton::toggled, this, [this](bool on) { m_preview->setVisible(on); if (on) updatePreview(); else m_preview->clear(); });
+    connect(m_nav->newFolder(), &QToolButton::clicked, this, &FileChooserDialog::promptNewFolder);
+    connect(m_files, &QFileSystemModel::directoryLoaded, this, &FileChooserDialog::trySelectPending);
+    connect(m_files, &QAbstractItemModel::rowsInserted, this, &FileChooserDialog::trySelectPending);
+    const auto shortcut = [this](const QKeySequence &keys, QWidget *scope, auto &&action) {
+        auto *s = new QShortcut(keys, scope); s->setContext(scope == this ? Qt::WindowShortcut : Qt::WidgetShortcut);
+        connect(s, &QShortcut::activated, this, action);
+    };
+    shortcut(QKeySequence(Qt::ALT | Qt::Key_Left), this, [this] { m_nav->back()->click(); });
+    shortcut(QKeySequence(Qt::ALT | Qt::Key_Right), this, [this] { m_nav->forward()->click(); });
+    shortcut(QKeySequence(Qt::ALT | Qt::Key_Up), this, [this] { m_nav->up()->click(); });
+    shortcut(QKeySequence(Qt::ALT | Qt::Key_Home), this, [this] { m_nav->home()->click(); });
+    shortcut(QKeySequence(Qt::Key_Backspace), m_view, [this] { m_nav->up()->click(); });
+    shortcut(QKeySequence(Qt::CTRL | Qt::Key_L), this, [this] { m_folder->setFocus(); m_folder->selectAll(); });
+    shortcut(QKeySequence(Qt::CTRL | Qt::Key_H), this, [this] { m_nav->hidden()->toggle(); });
+    shortcut(QKeySequence(Qt::CTRL | Qt::Key_P), this, [this] { m_nav->preview()->toggle(); });
+    shortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_N), this, [this] { if (m_nav->newFolder()->isVisibleTo(this)) m_nav->newFolder()->click(); });
+    // Enter on a selected folder opens it; otherwise it behaves like OK.
+    const auto enter = [this] {
+        const auto selected = m_view->selectionModel()->selectedRows();
+        if (selected.size() == 1) { const auto info = m_files->fileInfo(m_proxy->mapToSource(selected.first())); if (info.isDir()) { navigate(info.filePath()); return; } }
+        accept();
+    };
+    shortcut(QKeySequence(Qt::Key_Return), m_view, enter); shortcut(QKeySequence(Qt::Key_Enter), m_view, enter);
+    m_nav->newFolder()->setVisible(m_request.mode != FileChooserMode::Open || m_request.directory);
+    m_nav->preview()->setChecked(m_request.mode == FileChooserMode::Open); m_preview->setVisible(m_nav->preview()->isChecked());
+    QSize wanted(900, 600);
+    if (const auto *screen = QGuiApplication::primaryScreen()) wanted = wanted.boundedTo(screen->availableGeometry().size() * 9 / 10);
+    resize(wanted);
     connect(m_view, &QTreeView::doubleClicked, this, [this](const QModelIndex &index) {
         const auto info = m_files->fileInfo(m_proxy->mapToSource(index));
         if (info.isDir()) navigate(info.filePath()); else if (!m_request.directory) { m_name->setText(info.fileName()); accept(); }
@@ -70,6 +139,7 @@ FileChooserDialog::FileChooserDialog(FileChooserRequest request, QindaQt::Remova
         m_name->clear();
         const auto selected = m_view->selectionModel()->selectedRows();
         if (selected.size() == 1) { const auto info = m_files->fileInfo(m_proxy->mapToSource(selected.first())); if (info.isFile()) m_name->setText(info.fileName()); }
+        updatePreview();
     });
     connect(m_filters, &QComboBox::currentIndexChanged, this, [this](int index) {
         m_proxy->select(index >= 0 ? m_request.filters.value(index) : FileFilter{}, m_request.directory);
@@ -80,16 +150,72 @@ FileChooserDialog::FileChooserDialog(FileChooserRequest request, QindaQt::Remova
     if (folder.isEmpty() || !QFileInfo(folder).isDir()) folder = QDir::homePath();
     navigate(folder);
 }
-void FileChooserDialog::navigate(const QString &folder) {
+bool FileChooserDialog::navigate(const QString &folder, bool recordHistory) {
     const QFileInfo info(folder); const auto canonical = info.canonicalFilePath();
-    if (!info.isDir() || canonical.isEmpty()) return;
-    ++m_selectionGeneration;
-    m_currentFolder = canonical; m_folder->setText(canonical);
+    if (!info.isDir() || canonical.isEmpty()) return false;
+    ++m_selectionGeneration; m_pendingSelect.clear();
+    m_currentFolder = canonical; m_folder->setText(canonical); showLocationError({});
     m_view->selectionModel()->clearSelection();
     m_view->setRootIndex(m_proxy->mapFromSource(m_files->setRootPath(canonical)));
     m_view->setEnabled(true);
     if (m_media) m_media->setLocation(canonical);
+    if (recordHistory) m_history.visit(canonical);
+    m_places->setCurrent(canonical); m_preview->clear(); updateNavigationState();
     updateMediaRestriction();
+    return true;
+}
+void FileChooserDialog::updateNavigationState() {
+    m_nav->setState(m_history.canGoBack(), m_history.canGoForward(), !m_currentFolder.isEmpty() && m_currentFolder != QLatin1String("/"));
+}
+void FileChooserDialog::showLocationError(const QString &message) {
+    m_locationError->setText(message); m_locationError->setVisible(!message.isEmpty());
+}
+void FileChooserDialog::openLocation() {
+    const auto path = ChooserLocation::resolve(m_folder->text(), m_currentFolder, QDir::homePath());
+    if (path.isEmpty()) { showLocationError(tr("Enter a folder or file path.")); return; }
+    const QFileInfo info(path);
+    if (info.isDir()) { m_name->clear(); if (!navigate(path)) showLocationError(tr("Cannot open the folder \"%1\".").arg(path)); return; }
+    const bool wantsFile = !m_request.directory;
+    if (wantsFile && info.isFile() && navigate(info.absolutePath())) { m_name->setText(info.fileName()); selectWhenListed(info.absoluteFilePath()); return; }
+    // Save: a new file name in an existing folder fills the name field.
+    if (wantsFile && m_request.mode != FileChooserMode::Open && !info.exists() && !info.isSymLink() && QFileInfo(info.absolutePath()).isDir()
+        && navigate(info.absolutePath())) { m_name->setText(info.fileName()); return; }
+    if (!info.exists()) showLocationError(tr("\"%1\" does not exist.").arg(path));
+    else showLocationError(m_request.directory ? tr("\"%1\" is not a folder.").arg(path) : tr("\"%1\" cannot be opened here.").arg(path));
+}
+void FileChooserDialog::setShowHidden(bool show) {
+    m_files->setFilter(QDir::AllEntries | QDir::NoDotAndDotDot | (show ? QDir::Hidden : QDir::Filters{}));
+}
+void FileChooserDialog::selectWhenListed(const QString &path) { m_pendingSelect = path; trySelectPending(); }
+void FileChooserDialog::trySelectPending() {
+    if (m_pendingSelect.isEmpty()) return;
+    const auto index = m_proxy->mapFromSource(m_files->index(m_pendingSelect));
+    if (!index.isValid()) return;
+    m_pendingSelect.clear();
+    m_view->selectionModel()->select(index, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+    m_view->scrollTo(index);
+}
+void FileChooserDialog::updatePreview() {
+    const auto selected = m_view->selectionModel()->selectedRows();
+    // AGENT-GUARD: no preview for a location the media presenter has
+    // withdrawn or restricted, so a removed/locked device is never read.
+    if (!m_nav->preview()->isChecked() || selected.size() != 1 || !m_view->isEnabled() || (m_media && !m_media->canAccept())) { m_preview->clear(); return; }
+    const auto info = m_files->fileInfo(m_proxy->mapToSource(selected.first()));
+    if (info.isFile() && !info.isSymLink()) m_preview->showFile(info.absoluteFilePath()); else m_preview->clear();
+}
+void FileChooserDialog::promptNewFolder() {
+    bool ok = false;
+    const auto name = QInputDialog::getText(this, tr("New folder"), tr("Folder name"), QLineEdit::Normal, QString{}, &ok);
+    if (ok) createFolderNamed(name.trimmed());
+}
+bool FileChooserDialog::createFolderNamed(const QString &name) {
+    // The prompt may have run a nested event loop: revoke any captured selection.
+    ++m_selectionGeneration;
+    if (m_media && !m_media->canAccept()) return false;
+    QString created; const auto problem = ChooserLocation::createFolder(m_currentFolder, name, &created);
+    if (!problem.isEmpty()) { showLocationError(problem); return false; }
+    showLocationError({}); selectWhenListed(created);
+    return true;
 }
 void FileChooserDialog::updateMediaRestriction() {
     if (m_accept) m_accept->setEnabled(!m_media || m_media->canAccept());

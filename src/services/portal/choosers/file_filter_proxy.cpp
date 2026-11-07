@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "file_filter_proxy.h"
 #include <QFileSystemModel>
+#include <QCollator>
 #include <QMimeDatabase>
 #include <QRegularExpression>
 void FileFilterProxy::select(const QindaQt::Services::Portal::FileFilter &filter, bool directories) {
@@ -22,4 +23,15 @@ bool FileFilterProxy::filterAcceptsRow(int row, const QModelIndex &parent) const
         }
     }
     return false;
+}
+bool FileFilterProxy::lessThan(const QModelIndex &left, const QModelIndex &right) const {
+    const auto *model = qobject_cast<QFileSystemModel *>(sourceModel());
+    if (!model) return QSortFilterProxyModel::lessThan(left, right);
+    const bool leftDir = model->isDir(left), rightDir = model->isDir(right);
+    if (leftDir != rightDir) return leftDir == (sortOrder() == Qt::AscendingOrder);
+    if (left.column() == 0) {
+        static const QCollator collator = [] { QCollator c; c.setNumericMode(true); c.setCaseSensitivity(Qt::CaseInsensitive); return c; }();
+        return collator.compare(model->fileName(left), model->fileName(right)) < 0;
+    }
+    return QSortFilterProxyModel::lessThan(left, right);
 }

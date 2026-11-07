@@ -97,6 +97,55 @@ properties do not grant unlocked truth. This fixture readiness fence preserves
 the production content/identity/FD/result checks. Production startup retry
 classification in the lock transport is separately owned.
 
+## File chooser navigation, places and preview
+
+The FileChooser dialog is a navigable browser, not a bare path field. Every
+folder change, whatever its source, goes through one guarded `navigate()` that
+canonicalizes the path, bumps the selection generation and informs the media
+presenter, so the removable-media restrictions below hold for all of it.
+
+- **Navigation bar:** Back, Forward, Up and Home buttons with theme icons and
+  tooltips; Alt+Left, Alt+Right, Alt+Up (Backspace while the list has focus)
+  and Alt+Home; Ctrl+L focuses the location field. Back/Forward use a bounded
+  64-entry history (`ChooserHistory`); Up is disabled at `/`; a history entry
+  that is no longer a directory is dropped instead of trapping the user.
+- **Location field:** type a path (`~` and relative paths are expanded) and
+  press Enter; a directory-only completer offers matches. In Open mode a file
+  path opens its folder and selects the file; in Save modes a new name in an
+  existing folder fills the file name. A bad path shows an inline error and
+  never silently does nothing.
+- **Places sidebar** (above the removable-media list): Home, the XDG folders
+  that exist and differ from Home, File system, then a Bookmarks section with
+  File Manager bookmarks and GTK bookmarks
+  (`~/.config/gtk-3.0/bookmarks`, `file://` only, existing directories only,
+  deduplicated). A single click navigates and the place matching the current
+  folder is highlighted. File Manager bookmarks come only through the public
+  read-only reader of [ADR-0450](../adr/0450-show-file-manager-bookmarks-in-the-portal-file-chooser.md).
+- **List:** folders sort before files; hidden files are hidden until the
+  Hidden toggle (Ctrl+H) is on; Enter on a selected folder opens it. In Save,
+  SaveMany and directory modes a New folder button (Ctrl+Shift+N) validates
+  the name, creates the folder in the current folder and selects it. The
+  default size is 900x600 clamped to 90% of the screen, with a splitter
+  between places, list and preview.
+- **Preview pane** (Ctrl+P; on by default in Open mode): selecting one image or
+  video shows a thumbnail with name, size and, for images, dimensions. Work
+  runs on a thread pool and a result is applied only if it still belongs to the
+  latest request. Order: freedesktop shared cache
+  (`$XDG_CACHE_HOME/thumbnails/{large,normal}`, accepted only when
+  `Thumb::MTime` equals the file's mtime), then a bounded `QImageReader` decode
+  for images (32 MiB, 40 Mpx) or `ffmpegthumbnailer` for videos when installed
+  (argument list, 3 s timeout), else a generic icon. FIFOs, devices and
+  symlinks are never opened, and no preview is read for a location the media
+  presenter has restricted or withdrawn. File Manager's own preview decoder is
+  private to that module, so the chooser mirrors its input caps rather than
+  reusing it. An icon/grid view toggle is not implemented.
+
+Gates: `qindaqt.portal-chooser-places` (history, GTK parsing, place building,
+location helpers, thumbnail cache and stale-result rejection),
+`qindaqt.portal-chooser-navigation` (widget journey against a temporary HOME),
+`qindaqt.file-manager-bookmarks-reader` and the existing
+`qindaqt.portal-media-chooser`.
+
 ## Removable devices
 
 The file chooser's request-local sidebar consumes the same public

@@ -75,6 +75,32 @@ set_target_properties(
 )
 qindaqt_enable_warnings(qindaqt_file_manager_menu_catalog)
 
+# ADR-0450: read-only File Manager bookmarks for the portal file chooser. The
+# store and its state-file primitive are compiled privately into this library
+# so the chooser reuses the exact schema validation and size cap; only
+# public/ is exported, so no private header is reachable through the target.
+qt_add_library(qindaqt_file_manager_bookmarks_reader STATIC)
+target_sources(
+    qindaqt_file_manager_bookmarks_reader
+    PRIVATE
+        public/bookmarks_reader.cpp
+        model/bookmarks_store.cpp
+        model/bookmarks_store.h
+        model/state_file.cpp
+        model/state_file.h
+    PUBLIC public/bookmarks_reader.h
+)
+target_include_directories(
+    qindaqt_file_manager_bookmarks_reader PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/public"
+)
+target_link_libraries(qindaqt_file_manager_bookmarks_reader PUBLIC Qt6::Core)
+target_compile_features(qindaqt_file_manager_bookmarks_reader PUBLIC cxx_std_20)
+set_target_properties(
+    qindaqt_file_manager_bookmarks_reader PROPERTIES CXX_EXTENSIONS OFF
+)
+add_library(QindaQt::FileManagerBookmarksReader ALIAS qindaqt_file_manager_bookmarks_reader)
+qindaqt_enable_warnings(qindaqt_file_manager_bookmarks_reader)
+
 qt_add_library(qindaqt_file_manager_support STATIC)
 target_sources(
     qindaqt_file_manager_support

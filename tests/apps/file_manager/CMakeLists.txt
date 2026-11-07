@@ -686,3 +686,11 @@ set_tests_properties(qindaqt.file-manager-trash-restore-qml PROPERTIES
     LABELS "file-manager;mutation;trash;fake" TIMEOUT 20
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_FATAL_WARNINGS=1;QT_QPA_PLATFORMTHEME=generic;QT_QUICK_CONTROLS_STYLE=Fusion;DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent;DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent"
     ENVIRONMENT_MODIFICATION "DISPLAY=unset:;WAYLAND_DISPLAY=unset:")
+
+# ADR-0450: the public read-only bookmarks reader the portal chooser links.
+qt_add_executable(qindaqt_file_manager_bookmarks_reader_tests tst_bookmarks_reader.cpp)
+target_link_libraries(qindaqt_file_manager_bookmarks_reader_tests PRIVATE QindaQt::FileManagerBookmarksReader Qt6::Test)
+target_compile_features(qindaqt_file_manager_bookmarks_reader_tests PRIVATE cxx_std_20)
+qindaqt_enable_warnings(qindaqt_file_manager_bookmarks_reader_tests)
+add_test(NAME qindaqt.file-manager-bookmarks-reader COMMAND qindaqt_file_manager_bookmarks_reader_tests)
+set_tests_properties(qindaqt.file-manager-bookmarks-reader PROPERTIES LABELS "file-manager" TIMEOUT 30)

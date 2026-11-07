@@ -653,3 +653,4 @@ nav:
       - "0447: Separate programs started across a session boundary": adr/0447-separate-programs-started-across-a-session-boundary.md
       - "0448: Keep lock keyboard focus steady across outputs": adr/0448-keep-lock-keyboard-focus-steady-across-outputs.md
       - "0449: Draw monitor graphs with one chart component and persisted display preferences": adr/0449-draw-monitor-graphs-with-one-chart-component-and-persisted-preferences.md
+      - "0450: Show File Manager bookmarks in the portal file chooser": adr/0450-show-file-manager-bookmarks-in-the-portal-file-chooser.md
