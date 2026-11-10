@@ -89,8 +89,10 @@ inspected. A repeated 120-cell row-paint fixture drops from 263 ms to 10–12 ms
 per 300 paints on qinda. This measures the repaired rendering path rather than
 overall application performance. The parity limits below remain open.
 
-The pinned Portage delivery is `=gui-apps/qqterm-0.3.2`; installation status is
-recorded in `docs/TASK_LIST.md`. Existing terminal processes
+The pinned Portage delivery is `=gui-apps/qqterm-0.3.2`, installed on qinda on
+November 10. Its signed binary package verifies and its installed executable
+passes an isolated 50,000-line output/clear/exit-status smoke. Detailed evidence
+is recorded in `docs/TASK_LIST.md`. Existing terminal processes
 keep loaded code after an upgrade. `qqterm --new-instance` starts the updated
 executable without closing another session.
 

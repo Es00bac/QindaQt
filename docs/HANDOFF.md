@@ -8,14 +8,17 @@ handoff). Additional actual resize geometry, pixel checks and inspected captures
 pass. The repeated-row paint measurement improves from 263 ms to 10–12 ms per
 300 paints, without claiming an end-to-end speed ratio or resolving reflow.
 
-Overlay `cb6edcf` publishes the exact new Portage recipe. Installation stopped
-at `sudo -n` (administrator authentication required), before any package build
-or host merge. Installed QQ_Term remains 0.3.1. No existing user's terminal is
-closed or restarted. The [terminal contract](wiki/apps/terminal.md#november-10-cursor-and-responsiveness-repair)
+Overlay `cb6edcf` publishes the exact new Portage recipe. After the user changed
+sudo authentication, the focused retry built and installed only QQ_Term 0.3.2
+on qinda with configured MAKEOPTS unchanged. The binary package's signatures
+and checksums verify. The installed executable reports 0.3.2 and passes an
+isolated 50,000-line output/clear/exit-status smoke in 1.823 seconds. Existing
+terminal processes retain loaded code; `qqterm --new-instance` opens the
+updated version without closing them. The [terminal contract](wiki/apps/terminal.md#november-10-cursor-and-responsiveness-repair)
 and [task state](TASK_LIST.md)
 record the bounded result. No delegated agents or model reviews were launched.
-See the [exact handoff](../ops/team/messages/20261110T192419Z-codex-qqterm-viewport-handoff.md)
-for verification and the one-package installation command.
+See the [source handoff](../ops/team/messages/20261110T192419Z-codex-qqterm-viewport-handoff.md)
+and [installed receipt](../ops/team/messages/20261110T193717Z-codex-qqterm-installed.md).
 
 ## November 7: lock focus, System Monitor, file chooser, folder speed, bug hunt — RESUME HERE (Claude ⇄ Codex)
 

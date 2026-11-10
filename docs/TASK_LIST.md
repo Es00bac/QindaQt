@@ -133,14 +133,17 @@ Inspected captures and pixel comparisons pass. The 300-paint/120-cell synthetic
 fixture drops from 263 ms to 10–12 ms; no whole-application ratio is claimed.
 The existing engine reflow/logical-copy blockers remain outside this repair.
 
-Overlay `cb6edcf` publishes exact `=gui-apps/qqterm-0.3.2`. Portage installation
-stopped before applying it because `sudo -n` requires administrator
-authentication. No signed package build or host merge occurred. Installed
-QQ_Term is still 0.3.1, superseding
-the November 2 pending-install state below. Existing sessions will keep their
-loaded code; `qqterm --new-instance` starts the updated executable after merge.
+Overlay `cb6edcf` publishes exact `=gui-apps/qqterm-0.3.2`. The focused Portage
+retry built, signed and installed only that package on qinda after the user
+changed sudo authentication. Configured MAKEOPTS was inherited unchanged.
+Portage's GPKG verifier accepts its signatures and checksums. `/usr/bin/qqterm`
+reports 0.3.2 and passes the isolated 50,000-line output, screen-clear and
+exit-status smoke in 1.823 seconds. This supersedes the earlier pending-install
+state. Existing sessions keep loaded code; `qqterm --new-instance` starts the
+updated executable without closing them.
 [Current contract](wiki/apps/terminal.md#november-10-cursor-and-responsiveness-repair).
 [Exact handoff](../ops/team/messages/20261110T192419Z-codex-qqterm-viewport-handoff.md).
+[Installed receipt](../ops/team/messages/20261110T193717Z-codex-qqterm-installed.md).
 
 ## November 2 — QQ_Term baseline audit and 0.3.1 repairs
 
