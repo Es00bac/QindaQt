@@ -96,6 +96,33 @@ is recorded in `docs/TASK_LIST.md`. Existing terminal processes
 keep loaded code after an upgrade. `qqterm --new-instance` starts the updated
 executable without closing another session.
 
+## Selection, clipboard and command assistant
+
+The current `QindaQt_Apps` source supports word and displayed-line selection,
+Shift-click extension, rectangular selection with Ctrl+Shift+drag, and
+continued scrolling when a drag crosses the viewport edge. Copy shortcuts work
+in held windows after the program exits. Primary selection has its own paste
+action on displays that provide it. Multiline paste review shows the normalized
+text in pages so large clipboard payloads need only one page of text layout.
+
+The Assist menu opens **Plain English** (`Ctrl+Shift+E`) or **Complete Command**
+(`Ctrl+Shift+Space`). Configure Codex, Claude Code, GLM or OpenRouter in
+**Assistant Settings**. Users explicitly request a suggestion and can edit it
+before copying it or inserting it into an idle shell. Pressing Enter at that
+shell submits the command. QQ_Term creates the editors and provider connections
+on demand and retains only provider/model choices in its configuration.
+[ADR-0454](../adr/0454-keep-qqterm-assistant-suggestions-outside-the-pty.md).
+
+These changes are available in the source build. The pinned Portage package
+above predates them. The application repository's `docs/terminal-assistant.md`
+records provider configuration and request limits.
+
+Source `95b484c` passes seven application regression groups, an X11 primary
+clipboard fixture and a headless Weston launch. In matched offscreen runs on
+qinda, 300 selection updates with 120-cell paints took a median 11 ms versus
+96 ms. A 50,000-line output fixture used a median peak 206,596 KiB RSS versus
+219,932 KiB. Provider verification used synthetic replies.
+
 ## November 2 parity audit
 
 **Full parity with GNOME Terminal/Console, KDE Konsole, Xfce Terminal and MATE
@@ -117,6 +144,7 @@ credit or full-parity milestone is warranted.
 ## Related
 
 - [ADR-0222: QQ_Term is the desktop terminal](../adr/0222-qq-term-is-the-desktop-terminal.md)
+- [ADR-0454: QQ_Term assistant suggestions](../adr/0454-keep-qqterm-assistant-suggestions-outside-the-pty.md)
 - [ADR-0112: terminal protocol palette](../adr/0112-terminal-protocol-palette.md)
 - [Launcher](../shell/launcher.md)
 - [Task list source model](../shell/task-list.md)

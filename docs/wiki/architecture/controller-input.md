@@ -12,7 +12,7 @@ The [Settings button map](../apps/input-settings.md#map-controller-buttons)
 projects reported controls onto local pictures. It can remember a different
 picture for a receiver that misidentifies the enclosure. Layout choices belong
 to Settings presentation. Controllers1 remains the authority for binding edits.
-See [ADR-0454](../adr/0454-map-controller-controls-from-device-pictures.md).
+See [ADR-0455](../adr/0455-map-controller-controls-from-device-pictures.md).
 
 ## DualSense controls
 
