@@ -118,6 +118,30 @@ The installed r47 numeric reading is unchanged. See
 [battery precision](wiki/architecture/power-service.md#battery-precision-and-upstream-enum-translation)
 and [exact handoff](../ops/team/messages/20261102-controller-battery-handoff.md).
 
+## November 10 — QQ_Term cursor and rendering repair
+
+QQ_Term 0.3.2 is integrated and published to qinda (QindaQt_Apps source
+`a431eb6`, release/tag commit `016defd`). Exact viewport geometry repairs
+cursor clipping after output/zoom and keeps startup/resize aligned. Scrolled
+history preserves its reader anchor. Unchanged rows avoid repainting; changed
+rows snapshot on the GUI thread and batch compatible ASCII while preserving
+cell rendering for Unicode, styles and selection.
+
+All six private application regression groups pass (45 QtTest results and the
+D-Bus process fixture); the additional actual resize-geometry check passes.
+Inspected captures and pixel comparisons pass. The 300-paint/120-cell synthetic
+fixture drops from 263 ms to 10–12 ms; no whole-application ratio is claimed.
+The existing engine reflow/logical-copy blockers remain outside this repair.
+
+Overlay `cb6edcf` publishes exact `=gui-apps/qqterm-0.3.2`. Portage installation
+stopped before applying it because `sudo -n` requires administrator
+authentication. No signed package build or host merge occurred. Installed
+QQ_Term is still 0.3.1, superseding
+the November 2 pending-install state below. Existing sessions will keep their
+loaded code; `qqterm --new-instance` starts the updated executable after merge.
+[Current contract](wiki/apps/terminal.md#november-10-cursor-and-responsiveness-repair).
+[Exact handoff](../ops/team/messages/20261110T192419Z-codex-qqterm-viewport-handoff.md).
+
 ## November 2 — QQ_Term baseline audit and 0.3.1 repairs
 
 QQ_Term 0.3.1 is integrated in QindaQt_Apps (`e8e998a`, tested source

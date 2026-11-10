@@ -71,6 +71,29 @@ text, selection and geometry; native screen-reader qualification remains open.
 The source README and `docs/terminal-parity.md` in QindaQt_Apps own the detailed
 behavior and acceptance commands.
 
+## November 10 cursor and responsiveness repair
+
+QQ_Term 0.3.2 (source `a431eb6`, release `016defd`) replaces estimated ListView
+height with exact terminal-grid geometry. Startup, resize, zoom and capped
+history keep the live screen/cursor visible; the reader's absolute history row
+survives eviction. Visible rows cache styled snapshots on the GUI thread and
+paint prepared runs, skipping unchanged rows and batching compatible ASCII
+without moving Unicode/fallback glyphs off their cells. QindaTK's engine and
+ABI are unchanged.
+
+All six private application regression groups pass: 45 QtTest results plus the
+D-Bus process fixture. Pixel comparisons, unchanged-row repaint checks,
+small/default/large startup profiles, repeated resize, 50,000-line capped
+history, screen clearing and zoom pass; rendered startup/output captures were
+inspected. A repeated 120-cell row-paint fixture drops from 263 ms to 10–12 ms
+per 300 paints on qinda. This measures the repaired rendering path rather than
+overall application performance. The parity limits below remain open.
+
+The pinned Portage delivery is `=gui-apps/qqterm-0.3.2`; installation status is
+recorded in `docs/TASK_LIST.md`. Existing terminal processes
+keep loaded code after an upgrade. `qqterm --new-instance` starts the updated
+executable without closing another session.
+
 ## November 2 parity audit
 
 **Full parity with GNOME Terminal/Console, KDE Konsole, Xfce Terminal and MATE
