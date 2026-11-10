@@ -565,7 +565,10 @@ and command hold requests. The runtime owns the persistent gyro-toggle action;
 DualSense has separate family defaults. Settings Input uses its
 asynchronous `ControllerPort` and authoritative Controllers1 snapshots;
 models and QML never access SDL, process descriptors, compositor internals or
-profile files. [Controller input](controller-input.md) and
+profile files. The Input route owns the picture catalog and its local
+per-controller presentation preference under
+[ADR-0454](../adr/0454-map-controller-controls-from-device-pictures.md).
+[Controller input](controller-input.md) and
 [ADR-0347](../adr/0347-controller-desktop-integration.md) define the contract.
 
 ## Semantic grouping

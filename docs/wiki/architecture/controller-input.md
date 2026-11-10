@@ -1,12 +1,18 @@
 # Controller desktop input
 
 **Settings → Input → Controllers** configures Xbox, DualSense, other PlayStation, Nintendo and
-other SDL-mapped game controllers. Family defaults are available before hardware
+other SDL gamepads and joysticks. Family defaults are available before hardware
 is connected; a connected controller gets its own remembered profile.
 The page selects a connected controller initially and labels remembered offline
 profiles as disconnected. Serial-backed identity is shared across USB and
 Bluetooth; changing transport keeps the same preferences. A serial-less device
 keeps its GUID identity. Existing matching legacy profiles are migrated on discovery.
+
+The [Settings button map](../apps/input-settings.md#map-controller-buttons)
+projects reported controls onto local pictures. It can remember a different
+picture for a receiver that misidentifies the enclosure. Layout choices belong
+to Settings presentation. Controllers1 remains the authority for binding edits.
+See [ADR-0454](../adr/0454-map-controller-controls-from-device-pictures.md).
 
 ## DualSense controls
 
@@ -223,7 +229,8 @@ Snapshots are at most 4 MiB with at most 64 profiles and 32 connected devices.
 Fields include id/name/family, connection/capability truth, current suppression
 reason (plus an optional sanitized `consumer` name, at most 32 characters, while
 the reason is `game`; additive, so `schemaVersion` stays 2), RGB capability/LED
-status, effective page and config. Config has enabled,
+status, effective page and config. Discovery also supplies vendor/product,
+gamepad type, device class and stick capabilities when available. Config has enabled,
 pointerStick, pointerSpeed, deadzone, touchpad, gyro, gyroSpeed, activePage and
 1–12 pages (id/name/color/layer/bindings). Each controller config is ≤128 KiB;
 the atomic profile file is ≤2 MiB and schemaVersion 2. Version-1 files remain
@@ -237,6 +244,21 @@ received during a snapshot queues another read, so suppression/reconnect changes
 cannot strand the next edit on an old revision. Binding/page editors retain drafts on refusal and close only after confirming
 readback. Interactive controls rebind to
 confirmed settings after a gesture and when controller selection changes.
+
+Standardized gamepads keep their input IDs and existing defaults. SDL sources
+already used by a gamepad binding are skipped in the raw inventory, including
+buttons SDL maps to trigger axes. Extra buttons use IDs `button-1` through
+`button-64`. Up to four unmapped POV hats each expose eight discrete
+directions, such as `hat-1-up-right`. Raw joystick profiles start with no
+assignments and pointer motion off. Existing profiles and legacy saves remain
+readable. A profile file containing raw bindings requires the updated plugin
+and Settings model.
+
+The Legends Gamer Mini layout also recognizes the reported `Control deck-P1`
+name. The exact wired `0838:8918` raw-button callouts use the published
+[SDL input capture](https://github.com/moonlight-stream/moonlight-embedded/issues/880).
+Other raw variants keep their numbered controls when no physical position is
+known.
 
 Runtime state, endpoints, SDL handles, delivery and Settings models stay on their
 owning Qt GUI thread. One owned worker performs read-only process inspection at
