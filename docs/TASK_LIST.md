@@ -118,6 +118,20 @@ The installed r47 numeric reading is unchanged. See
 [battery precision](wiki/architecture/power-service.md#battery-precision-and-upstream-enum-translation)
 and [exact handoff](../ops/team/messages/20261102-controller-battery-handoff.md).
 
+## November 10 — QQ_Term selection, paste and command assistant
+
+QindaQt_Apps source `95b484c` is integrated in the qinda hub. The terminal adds
+word and line selection, rectangular copy, drag scrolling and paged multiline
+paste review. Plain English and command completion use a separate editor and a
+configured provider. Suggestions can be edited, copied, or inserted into the
+shell prompt for the user to submit.
+
+Seven application regression groups, the X11 primary clipboard fixture, and
+the headless Wayland launch pass. The source build is available for live
+provider testing. Portage delivery and logical-line copy are open.
+[Terminal integration](wiki/apps/terminal.md#selection-clipboard-and-command-assistant).
+[Exact handoff](../ops/team/messages/20261110T231626Z-codex-qqterm-assistant-handoff.md).
+
 ## November 10 — QQ_Term cursor and rendering repair
 
 QQ_Term 0.3.2 is integrated and published to qinda (QindaQt_Apps source

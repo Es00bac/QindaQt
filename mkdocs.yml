@@ -657,3 +657,4 @@ nav:
       - "0451: Read local folders off the GUI thread and copy listings into QML once": adr/0451-read-local-folders-off-the-gui-thread-and-copy-listings-once.md
       - "0452: Restrict the Compositor1 window inventory to the shell": adr/0452-restrict-the-compositor-window-inventory-to-the-shell.md
       - "0453: Admit dock panels only from the installed shell executable": adr/0453-admit-dock-panels-only-from-the-installed-shell-executable.md
+      - "0454: Keep QQ_Term assistant suggestions outside the PTY": adr/0454-keep-qqterm-assistant-suggestions-outside-the-pty.md

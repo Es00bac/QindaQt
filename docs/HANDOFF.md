@@ -1,3 +1,17 @@
+## November 10 — QQ_Term selection, clipboard and command assistance
+
+QindaQt_Apps `95b484c` reached the qinda hub and checkout. It adds word,
+displayed-line and rectangular selection, drag scrolling, a separate primary
+clipboard path, and paged paste review. The Assist menu opens Plain English
+and command completion for Codex, Claude Code, GLM and OpenRouter. A provider
+returns editable text for Copy or Insert into the terminal prompt.
+
+Seven application groups, the headless Wayland smoke and the X11 clipboard
+fixture pass. The source build is ready for authenticated provider smoke.
+The installed Portage package is 0.3.2. The engine probe still finds resize
+cropping and physical line breaks in wrapped copies.
+[Exact handoff](../ops/team/messages/20261110T231626Z-codex-qqterm-assistant-handoff.md).
+
 ## November 10 — QQ_Term cursor and speed repair
 
 QindaQt_Apps source `a431eb6` and release `016defd`/`v0.3.2` are integrated
