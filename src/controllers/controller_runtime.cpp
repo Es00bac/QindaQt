@@ -315,7 +315,14 @@ void ControllerRuntime::tick() {
     const qint64 now = d->elapsed.elapsed();
     const double dt = double(now - d->lastSample) / 1000.0;
     d->lastSample = now;
-    if (now - d->lastDiscover >= 1000) { d->lastDiscover = now; d->discover(); }
+    if (now - d->lastDiscover >= 1000) {
+        d->lastDiscover = now;
+        // AGENT-GUARD: SDL's Linux udev backend drains hotplug notifications
+        // from the event pump. Updating joystick state alone leaves evdev
+        // pads connected after startup out of the inventory.
+        SDL_PumpEvents();
+        d->discover();
+    }
     for (auto &[id, device] : d->devices) d->process(id, device, dt);
     d->sample.setInterval(d->devices.empty() ? 250 : 16);
 }

@@ -260,6 +260,13 @@ name. The exact wired `0838:8918` raw-button callouts use the published
 Other raw variants keep their numbered controls when no physical position is
 known.
 
+The compositor pumps SDL's event loop before its one-second discovery pass.
+SDL's Linux udev backend consumes add and remove events there, while the
+joystick-state update samples the current inventory. Without the pump, a
+Bluetooth Xbox Series pad on the evdev path can exist in Linux and in a
+fresh SDL process yet stay disconnected in a running Controllers1 service.
+[SDL Linux discovery](https://github.com/libsdl-org/SDL/blob/release-3.4.14/src/joystick/linux/SDL_sysjoystick.c).
+
 Runtime state, endpoints, SDL handles, delivery and Settings models stay on their
 owning Qt GUI thread. One owned worker performs read-only process inspection at
 normal scheduling priority; it neither follows FD targets nor touches input or
