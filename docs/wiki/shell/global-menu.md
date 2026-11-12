@@ -632,6 +632,17 @@ user-authored left or right panel resolves the same compiled entry point and
 hosts the vertical layout with this placement; stock profiles still place the
 applet only on top panels.
 
+Menu widths follow the natural widths of the command label, check column,
+shortcut or submenu arrow, and padding, with a 240-pixel minimum. Both the
+implicit and actual popup width are capped to the output width; submenus
+inherit that limit. Font and entry changes update these measurements. Labels
+use the available space instead of a fixed 148-pixel column, so long commands
+such as Books' local-agent grants remain fully readable on ordinary outputs.
+If the output itself is too narrow, the label elides, its hover tooltip reveals
+the full command, and its accessible name remains complete. The
+`global-menu-native-width-qml-offscreen` row covers complete grant labels,
+shortcuts, font changes and constrained-output layout.
+
 A menu with more entries than the output can show scrolls instead of running
 off the screen. Qt's Wayland positioner slides a popup but never resizes it, so
 each `GlobalMenuNativeMenu` caps its implicit and actual height at the output height, minus the

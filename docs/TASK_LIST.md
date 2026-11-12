@@ -1,3 +1,18 @@
+## November 12 — application-menu labels follow their content
+
+Native global-menu popups now measure the full command, check column and
+shortcut/submenu arrow instead of reserving a fixed 148px label column.
+Their implicit and actual widths stay within the output; font changes resize
+open menus, and constrained labels retain a full hover/accessible name.
+Books' Read/Control company grants remain distinct and fully readable.
+
+The compiled-module width, submenu and placement groups pass 31 checks;
+the rendered grant labels were inspected. Strict MkDocs and the 641-document
+link/navigation check pass. This isolated UI slice received direct diff and
+evidence review; no delegated model workers were launched. Portage delivery
+is pending administrator authentication, preserving the installed r54
+controller changes. No desktop process has been restarted.
+
 ## November 2 — QindaLink M2: applet, phone apps, notifications and SMS integrated and proven on the phone
 
 Integrated on main (`0436d85ce`):

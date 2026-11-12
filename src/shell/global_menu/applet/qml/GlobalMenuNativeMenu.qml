@@ -51,7 +51,21 @@ Basic.Menu {
     modal: false
     focus: true
     padding: 4
-    width: 240
+    // AGENT-GUARD: measure natural entry widths, not their assigned list
+    // widths. A fixed label column hid the difference between Books' Read
+    // and Control grants. Cap both implicit and actual Popup.Window sizes.
+    property real horizontalRoom: parent !== null ? parent.Screen.width : 0
+    readonly property real naturalWidth: {
+        let widest = 0
+        for (let index = 0; index < count; ++index) {
+            const entry = itemAt(index)
+            if (entry !== null)
+                widest = Math.max(widest, entry.implicitWidth)
+        }
+        return Math.max(240, widest + leftPadding + rightPadding)
+    }
+    implicitWidth: horizontalRoom > 0 ? Math.min(naturalWidth, horizontalRoom) : naturalWidth
+    width: implicitWidth
     readonly property real naturalHeight: Math.max(
         implicitBackgroundHeight + topInset + bottomInset,
         implicitContentHeight + topPadding + bottomPadding)
@@ -146,6 +160,7 @@ Basic.Menu {
                     "depth": depth + 1,
                     "maximumDepth": maximumDepth,
                     "verticalRoom": Qt.binding(function() { return nativeMenu.verticalRoom }),
+                    "horizontalRoom": Qt.binding(function() { return nativeMenu.horizontalRoom }),
                     "interactive": Qt.binding(function() {
                         return nativeMenu.interactive
                     })

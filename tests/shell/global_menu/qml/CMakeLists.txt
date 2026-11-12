@@ -32,6 +32,17 @@ set_tests_properties(
 )
 
 add_test(
+    NAME qindaqt.global-menu-native-width-qml-offscreen
+    COMMAND $<TARGET_FILE:Qt6::qmltestrunner>
+        -import "${CMAKE_BINARY_DIR}/qml"
+        -input "${CMAKE_CURRENT_SOURCE_DIR}/tst_GlobalMenuNativeWidth.qml"
+)
+set_tests_properties(qindaqt.global-menu-native-width-qml-offscreen PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_FATAL_WARNINGS=1"
+    FIXTURES_REQUIRED qindaqt_global_menu_build_tree_module
+)
+
+add_test(
     NAME qindaqt.global-menu-applet-qml-offscreen
     COMMAND
         $<TARGET_FILE:Qt6::qmltestrunner>
