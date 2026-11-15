@@ -47,6 +47,14 @@ splits by grouping separate windows, so the terminal does not reimplement them.
   Profiles own terminal appearance. Full accessibility policy conformance,
   including reduced-transparency behavior, needs current implementation evidence;
   the old qtermwidget-era claim is not a current acceptance receipt.
+- **Notifications and attention.** When a program in an unfocused terminal
+  asks for the user (a bell, `OSC 9`/`99`/`777`, or an `OSC 7501` status of
+  blocked, done or failed), QQ_Term marks its window as demanding attention
+  and sends one plain-text notification through `org.freedesktop.Notifications`
+  with the `desktop-entry` hint `org.qindaqt.QQTerm`. The window title gains a
+  *Needs you*, *Done* or *Failed* prefix, which is what the
+  [task list](../shell/task-list.md) shows. See
+  [Agent CLIs](#november-15-agent-clis).
 - **Icon theme.** `qqterm` (and `org.qindaqt.QQTerm`) has its own QQ_Term
   mark — a dark console with a plum title strip and an amber double prompt —
   in `tools/qinda_icon_catalog_first_party.py`, distinct from the generic
@@ -70,6 +78,61 @@ accessibility text interface. Automated accessibility checks cover readable
 text, selection and geometry; native screen-reader qualification remains open.
 The source README and `docs/terminal-parity.md` in QindaQt_Apps own the detailed
 behavior and acceptance commands.
+
+## November 15 agent CLIs
+
+QQ_Term 0.4.0 with QindaTK r23 runs Claude Code, Codex, Kimi Code and OpenCode
+with the behaviour those programs negotiate (QindaTK decision D-363, in that
+repository's `docs/decisions.md`):
+
+- **Keys.** The kitty keyboard protocol and xterm's modifyOtherKeys. Shift+Enter
+  adds a line in all four prompts instead of submitting. With nothing
+  negotiated, keys keep their traditional bytes; Ctrl+J, Ctrl+I and Ctrl+M are
+  control codes again rather than escape sequences a shell prints.
+- **Redraw.** Synchronized output (mode 2026) is shown frame by frame, and
+  ordinary output is presented after a short quiet gap.
+- **Paste.** A multi-line paste goes straight in when the program enabled
+  bracketed paste; the review dialog remains for programs that would run each
+  line.
+- **Clipboard.** A program may write the clipboard (`OSC 52`); it can never
+  read it.
+- **Status.** Revision 0.4 of the Program Status Protocol (`OSC 7501`) drives
+  the title prefix, attention and notification described above.
+- **Rendering.** Faint text is dimmer; box-drawing and block characters are
+  drawn on pixel boundaries, so borders, rules and logos have no seams.
+- **Closing.** A closed window hangs up its program and waits half a second
+  before killing it, so an agent can save its session and stop its helpers.
+
+Requests from the program are untrusted: sizes are bounded, text is stripped
+of control characters and escaped, notifications are rate-limited per window,
+and each kind of request has a switch in Preferences.
+
+Evidence, by repository: QindaTK `5b6dbe5b` passes 172 protocol unit vectors
+and 61 PTY round trips plus the 28 earlier session checks. QindaQt_Apps
+`215554e` passes eight regression groups in ten consecutive runs; its new
+`terminal_agents` group drives real key, wheel, click and paste events through
+the window. An independent review of both changes found defects reachable
+from program output, including three replies that echoed request bytes into
+the program's input; they are fixed and tested. Each CLI was run from its
+installed package in the engine and in the window with offscreen rendering,
+and its start screen inspected. A live desktop session with a person at the
+keyboard has not been part of this evidence. The application repository's
+`docs/agent-clis.md` has the details.
+
+Not covered: logical-line reflow (below), `OSC 8` hyperlinks, grapheme-cluster
+widths and kitty graphics. The last two are reported to programs as
+unsupported.
+
+Overlay `9f5f1a5` publishes `=dev-libs/qindatk-0.1.0-r23` (ABI subslot 0/18
+unchanged) and `=gui-apps/qqterm-0.4.0`; both were built and installed on
+qinda on November 15 through `qinda-sync packages`, with signed binary
+packages kept for qinda-top. `qcheck` verifies their 743 and 58 files and
+`qqterm --version` prints 0.4.0. Against the installed toolkit the
+application's eight regression groups pass and all four CLIs take Shift+Enter
+as a new line; the installed terminal hosts Claude Code on a headless Wayland
+compositor and ends it on close. Existing terminals and other toolkit
+applications keep their loaded code; `qqterm --new-instance` starts the new
+executable.
 
 ## November 10 cursor and responsiveness repair
 
@@ -113,9 +176,9 @@ shell submits the command. QQ_Term creates the editors and provider connections
 on demand and retains only provider/model choices in its configuration.
 [ADR-0454](../adr/0454-keep-qqterm-assistant-suggestions-outside-the-pty.md).
 
-These changes are available in the source build. The pinned Portage package
-above predates them. The application repository's `docs/terminal-assistant.md`
-records provider configuration and request limits.
+These changes ship in `gui-apps/qqterm-0.4.0`. The application repository's
+`docs/terminal-assistant.md` records provider configuration and request
+limits.
 
 Source `95b484c` passes seven application regression groups, an X11 primary
 clipboard fixture and a headless Weston launch. In matched offscreen runs on

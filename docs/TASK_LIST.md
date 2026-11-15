@@ -1,3 +1,42 @@
+## November 15 — QQ_Term hosts agent CLIs
+
+QQ_Term 0.4.0 (QindaQt_Apps `215554e`, release `3ea533e`) with QindaTK r23
+(`5b6dbe5b`, D-363) runs Claude Code, Codex, Kimi Code and OpenCode with the
+terminal behaviour they negotiate. The engine answers the kitty keyboard
+protocol, synchronized output, colour and capability queries, clipboard
+writes, notifications and OSC 7501 program status in front of libvterm. The
+window sends real key events through that, reviews only unsafe pastes, turns
+status into a title prefix, attention and one notification, draws box
+characters without seams, and hangs up a program before killing it on close.
+
+Shift+Enter adds a line in all four prompts. Before this work it submitted,
+frames tore while streaming, copying from a full-screen agent did nothing, a
+closed window killed the agent outright, and Ctrl+J reached shells as an
+escape sequence.
+
+The toolkit passes 172 protocol unit vectors, 61 PTY round trips and its 28
+earlier terminal checks. The application passes eight private regression
+groups in ten consecutive runs. An independent review of both diffs found
+defects reachable from program output (three replies echoed request bytes
+into the program's input, one tokenizer state was unbounded); they are fixed
+and tested. Each CLI ran from its installed package with offscreen rendering.
+Strict MkDocs and the document link check pass.
+
+Overlay `9f5f1a5` publishes `=dev-libs/qindatk-0.1.0-r23` (ABI subslot 0/18
+unchanged) and `=gui-apps/qqterm-0.4.0`. Both are built and installed on qinda
+with signed binary packages; `qcheck` verifies 743 and 58 files and
+`/usr/bin/qqterm` reports 0.4.0. Rebuilt against the installed toolkit, the
+application's eight groups pass; the installed engine shows a two-line prompt
+after Shift+Enter in all four CLIs; the installed terminal hosts Claude Code
+on headless Weston and ends it on close. Existing sessions keep loaded code;
+`qqterm --new-instance` starts the updated executable. qinda-top adopts both
+at its next `qinda-sync packages`.
+
+Open: a person at the keyboard on the live desktop, logical-line reflow,
+`OSC 8` hyperlinks and grapheme-cluster widths.
+[Terminal integration](wiki/apps/terminal.md#november-15-agent-clis).
+[Exact handoff](../ops/team/messages/20261115T093953Z-claude-qqterm-agent-clis-handoff.md).
+
 ## November 12 — application-menu labels follow their content
 
 Native global-menu popups now measure the full command, check column and
