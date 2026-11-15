@@ -41,7 +41,7 @@ qt_add_qml_module(
         qml/DockZoneViewport.qml
         qml/ClockApplet.qml
         qml/AppletChipPlate.qml
-qml/ClockTape.qml
+        qml/ClockTape.qml
         qml/PanelPlate.qml
         qml/PanelPlateSeams.qml
         qml/NotificationCenterApplet.qml
@@ -311,7 +311,7 @@ if(QINDAQT_BUILD_PRODUCTION_SHELL)
             qml/DockZoneViewport.qml
             qml/ClockApplet.qml
             qml/AppletChipPlate.qml
-qml/ClockTape.qml
+        qml/ClockTape.qml
             qml/PanelPlate.qml
             qml/PanelPlateSeams.qml
             qml/NotificationCenterApplet.qml

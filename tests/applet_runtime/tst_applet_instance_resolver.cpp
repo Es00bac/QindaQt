@@ -732,7 +732,7 @@ void AppletInstanceResolverTests::agentUsageResolvesBesideStatusAcrossAllProfile
         QCOMPARE(count, 1);
         ++hosted;
     }
-    // One Agent Usage placement per stock profile (13; see
+    // One Agent Usage placement per stock profile (14; see
     // stockProfilesPlaceOneResolvedLauncher).
     QCOMPARE(hosted, 14);
 }

@@ -286,7 +286,7 @@ Item {
             verify(label.visible)
         }
 
-        function test_tapePresentationIsIgnoredOutsidePlateMode() {
+        function test_tapePresentationRendersWhateverThePanelDressing() {
             // The tape is the clock's own presentation; the theme flag only
             // decides panel material. A tape clock still renders as tape.
             verify(root.named(panel, "clockTape").length === 1)

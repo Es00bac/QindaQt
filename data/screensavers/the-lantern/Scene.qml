@@ -40,7 +40,9 @@ Item {
         void Math.floor(seconds / 60)
         const now = new Date()
         const start = new Date(now.getFullYear(), 0, 0)
-        return Math.floor((now - start) / 86400000)
+        // Local midnights are not 24 hours apart across a clock change.
+        const shift = (start.getTimezoneOffset() - now.getTimezoneOffset()) * 60000
+        return Math.floor((now.getTime() - start.getTime() + shift) / 86400000)
     }
 
     Rectangle { anchors.fill: parent; color: "#0A1218" }

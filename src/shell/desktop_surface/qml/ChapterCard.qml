@@ -74,7 +74,7 @@ Item {
 
     readonly property bool opaque: Tokens.accessibility.reducedTransparency
         || Tokens.accessibility.highContrast
-    readonly property bool darkTape: Tokens.bg.raised.hslLightness < 0.5
+    readonly property bool darkTape: Qt.color(Tokens.bg.raised).hslLightness < 0.5
 
     // The surface-local work area of this output.
     readonly property var ownRect: {

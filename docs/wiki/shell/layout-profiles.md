@@ -491,8 +491,8 @@ Four applets present more than one way, selected per instance from the profile:
   capitals and the time on a strip of label tape (horizontal panels; a
   vertical panel shows the standard clock).
 - `workspace-switcher` takes `presentation`: `standard` or `rungs`, each
-  desktop a rung between two side rails, the current rung wider and filled
-  with the accent ([Desktop controls](desktop-controls.md)).
+  desktop a rung (between two side rails on a vertical panel), the current
+  rung wider and filled with the accent ([Desktop controls](desktop-controls.md)).
 
 Unlike the Luna dressing, the modern panel is tokenized. Windows 11's start
 menu has no fixed period palette to reproduce — it follows the system accent

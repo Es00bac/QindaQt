@@ -73,9 +73,12 @@ void paintNameTabDressing(QPainter &painter, const ChromeRenderPlan &plan, const
     if (plan.containerFocused) {
         const QColor stripeColor = plan.identity.border.isValid()
             ? plan.identity.border : plan.style.material.liveryColor;
-        QPainterPath stripe;
-        stripe.addRect(QRectF(tab.left(), tab.top(), StripeWidth, tab.height()));
-        painter.fillPath(rectPath(tab, cut).intersected(stripe), stripeColor);
+        // A hand-built style may ask for the dressing without a colour.
+        if (stripeColor.isValid()) {
+            QPainterPath stripe;
+            stripe.addRect(QRectF(tab.left(), tab.top(), StripeWidth, tab.height()));
+            painter.fillPath(rectPath(tab, cut).intersected(stripe), stripeColor);
+        }
     }
     QColor line = ink;
     line.setAlphaF(plan.containerFocused ? 0.14F : 0.08F);

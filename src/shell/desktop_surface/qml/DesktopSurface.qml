@@ -73,6 +73,21 @@ Window {
         return null
     }
     readonly property var chapterCardApplet: resolvedDesktopApplet("chapter-card")
+    // AGENT-GUARD: the icons view used to be unconditional because a surface
+    // existed only for a layout that placed desktop icons. A second desktop
+    // applet (ADR-0455) can now keep the surface alive after the user removes
+    // the icons, so the view yields exactly then: some desktop applet is
+    // present and none of them is desktop-icons. An empty inventory keeps the
+    // old behaviour for hosts and fixtures that pass none.
+    readonly property bool desktopIconsPlaced: {
+        if (applets.length === 0)
+            return true
+        for (let i = 0; i < applets.length; ++i) {
+            if (String(applets[i].plugin) === "desktop-icons")
+                return true
+        }
+        return false
+    }
     // Surface-local rectangle of the shortcut note card (ADR-0084); the
     // chapter card yields instead of overlapping it.
     // AGENT-NOTE: NOTHING FEEDS THIS YET. The note card is anchored top-right
@@ -314,6 +329,8 @@ Window {
         id: iconsView
         objectName: "desktopIconsView"
         anchors.fill: parent
+        visible: root.desktopIconsPlaced
+        enabled: root.desktopIconsPlaced
         settings: root.appletSettings
         contents: desktopContents
         places: desktopPlaces

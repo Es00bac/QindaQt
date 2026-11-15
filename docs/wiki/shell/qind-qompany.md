@@ -104,7 +104,7 @@ open. A panel's translucency quick setting has no effect on a plate.
 | Applet | Setting | What it shows |
 | --- | --- | --- |
 | `clock` | `presentation: "tape"` | The date in capitals and the time on a strip of label tape. Horizontal panels only; a vertical panel shows the standard clock. |
-| `workspace-switcher` | `presentation: "rungs"` | Each desktop as a rung between two side rails. The current rung is wider and filled with the accent. |
+| `workspace-switcher` | `presentation: "rungs"` | Each desktop as a rung; on a vertical panel the rungs sit between two side rails. The current rung is wider and filled with the accent. |
 | `task-list` | `presentation: "roster"` | A plate for each window, and for each container one taller plate that holds an icon for every member. |
 
 The roster is the reason the layout exists. A container is a movable group of
@@ -172,4 +172,20 @@ and chosen in Settings → Screen Saver.
 
 ## Verification
 
-Filled in at handoff.
+The candidate was reviewed as `62b10b4c1` and integrated, rebased onto main, as
+`682f50b19` with its review follow-up. Debug build with strict warnings.
+
+| Gate | Result |
+| --- | --- |
+| New focused rows | `qindaqt.controls-plates` (also at 1.25x, 1.5x and 2x), `qindaqt.decoration-chamfer`, `hybrid-chrome.chamfer`, `qindaqt.plate-mode-offscreen`, `qindaqt.task-list-roster-qml`, `qindaqt.task-list-roster-input-qml`, `qindaqt.desktop-chapter-card`, `qindaqt.shell-plate-review`: pass |
+| Data gates | theme catalog and round trip (27 themes), built-in contrast for both new themes, decoration documents (7), decoration shapes for every theme and style, stock-profile invariants (14 profiles), manifest and catalog counts (38), icon coverage, `qindaqt.wallpapers-bundle` (21): pass |
+| Broad sweep | 596 shell, theme, decoration, chrome, applet, profile, controls and compositor rows: 555 pass, `compositor.kwin-plugin-nested` among them |
+| Still failing, not from this change | eight `qindaqt.audio-applet-*` rows and `qindaqt.bluetooth-applet-surface` fail identically on a build of untouched main; the nested pixel suites cannot read the private compositor's `/proc` maps on this host; `compositor.production-control-read-only` times out its 20 s nested boot; `qindaqt.launcher-contract-text`, `qindaqt.dev-harness` (no `kde.portal`), the install-stage consumer row and two OBS rows were red before |
+| Source and docs gates | `tools/check-source-shape` reports no new error; `tools/docs_validation.py`, `mkdocs build --strict` and `tools/import-wallpapers --check` pass |
+| Independent review | two reviewers read the exact commit, one the compositor-side C++ and one the shell, data and docs: both accept, no blocking finding; their non-blocking findings are fixed in the follow-up commit |
+
+The compiled shell's own preview resolves the layout and dresses both panels
+from the real theme file, and the private saver fixture renders The Lantern.
+Not covered: a live or nested look at the cut-corner decoration inside the
+compositor. Its painter, shadow, geometry and input cutout are covered
+offscreen, and the first look on a real window is when the theme is selected.
