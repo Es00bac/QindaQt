@@ -27,6 +27,9 @@ inline constexpr qsizetype MaxStoreBytes = 2 * 1024 * 1024;
 inline constexpr qsizetype MaxSnapshotBytes = 4 * 1024 * 1024;
 inline constexpr int MaxPages = 12;
 inline constexpr int MaxTextBytes = InputActions::MaxTextBytes;
+inline constexpr int MaxRawButtons = 64;
+inline constexpr int MaxRawHats = 4;
+inline constexpr int HatDirections = 8;
 struct Profile {
     bool enabled = true;
     QString pointerStick = QStringLiteral("left");
@@ -43,6 +46,12 @@ struct Profile {
 // Value-only boundary shared by the compositor and Settings. Patches are
 // bounded and atomic; no action is a command or executable path (ADR-0347).
 QStringList buttonIds();
+// Raw indices are zero-based and hat directions run clockwise from up.
+// Invalid indices return an empty ID. The generated IDs are shared with
+// the profile codec and Settings, independent of SDL or a connected device.
+QString rawButtonId(int index);
+QString rawHatId(int index, int direction);
+bool isButtonId(const QString &id);
 QStringList actionIds();
 // Profiles always contain a valid active page. Page changes release owned
 // input before adopting another map; motion preferences belong to Profile.

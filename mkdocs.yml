@@ -660,3 +660,4 @@ nav:
       - "0453: Admit dock panels only from the installed shell executable": adr/0453-admit-dock-panels-only-from-the-installed-shell-executable.md
       - "0454: Keep QQ_Term assistant suggestions outside the PTY": adr/0454-keep-qqterm-assistant-suggestions-outside-the-pty.md
       - "0455: Add the Qind Qompany option set and a cut-corner chrome vocabulary": adr/0455-add-the-qind-qompany-option-set-and-cut-corner-chrome.md
+      - "0455: Map controller controls from device pictures": adr/0455-map-controller-controls-from-device-pictures.md

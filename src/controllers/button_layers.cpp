@@ -24,9 +24,17 @@ QList<ButtonEdge> ButtonLayers::sample(const Profile &profile, const QMap<QStrin
         if (m_held.contains(button)) edges.append({button, m_held.take(button), false});
         m_modifiers.removeAll(button); m_quarantined.remove(button);
     }
+    // Keep standardized SDL order, then add any reported raw input. All
+    // sources share the layer and modifier ordering in the passes below.
+    QStringList presses;
+    const auto standard = buttonIds();
+    for (const auto &button : standard)
+        if (physical.value(button) && !m_physical.contains(button)) presses.append(button);
+    for (auto it = physical.cbegin(); it != physical.cend(); ++it)
+        if (it.value() && !m_physical.contains(it.key()) && !standard.contains(it.key())) presses.append(it.key());
     // Resolve base-page layer activators before other simultaneous presses.
     // A layer never rebinds its own modifier and cannot leave it stuck down.
-    for (const auto &button : buttonIds()) if (physical.value(button) && !m_physical.contains(button)) {
+    for (const auto &button : presses) {
         const auto binding = activePage(profile).bindings.value(button);
         if (layer(binding).isEmpty()) continue;
         m_held[button] = binding; m_modifiers.append(button); edges.append({button, binding, true});
@@ -41,14 +49,12 @@ QList<ButtonEdge> ButtonLayers::sample(const Profile &profile, const QMap<QStrin
         }
     }
     QSet<QString> prepressed;
-    for (const auto &button : buttonIds()) if (physical.value(button) && !m_physical.contains(button)
-        && !m_modifiers.contains(button) && !m_quarantined.contains(button)) {
+    for (const auto &button : presses) if (!m_modifiers.contains(button) && !m_quarantined.contains(button)) {
         const auto binding = page(profile).bindings.value(button);
         if (!modifierOnly(binding)) continue;
         m_held[button] = binding; prepressed.insert(button); edges.append({button, binding, true});
     }
-    for (const auto &button : buttonIds()) if (physical.value(button) && !m_physical.contains(button)
-        && !m_modifiers.contains(button) && !m_quarantined.contains(button) && !prepressed.contains(button)) {
+    for (const auto &button : presses) if (!m_modifiers.contains(button) && !m_quarantined.contains(button) && !prepressed.contains(button)) {
         const auto binding = page(profile).bindings.value(button);
         m_held[button] = binding; edges.append({button, binding, true});
     }
