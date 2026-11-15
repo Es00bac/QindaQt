@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "qindaqt/decoration_painter/decoration_shadow.h"
 
+#include "decoration_chamfer.h"
+
 #include <QImage>
 #include <QPainter>
 #include <QPainterPath>
@@ -30,6 +32,9 @@ decorationShadowTexture(const DecorationVisualStyle &style)
     if (!style.framed || !style.shadowColor.isValid() ||
         style.shadowExtent <= 0.0 || style.shadowOpacity <= 0.0) {
         return {};
+    }
+    if (style.chamferCut > 0.0) {
+        return Chamfer::shadowTexture(style);
     }
 
     const int extent = std::max(1, qCeil(style.shadowExtent));
@@ -77,8 +82,11 @@ decorationShadowTexture(const DecorationVisualStyle &style,
         return {};
     }
 
-    const int extent = std::max(1, qCeil(style.shadowExtent));
     const qreal titleHeight = decorationTitleHeight(chrome);
+    if (style.chamferCut > 0.0) {
+        return Chamfer::shadowTexture(style, frame.size, titleHeight, tabWidth);
+    }
+    const int extent = std::max(1, qCeil(style.shadowExtent));
     const qreal radius = std::max(0.0, style.cornerRadius);
     const int width = qCeil(frame.size.width());
     // AGENT-GUARD: Preserve the whole horizontal silhouette in the fixed

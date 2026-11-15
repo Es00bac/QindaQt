@@ -15,6 +15,8 @@ qt_add_qml_module(
         src/icon_item.h
         src/icon_item.cpp
         src/application_icon.cpp
+        src/plate_items.h
+        src/plate_items.cpp
     QML_FILES
         qml/MaterialSurface.qml
         qml/PanelPopup.qml

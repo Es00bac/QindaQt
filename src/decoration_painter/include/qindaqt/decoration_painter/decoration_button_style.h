@@ -27,7 +27,9 @@ namespace QindaQt::Decoration {
 // cluster into one capsule and is painted by the Plate hover only.
 enum class DecorationButtonShape { None, Circle, RoundedSquare, Square, Pill, Dot };
 // How a resting (Tint) plate is filled.
-enum class DecorationButtonFill { Solid, Gradient, Glass, Outline, Bevel };
+// Keycap is a flat key: a rounded plate with a darker skirt along its bottom
+// edge that the face sinks into when pressed (the keycaps style).
+enum class DecorationButtonFill { Solid, Gradient, Glass, Outline, Bevel, Keycap };
 // Where a plate's color comes from: the chrome's action colors, the title
 // surface, or the style's own face colors.
 enum class DecorationButtonColors { Action, Surface, Own };
@@ -75,6 +77,10 @@ struct DecorationButtonStyle final {
     // Own plate colors (colors == Own); the close face may differ.
     QColor face{};
     QColor closeFace{};
+    // Keycap fill only: the skirt shade under the face and the fixed glyph
+    // ("legend") colour; the hover face is the button's action colour.
+    QColor skirt{};
+    QColor legend{};
     // The title bar is a tab that ends after the caption (BeOS-like).
     bool titleTab = false;
 };

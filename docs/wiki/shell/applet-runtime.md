@@ -62,7 +62,8 @@ notifier, start menu, desktop icons, and the thirteen desktop-control
 packages. The compiled first-party
 registry contains the audited entry points described below. The production QML
 dispatcher renders the twenty-nine panel-hosted entry points, and the desktop
-surface hosts the desktop-icons entry (see its bullet below):
+surface hosts the desktop-icons and chapter-card entries (see their bullets
+below):
 
 - `qindaqt.applets.clock` renders local time, follows the locale by default,
   supports 12/24-hour overrides and optional seconds/date, and works on

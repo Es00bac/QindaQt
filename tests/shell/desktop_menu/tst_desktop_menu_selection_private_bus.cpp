@@ -301,6 +301,11 @@ void DesktopMenuSelectionTest::desktopMenuExistsExactlyWhereAGlobalMenuIsHosted(
         // Unity's rail uses the application-launcher control, which has no
         // open request; the desktop menu then omits Find….
         {QStringLiteral("unity-inspired"), {true, false, true}},
+        // The Neon Confluence layouts and Ledger and Roster (ADR-0455) host
+        // the global menu with the launcher control and a clipboard applet.
+        {QStringLiteral("neon-confluence"), {true, true, true}},
+        {QStringLiteral("neon-confluence-shelf"), {true, true, true}},
+        {QStringLiteral("qind-qompany"), {true, true, true}},
     };
     int seen = 0;
     for (const auto &profile : profiles.profiles()) {
@@ -335,7 +340,7 @@ void DesktopMenuSelectionTest::desktopMenuExistsExactlyWhereAGlobalMenuIsHosted(
         QVERIFY2(access.desktopMenuShown() == globalMenu, qPrintable(profile.id));
         client.stop();
     }
-    QCOMPARE(seen, 3);
+    QCOMPARE(seen, 6);
 }
 
 QTEST_GUILESS_MAIN(DesktopMenuSelectionTest)

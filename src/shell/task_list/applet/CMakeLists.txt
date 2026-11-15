@@ -51,6 +51,10 @@ qt_add_qml_module(
         qml/TaskListApplet.qml
         qml/TaskListEntryButton.qml
         qml/TaskListEntryMenu.qml
+        qml/TaskListRoster.qml
+        qml/TaskListRosterMember.qml
+        qml/TaskListRosterPlate.qml
+        qml/TaskListRosterTip.qml
         qml/TaskListPreviewPopup.qml
         qml/TaskListUrgentPulse.qml
     DEPENDENCIES

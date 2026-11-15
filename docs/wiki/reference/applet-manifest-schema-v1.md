@@ -75,7 +75,7 @@ no method that blocks, allows, or edits a firewall rule.
 The built-in catalog lives in `data/applets`. It currently describes
 launcher, task-list, global-menu, status-tray, clock, notification-center,
 audio, Bluetooth, power, clipboard, status-notifier, start-menu,
-desktop-icons, firewall, and the desktop-control applets.
+desktop-icons, chapter-card, firewall, and the desktop-control applets.
 Directory loading is atomic and deterministic: malformed manifests, duplicate
 IDs, or incompatible documents leave the previously loaded catalog intact.
 

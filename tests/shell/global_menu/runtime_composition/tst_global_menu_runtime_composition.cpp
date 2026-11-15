@@ -213,9 +213,15 @@ layoutHostingFollowsResolvedGlobalMenuInstances()
     QVERIFY2(profiles.loadDirectories(
                  {QStringLiteral(QINDAQT_SOURCE_DIR "/data/profiles")}, &error),
              qPrintable(error));
+    // AGENT-GUARD: every stock layout must be in exactly one of these two
+    // sets. The list predated the Neon Confluence layouts, which left this
+    // test red and stopped it before it reached any later profile.
     const QSet<QString> hosting{QStringLiteral("macos-inspired"),
                                 QStringLiteral("qindaqt"),
-                                QStringLiteral("unity-inspired")};
+                                QStringLiteral("unity-inspired"),
+                                QStringLiteral("neon-confluence"),
+                                QStringLiteral("neon-confluence-shelf"),
+                                QStringLiteral("qind-qompany")};
     const QSet<QString> windowAttached{
         QStringLiteral("gnome-inspired"), QStringLiteral("minimal"),
         QStringLiteral("nextstep-inspired"), QStringLiteral("qinda-bliss"),

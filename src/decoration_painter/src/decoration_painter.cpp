@@ -4,6 +4,8 @@
 #include "qindaqt/decoration_painter/decoration_button_style.h"
 #include "qindaqt/hybrid_chrome/chromeidentity.h"
 
+#include "decoration_chamfer.h"
+
 #include <QFontMetricsF>
 #include <QPainter>
 #include <QPainterPath>
@@ -163,6 +165,7 @@ DecorationChrome DecorationChrome::fromChromePalette(
     chrome.titleBar = theme.decoration.titleBarColor;
     chrome.titleBarInactive = theme.decoration.titleBarInactiveColor;
     chrome.restore = theme.decoration.restoreColor;
+    chrome.accent = palette.accent;
     // Title-bar behaviour and finish the theme authors (ADR-0268); every
     // default publishes nothing, so other themes stay byte-identical.
     chrome.titleDoubleClick = theme.decoration.titleDoubleClick;
@@ -211,6 +214,12 @@ DecorationVisualStyle decorationVisualStyleFor(const DecorationChrome &chrome, b
 {
     auto style = decorationVisualStyle(chrome.border, chrome.surface, maximized);
     style.cornerRadius = chrome.cornerRadius;
+    if (chrome.chamfered()) {
+        // The body is square; only the tab's corner is cut.
+        style.cornerRadius = 0.0;
+        style.chamferCut = decorationChamferCut(chrome, maximized);
+        style.chamferTopRight = chrome.chamferTopRight;
+    }
     style.shadowExtent = chrome.shadowExtent;
     style.shadowOpacity = chrome.shadowOpacity;
     return style;
@@ -218,7 +227,15 @@ DecorationVisualStyle decorationVisualStyleFor(const DecorationChrome &chrome, b
 
 qreal decorationFrameRadius(const DecorationChrome &chrome, bool maximized)
 {
-    return maximized ? 0.0 : chrome.cornerRadius;
+    return maximized || chrome.chamfered() ? 0.0 : chrome.cornerRadius;
+}
+
+qreal decorationChamferCut(const DecorationChrome &chrome, bool maximized)
+{
+    if (!chrome.chamfered() || maximized) {
+        return 0.0;
+    }
+    return std::clamp(chrome.cornerRadius, 0.0, decorationTitleHeight(chrome) / 2.0);
 }
 
 QColor decorationMemberHandleFillColor(const DecorationChrome &chrome,
@@ -361,6 +378,11 @@ void paintDecorationFrame(QPainter &painter, const QRectF &bounds,
     painter.save();
     painter.setRenderHint(QPainter::Antialiasing, true);
     painter.setBrush(Qt::NoBrush);
+    if (style.chamferCut > 0.0) {
+        Chamfer::paintFrame(painter, bounds, style);
+        painter.restore();
+        return;
+    }
     painter.setPen(QPen(style.frameColor, style.frameWidth));
     const qreal inset = style.frameWidth / 2.0;
     const QRectF frame = bounds.adjusted(inset, inset, -inset, -inset);
@@ -384,6 +406,12 @@ void paintDecorationTitle(QPainter &painter, const DecorationChrome &chrome,
     // ADR-0264: a tab style fills only its tab; the strip beside it stays
     // clear. Every other style's bar spans the full width, as it shipped.
     const qreal barWidth = decorationTitleTabWidth(chrome, frame);
+    if (chrome.chamfered()) {
+        // Workshop-issue chrome: flat enamel with a cut corner, never worn.
+        Chamfer::paintTitle(painter, chrome, frame, barWidth);
+        painter.restore();
+        return;
+    }
     if (worn) {
         paintWornLunaTitle(painter, QRectF(0.0, 0.0, barWidth, titleHeight),
                            title, decorationWearSeed(frame.caption, frame.size.width()));

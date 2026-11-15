@@ -203,6 +203,29 @@ and reduced transparency remove those highlights. It does not request backdrop
 capture or compositor blur. See [Icon theme](icon-theme.md) and
 [ADR-0109](../adr/0109-use-pearl-and-smoked-plum-app-materials.md).
 
+## Cut-corner vocabulary
+
+Three painted items draw the shapes a `Rectangle` cannot
+([ADR-0455](../adr/0455-add-the-qind-qompany-option-set-and-cut-corner-chrome.md)).
+They are C++ items rather than QML files because the Controls import
+allowlist excludes `QtQuick.Shapes`. They hold no state, read no token and
+know no theme: the caller passes every color, so QST-1 stays the only palette
+authority and the items add nothing to the QML file count the source-policy
+gate pins.
+
+| Item | Paints | Properties |
+| --- | --- | --- |
+| `ChamferPlate` | A filled plate whose chosen corners are cut at 45 degrees, with an optional outline, an optional fine line inset from the edge, and an optional solid stripe along one edge. The stripe is clipped to the plate, so it follows a cut. | `color`, `chamfer` (default 6), `corners` (`TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`, `Issued` = top-left and bottom-right, the default, `AllCorners`, `NoCorner`), `borderColor`, `borderWidth`, `insetColor`, `insetMargin` (3), `stripeColor`, `stripeWidth` (3), `stripeEdge` (`LeftEdge` by default) |
+| `StitchSeam` | A divider that reads as a repair: one hairline along the item's long axis with short stitches crossing it at its start. | `color`, `orientation`, `stitches` (3), `stitchGap` (4) |
+| `LabelTape` | The body of an embossed tape: a strip with notched ends and a faint raised lip. The caller lays its own text on top. | `color`, `edgeColor`, `notch` (3) |
+
+A transparent or invalid color paints nothing, so an unset stripe, inset or
+outline costs no pixels. Consumers use these for every cut corner, seam and
+tape ([Qind Qompany](qind-qompany.md)); they do not draw their own.
+`qindaqt.controls-plates` checks the cut, the stripe, the inset line, the seam
+and the notches by pixel on a dark and a light theme, and passes at 1x, 1.25x,
+1.5x and 2x.
+
 ## Touch conventions
 
 `TouchContextArea` is the one long-press handler

@@ -203,10 +203,18 @@ add_test(
         -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_lunataskbar.qml"
 )
 
+add_test(
+    NAME qindaqt.plate-mode-offscreen
+    COMMAND $<TARGET_FILE:Qt6::qmltestrunner>
+        -import "${CMAKE_CURRENT_SOURCE_DIR}/qml/imports"
+        -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_platemode.qml"
+)
+
 set_tests_properties(
     qindaqt.panel-geometry-offscreen
     qindaqt.panel-zone-budget-offscreen
     qindaqt.luna-taskbar-offscreen
+    qindaqt.plate-mode-offscreen
     qindaqt.decoration-hover
     qindaqt.notification-surfaces-offscreen
     qindaqt.notification-focus-offscreen

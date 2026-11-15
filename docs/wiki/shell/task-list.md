@@ -176,6 +176,43 @@ targets never move), the badge and icon remain visible at the dimmest point,
 and the pulse settles back to full opacity the moment urgency clears or the
 host reduced-motion policy turns on — the static marks are unaffected.
 
+## Roster presentation
+
+`presentation: "roster"` ([ADR-0455](../adr/0455-add-the-qind-qompany-option-set-and-cut-corner-chrome.md))
+shows a container's members instead of collapsing them into one button. It
+is a separate view (`TaskListRoster.qml` and its plate, member and tip files)
+over the same controller, rows and intents; dock strips and every other
+presentation still use `TaskListApplet`.
+
+- A **window** entry is a 40 px cut-corner plate holding its icon.
+- A **container** entry is one taller plate holding an icon for each member.
+  Members come from the entry's `memberWindowIds` joined against
+  `windowRows` by `windowId`; a member beyond the controller's row cap still
+  gets a cell and still activates by id. On a vertical panel one to four
+  members are a column of 22 px icons, five to eight a column of 18 px icons,
+  and nine or more two columns of 12 px icons; past sixteen the plate shows
+  fifteen and a `+N` cell. On a horizontal panel members are one row of up to
+  twelve 20 px icons.
+- **States** never rest on color alone. The entry holding the active window
+  has a lifted fill, a stripe on its left edge and a fine inset line. A
+  window's stripe is the accent; a container's is its own color (`colorHex`)
+  and is always shown, dimmed until one of its windows is active. A minimized
+  entry's icon is dimmed; a rolled-up one also carries a short bar inside the
+  top of its plate; an urgent one takes the warning color on its stripe and
+  the same `!` mark and pulse as the other presentations.
+- **Input** uses the existing intents with the row's `generationRevision`: a
+  click on a window plate activates or minimizes as the standard button does,
+  a click on a member icon calls `activateTaskWindow`, a click on the rest of
+  a container plate calls `activateTask`, and the context menu is the standard
+  `TaskListEntryMenu`. Every plate and member icon is focusable, activates on
+  Enter or Space, and carries the row's accessible name or the member's title.
+- A column taller than its zone scrolls by wheel or flick without a
+  scrollbar. The roster shows a tooltip, not the hover preview popup, and
+  tab or split structure is not shown because the rows do not carry it.
+
+`qindaqt.task-list-roster-qml` and its companion cover the geometry, the
+states, the clearances and the intents.
+
 ## Public facts producer boundary
 
 `src/shell/task_list/producer/` is the shell-side facts producer over the

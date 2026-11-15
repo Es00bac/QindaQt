@@ -3,6 +3,8 @@
 
 #include "qindaqt/hybrid_chrome/chromeidentity.h"
 
+#include "chromechamfer.h"
+
 #include <QPainter>
 #include <QPen>
 
@@ -263,6 +265,9 @@ bool ChromeSplitDeck::layout(ChromeRenderPlan *plan, const ChromeLayoutRequest &
 
 QPainterPath ChromeSplitDeck::silhouette(const ChromeRenderPlan &plan, qreal cornerRadius)
 {
+    if (plan.style.material.cutCorners) {
+        return Chamfer::splitDeckSilhouette(plan, cornerRadius);
+    }
     const QRectF frame = plan.outerFrame;
     const qreal rowBottom = plan.outerTitleBar.bottom();
     const QRectF bodyRect(frame.left(), rowBottom, frame.width(), frame.bottom() - rowBottom);
@@ -338,6 +343,13 @@ void ChromeSplitDeck::paint(QPainter &painter, const ChromeRenderPlan &plan,
     const QRectF titleRow(plan.titleTab.left(), plan.outerTitleBar.top(),
                           plan.titleTab.width(), plan.outerTitleBar.height());
     painter.fillRect(titleRow, tabFill);
+    const bool cutCorners = plan.style.material.cutCorners;
+    if (cutCorners && plan.style.material.liveryTitle) {
+        Chamfer::paintNameTabDressing(
+            painter, plan, titleRow, Chamfer::rowCut(plan, plan.metrics.cornerRadius),
+            readableInk(tabFill, plan.containerTitleIsGenerated ? palette.textMuted
+                                                                : palette.text));
+    }
     if (!plan.containerTitle.isEmpty() && plan.titleLabelRect.width() > 2.0 * TitleTextInset) {
         const QColor ink = readableInk(tabFill, plan.containerTitleIsGenerated ? palette.textMuted
                                                                                : palette.text);
@@ -373,12 +385,18 @@ void ChromeSplitDeck::paint(QPainter &painter, const ChromeRenderPlan &plan,
                                        : mixed(palette.surfaceRaised, palette.surface,
                                                0.35 + 0.5 * recede);
         QPainterPath card;
-        card.addRoundedRect(tab.rect.adjusted(0.0, 0.0, 0.0, CardRadius), CardRadius, CardRadius);
-        card = card.intersected([&tab] {
-            QPainterPath clip;
-            clip.addRect(tab.rect);
-            return clip;
-        }());
+        if (cutCorners) {
+            // Workshop issue: the card's top-left corner is cut, not rounded.
+            card = Chamfer::rectPath(tab.rect, std::min(CardRadius, tab.rect.height() / 2.0));
+        } else {
+            card.addRoundedRect(tab.rect.adjusted(0.0, 0.0, 0.0, CardRadius), CardRadius,
+                                CardRadius);
+            card = card.intersected([&tab] {
+                QPainterPath clip;
+                clip.addRect(tab.rect);
+                return clip;
+            }());
+        }
         painter.setPen(QPen(palette.border, plan.borderHairline));
         painter.setBrush(fill);
         painter.drawPath(card);

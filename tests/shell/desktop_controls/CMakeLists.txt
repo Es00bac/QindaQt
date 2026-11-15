@@ -163,6 +163,19 @@ qindaqt_add_desktop_controls_qml_test(qindaqt_desktop_controls_qml_menu_tests
 qindaqt_add_desktop_controls_qml_test(qindaqt_desktop_controls_qml_active_application_tests
     tst_desktop_controls_qml_active_application.cpp
     qindaqt.desktop-controls-offscreen-active-application)
+# ADR-0455: real-item render of the plate dressing. Pixel assertions always
+# run; QINDAQT_REVIEW_DIR makes the 1x/2x/4x runs write the review PNGs (the
+# scale is QT_SCALE_FACTOR, so each factor is its own test).
+qindaqt_add_desktop_controls_qml_test(qindaqt_shell_plate_review_tests
+    tst_shell_plate_review.cpp qindaqt.shell-plate-review)
+foreach(plate_review_scale 2 4)
+    add_test(NAME qindaqt.shell-plate-review-${plate_review_scale}x
+        COMMAND qindaqt_shell_plate_review_tests)
+    set_tests_properties(qindaqt.shell-plate-review-${plate_review_scale}x PROPERTIES
+        LABELS "shell;desktop-controls;offscreen;review"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_FATAL_WARNINGS=1;QT_SCALE_FACTOR=${plate_review_scale}"
+        ENVIRONMENT_MODIFICATION "${desktop_controls_test_environment}")
+endforeach()
 # ADR-0265: the compiled dock — tiles, stacks, drag/drop gestures, keyboard.
 qindaqt_add_desktop_controls_qml_test(qindaqt_desktop_controls_qml_dock_tests
     tst_desktop_controls_qml_dock.cpp qindaqt.desktop-controls-offscreen-dock)

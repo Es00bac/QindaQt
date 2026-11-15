@@ -12,10 +12,12 @@ target_sources(
     qindaqt_decoration_painter
     PRIVATE
         src/decoration_painter.cpp
+        src/decoration_chamfer.cpp
         src/decoration_shadow.cpp
         src/decoration_chrome_map.cpp
         src/decoration_buttons.cpp
         src/decoration_button_painter.cpp
+        src/decoration_keycap_painter.cpp
         src/decoration_button_styles.cpp
         src/chrome_preferences.cpp
         src/container_chrome_style.cpp
@@ -26,6 +28,7 @@ target_sources(
         BASE_DIRS include
         FILES
             include/qindaqt/decoration_painter/decoration_painter.h
+            include/qindaqt/decoration_painter/chrome_preferences.h
             include/qindaqt/decoration_painter/decoration_shadow.h
             include/qindaqt/decoration_painter/decoration_button_style.h
 )

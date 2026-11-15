@@ -53,6 +53,13 @@ quick launch uses Luna hover tiles and a white empty-state glyph. The
 dispatcher forwards the panel-derived dressing to any desktop control that
 declares `luna`; other hosts never see it.
 
+The workspace switcher's `presentation: "rungs"`
+([ADR-0455](../adr/0455-add-the-qind-qompany-option-set-and-cut-corner-chrome.md))
+draws each desktop as a cut-corner rung between two side rails, in the
+compositor's order. The current rung is wider and filled with the accent, so
+it is never marked by color alone. Switching, the wheel, pending and feedback
+state, grants and accessible names are the standard strip's.
+
 ## Popup placement
 
 `ControlPopupFrame` does **not** own placement. It is the tokenized dressing of

@@ -40,6 +40,10 @@ qt_add_qml_module(
         qml/DesktopControlsAppletComponents.qml
         qml/DockZoneViewport.qml
         qml/ClockApplet.qml
+        qml/AppletChipPlate.qml
+qml/ClockTape.qml
+        qml/PanelPlate.qml
+        qml/PanelPlateSeams.qml
         qml/NotificationCenterApplet.qml
         qml/ContainerTabStrip.qml
         qml/DecorationButtons.qml
@@ -306,6 +310,10 @@ if(QINDAQT_BUILD_PRODUCTION_SHELL)
             qml/DesktopControlsAppletComponents.qml
             qml/DockZoneViewport.qml
             qml/ClockApplet.qml
+            qml/AppletChipPlate.qml
+qml/ClockTape.qml
+            qml/PanelPlate.qml
+            qml/PanelPlateSeams.qml
             qml/NotificationCenterApplet.qml
             qml/NotificationCard.qml
             qml/NotificationCenter.qml

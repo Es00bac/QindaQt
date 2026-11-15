@@ -136,6 +136,13 @@ struct ChromeMaterial final
     bool highlight = false;
     // Rolled-up badge corners: true paints square corners (ADR-0207).
     bool squareBadge = false;
+    // Qind Qompany "workshop issue": cutCorners cuts the outline 45 degrees
+    // (square body; name tab, deck piece, cards and controls each lose one
+    // corner); liveryTitle adds the focused name tab's 4 px stripe (identity
+    // colour, else liveryColor) and inset line. Defaults paint round chrome.
+    bool cutCorners = false;
+    bool liveryTitle = false;
+    QColor liveryColor;
 
     friend bool operator==(const ChromeMaterial &, const ChromeMaterial &) = default;
 };

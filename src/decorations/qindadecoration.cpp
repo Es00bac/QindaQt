@@ -397,7 +397,13 @@ void QindaDecoration::updateVisualStyle()
     // material (ADR-0207); a v1 theme resolves to the shipped constants.
     auto style = decorationVisualStyleFor(chromeState(), window()->isMaximized());
     if (containerMember()) {
-        style.cornerRadius = DecorationMemberCornerRadius;
+        // A chamfer chrome keeps its square body (cornerRadius 0) and cuts the
+        // handlebar's corner instead.
+        style.cornerRadius = style.chamferCut > 0.0 || chromeState().chamfered()
+            ? 0.0 : DecorationMemberCornerRadius;
+        if (chromeState().chamfered()) {
+            style.chamferCut = window()->isMaximized() ? 0.0 : DecorationMemberChamferCut;
+        }
     }
     setShadow(createDecorationShadow(style, chromeState(), frameState()));
     update();

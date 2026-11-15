@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "created": "2026-11-15",
+  "assets": [
+    {
+      "path": "data/wallpapers/origin-the-climb.png",
+      "kind": "painting",
+      "prompt": "docs/art/qind-qompany/prompts/origin-the-climb.txt",
+      "size": [
+        1672,
+        941
+      ],
+      "sha256": "049f03d50ee4adece29fd4f477773beb156caf610e7e24f54db384379ef0638e"
+    },
+    {
+      "path": "data/wallpapers/origin-seawall-morning.png",
+      "kind": "painting",
+      "prompt": "docs/art/qind-qompany/prompts/origin-seawall-morning.txt",
+      "size": [
+        1672,
+        941
+      ],
+      "sha256": "eae5ae65806951879edbcfb9ee70518d3885e25f12376a2460cf966302cde6a0"
+    },
+    {
+      "path": "data/wallpapers/origin-the-lantern.png",
+      "kind": "painting",
+      "prompt": "docs/art/qind-qompany/prompts/origin-the-lantern.txt",
+      "size": [
+        1672,
+        941
+      ],
+      "sha256": "6c75a98327c01ae38db11dfa9b6224fabc112e8091a055baf9493fedf0ce84d8"
+    },
+    {
+      "path": "data/wallpapers/origin-the-marigold.png",
+      "kind": "painting",
+      "prompt": "docs/art/qind-qompany/prompts/origin-the-marigold.txt",
+      "size": [
+        1672,
+        941
+      ],
+      "sha256": "ccf6b8e2d01e2f8f1118c12193a6eab6b77eb64a27ec867d7c924a85dc58e85a"
+    },
+    {
+      "path": "data/wallpapers/origin-glassroot.png",
+      "kind": "painting",
+      "prompt": "docs/art/qind-qompany/prompts/origin-glassroot.txt",
+      "size": [
+        1672,
+        941
+      ],
+      "sha256": "fb066295241542c520508337023ecf64f41b9244d8c62123d46dd94a95b2ec50"
+    },
+    {
+      "path": "data/wallpapers/origin-stitched-ring.png",
+      "kind": "procedural",
+      "command": "tools/render-stitched-ring data/wallpapers/origin-stitched-ring.png dark",
+      "size": [
+        2560,
+        1440
+      ],
+      "sha256": "4bd37d8e6030ecd7ff32bdf9596fec1efe44551af1be0c52089db0d8c4a086bd"
+    },
+    {
+      "path": "data/wallpapers/origin-chalk-ring.png",
+      "kind": "procedural",
+      "command": "tools/render-stitched-ring data/wallpapers/origin-chalk-ring.png light",
+      "size": [
+        2560,
+        1440
+      ],
+      "sha256": "213b0963281521776d0f7144ab9cebb4ab47bbe4abb192f0416bc121b22e5e3b"
+    }
+  ],
+  "origin": "Paintings: one Codex image generation per picture from the briefs under prompts/ (common.md plus the picture's own file), run by the lead session through `codex exec`; each result inspected before it was kept, rejected attempts not bundled. Plates: tools/render-stitched-ring.",
+  "references": [
+    "Games/QQ_SP/art/look-targets/seawall-road/02-the-mountain.png",
+    "Games/QQ_SP/art/look-targets/lantern-port/01-the-port-from-the-sea.png",
+    "Games/QQ_SP/art/look-targets/lantern-port/05-dock-c4-day0.png",
+    "Games/QQ_SP/docs/01_STORY_BIBLE.md",
+    "Games/QQ_SP/docs/23_UI_DESIGN.md",
+    "Games/QQ_SP/docs/40_THE_CLIMB.md"
+  ],
+  "themeFamilies": [
+    "qind-qompany",
+    "qind-qompany-seawall"
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "id": "qind-qompany",
+  "name": "Ledger and Roster",
+  "description": "Two plates, two jobs. A thin ledger across the top carries the system menu, the name of the window in use and its whole menu, then the tray, status and a label-tape clock. A narrow roster down the left edge carries the launcher, your pins, and every window and container: a container shows each of its windows, so a tab or a split is one click away. Desktops stack as rungs at its foot. Made for title tabs and the Qind Qompany theme.",
+  "defaultTheme": "qind-qompany",
+  "workflow": {
+    "overview": "compact",
+    "workspacePolicy": "static",
+    "launcher": "left-rail",
+    "menu": "global",
+    "taskList": "shelf",
+    "globalMenu": true,
+    "fileManager": "finder"
+  },
+  "panels": [
+    {
+      "id": "issue-ledger",
+      "edge": "top",
+      "layer": "above",
+      "hideMode": "never",
+      "alignment": "fill",
+      "rows": 1,
+      "thickness": 28,
+      "length": 1.0,
+      "applets": [
+        {
+          "id": "system",
+          "plugin": "system-menu",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "active-app",
+          "plugin": "active-application",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "menu",
+          "plugin": "global-menu",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "tray",
+          "plugin": "status-notifier",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "voice",
+          "plugin": "voice",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "agent-usage",
+          "plugin": "agent-usage",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "status",
+          "plugin": "system-status",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "clipboard",
+          "plugin": "clipboard",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "notifications",
+          "plugin": "notification-center",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "clock",
+          "plugin": "clock",
+          "settings": {
+            "zone": "end",
+            "presentation": "tape"
+          }
+        }
+      ]
+    },
+    {
+      "id": "issue-roster",
+      "edge": "left",
+      "layer": "above",
+      "hideMode": "never",
+      "alignment": "fill",
+      "rows": 1,
+      "thickness": 48,
+      "length": 1.0,
+      "applets": [
+        {
+          "id": "apps",
+          "plugin": "launcher",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "pins",
+          "plugin": "quick-launch",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "tasks",
+          "plugin": "task-list",
+          "settings": {
+            "zone": "center",
+            "grouping": "always",
+            "presentation": "roster"
+          }
+        },
+        {
+          "id": "workspaces",
+          "plugin": "workspace-switcher",
+          "settings": {
+            "zone": "end",
+            "presentation": "rungs"
+          }
+        },
+        {
+          "id": "gather",
+          "plugin": "gather-overview",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "show-desktop",
+          "plugin": "show-desktop",
+          "settings": {
+            "zone": "end"
+          }
+        }
+      ]
+    }
+  ],
+  "desktop": {
+    "applets": [
+      {
+        "id": "desktop-icons",
+        "plugin": "desktop-icons",
+        "settings": {
+          "placement": "right",
+          "contextMenuStyle": "traditional"
+        }
+      },
+      {
+        "id": "chapter-card",
+        "plugin": "chapter-card",
+        "settings": {
+          "corner": "bottom-left"
+        }
+      }
+    ]
+  }
+}

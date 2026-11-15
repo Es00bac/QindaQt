@@ -176,6 +176,16 @@ qindaqt_add_desktop_surface_test(
     OFFSCREEN
 )
 
+# ADR-0455: the chapter card desktop-zone applet (placement in the work area,
+# injected clock, input pass-through, note-card yield, review pictures).
+qindaqt_add_desktop_surface_test(
+    qindaqt_desktop_chapter_card_tests
+    tst_desktop_chapter_card.cpp
+    qindaqt.desktop-chapter-card
+    SUPPORT desktop_surface_qml_test_support.h
+    OFFSCREEN
+)
+
 # The runtime half of the same contract: PanelReservationInsets reads the
 # depths panels reserve from plans built by the real solver and planners. It
 # compiles the one runtime source directly (runtime-layout-adoption

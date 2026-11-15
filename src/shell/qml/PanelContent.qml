@@ -54,6 +54,12 @@ Item {
     // Profiles without that panel id keep the token-driven material.
     readonly property bool lunaMode: horizontal && panel.edge === "bottom"
         && panel.alignment === "fill" && panel.id === "bliss-taskbar"
+    // AGENT-CONTRACT: enamel-plate dressing (ADR-0455) follows the selected
+    // theme's `cornerStyle: "chamfer"` (ThemeSpec::toVariantMap), for every
+    // panel edge and profile. lunaMode wins if both ever hold. Plate mode off
+    // creates no plate items and leaves every binding below at its old value.
+    readonly property bool plateMode: !lunaMode
+        && String(theme?.cornerStyle ?? "") === "chamfer"
     // Bumping panelConfigVersion marks the resolved-settings cache stale when
     // the facade publishes new Settings1 truth.
     property int panelConfigVersion: 0
@@ -99,10 +105,13 @@ Item {
     // can switch the effect off. PanelSurfaceBlur consumes the same value, so
     // the blur region can never outlive its translucent material.
     readonly property bool materialTranslucent:
-        Tokens.ready && panelTransparency
+        Tokens.ready && panelTransparency && !plateMode
         && !Boolean(Tokens.accessibility.reducedTransparency)
         && !Boolean(Tokens.accessibility.highContrast)
-    readonly property real contentInset: Tokens.space["2"]
+    // AGENT-GUARD: a plate panel keeps applet content 3 px clear of its fine
+    // inset line (3 px in from the edge) at both along-axis ends, so no chip,
+    // rung or rail ever touches or covers the line (ADR-0455).
+    readonly property real contentInset: plateMode ? 10 : Tokens.space["2"]
     // AGENT-CONTRACT: the along-axis inset (contentInset) keeps zones off the
     // panel's short edges. The cross-axis inset is independent and stays
     // deliberately small: it is subtracted twice from the panel's thickness,
@@ -134,7 +143,7 @@ Item {
         height: root.dockMode ? Math.min(parent.height, root.effectiveDockTileSize) : parent.height
         x: Math.round((parent.width - width) / 2)
         y: root.dockMode ? parent.height - height : 0
-        radius: root.lunaMode ? 0
+        radius: root.lunaMode || root.plateMode ? 0
             : root.panel.alignment === "fill" ? 0
             : root.dockMode ? Tokens.radius.l : Tokens.radius.m
         // QST supplies flattened opaque backgrounds whenever accessibility
@@ -143,15 +152,16 @@ Item {
         // the shell's PanelSurfaceBlur (ADR-0120): one flag, one contract.
         // The Luna taskbar paints its own weathered Luna gradient and stays
         // opaque, so the blur contract never has to track a moving region.
-        color: root.lunaMode ? "transparent"
+        // Plate mode paints its material in PanelPlate (a child below).
+        color: root.lunaMode || root.plateMode ? "transparent"
             : Tokens.ready ? (root.dockMode ? Tokens.bg.raised : Tokens.bg.base)
                            : (root.colors.surface ?? "#222624")
         gradient: root.lunaMode ? lunaMaterialGradient : null
-        opacity: root.lunaMode ? 1 : (root.materialTranslucent ? 0.8 : 1)
-        border.color: root.lunaMode ? "transparent"
+        opacity: root.lunaMode || root.plateMode ? 1 : (root.materialTranslucent ? 0.8 : 1)
+        border.color: root.lunaMode || root.plateMode ? "transparent"
             : Tokens.ready ? Tokens.outline.divider
                            : (root.colors.border ?? "#3c433f")
-        border.width: root.lunaMode ? 0
+        border.width: root.lunaMode || root.plateMode ? 0
             : root.dockMode ? 1
             : root.panel.alignment === "fill" ? 0 : 1
 
@@ -161,6 +171,19 @@ Item {
             GradientStop { position: 0.08; color: "#3b74dd" }
             GradientStop { position: 0.62; color: "#2e68d6" }
             GradientStop { position: 1.0; color: "#1b47a4" }
+        }
+
+        Loader {
+            active: root.plateMode
+            anchors.fill: parent
+            // AGENT-GUARD: a file URL, not a type name. Naming PanelPlate as a
+            // type would make every PanelContent host resolve QindaQt.Controls
+            // at parse time, including themes that never ask for plates.
+            source: "PanelPlate.qml"
+            onLoaded: {
+                item.edge = Qt.binding(() => String(root.panel.edge ?? "top"))
+                item.dockMode = Qt.binding(() => root.dockMode)
+            }
         }
 
         // Surviving gloss line along the taskbar's top seam.
@@ -274,6 +297,17 @@ Item {
         return false
     }
 
+    // Plate seams (ADR-0455): one after the start zone when something follows
+    // it, one before the end zone when a center zone precedes it. Each owns a
+    // 7 px band that the zone budget and the center placement leave free.
+    readonly property bool startSeamShown: plateMode && !dockMode
+        && startZone.contentExtent > 0
+        && (centerZone.contentExtent > 0 || endZone.contentExtent > 0)
+    readonly property bool endSeamShown: plateMode && !dockMode
+        && endZone.contentExtent > 0 && centerZone.contentExtent > 0
+    readonly property real startSeamBand: startSeamShown ? 7 : 0
+    readonly property real endSeamBand: endSeamShown ? 7 : 0
+
     // In edit mode the zones leave the bar its own stretch (ADR-0266).
     readonly property real extent: Math.max(0, (horizontal ? width : height) - contentInset * 2
                                                - liveHost.editBarReserve)
@@ -282,18 +316,33 @@ Item {
     readonly property var zoneDemands: ({start: startZone.desiredExtent,
         center: centerZone.desiredExtent, end: endZone.desiredExtent})
     readonly property var zoneBudget: (horizontal && !dockMode)
-        ? ZoneBudget.byReadingOrder(extent, zoneDemands,
+        ? ZoneBudget.byReadingOrder(extent - startSeamBand - endSeamBand, zoneDemands,
             {start: startZone.minimumExtent, center: centerZone.minimumExtent,
              end: endZone.minimumExtent})
-        : ZoneBudget.balanced(extent, zoneDemands)
+        : ZoneBudget.balanced(extent - startSeamBand - endSeamBand, zoneDemands)
     function zoneExtent(zone) {
         return zone === startZone ? zoneBudget.start
             : zone === endZone ? zoneBudget.end
             : zone === centerZone ? zoneBudget.center : 0
     }
-    readonly property real centerOffset: Math.max(contentInset + zoneExtent(startZone),
-        Math.min(contentInset + extent - zoneExtent(endZone) - zoneExtent(centerZone),
+    readonly property real centerOffset: Math.max(
+        contentInset + zoneExtent(startZone) + startSeamBand,
+        Math.min(contentInset + extent - zoneExtent(endZone) - endSeamBand - zoneExtent(centerZone),
                  (extent - zoneExtent(centerZone)) / 2 + contentInset))
+
+    Loader {
+        active: root.plateMode && !root.dockMode
+        anchors.fill: parent
+        source: "PanelPlateSeams.qml" // file URL: see the plate loader above
+        onLoaded: {
+            item.horizontal = Qt.binding(() => root.horizontal)
+            item.startSeam = Qt.binding(() => root.startSeamShown)
+            item.endSeam = Qt.binding(() => root.endSeamShown)
+            item.startPosition = Qt.binding(() => root.horizontal
+                ? startZone.x + startZone.width : startZone.y + startZone.height)
+            item.endPosition = Qt.binding(() => (root.horizontal ? endZone.x : endZone.y) - 7)
+        }
+    }
 
     PanelAppletRow {
         id: startZone
@@ -329,6 +378,7 @@ Item {
         desktopControlsAccess: root.desktopControlsAccess
         dockMode: root.dockMode
         lunaMode: root.lunaMode
+        plateMode: root.plateMode
         dockTileSize: root.dockTileSize
         dockAvailableExtent: root.extent
         dockSurfaceHeight: root.height
@@ -369,6 +419,7 @@ Item {
         desktopControlsAccess: root.desktopControlsAccess
         dockMode: root.dockMode
         lunaMode: root.lunaMode
+        plateMode: root.plateMode
         dockTileSize: root.dockTileSize
         dockAvailableExtent: root.extent
         dockSurfaceHeight: root.height
@@ -409,6 +460,7 @@ Item {
         desktopControlsAccess: root.desktopControlsAccess
         dockMode: root.dockMode
         lunaMode: root.lunaMode
+        plateMode: root.plateMode
         dockTileSize: root.dockTileSize
         dockAvailableExtent: root.extent
         dockSurfaceHeight: root.height

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "qindaqt/decoration_painter/decoration_painter.h"
 
+#include "decoration_chamfer.h"
+
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
@@ -82,7 +84,12 @@ void paintMemberHandle(QPainter &painter, const DecorationChrome &chrome,
     painter.setRenderHint(QPainter::Antialiasing, true);
     const qreal width = frame.size.width();
     const qreal height = DecorationMemberHandleHeight;
-    const qreal radius = frame.maximized ? 0.0 : DecorationMemberCornerRadius;
+    // Chamfer chrome: the handlebar loses only its top-left corner (5 px) and
+    // the member frame is square, matching the window tab's language.
+    const bool chamfer = chrome.chamfered() && !frame.maximized;
+    const qreal radius = frame.maximized || chrome.chamfered() ? 0.0
+                                                               : DecorationMemberCornerRadius;
+    const qreal cut = chamfer ? DecorationMemberChamferCut : 0.0;
     // ADR-0139: the focused member's handlebar carries its container identity;
     // every other member keeps the neutral title material.
     const bool identityBar = frame.memberFocused && chrome.identityColor.isValid();
@@ -92,7 +99,9 @@ void paintMemberHandle(QPainter &painter, const DecorationChrome &chrome,
     top.addRoundedRect(QRectF(0.0, 0.0, width, height + radius), radius, radius);
     QPainterPath body;
     body.addRect(QRectF(0.0, 0.0, width, height));
-    const QPainterPath handle = top.intersected(body);
+    const QPainterPath handle = chamfer
+        ? Chamfer::tabPath(width, height, cut, chrome.chamferTopRight)
+        : top.intersected(body);
     if (chrome.wornLuna() && !identityBar) {
         // The identity fill stays flat so its chosen color remains legible.
         QLinearGradient sheen(QPointF(0.0, 0.0), QPointF(0.0, height));
@@ -106,7 +115,9 @@ void paintMemberHandle(QPainter &painter, const DecorationChrome &chrome,
     painter.drawLine(QPointF(0.0, height - 0.5), QPointF(width, height - 0.5));
 
     auto style = decorationVisualStyle(chrome.border, chrome.surface, frame.maximized);
-    style.cornerRadius = DecorationMemberCornerRadius;
+    style.cornerRadius = radius;
+    style.chamferCut = cut;
+    style.chamferTopRight = chamfer && chrome.chamferTopRight;
     paintDecorationFrame(painter, QRectF(QPointF(0.0, 0.0), frame.size), style);
 
     const DecorationMemberHandleLayout layout = layoutMemberHandle(chrome, frame.size);

@@ -24,6 +24,9 @@ qindaqt_enable_warnings(qindaqt-screensaver)
 install(TARGETS qindaqt-screensaver RUNTIME DESTINATION "${KDE_INSTALL_BINDIR}" COMPONENT Shell)
 install(DIRECTORY "${PROJECT_SOURCE_DIR}/data/screensavers/tidal-observatory"
     DESTINATION "${KDE_INSTALL_DATADIR}/qindaqt/screensavers" COMPONENT Shell)
+# The Lantern: three finished night paintings held still (ADR-0455).
+install(DIRECTORY "${PROJECT_SOURCE_DIR}/data/screensavers/the-lantern"
+    DESTINATION "${KDE_INSTALL_DATADIR}/qindaqt/screensavers" COMPONENT Shell)
 # AGENT-GUARD: the painted production study is not the requested finished
 # anime sequence. Ordinary packages must not advertise it as delivery.
 option(QINDAQT_INSTALL_NEON_STUDY "Install unfinished Neon Confluence production study for developer QA" OFF)

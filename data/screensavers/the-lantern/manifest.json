@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "the-lantern",
+  "name": "The Lantern",
+  "description": "Three night paintings from Qind Qompany: Origin of Species, held still with a slow drift: rain down the launch shaft, the lit mountain over the Glass Sea, and the Marigold at its platform.",
+  "icon": "preferences-desktop-screensaver",
+  "scene": "Scene.qml",
+  "lockScreen": true,
+  "telemetryRequired": true,
+  "configuration": [
+    {
+      "key": "quality",
+      "label": "Animation rate",
+      "type": "choice",
+      "choices": [
+        "automatic",
+        "quiet",
+        "balanced",
+        "smooth"
+      ],
+      "default": "automatic"
+    },
+    {
+      "key": "hudDensity",
+      "label": "Telemetry detail",
+      "type": "choice",
+      "choices": [
+        "compact",
+        "full"
+      ],
+      "default": "compact"
+    },
+    {
+      "key": "picture",
+      "label": "Picture",
+      "type": "choice",
+      "choices": [
+        "cycle",
+        "the-lantern",
+        "the-climb",
+        "the-marigold"
+      ],
+      "default": "cycle"
+    },
+    {
+      "key": "minutes",
+      "label": "Minutes per picture",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30,
+      "default": 3
+    },
+    {
+      "key": "motion",
+      "label": "Drift and rain",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

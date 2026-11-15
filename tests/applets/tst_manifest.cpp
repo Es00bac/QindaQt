@@ -74,7 +74,7 @@ void ManifestTest::roundTripsEveryFirstPartyManifest()
     const QDir directory(QStringLiteral(QINDAQT_SOURCE_DIR "/data/applets"));
     const QStringList fileNames =
         directory.entryList({QStringLiteral("*.json")}, QDir::Files, QDir::Name);
-    QCOMPARE(fileNames.size(), 37);
+    QCOMPARE(fileNames.size(), 38);
     QVERIFY(fileNames.contains(QStringLiteral("link.json"))); // ADR-0437
     QVERIFY(fileNames.contains(QStringLiteral("agent-usage.json")));
     QVERIFY(fileNames.contains(QStringLiteral("network.json"))); // ADR-0258
@@ -90,6 +90,8 @@ void ManifestTest::roundTripsEveryFirstPartyManifest()
     QVERIFY(fileNames.contains(QStringLiteral("clipboard.json")));
     QVERIFY(fileNames.contains(QStringLiteral("start-menu.json")));
     QVERIFY(fileNames.contains(QStringLiteral("desktop-icons.json")));
+    // ADR-0455: the desktop-zone date card.
+    QVERIFY(fileNames.contains(QStringLiteral("chapter-card.json")));
     QVERIFY(fileNames.contains(QStringLiteral("status-notifier.json")));
     for (const QString &fileName : fileNames) {
         const ManifestLoadResult loaded = ManifestLoader::fromFile(directory.filePath(fileName));

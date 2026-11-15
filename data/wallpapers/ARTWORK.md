@@ -45,6 +45,45 @@ No text, watermarks, or third-party branded artwork.
 
 Use case: stylized-concept. Asset type: original QindaQt Linux desktop wallpaper, landscape16:9, 3840x2160 if supported. Title metadata only: Ink Tide. A quiet sculptural abstract nocturnal landscape of broad folded smoked mineral-glass planes and smooth curved matte slate ribbons, deep ink teal#172528 background, low sea-glass jade#70BFA5 reflections, a thin restrained dusty violet#A69AC5 rim of light, very subtle warm apricot reflected edge. Premium tactile refined desktop artwork, soft geometry and fine mineral grain, broad shadows with carefully separated layers, not black crushed detail. Curves sweep across the bottom third toward a raised fold on right. Keep upper left and center dark and restful with large negative space for work. Full bleed, no text, letters, logos, watermark, UI, mockup, stars, neon or glossy plastic. Single finished wallpaper with modern calm QindaQt visual identity.
 
+## Qind Qompany collection
+
+Seven wallpapers for the Qind Qompany option set (ADR-0455), made on 2026-11-15 from the owner's
+game *Qind Qompany: Origin of Species*. Five are paintings ordered from the image desk the game
+project uses (one Codex image generation per picture, from a written brief) in the manner of the
+game's approved look targets; the briefs are kept word for word in `docs/art/qind-qompany/prompts/`,
+and each attempt was looked at before it was kept. They are original generated pictures, not
+photographs or third-party artwork, and their native size is 1672 × 941. Two are procedural
+plates drawn by `tools/render-stitched-ring` at 2560 × 1440; the tool renders them at any size and
+its output is deterministic. Every picture keeps its left half and top band quiet for windows.
+File hashes and sources are also recorded in `docs/art/qind-qompany/wallpapers-20261115.json`.
+
+### origin-the-climb
+
+Title: Origin The Climb. Credit: Jarrod C, AI-assisted. Blue hour over the Glass Sea: the lit colony mountain at the right with its harbour arch, baths, dome and snow peak, the Ring and its beaded tether above; the left half is open sea and sky. Bundled as a 1672 × 941 PNG; source SHA-256 049f03d50ee4adece29fd4f477773beb156caf610e7e24f54db384379ef0638e.
+
+### origin-seawall-morning
+
+Title: Origin Seawall Morning. Credit: Jarrod C, AI-assisted. A pale overcast morning on the sea-cliff road: navy guardrail with brass caps, a bench with a copper scarf and an enamel cup at the right, the mountain and the Ring faint in the haze; the left half is milk-glass sea and sky. The light theme's companion. Bundled as a 1672 × 941 PNG; source SHA-256 eae5ae65806951879edbcfb9ee70518d3885e25f12376a2460cf966302cde6a0.
+
+### origin-the-lantern
+
+Title: Origin The Lantern. Credit: Jarrod C, AI-assisted. Night rain down the kilometre launch shaft, seen from the dock: tiled gallery tiers and brass lamps at the right climbing to a small circle of sky crossed by the Ring; the left half is the cavern's dark. Bundled as a 1672 × 941 PNG; source SHA-256 6c75a98327c01ae38db11dfa9b6224fabc112e8091a055baf9493fedf0ce84d8.
+
+### origin-the-marigold
+
+Title: Origin The Marigold. Credit: Jarrod C, AI-assisted. The crew's marigold-yellow tram at a tiled night platform with its windows lit, a kettle on and a copper scarf on the grab rail; the tunnel recedes into the dark at the left. Bundled as a 1672 × 941 PNG; source SHA-256 ccf6b8e2d01e2f8f1118c12193a6eab6b77eb64a27ec867d7c924a85dc58e85a.
+
+### origin-glassroot
+
+Title: Origin Glassroot. Credit: Jarrod C, AI-assisted. Golden hour at the overgrown glass dome on the mountain's shoulder: canopy walks, a rope lift and lanterns at the right, ridges of forest and mist falling away at the left, the Ring in the sky. Bundled as a 1672 × 941 PNG; source SHA-256 fb066295241542c520508337023ecf64f41b9244d8c62123d46dd94a95b2ec50.
+
+### origin-stitched-ring
+
+Title: Origin Stitched Ring. Credit: QindaQt, procedural (`tools/render-stitched-ring OUT.png dark`). The crew badge, a ring split in two and stitched back together with three marigold bars, pressed into a navy enamel plate with a fine inset line. The quiet one for working. Bundled as a 2560 × 1440 PNG; source SHA-256 4bd37d8e6030ecd7ff32bdf9596fec1efe44551af1be0c52089db0d8c4a086bd.
+
+### origin-chalk-ring
+
+Title: Origin Chalk Ring. Credit: QindaQt, procedural (`tools/render-stitched-ring OUT.png light`). The same badge on a bone plate, for the light theme. Bundled as a 2560 × 1440 PNG; source SHA-256 213b0963281521776d0f7144ab9cebb4ab47bbe4abb192f0416bc121b22e5e3b.
 ## Owner collection
 
 Wallpapers the project owner generated and chose for QindaQt, added with
@@ -80,3 +119,18 @@ Bridge, Rooftop, Terminal and Last Train. Source PNGs live once under
 copies through Portage. Prompts and character/art continuity are in
 `docs/art/neon-confluence-prompts.md` and `docs/art/neon-confluence/direction.md`.
 These are original anime illustrations, not animated masters or 4K sources.
+
+The three bundled Neon Confluence wallpapers reuse the saver's separated environment artwork
+without alteration (`docs/art/neon-confluence/neon-theme-wallpapers-20261019.json`):
+
+### neon-confluence-skyline
+
+Title: Neon Confluence Skyline. Credit: Jarrod C, AI-assisted. The city skyline environment from `data/screensavers/neon-confluence/city/people/03-environment.png`, with no characters. Bundled as a 1672 × 941 PNG; source SHA-256 dae8eaf03f0d6744296566a1ef3e796c7b5091432233d89cb8106f9088655820.
+
+### neon-confluence-industrial
+
+Title: Neon Confluence Industrial. Credit: Jarrod C, AI-assisted. The industrial rooftop environment from `data/screensavers/neon-confluence/city/people/05-environment.png`, with no characters. Bundled as a 1672 × 941 PNG; source SHA-256 4bd4117b4c7e68cd1950010f822164a8ef0fd225bb86512f43a133bc0946508a.
+
+### neon-confluence-harbor
+
+Title: Neon Confluence Harbor. Credit: Jarrod C, AI-assisted. The harbor environment from `data/screensavers/neon-confluence/city/people/10-environment.png`, with no characters. Bundled as a 1672 × 941 PNG; source SHA-256 74da7a32a1231d93162537959fbcd8e0a99bcac09c329ed10a146508e5fdee39.

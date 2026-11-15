@@ -79,7 +79,7 @@
       "type": "string",
       "default": "theme",
       "constraints": { "allowedValues": ["theme", "traffic-lights", "flat", "glyph", "gel", "bevel", "blue-tiles", "wide",
-                                          "tab", "bold", "minimal", "pills", "dots", "outline", "chunky"] }
+                                          "tab", "bold", "minimal", "pills", "dots", "outline", "chunky", "keycaps"] }
     },
     {
       "key": "appearance.windowButtonSide",
@@ -108,7 +108,7 @@
       "type": "string",
       "default": "theme",
       "constraints": { "allowedValues": ["theme", "traffic-lights", "flat", "glyph", "gel", "bevel", "blue-tiles", "wide",
-                                          "tab", "bold", "minimal", "pills", "dots", "outline", "chunky"] }
+                                          "tab", "bold", "minimal", "pills", "dots", "outline", "chunky", "keycaps"] }
     },
     {
       "key": "appearance.containerButtonSide",

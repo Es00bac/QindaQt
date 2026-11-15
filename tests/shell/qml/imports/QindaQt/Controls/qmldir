@@ -1,0 +1,4 @@
+module QindaQt.Controls
+ChamferPlate 1.0 ChamferPlate.qml
+StitchSeam 1.0 StitchSeam.qml
+LabelTape 1.0 LabelTape.qml

@@ -27,7 +27,7 @@ void QindaDecoration::updateGeometry()
     setResizeOnlyBorders(decorationResizeOnlyBorders(maximized, member));
     setBorderRadius(KDecoration3::BorderRadius(
         maximized ? 0.0
-                  : member ? DecorationMemberCornerRadius
+                  : member ? (chrome.chamfered() ? 0.0 : DecorationMemberCornerRadius)
                            : decorationFrameRadius(chrome, false)));
     // A translucent title material asks the compositor to blur what shows
     // through it (ADR-0207); opaque documents keep an empty region.

@@ -65,6 +65,7 @@ a color theme pairs with and the user may swap.
 | Qinda Marigold | Warm greys with a yellow title tab (Corner Bar) | Inline: tab boxes on the left; double-click rolls up |
 | Qinda Classic Grey | Bevelled greys, navy title bar (Program Groups) | Inline: bevel squares on the right; minimize rolls up to an icon |
 | Qinda Graphite | Mid greys, black title bar (Workspace Dock) | Inline: bold grey squares on the right |
+| Qind Qompany / Qind Qompany Seawall | Navy enamel plates on night, or on chalk and bone; cut corners, no blur or gloss (Ledger and Roster) | Workshop Issue: cut-corner navy title tab with a marigold livery stripe, bone keycaps on the left |
 
 The shell finds themes by merging every XDG data directory, user last, so a
 user directory can add or override a theme by id but can never hide the
@@ -90,13 +91,20 @@ white, and Reduce transparency turns every material solid.
 | Valley Sunrise | The mascot pair on a flowering hill of retired hardware above a green valley and a sunrise city |
 | Neon Harbor | The mascot pair on a rain-slick rooftop over a neon night harbor |
 | Aurora Plain | The mascot pair on a glassy plain under a violet and jade aurora |
+| Origin The Climb, Seawall Morning, The Lantern, The Marigold, Glassroot | Five paintings of places from *Qind Qompany: Origin of Species*, each with its subject in the right two fifths |
+| Origin Stitched Ring, Origin Chalk Ring | The crew badge on a navy or a bone plate; procedural and quiet |
 
 The last five are the owner's own AI-assisted images, credited "Jarrod C,
 AI-assisted" and added beside the original six without changing them or the
 default ([ADR-0286](../adr/0286-per-display-and-per-desktop-wallpapers.md));
 [Wallpapers](wallpapers.md) describes how more are imported.
 
-All eleven leave quiet areas for windows and icons. They share a material and
+The seven Origin pictures belong to the [Qind Qompany](qind-qompany.md)
+option set, which also brings its own shape language (cut corners, the livery
+stripe, label tape, stitched seams and keycaps) without changing this default
+identity.
+
+All of them leave quiet areas for windows and icons. They share a material and
 shape vocabulary rather than merely recoloring one image. The original PNGs
 are 1672 × 941 pixels. Generation provenance and full prompts are preserved
 with the assets in `data/wallpapers/ARTWORK.md`.

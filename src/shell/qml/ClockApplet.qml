@@ -18,8 +18,12 @@ Item {
     // through its own settings, and the Luna taskbar dispatcher sets it for
     // any clock it hosts; every other profile keeps the token colors.
     property bool luna: settings.presentation === "luna"
+    // Label-tape clock (ADR-0455). A vertical panel has no room for a strip,
+    // so it keeps the standard presentation there.
+    readonly property bool tape: settings.presentation === "tape" && !vertical
 
-    implicitWidth: Math.max(48, label.implicitWidth + 12)
+    implicitWidth: tape ? tapeLoader.implicitWidth
+                        : Math.max(48, label.implicitWidth + 12)
     implicitHeight: Math.max(24, label.implicitHeight + 6)
 
     function timeFormat() {
@@ -40,10 +44,29 @@ Item {
         return vertical ? date + "\n" + time : date + "  " + time;
     }
 
+    function tapeDateText() {
+        return showDate ? Qt.locale().toString(currentTime, "ddd d MMM").toUpperCase() : "";
+    }
+
+    Loader {
+        id: tapeLoader
+        objectName: "clockTapeLoader"
+        active: root.tape
+        anchors.centerIn: parent
+        // File URL, not a type name: other presentations never resolve
+        // QindaQt.Controls through the clock.
+        source: "ClockTape.qml"
+        onLoaded: {
+            item.dateText = Qt.binding(() => root.tapeDateText())
+            item.timeText = Qt.binding(() => Qt.formatTime(root.currentTime, root.timeFormat()))
+        }
+    }
+
     Text {
         id: label
         objectName: "clockAppletLabel"
         anchors.centerIn: parent
+        visible: !root.tape
         width: root.vertical ? parent.width - 4 : implicitWidth
         text: root.displayText()
         // AGENT-NOTE: the Luna clock is plain white Tahoma at normal weight,

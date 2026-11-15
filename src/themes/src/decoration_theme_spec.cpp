@@ -14,7 +14,7 @@ QStringList DecorationThemeTokens::buttonStyles()
             QStringLiteral("tab"), QStringLiteral("bold"),
             QStringLiteral("minimal"), QStringLiteral("pills"),
             QStringLiteral("dots"), QStringLiteral("outline"),
-            QStringLiteral("chunky")};
+            QStringLiteral("chunky"), QStringLiteral("keycaps")};
 }
 
 QStringList DecorationThemeTokens::memberHandleStyles()
@@ -30,6 +30,16 @@ QStringList DecorationThemeTokens::containerBadgeStyles()
 QStringList DecorationThemeTokens::containerTitleLayouts()
 {
     return {QStringLiteral("classic"), QStringLiteral("split-deck")};
+}
+
+QStringList DecorationThemeTokens::cornerStyles()
+{
+    return {QStringLiteral("round"), QStringLiteral("chamfer")};
+}
+
+QStringList DecorationThemeTokens::titleDressings()
+{
+    return {QStringLiteral("plain"), QStringLiteral("livery")};
 }
 
 bool DecorationThemeSpec::hasAuthoredColors() const
@@ -69,6 +79,15 @@ QVariantMap DecorationThemeSpec::toVariantMap() const
     optionalColor("restoreColor", decoration.restoreColor);
     optionalColor("titleBarColor", decoration.titleBarColor);
     optionalColor("titleBarInactiveColor", decoration.titleBarInactiveColor);
+    // New keys are written only off their defaults so existing documents'
+    // round trips gain nothing.
+    if (cornerStyle != QLatin1String("round")) {
+        values.insert(QStringLiteral("cornerStyle"), cornerStyle);
+    }
+    if (titleDressing != QLatin1String("plain")) {
+        values.insert(QStringLiteral("titleDressing"), titleDressing);
+    }
+    optionalColor("liveryColor", liveryColor);
     if (!decoration.containerTitleLayout.isEmpty()) {
         values.insert(QStringLiteral("containerTitleLayout"), decoration.containerTitleLayout);
     }

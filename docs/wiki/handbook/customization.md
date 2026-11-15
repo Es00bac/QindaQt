@@ -33,6 +33,8 @@ Among the themes that ship with QindaQt:
 | Qinda Marigold | Warm greys with a yellow title tab that rolls the window up on double-click |
 | Qinda Classic Grey | Bevelled greys and a navy title bar; minimizing turns a window into a desktop icon |
 | Qinda Graphite | Mid greys, black title bars, and bold square buttons |
+| Qind Qompany | From the owner's game: navy enamel plates on a night ground, cut corners instead of round ones, a marigold stripe on whatever is in use, bone keycap window buttons on a title tab |
+| Qind Qompany Seawall | Its daylight twin: bone and chalk surfaces with the same navy title tabs and a teal accent |
 
 The separate **Qinda Seven** package adds Saffron, Glacier, Orchid, Forge,
 Fern, Nocturne, and Signal. Each has a paired window and container decoration
@@ -60,10 +62,12 @@ panels, controls, window frames, and container chrome — without a restart.
 
 ### Wallpaper
 
-Choose from the eleven bundled wallpapers — Jade Fold, Porcelain Dawn, Ink
+Choose from the bundled wallpapers — Jade Fold, Porcelain Dawn, Ink
 Tide, Qinda Punk, Compile Club, Qinda Bliss (rolling green hills under
-a blue sky), and the penguin-and-duck scenes Horizon Arc, Light Waves,
-Valley Sunrise, Neon Harbor, and Aurora Plain — or pick **any image on your
+a blue sky), the penguin-and-duck scenes Horizon Arc, Light Waves,
+Valley Sunrise, Neon Harbor, and Aurora Plain, three Neon Confluence city
+views, and the seven Origin pictures of the
+[Qind Qompany](../shell/qind-qompany.md) set — or pick **any image on your
 disk**. A picture mode of scaled, centered, or tiled decides how the image
 fills the screen. After **Set wallpaper**, it appears on every screen.
 
@@ -106,6 +110,13 @@ feel:
 | Corner Bar | BeOS: short yellow title tabs with click-through clear space, and a bar in the top-right corner | Qinda Marigold |
 | Program Groups | Windows 3.1: program groups on a top bar, windows that minimize to desktop icons | Qinda Classic Grey |
 | Workspace Dock | NeXTSTEP: a dock column down the right edge | Qinda Graphite |
+
+**Ledger and Roster** is not a familiar desktop but one made for QindaQt's own
+window containers: a thin top ledger with the focused window's whole menu,
+and a narrow roster down the left edge where a container shows an icon for
+each of its windows, so any tab or split is one click away. Pair it with Qind
+Qompany or Qind Qompany Seawall and one of the Origin wallpapers; the whole
+set is described on the [Qind Qompany](../shell/qind-qompany.md) page.
 
 Menus stay inside windows in every one of these except Menu and Dock. These are
 starting points in the spirit of those desktops, not recreations of them.

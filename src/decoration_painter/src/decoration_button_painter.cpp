@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "qindaqt/decoration_painter/decoration_button_style.h"
 
+#include "decoration_keycap_painter.h"
+
 #include "qindaqt/hybrid_chrome/chrometypes.h"
 
 #include <QLinearGradient>
@@ -165,6 +167,10 @@ void paintFilledPlate(QPainter &painter, const DecorationButtonStyle &style,
     }
     case DecorationButtonFill::Bevel:
         paintBevel(painter, plate, fill, button.pressed);
+        return;
+    case DecorationButtonFill::Keycap:
+        // Keycaps never reach the generic plate path: paintKeycapButton owns
+        // their plate, hover and glyph placement.
         return;
     }
 }
@@ -395,9 +401,29 @@ void paintConsoleGlyph(QPainter &painter, const DecorationButtonStyle &style,
 
 } // namespace
 
+void paintStyledGlyph(QPainter &painter, const DecorationButtonStyle &style,
+                const DecorationStyledButton &button, const QRectF &inset, const QColor &ink)
+{
+    switch (style.glyphs) {
+    case DecorationGlyphFamily::Classic:
+        paintClassicGlyph(painter, style, button, inset, ink);
+        return;
+    case DecorationGlyphFamily::Lines:
+        paintLinesGlyph(painter, style, button, ink);
+        return;
+    case DecorationGlyphFamily::Console:
+        paintConsoleGlyph(painter, style, button, inset, ink);
+        return;
+    }
+}
+
 void paintStyledButton(QPainter &painter, const DecorationButtonStyle &style,
                        const DecorationChrome &chrome, const DecorationStyledButton &button)
 {
+    if (style.fill == DecorationButtonFill::Keycap) {
+        paintKeycapButton(painter, style, chrome, button);
+        return;
+    }
     const QRectF inset = button.geometry.adjusted(1.0, 1.0, -1.0, -1.0);
     const QColor base = plateBase(style, chrome, button);
     QColor ink = glyphInk(style, chrome, button, base);
@@ -418,17 +444,7 @@ void paintStyledButton(QPainter &painter, const DecorationButtonStyle &style,
     if (!button.glyphVisible) {
         return;
     }
-    switch (style.glyphs) {
-    case DecorationGlyphFamily::Classic:
-        paintClassicGlyph(painter, style, button, inset, ink);
-        return;
-    case DecorationGlyphFamily::Lines:
-        paintLinesGlyph(painter, style, button, ink);
-        return;
-    case DecorationGlyphFamily::Console:
-        paintConsoleGlyph(painter, style, button, inset, ink);
-        return;
-    }
+    paintStyledGlyph(painter, style, button, inset, ink);
 }
 
 void paintContainerButton(QPainter &painter, const HybridChrome::ChromeRenderPlan &plan,

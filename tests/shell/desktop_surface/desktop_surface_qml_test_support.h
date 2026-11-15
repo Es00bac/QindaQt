@@ -49,9 +49,16 @@ inline bool publishTokens(QQmlEngine &engine)
     std::unique_ptr<QObject> registrationObject(registration.create());
     auto *facade = engine.singletonInstance<DesignTokens::TokenFacade *>(
         "QindaQt.Tokens", "Tokens");
+    // QINDAQT_DESKTOP_TEST_THEME names another file under data/themes; the
+    // chapter-card review pictures use it for the Qind Qompany themes.
+    const QString themeFile = qEnvironmentVariable("QINDAQT_DESKTOP_TEST_THEME",
+                                                   QStringLiteral("qinda-dark.json"));
     const auto loaded = Themes::ThemeLoader::fromFile(
-        QStringLiteral(QINDAQT_SOURCE_DIR "/data/themes/qinda-dark.json"));
+        QStringLiteral(QINDAQT_SOURCE_DIR "/data/themes/") + themeFile);
     QString error;
+    if (!loaded.ok) {
+        qWarning().noquote() << "theme load failed:" << loaded.error;
+    }
     return registrationObject != nullptr && facade != nullptr && loaded.ok
         && facade->publish(loaded.theme, {}, &error);
 }

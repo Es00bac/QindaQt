@@ -117,6 +117,7 @@ set(QINDAQT_DESKTOP_CONTROLS_QML_FILES
     qml/StatusLaneRow.qml
     qml/SystemMenuApplet.qml
     qml/SystemStatusApplet.qml
+    qml/WorkspaceRungs.qml
     qml/WorkspaceStrip.qml
     qml/WorkspaceSwitcherApplet.qml
     qml/WorkspaceTilesApplet.qml

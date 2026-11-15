@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "id": "qind-qompany",
+  "name": "Qind Qompany",
+  "variant": "dark",
+  "iconTheme": "QindaCopperplate",
+  "fontFamily": "Fira Sans",
+  "monoFontFamily": "JetBrains Mono",
+  "cornerRadius": 2,
+  "cornerStyle": "chamfer",
+  "motionDuration": 160,
+  "blurEnabled": false,
+  "colors": {
+    "canvas": "#0A1218",
+    "surface": "#13212B",
+    "surfaceRaised": "#1E3341",
+    "border": "#5F7A8A",
+    "text": "#F3EBDD",
+    "textMuted": "#B4BEBA",
+    "accent": "#F6BE4A",
+    "accentText": "#0A1218",
+    "danger": "#FF7A66"
+  },
+  "decoration": {
+    "buttonPlacement": "left",
+    "tabDirection": "left-to-right",
+    "buttonStyle": "keycaps",
+    "hoverGlyphs": false,
+    "titleBarColor": "#1E3341",
+    "titleBarInactiveColor": "#13212B",
+    "closeColor": "#FF7A66",
+    "minimizeColor": "#F6BE4A",
+    "maximizeColor": "#9FF0C8",
+    "restoreColor": "#63C7BA",
+    "titleDoubleClick": "roll-up",
+    "titleWear": false,
+    "containerTitleLayout": "split-deck",
+    "containerTitleDoubleClick": "roll-up"
+  },
+  "decorationTheme": "workshop-issue",
+  "variants": {
+    "light": "qind-qompany-seawall",
+    "dark": "qind-qompany"
+  },
+  "surfaces": {
+    "panel": {
+      "opacity": 1,
+      "blur": false,
+      "border": 1,
+      "highlight": false,
+      "shadow": 0.6
+    },
+    "popup": {
+      "opacity": 1,
+      "blur": false,
+      "border": 1,
+      "highlight": false,
+      "shadow": 0.8
+    },
+    "menu": {
+      "opacity": 1,
+      "blur": false,
+      "border": 1,
+      "highlight": false,
+      "shadow": 0.8
+    },
+    "containerChrome": {
+      "opacity": 1,
+      "blur": false,
+      "border": 1,
+      "highlight": false,
+      "shadow": 0.8
+    },
+    "decoration": {
+      "opacity": 1,
+      "blur": false,
+      "border": 1,
+      "highlight": false,
+      "shadow": 0.8
+    }
+  },
+  "radii": {
+    "panel": 0,
+    "popup": 2,
+    "menu": 2,
+    "containerChrome": 0,
+    "decoration": 0
+  },
+  "motion": {
+    "popup": {
+      "duration": 240,
+      "easing": "decelerate"
+    },
+    "menu": {
+      "duration": 160,
+      "easing": "decelerate"
+    },
+    "rollup": {
+      "duration": 240,
+      "easing": "standard"
+    },
+    "hover": {
+      "duration": 90,
+      "easing": "decelerate"
+    }
+  },
+  "accent": {
+    "mode": "fixed"
+  }
+}

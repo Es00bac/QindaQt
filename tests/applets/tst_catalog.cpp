@@ -40,7 +40,7 @@ void ManifestCatalogTest::loadsRepresentativeFirstPartySet()
     ManifestCatalog catalog;
     QString error;
     QVERIFY2(catalog.loadDirectory(firstPartyDirectory(), &error), qPrintable(error));
-    QCOMPARE(catalog.manifests().size(), 37);
+    QCOMPARE(catalog.manifests().size(), 38);
 
     const QSet<QString> expected{
         QStringLiteral("agent-usage"),
@@ -91,6 +91,8 @@ void ManifestCatalogTest::loadsRepresentativeFirstPartySet()
         // Worn Luna desktop experience (ADR-0124/ADR-0125).
         QStringLiteral("start-menu"),
         QStringLiteral("desktop-icons"),
+        // Desktop-zone date card (ADR-0455).
+        QStringLiteral("chapter-card"),
     };
     QSet<QString> actual;
     for (const AppletManifest &manifest : catalog.manifests()) {
@@ -168,6 +170,11 @@ void ManifestCatalogTest::exposesCapabilityDeclarations()
     QCOMPARE(toString(Capability::SecurityRead), QStringLiteral("security.read"));
     QCOMPARE(capabilityFromString(QStringLiteral("security.read")),
              std::optional<Capability>{Capability::SecurityRead});
+    const AppletManifest *card = catalog.findById(QStringLiteral("chapter-card"));
+    QVERIFY(card != nullptr);
+    QCOMPARE(card->entryPoint.value, QStringLiteral("qindaqt.applets.chapter-card"));
+    QVERIFY(card->capabilities.isEmpty());
+    QVERIFY(card->placementZones == QVector<PlacementZone>({PlacementZone::Desktop}));
     const AppletManifest *link = catalog.findById(QStringLiteral("link"));
     QVERIFY(link != nullptr);
     QCOMPARE(link->entryPoint.value, QStringLiteral("qindaqt.applets.link"));

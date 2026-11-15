@@ -21,6 +21,14 @@ QtObject {
         "hover": "#31483f",
         "pressed": "#26382f"
     })
+    readonly property var accent: ({
+        "default": "#f6be4a",
+        "fg": "#0a1218"
+    })
+    readonly property var type: ({
+        "fontFamily": "Fira Sans",
+        "caption": 8.5
+    })
     readonly property var radius: ({
         "s": 4,
         "m": 8,

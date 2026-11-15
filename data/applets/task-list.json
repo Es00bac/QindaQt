@@ -27,7 +27,7 @@
         "default": "when-crowded"
       },
       "rows": {"type": "integer", "minimum": 1, "maximum": 8, "default": 1},
-      "presentation": {"type": "string", "enum": ["standard", "luna"], "default": "standard"}
+      "presentation": {"type": "string", "enum": ["standard", "luna", "roster"], "default": "standard"}
     }
   }
 }

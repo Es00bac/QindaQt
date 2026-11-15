@@ -65,7 +65,8 @@ struct AppletHost {
     // is smaller than several controls' implicit height, so a case that only
     // ever hosts at the roomier default cannot see an edge-of-control defect.
     bool create(const QString &typeName, QObject *access, QString *error, bool vertical = false,
-                bool dockMode = false, int dockTileSize = 60, int hostHeight = 28)
+                bool dockMode = false, int dockTileSize = 60, int hostHeight = 28,
+                const QVariantMap &extraProperties = {})
     {
         engine = std::make_unique<QQmlEngine>();
         engine->addImportPath(QStringLiteral(QINDAQT_DESKTOP_CONTROLS_QML_IMPORT_PATH));
@@ -88,6 +89,9 @@ struct AppletHost {
             initialProperties.insert(QStringLiteral("dockMode"), dockMode);
             initialProperties.insert(QStringLiteral("dockTileSize"), dockTileSize);
         }
+        // Presentation opt-ins a profile's applet settings supply in production
+        // (e.g. the workspace switcher's `rungs`).
+        initialProperties.insert(extraProperties);
         root.reset(component.createWithInitialProperties(initialProperties));
         if (!root) {
             *error = component.errorString();

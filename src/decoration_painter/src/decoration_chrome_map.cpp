@@ -97,6 +97,10 @@ DecorationChrome DecorationChrome::fromVariantMap(const QVariantMap &map)
     // Theme-authored behaviour and finish (ADR-0268).
     chrome.minimizeRollsUp = map.value(QStringLiteral("minimizeRollsUp")).toBool();
     chrome.titleWorn = map.value(QStringLiteral("titleWorn"), true).toBool();
+    // Qind Qompany corner language and dressing: tolerant, empty = round/plain.
+    chrome.cornerStyle = token("cornerStyle", {QStringLiteral("chamfer")}, {});
+    chrome.titleDressing = token("titleDressing", {QStringLiteral("livery")}, {});
+    chrome.livery = mapColor(map, "livery");
     return chrome;
 }
 
@@ -192,6 +196,16 @@ QVariantMap DecorationChrome::toVariantMap() const
     }
     if (!titleWorn) {
         map.insert(QStringLiteral("titleWorn"), false);
+    }
+    // Corner language and dressing: only when authored (never `round`/`plain`).
+    if (!cornerStyle.isEmpty() && cornerStyle != QLatin1String("round")) {
+        map.insert(QStringLiteral("cornerStyle"), cornerStyle);
+    }
+    if (!titleDressing.isEmpty() && titleDressing != QLatin1String("plain")) {
+        map.insert(QStringLiteral("titleDressing"), titleDressing);
+    }
+    if (livery.isValid()) {
+        map.insert(QStringLiteral("livery"), livery);
     }
     return map;
 }

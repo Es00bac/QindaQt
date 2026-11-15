@@ -8,6 +8,7 @@ add_library(QindaQt::HybridChrome ALIAS qindaqt_hybrid_chrome)
 target_sources(
     qindaqt_hybrid_chrome
     PRIVATE
+        src/chromechamfer.cpp
         src/chromehittest.cpp
         src/chromeiconchip.cpp
         src/chromeidentity.cpp

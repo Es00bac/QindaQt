@@ -20,7 +20,7 @@ One page covers the appearance preference set stored through Settings1:
 
 | Group | Controls | Settings1 keys |
 | --- | --- | --- |
-| Themes | A preview window (ADR-0127) painting the previewed theme's real window chrome around Fusion controls, over the draft wallpaper; twenty-five theme cards that choose the theme, matching light/dark scheme, and authored window/container chrome together, including three Corner Bar color and radius treatments and their dark twins (ADR-0281); **Fine tune this theme** opens the advanced controls described below; the **Translucency** and **Motion** switches; and the palette row naming each QPalette role on hover | `appearance.theme`, `appearance.colorScheme`, chrome keys below, `accessibility.reducedTransparency`, `accessibility.reducedMotion` |
+| Themes | A preview window (ADR-0127) painting the previewed theme's real window chrome around Fusion controls, over the draft wallpaper; twenty-seven theme cards that choose the theme, matching light/dark scheme, and authored window/container chrome together, including three Corner Bar color and radius treatments and their dark twins (ADR-0281); **Fine tune this theme** opens the advanced controls described below; the **Translucency** and **Motion** switches; and the palette row naming each QPalette role on hover | `appearance.theme`, `appearance.colorScheme`, chrome keys below, `accessibility.reducedTransparency`, `accessibility.reducedMotion` |
 | Advanced theme details | A catalog of installed native and Aurorae KWin decorations with an explicit **Use decoration** action; a **Window decoration** chooser of decoration documents (ADR-0207) painted by the shared painter; QindaQt-only application-window controls and preview while QindaQt is selected; a **Container decoration** chooser and two-window container preview (ADR-0129, ADR-0160) | KWin `[org.kde.kdecoration2]` `library`/`theme`; Settings1 `appearance.windowDecoration`, `appearance.containerDecoration`, `appearance.windowButtonStyle`, `appearance.windowButtonSide`, `appearance.windowButtons`, `appearance.windowTitleAlignment`, `appearance.containerButtonStyle`, `appearance.containerButtonSide`, `appearance.containerTabOrder`, `appearance.containerButtonGlyphs`, and the ADR-0264 title-bar options `appearance.windowButtonSize`, `appearance.windowButtonSpacing`, `appearance.windowTitleHeight`, `appearance.windowCornerRadius`, `appearance.windowTitleWeight`, `appearance.windowAppIcon`, `appearance.windowRollUpButton`, `appearance.windowTitleDoubleClick`, `appearance.containerButtonSize`, `appearance.containerButtonSpacing`, `appearance.containerTitleDoubleClick`, and the ADR-0281 `appearance.containerTitleLayout` |
 | Wallpaper | A **Show on** scope (all displays or one display from a miniature of the arrangement, and all desktops or one virtual desktop, ADR-0286), bundled previews (any of png/jpg/jpeg/webp/bmp beneath the wallpaper data directories, ADR-0228), native image chooser or local path, scaled/centered/tiled mode, and the list of separate wallpapers | `appearance.wallpaper`, `appearance.wallpaperMode`, `appearance.wallpaperAssignments` |
 | Fonts | Independent interface and installed fixed-width family pickers with live samples and saved/draft monospace state, size slider (6–36 pt), antialiasing, hinting, and subpixel choices | `fonts.family`, `fonts.monospaceFamily`, `fonts.pointSize`, `fonts.antialiasing`, `fonts.hinting`, `fonts.subpixelOrder` |
@@ -105,9 +105,9 @@ renderers from the draft theme, document, arrangement and wallpaper, so the
 route never shows a mock of a material.
 
 Since [ADR-0264](../adr/0264-window-button-styles-are-data.md) the **Buttons**
-row of both sets is a menu of the same fifteen named styles (Lights, Flat,
+row of both sets is a menu of the same sixteen named styles (Lights, Flat,
 Glyphs, Gel, Bevel, Blue tiles, Wide, Tab, Bold, Minimal, Pills, Dots, Outline,
-Chunky, or the theme's own). Each is a row of data for the one style painter,
+Chunky, Keycaps, or the theme's own). Each is a row of data for the one style painter,
 so the window preview, the container preview and the desktop draw the same
 buttons. Under the arrangement rows, **Button size**, **Button spacing** and
 **Double-click** appear for both sets, and windows add **Title bar** height,
@@ -292,7 +292,7 @@ Appearance model test proves this route commits that exact key alone.
   key preservation, QindaQt-theme cleanup, and one reload request per apply.
 - `qindaqt.appearance-window-decoration-page` — installed-decoration card and
   apply wiring plus the rule that foreign selections hide QindaQt's inapplicable
-  preview and controls; both fifteen-style menus and every ADR-0264 title-bar
+  preview and controls; both sixteen-style menus and every ADR-0264 title-bar
   option row forward their tokens to the draft.
 - `qindaqt.decoration-button-styles` and `qindaqt.decoration-title-options` —
   the named styles' pixels (the shipped ones against their old painters) and

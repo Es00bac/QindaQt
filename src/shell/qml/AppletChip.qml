@@ -39,6 +39,10 @@ Rectangle {
     // Worn Luna taskbar (ADR-0124): set by PanelContent for the bliss-taskbar
     // panel only; every other host leaves it false and keeps the raised chip.
     property bool lunaMode: false
+    // Enamel plates (ADR-0455): set by PanelContent when the theme asks for
+    // cornerStyle "chamfer". Chips then rest on the panel plate with no
+    // background of their own and raise a cut-corner plate on hover/selection.
+    property bool plateMode: false
     readonly property var colors: theme.colors ?? ({})
     readonly property var settings: applet.settings ?? ({})
     readonly property var runtime: applet.runtime ?? ({})
@@ -64,7 +68,7 @@ Rectangle {
           ? Math.max(compactExtent,
                      usesLiveContent ? builtinContent.implicitHeight : compactExtent)
           : compactExtent
-    radius: dockMode ? Tokens.radius.m : Math.min(theme.cornerRadius ?? 8, 8)
+    radius: plateMode ? 0 : dockMode ? Tokens.radius.m : Math.min(theme.cornerRadius ?? 8, 8)
     // AGENT-GUARD: live applets size themselves against the panel row. A
     // second clip here cuts their token padding on the stock 26 px panel;
     // PanelContent remains the sole surface-extent clip authority.
@@ -77,7 +81,8 @@ Rectangle {
     // control never lights the whole strip.
     readonly property bool lunaChipTint: !usesLiveContent
         || !["start-menu", "quick-launch", "task-list", "status-notifier"].includes(pluginId)
-    color: lunaMode
+    color: plateMode ? "transparent"
+          : lunaMode
           ? ((builtinContent.selected || (hoverHandler.hovered && lunaChipTint))
              ? Qt.rgba(1, 1, 1, 0.18) : "transparent")
           : builtinContent.selected || hoverHandler.hovered
@@ -139,6 +144,21 @@ Rectangle {
         if (strength >= 50) return "network-wireless-signal-good"
         if (strength >= 25) return "network-wireless-signal-ok"
         return "network-wireless-signal-weak"
+    }
+
+    // The raised plate of a hovered or chosen chip (plate mode only). Chosen
+    // wins over hover: Tokens.bg.highest, the marigold livery stripe on the
+    // LEFT edge (also on vertical panels) and the fine inset line, so the
+    // state never rests on colour alone.
+    Loader {
+        id: platePresentation
+        objectName: "appletChipPlate"
+        anchors.fill: parent
+        active: root.plateMode && (builtinContent.selected || hoverHandler.hovered)
+        // AGENT-GUARD: a file URL, not a type name, so hosts of other themes
+        // never resolve QindaQt.Controls just by instantiating a chip.
+        source: "AppletChipPlate.qml"
+        onLoaded: item.chosen = Qt.binding(() => builtinContent.selected)
     }
 
     ShellIcons.Icon {

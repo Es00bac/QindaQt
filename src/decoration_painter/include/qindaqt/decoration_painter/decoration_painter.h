@@ -50,6 +50,10 @@ constexpr qreal DecorationMemberControlClearance = 2.0;
 // centered minimum grip fit without overlap at this width. Container sizing
 // must treat a layout below it as explicitly unsupported.
 constexpr qreal DecorationMemberHandleMinimumWidth = 108.0;
+// Qind Qompany "workshop issue" chrome: the livery stripe's width on the left
+// edge of a title tab, and the cut of a contained-window handlebar's corner.
+constexpr qreal DecorationLiveryStripeWidth = 4.0;
+constexpr qreal DecorationMemberChamferCut = 5.0;
 
 struct DecorationVisualStyle {
     QColor frameColor;
@@ -59,6 +63,14 @@ struct DecorationVisualStyle {
     qreal shadowExtent = 12.0;
     qreal shadowOpacity = 0.30;
     bool framed = true;
+    // Chamfer chrome: the 45 degree cut, in logical pixels, of the top-left
+    // corner (and the top-right one when chamferTopRight); 0 keeps round
+    // corners. A chamfer style also has cornerRadius 0: the window body is
+    // square because KWin cannot clip client content to a cut corner.
+    // AGENT-GUARD: frame, tab, shadow and member handle all read this one
+    // value; do not derive a cut anywhere else or the silhouettes disagree.
+    qreal chamferCut = 0.0;
+    bool chamferTopRight = false;
 };
 
 // The flattened chrome the compositor publishes to every decoration as the
@@ -131,6 +143,26 @@ struct DecorationChrome {
     // false paints an authored title bar clean, without the ADR-0124 wear.
     bool minimizeRollsUp = false;
     bool titleWorn = true;
+    // Qind Qompany corner language and title dressing. Empty = round / plain
+    // and are omitted from the published map, so every other chrome stays
+    // byte-identical. `livery` is the stripe colour (the document's liveryColor
+    // or the theme accent).
+    QString cornerStyle;
+    QString titleDressing;
+    QColor livery;
+    // The colour theme's accent, carried from the chrome palette so a
+    // document with dressing `livery` and no liveryColor can fall back to it.
+    // Not published: the compositor derives it from the same palette.
+    QColor accent;
+    // AGENT-NOTE: review/experiment switch, never published or authored: cut
+    // the tab's top-right corner too. Ships false (top-left only).
+    bool chamferTopRight = false;
+
+    [[nodiscard]] bool chamfered() const { return cornerStyle == QLatin1String("chamfer"); }
+    [[nodiscard]] bool liveryDressing() const
+    {
+        return titleDressing == QLatin1String("livery") && livery.isValid();
+    }
 
     [[nodiscard]] static DecorationChrome
     fromChromePalette(const HybridChrome::ChromePalette &palette,
@@ -209,6 +241,10 @@ struct DecorationFrameVisual {
 // The theme-scaled corner radius the title and frame paint with: the chrome's
 // authored radius for a floating window, zero when maximized.
 [[nodiscard]] qreal decorationFrameRadius(const DecorationChrome &chrome, bool maximized);
+// The cut of a chamfer chrome's title tab: cornerRadius clamped to half the
+// title height; 0 for round chrome and for a maximized window (the screen
+// corner is square).
+[[nodiscard]] qreal decorationChamferCut(const DecorationChrome &chrome, bool maximized);
 [[nodiscard]] QMarginsF decorationBorders(bool maximized);
 // The title-bar height the chrome paints and the plugin reserves: the
 // height option, else the button style's own, else DecorationTitleHeight.
@@ -265,139 +301,6 @@ void paintDecoration(QPainter &painter, const DecorationChrome &chrome,
 [[nodiscard]] QList<DecorationButtonKind>
 decorationButtonKinds(const DecorationChrome &chrome);
 
-// Stable Settings1 keys for the two chrome sets (ADR-0129). They mirror
-// data/settings/schema-v2.json and are part of the Appearance route scope.
-namespace ChromePreferenceKeys {
-// Decoration theme document ids for windows and containers (ADR-0207);
-// "theme" follows the color theme's own pairing. Scoped by their own
-// purpose-scoped client, never added to settingsKeys(): an older resident
-// Settings1 that does not know them must cost only the decoration choice.
-inline constexpr QLatin1String WindowDecoration{"appearance.windowDecoration"};
-inline constexpr QLatin1String ContainerDecoration{"appearance.containerDecoration"};
-inline constexpr QLatin1String WindowButtonStyle{"appearance.windowButtonStyle"};
-inline constexpr QLatin1String WindowButtonSide{"appearance.windowButtonSide"};
-inline constexpr QLatin1String WindowButtons{"appearance.windowButtons"};
-inline constexpr QLatin1String WindowTitleAlignment{"appearance.windowTitleAlignment"};
-inline constexpr QLatin1String ContainerButtonStyle{"appearance.containerButtonStyle"};
-inline constexpr QLatin1String ContainerButtonSide{"appearance.containerButtonSide"};
-inline constexpr QLatin1String ContainerTabOrder{"appearance.containerTabOrder"};
-inline constexpr QLatin1String ContainerButtonGlyphs{"appearance.containerButtonGlyphs"};
-// Title-bar options (ADR-0264).
-inline constexpr QLatin1String WindowButtonSize{"appearance.windowButtonSize"};
-inline constexpr QLatin1String WindowButtonSpacing{"appearance.windowButtonSpacing"};
-inline constexpr QLatin1String WindowTitleHeight{"appearance.windowTitleHeight"};
-inline constexpr QLatin1String WindowCornerRadius{"appearance.windowCornerRadius"};
-inline constexpr QLatin1String WindowTitleWeight{"appearance.windowTitleWeight"};
-inline constexpr QLatin1String WindowAppIcon{"appearance.windowAppIcon"};
-inline constexpr QLatin1String WindowRollUpButton{"appearance.windowRollUpButton"};
-inline constexpr QLatin1String WindowTitleDoubleClick{"appearance.windowTitleDoubleClick"};
-inline constexpr QLatin1String ContainerButtonSize{"appearance.containerButtonSize"};
-inline constexpr QLatin1String ContainerButtonSpacing{"appearance.containerButtonSpacing"};
-inline constexpr QLatin1String ContainerTitleDoubleClick{"appearance.containerTitleDoubleClick"};
-// Container title row arrangement (ADR-0281).
-inline constexpr QLatin1String ContainerTitleLayout{"appearance.containerTitleLayout"};
-inline constexpr QLatin1String WindowTitleShape{"appearance.windowTitleShape"};
-} // namespace ChromePreferenceKeys
-
-// The user's arrangement for application window decorations and container
-// chrome. "theme" defers to the resolved theme, and every default reproduces
-// the chrome that shipped before these preferences existed.
-struct ChromePreferences {
-    QString windowButtonStyle = QStringLiteral("theme");
-    QString windowButtonSide = QStringLiteral("theme");
-    QString windowButtons = QStringLiteral("all");
-    QString windowTitleAlignment = QStringLiteral("center");
-    QString containerButtonStyle = QStringLiteral("theme");
-    QString containerButtonSide = QStringLiteral("theme");
-    QString containerTabOrder = QStringLiteral("theme");
-    QString containerButtonGlyphs = QStringLiteral("theme");
-    // Decoration document ids (ADR-0207): "theme" or a document id.
-    QString windowDecoration = QStringLiteral("theme");
-    QString containerDecoration = QStringLiteral("theme");
-    // Title-bar options (ADR-0264). "theme" keeps what the theme and its
-    // decoration document resolved; the window double-click "theme" leaves
-    // KWin's own action where the theme authors none. The container
-    // double-click "theme" is the theme's containerTitleDoubleClick, else
-    // inert (ADR-0281), and "none" keeps the row inert whatever the theme.
-    QString windowButtonSize = QStringLiteral("theme");
-    QString windowButtonSpacing = QStringLiteral("theme");
-    QString windowTitleHeight = QStringLiteral("theme");
-    QString windowCornerRadius = QStringLiteral("theme");
-    QString windowTitleWeight = QStringLiteral("theme");
-    QString windowAppIcon = QStringLiteral("hidden");
-    QString windowRollUpButton = QStringLiteral("hidden");
-    QString windowTitleDoubleClick = QStringLiteral("theme");
-    QString containerButtonSize = QStringLiteral("theme");
-    QString containerButtonSpacing = QStringLiteral("theme");
-    QString containerTitleDoubleClick = QStringLiteral("theme");
-    // ADR-0281: "theme" keeps the theme's (or decoration document's) row;
-    // "classic" and "split-deck" override it.
-    QString containerTitleLayout = QStringLiteral("theme");
-    QString windowTitleShape = QStringLiteral("theme");
-
-    [[nodiscard]] static QStringList settingsKeys();
-    // The two decoration-document keys, scoped separately (see above).
-    [[nodiscard]] static QStringList decorationKeys();
-    // Allowed tokens for one key, default first; empty for an unknown key.
-    [[nodiscard]] static QStringList tokens(const QString &key);
-    // Tolerant: a missing, mistyped, or unknown value keeps its default.
-    [[nodiscard]] static ChromePreferences fromSettingsValues(const QVariantMap &values);
-    [[nodiscard]] QVariantMap toSettingsValues() const;
-    [[nodiscard]] QString token(const QString &key) const;
-    // Returns false and leaves the field unchanged for an unknown key or token.
-    bool setToken(const QString &key, const QString &token);
-    [[nodiscard]] bool operator==(const ChromePreferences &) const = default;
-};
-
-[[nodiscard]] DecorationChrome applyWindowPreferences(DecorationChrome chrome,
-                                                      const ChromePreferences &preferences);
-[[nodiscard]] DecorationChrome resolveWindowChrome(const Themes::ThemeSpec &theme,
-                                                   const ChromePreferences &preferences);
-// Container chrome follows a theme that authors a `decoration` block and
-// keeps the Qinda macOS arrangement otherwise, then applies preferences.
-[[nodiscard]] HybridChrome::ChromeStyle
-resolveContainerStyle(const Themes::ThemeSpec &theme, const ChromePreferences &preferences);
-
-// Theming v2 (ADR-0207): a decoration theme document layered over the color
-// theme. The document's arrangement, material, radius, shadow, and handle
-// style replace the theme's; its colors apply only where authored, so a
-// neutral document keeps the palette's own button colors.
-[[nodiscard]] DecorationChrome applyDecorationTheme(DecorationChrome chrome,
-                                                    const Themes::DecorationThemeSpec &document);
-[[nodiscard]] HybridChrome::ChromeStyle
-applyDecorationTheme(HybridChrome::ChromeStyle style,
-                     const Themes::DecorationThemeSpec &document);
-// The document a preference token selects: the named document when it is
-// installed, else the color theme's own `decorationTheme` pairing, else none.
-// "theme" (or any unknown id) means "follow the color theme".
-[[nodiscard]] std::optional<Themes::DecorationThemeSpec>
-selectDecorationTheme(const Themes::ThemeSpec &theme,
-                      const QVector<Themes::DecorationThemeSpec> &installed,
-                      const QString &preference);
-// Full resolution: theme, optional document, then the user's arrangement.
-[[nodiscard]] DecorationChrome
-resolveWindowChrome(const Themes::ThemeSpec &theme,
-                    const std::optional<Themes::DecorationThemeSpec> &document,
-                    const ChromePreferences &preferences);
-// The same layering over an already-derived chrome (the compositor derives
-// its window chrome from the shared chrome palette): the theme's own v2
-// decoration surface, then the document, then the user's arrangement.
-[[nodiscard]] DecorationChrome
-decorateWindowChrome(DecorationChrome chrome, const Themes::ThemeSpec &theme,
-                     const std::optional<Themes::DecorationThemeSpec> &document,
-                     const ChromePreferences &preferences);
-[[nodiscard]] HybridChrome::ChromeStyle
-resolveContainerStyle(const Themes::ThemeSpec &theme,
-                      const std::optional<Themes::DecorationThemeSpec> &document,
-                      const ChromePreferences &preferences);
-// The color theme's own material for container chrome (schema v2 surfaces),
-// applied by the resolvers above before any document.
-[[nodiscard]] HybridChrome::ChromeMaterial
-containerMaterialForTheme(const Themes::ThemeSpec &theme);
-[[nodiscard]] QVariantMap containerStyleToVariantMap(const HybridChrome::ChromeStyle &style);
-// Tolerant: absent or mistyped keys keep ChromeStyle's defaults.
-[[nodiscard]] HybridChrome::ChromeStyle containerStyleFromVariantMap(const QVariantMap &map);
-
 // Contained-window handlebar (ADR-0131): stoplights on the effective button
 // side with the visible set applied, and a "more" control that opens the
 // window menu at the opposite end, all in miniature hit cells.
@@ -421,3 +324,6 @@ void paintMemberHandle(QPainter &painter, const DecorationChrome &chrome,
                                                     const DecorationFrameVisual &frame);
 
 } // namespace QindaQt::Decoration
+
+// Preference keys, ChromePreferences and the chrome resolvers (see the header).
+#include "qindaqt/decoration_painter/chrome_preferences.h"

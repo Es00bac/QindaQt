@@ -130,6 +130,10 @@ QVariantMap ThemeSpec::toVariantMap() const
     // compares them against the source file); v2 keys appear only for v2
     // documents and only for what they authored.
     if (schemaVersion >= 2) {
+        // Written only when chamfer so every existing v2 map stays unchanged.
+        if (cornerStyle != QLatin1String("round")) {
+            values.insert(QStringLiteral("cornerStyle"), cornerStyle);
+        }
         QVariantMap surfaceValues;
         for (auto it = surfaces.cbegin(); it != surfaces.cend(); ++it) {
             surfaceValues.insert(it.key(), it.value().toVariantMap());

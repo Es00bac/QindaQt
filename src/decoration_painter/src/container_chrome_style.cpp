@@ -248,6 +248,12 @@ ChromeStyle applyDecorationTheme(ChromeStyle style, const Themes::DecorationThem
     style.material.border = document.titleMaterial.border;
     style.material.highlight = document.titleMaterial.highlight;
     style.material.squareBadge = document.containerBadgeStyle == QLatin1String("square");
+    // Qind Qompany corner language and livery title dressing (default off).
+    style.material.cutCorners = document.cornerStyle == QLatin1String("chamfer");
+    style.material.liveryTitle = document.titleDressing == QLatin1String("livery");
+    style.material.liveryColor = style.material.liveryTitle
+        ? (document.liveryColor.isValid() ? document.liveryColor : style.palette.accent)
+        : QColor();
     // A document that authors the row or the title colors wins; one that
     // does not keeps the color theme's.
     style.titleLayout = titleLayout(decoration.containerTitleLayout, style.titleLayout);
@@ -323,6 +329,16 @@ QVariantMap containerStyleToVariantMap(const ChromeStyle &style)
     if (style.material.squareBadge) {
         values.insert(QStringLiteral("squareBadge"), true);
     }
+    // Chamfer corners and livery title (workshop issue), omitted at default.
+    if (style.material.cutCorners) {
+        values.insert(QStringLiteral("cutCorners"), true);
+    }
+    if (style.material.liveryTitle) {
+        values.insert(QStringLiteral("liveryTitle"), true);
+    }
+    if (style.material.liveryColor.isValid()) {
+        values.insert(QStringLiteral("liveryColor"), style.material.liveryColor);
+    }
     // Title-bar options (ADR-0264), omitted at their defaults.
     // Two plain numbers, not a QSizeF: the Settings preview's map passes
     // through QML, which keeps doubles exactly.
@@ -392,6 +408,9 @@ ChromeStyle containerStyleFromVariantMap(const QVariantMap &map)
     style.material.border = number("materialBorder", 0.0, 1.0, 1.0);
     style.material.highlight = map.value(QStringLiteral("materialHighlight")).toBool();
     style.material.squareBadge = map.value(QStringLiteral("squareBadge")).toBool();
+    style.material.cutCorners = map.value(QStringLiteral("cutCorners")).toBool();
+    style.material.liveryTitle = map.value(QStringLiteral("liveryTitle")).toBool();
+    style.material.liveryColor = styleColor(map, "liveryColor", QColor());
     // Title-bar options (ADR-0264): tolerant, bounded, default when absent.
     const QSizeF cell(number("buttonWidth", 0.0, 96.0, 0.0),
                       number("buttonHeight", 0.0, 64.0, 0.0));

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "qindaqt/hybrid_chrome/chromerenderer.h"
 
+#include "chromechamfer.h"
+
 #include "qindaqt/hybrid_chrome/chromeshadedbadge.h"
 #include "qindaqt/hybrid_chrome/chromesplitdeck.h"
 
@@ -226,6 +228,31 @@ void paintIdentityFrame(QPainter &painter, const ChromeRenderPlan &plan,
     }
 }
 
+// The group-control boxes (maximize/shade/more cluster). Cut-corner chrome
+// draws square boxes with a 3 px top-left cut; hit geometry is the same rect.
+void paintControls(QPainter &painter, const ChromeRenderPlan &plan,
+                   const ChromePaintState &state)
+{
+    const bool cutCorners = plan.style.material.cutCorners;
+    for (const auto &control : plan.controls) {
+        const bool highlighted = targetMatchesControl(state.hoveredTarget,
+                                                       control.control)
+            || targetMatchesControl(state.pressedTarget, control.control);
+        painter.setPen(QPen(highlighted ? plan.style.palette.accent
+                                       : plan.style.palette.border,
+                            plan.borderHairline));
+        painter.setBrush(highlighted ? plan.style.palette.surfaceRaised
+                                     : plan.style.palette.surface);
+        if (cutCorners) {
+            // Workshop issue: square boxes with a 3 px top-left cut.
+            painter.drawPath(Chamfer::rectPath(control.rect, 3.0));
+        } else {
+            painter.drawRoundedRect(control.rect, 4.0, 4.0);
+        }
+        paintContainerControlGlyph(painter, control, plan);
+    }
+}
+
 } // namespace
 
 void ChromeRenderer::paint(QPainter &painter,
@@ -254,6 +281,8 @@ void ChromeRenderer::paint(QPainter &painter,
     QPainterPath framePath;
     if (splitDeck) {
         framePath = ChromeSplitDeck::silhouette(plan, frameRadius);
+    } else if (material.cutCorners && !plan.shaded) {
+        framePath = Chamfer::classicFrame(plan, frameRadius);
     } else {
         framePath.addRoundedRect(plan.outerFrame, frameRadius, frameRadius);
     }
@@ -300,7 +329,12 @@ void ChromeRenderer::paint(QPainter &painter,
             if (tab.active || material.opacity >= 1.0) {
                 painter.setPen(Qt::NoPen);
                 painter.setBrush(fill);
-                painter.drawRoundedRect(tab.rect.adjusted(0.0, 2.0, 0.0, -2.0), 6.0, 6.0);
+                const QRectF pill = tab.rect.adjusted(0.0, 2.0, 0.0, -2.0);
+                if (material.cutCorners) {
+                    painter.drawPath(Chamfer::rectPath(pill, std::min(5.0, pill.height() / 2.0)));
+                } else {
+                    painter.drawRoundedRect(pill, 6.0, 6.0);
+                }
             }
             paintLabel(painter, tab.rect, tab.title,
                        tab.active ? plan.identity.textOnFill
@@ -353,18 +387,7 @@ void ChromeRenderer::paint(QPainter &painter,
             paintActionGlyph(painter, button, plan);
         }
     }
-    for (const auto &control : plan.controls) {
-        const bool highlighted = targetMatchesControl(state.hoveredTarget,
-                                                       control.control)
-            || targetMatchesControl(state.pressedTarget, control.control);
-        painter.setPen(QPen(highlighted ? plan.style.palette.accent
-                                       : plan.style.palette.border,
-                            plan.borderHairline));
-        painter.setBrush(highlighted ? plan.style.palette.surfaceRaised
-                                     : plan.style.palette.surface);
-        painter.drawRoundedRect(control.rect, 4.0, 4.0);
-        paintContainerControlGlyph(painter, control, plan);
-    }
+    paintControls(painter, plan, state);
 
     painter.setClipping(false);
     // Divider visuals intentionally bridge the transparent native-window

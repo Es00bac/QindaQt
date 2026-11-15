@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Draw the stitched-ring enamel plate wallpapers (original procedural artwork).
+
+The emblem is the crew badge from Qind Qompany: Origin of Species: a ring split in two and stitched
+back together with three bars. Usage: tools/render-stitched-ring OUT.png dark|light [WIDTH HEIGHT]
+
+The bundled plates are data/wallpapers/origin-stitched-ring.png (dark) and
+origin-chalk-ring.png (light), rendered at the default 2560 x 1440. Needs pycairo, numpy
+and Pillow; the output is deterministic (fixed dither seed). See ADR-0455.
+"""
+import math
+import sys
+
+import cairo
+import numpy as np
+from PIL import Image
+
+
+def rgb(hex_):
+    hex_ = hex_.lstrip("#")
+    return tuple(int(hex_[i:i + 2], 16) / 255 for i in (0, 2, 4))
+
+
+PALETTES = {
+    "dark": dict(top="#0C161D", bottom="#13212B", glow="#1B2E3B", ring="#F3EBDD", ring_a=0.085,
+                 ring_edge_a=0.20, line="#F3EBDD", line_a=0.10, stitch="#F6BE4A", shade="#05090C"),
+    "light": dict(top="#F0E9DB", bottom="#E4DCCB", glow="#FAF5EA", ring="#13212B", ring_a=0.075,
+                  ring_edge_a=0.22, line="#13212B", line_a=0.12, stitch="#E0A227", shade="#B9AE9B"),
+}
+
+
+def chamfer_path(ctx, x, y, w, h, cut):
+    ctx.new_path()
+    ctx.move_to(x, y + cut)
+    ctx.line_to(x + cut, y)
+    ctx.line_to(x + w, y)
+    ctx.line_to(x + w, y + h - cut)
+    ctx.line_to(x + w - cut, y + h)
+    ctx.line_to(x, y + h)
+    ctx.close_path()
+
+
+def half_ring(ctx, cx, cy, r_out, r_in, start, end):
+    ctx.new_path()
+    ctx.arc(cx, cy, r_out, start, end)
+    ctx.arc_negative(cx, cy, r_in, end, start)
+    ctx.close_path()
+
+
+def draw(path, mode, width, height):
+    p = PALETTES[mode]
+    u = height / 1080.0  # one reference pixel
+    surface = cairo.ImageSurface(cairo.FORMAT_RGB24, width, height)
+    ctx = cairo.Context(surface)
+
+    # Ground: a quiet vertical gradient, then one broad soft lift behind the emblem.
+    ground = cairo.LinearGradient(0, 0, 0, height)
+    ground.add_color_stop_rgb(0, *rgb(p["top"]))
+    ground.add_color_stop_rgb(1, *rgb(p["bottom"]))
+    ctx.set_source(ground)
+    ctx.paint()
+    cx, cy = width * 0.70, height * 0.53
+    radius = height * 0.30
+    lift = cairo.RadialGradient(cx, cy, 0, cx, cy, height * 0.95)
+    lift.add_color_stop_rgba(0, *rgb(p["glow"]), 0.85)
+    lift.add_color_stop_rgba(1, *rgb(p["glow"]), 0.0)
+    ctx.set_source(lift)
+    ctx.paint()
+
+    # The plate's fine inset line, cut at the issued corners.
+    margin = 28 * u
+    chamfer_path(ctx, margin, margin, width - 2 * margin, height - 2 * margin, 34 * u)
+    ctx.set_line_width(max(1.0, 1.25 * u))
+    ctx.set_source_rgba(*rgb(p["line"]), p["line_a"])
+    ctx.stroke()
+
+    # The ring, split along a tilted axis; the two halves sit a little apart and
+    # slightly out of register, the way a mended thing never lines up exactly.
+    band = radius * 0.215
+    tilt = math.radians(-32)
+    gap = math.radians(5.2)
+    offset = 7.5 * u
+    nx, ny = math.cos(tilt + math.pi / 2), math.sin(tilt + math.pi / 2)
+    halves = [
+        (cx + nx * offset, cy + ny * offset, tilt + gap, tilt + math.pi - gap),
+        (cx - nx * offset, cy - ny * offset, tilt + math.pi + gap, tilt + 2 * math.pi - gap),
+    ]
+    for hx, hy, a0, a1 in halves:
+        # A soft pressed shadow under the half, then the enamel, then its lit rim.
+        half_ring(ctx, hx + 2.5 * u, hy + 3.5 * u, radius, radius - band, a0, a1)
+        ctx.set_source_rgba(*rgb(p["shade"]), 0.22)
+        ctx.fill()
+        half_ring(ctx, hx, hy, radius, radius - band, a0, a1)
+        ctx.set_source_rgba(*rgb(p["ring"]), p["ring_a"])
+        ctx.fill_preserve()
+        ctx.set_line_width(max(1.0, 1.5 * u))
+        ctx.set_source_rgba(*rgb(p["ring"]), p["ring_edge_a"])
+        ctx.stroke()
+
+    # Three stitches across each break: the only saturated colour in the picture.
+    mid = radius - band / 2
+    for axis in (tilt, tilt + math.pi):
+        ax, ay = math.cos(axis), math.sin(axis)
+        for k in (-1, 0, 1):
+            sx = cx + ax * (mid + k * band * 0.30)
+            sy = cy + ay * (mid + k * band * 0.30)
+            length = radius * 0.27
+            ctx.save()
+            ctx.translate(sx, sy)
+            ctx.rotate(axis + math.pi / 2)
+            ctx.set_line_cap(cairo.LINE_CAP_BUTT)
+            ctx.set_line_width(5.0 * u)
+            ctx.set_source_rgba(*rgb(p["shade"]), 0.35)
+            ctx.move_to(-length / 2 + 1.5 * u, 2.5 * u)
+            ctx.line_to(length / 2 + 1.5 * u, 2.5 * u)
+            ctx.stroke()
+            ctx.set_source_rgb(*rgb(p["stitch"]))
+            ctx.move_to(-length / 2, 0)
+            ctx.line_to(length / 2, 0)
+            ctx.stroke()
+            ctx.restore()
+
+    # A seam low on the left: a hairline with three stitches at its start.
+    seam_y = height - margin - 54 * u
+    seam_x = margin + 54 * u
+    ctx.set_line_width(max(1.0, 1.25 * u))
+    ctx.set_source_rgba(*rgb(p["line"]), p["line_a"] * 1.3)
+    ctx.move_to(seam_x, seam_y)
+    ctx.line_to(seam_x + 300 * u, seam_y)
+    ctx.stroke()
+    ctx.set_source_rgba(*rgb(p["line"]), p["line_a"] * 2.4)
+    for index in range(3):
+        x = seam_x + (10 + index * 9) * u
+        ctx.move_to(x, seam_y - 5 * u)
+        ctx.line_to(x, seam_y + 5 * u)
+    ctx.stroke()
+
+    surface.flush()
+    data = np.ndarray(shape=(height, width, 4), dtype=np.uint8, buffer=surface.get_data())
+    image = data[:, :, [2, 1, 0]].astype(np.float32)
+    # Triangular dither, under one code value, so the broad gradients do not band.
+    rng = np.random.default_rng(38)
+    noise = rng.random((height, width, 1), dtype=np.float32) - rng.random((height, width, 1), dtype=np.float32)
+    image = np.clip(image + noise * 0.9, 0, 255).astype(np.uint8)
+    Image.fromarray(image, "RGB").save(path, optimize=True)
+
+
+if __name__ == "__main__":
+    out, mode = sys.argv[1], sys.argv[2]
+    w = int(sys.argv[3]) if len(sys.argv) > 3 else 2560
+    h = int(sys.argv[4]) if len(sys.argv) > 4 else 1440
+    draw(out, mode, w, h)

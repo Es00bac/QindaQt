@@ -97,6 +97,11 @@ Item {
         (ready && entryPoint === "qindaqt.applets.launcher") || launcherPreview
     readonly property bool globalMenuReady:
         ready && entryPoint === "qindaqt.applets.global-menu"
+    // ADR-0455: `presentation: "roster"` swaps the strip for the plate roster
+    // (a sibling renderer, not a mode of TaskListApplet). A dock strip keeps
+    // the standard renderer: the roster has no dock behaviour.
+    readonly property bool rosterTaskList: !dockMode
+        && String((applet.settings ?? ({})).presentation ?? "") === "roster"
     readonly property bool taskListPreview:
         !liveApplets && String(applet.plugin ?? "") === "task-list"
     readonly property bool taskListReady:
@@ -156,7 +161,8 @@ Item {
             : root.clipboardReady ? clipboardComponent
             : root.launcherReady ? launcherComponent
             : root.globalMenuReady ? globalMenuComponent
-            : root.taskListReady ? taskListComponent
+            : root.taskListReady ? (root.rosterTaskList ? taskListRosterComponent
+                                                         : taskListComponent)
             : root.statusNotifierReady ? statusNotifierComponent
             : root.startMenuReady ? startMenuComponent
             : root.desktopControlComponent
@@ -352,6 +358,17 @@ Item {
             access: root.globalMenuAppletAccess
             theme: root.theme
             vertical: root.vertical
+        }
+    }
+
+    Component {
+        id: taskListRosterComponent
+        TaskListModule.TaskListRoster {
+            anchors.fill: parent
+            visible: root.taskListReady
+            access: root.taskListAppletAccess
+            vertical: root.vertical
+            reducedMotion: root.reducedMotion
         }
     }
 

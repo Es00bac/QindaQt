@@ -55,6 +55,34 @@ Window {
         }
         return {}
     }
+    // AGENT-NOTE (ADR-0125, ADR-0455): the desktop zone dispatches on the
+    // applet's PLUGIN id, one dedicated renderer per plugin, and only for an
+    // instance the resolver reported ready. `desktop-icons` is the surface's
+    // own icon view (above); `chapter-card` is the date card. A new desktop
+    // applet adds its resolved-instance lookup here and its renderer below;
+    // an unresolved, unknown or duplicate instance renders nothing (the first
+    // ready instance of a plugin wins).
+    function resolvedDesktopApplet(plugin) {
+        for (let i = 0; i < applets.length; ++i) {
+            const candidate = applets[i]
+            if (String(candidate.plugin) === plugin
+                    && String((candidate.runtime ?? {}).status ?? "") === "ready") {
+                return candidate
+            }
+        }
+        return null
+    }
+    readonly property var chapterCardApplet: resolvedDesktopApplet("chapter-card")
+    // Surface-local rectangle of the shortcut note card (ADR-0084); the
+    // chapter card yields instead of overlapping it.
+    // AGENT-NOTE: NOTHING FEEDS THIS YET. The note card is anchored top-right
+    // of the wallpaper surface, so only `corner: "top-right"` can ever meet
+    // it. The seam and its test exist, but no runtime code publishes the
+    // note's real rectangle (its height lives in the wallpaper window's QML,
+    // not in ShortcutNoteController). Until it does, a top-right chapter card
+    // can overlap the note: a documented limit (ADR-0455).
+    property rect noteBounds: Qt.rect(0, 0, 0, 0)
+
     readonly property string contextMenuStyle: {
         const requested = appletSettings.contextMenuStyle ?? "windows"
         return requested === "mac" || requested === "traditional"
@@ -260,6 +288,24 @@ Window {
         objectName: "desktopSurfaceTouchContext"
         anchors.fill: parent
         onContextRequested: (position) => root.openContextMenuAtPointer(position.x, position.y)
+    }
+
+    // The chapter card: above the wallpaper and the input layer, below the
+    // icons. It takes no input (see ChapterCard), so everything beneath it
+    // still receives clicks, the context menu and marquee selection.
+    Loader {
+        id: chapterCardLoader
+        objectName: "chapterCardLoader"
+        active: root.chapterCardApplet !== null
+        sourceComponent: ChapterCard {
+            settings: root.chapterCardApplet?.settings ?? ({})
+            outputRects: root.outputRects
+            screenName: root.screenName
+            primary: root.primarySurface
+            surfaceWidth: root.width
+            surfaceHeight: root.height
+            avoidRect: root.noteBounds
+        }
     }
 
     // The view fills the surface and anchors its flow against the edge the

@@ -90,6 +90,8 @@ void AppletInstanceResolverTests::resolvesAuditedBuiltinsAndCapabilities()
         QStringLiteral("qindaqt.applets.application-tiles"),
         QStringLiteral("qindaqt.applets.audio"),
         QStringLiteral("qindaqt.applets.bluetooth"),
+        // Desktop-zone date card (ADR-0455); sorted position.
+        QStringLiteral("qindaqt.applets.chapter-card"),
         QStringLiteral("qindaqt.applets.clipboard"),
         QStringLiteral("qindaqt.applets.clock"),
         QStringLiteral("qindaqt.applets.command-hud"),
@@ -339,6 +341,19 @@ void AppletInstanceResolverTests::resolvesDesktopZoneWithoutAPanelEdge()
     QCOMPARE(resolved.grantedCapabilities,
              QStringList{QStringLiteral("applications.launch")});
 
+    // ADR-0455: the chapter card is a desktop-only applet with no authority.
+    const auto card = AppletRuntime::AppletInstanceResolver::resolveDesktopBuiltin(
+        instance(QStringLiteral("chapter-card")), fixture.catalog, fixture.policy,
+        fixture.registry);
+    QVERIFY2(card.ready(), qPrintable(card.diagnostic));
+    QCOMPARE(card.entryPoint, QStringLiteral("qindaqt.applets.chapter-card"));
+    QVERIFY(card.grantedCapabilities.isEmpty());
+    // Desktop only: a panel placement is rejected.
+    const auto onPanel = AppletRuntime::AppletInstanceResolver::resolveBuiltin(
+        instance(QStringLiteral("chapter-card")), Profiles::Edge::Top, fixture.catalog,
+        fixture.policy, fixture.registry);
+    QCOMPARE(AppletRuntime::toString(onPanel.status), QStringLiteral("placement-rejected"));
+
     // Fail closed: a panel applet has no desktop zone in its manifest, so the
     // desktop resolver rejects it instead of hosting it on the surface.
     const auto rejected = AppletRuntime::AppletInstanceResolver::resolveDesktopBuiltin(
@@ -362,7 +377,7 @@ void AppletInstanceResolverTests::stockProfilesPlaceOneResolvedLauncher()
     // Bar, Program Groups (ADR-0268), the QindaQt signature layout, and the
     // Harmony line's Neon Confluence profile with its vertical Shelf variant
     // (neon-confluence, neon-confluence-shelf).
-    QCOMPARE(profiles.profiles().size(), 13);
+    QCOMPARE(profiles.profiles().size(), 14);
 
     for (const auto &profile : profiles.profiles()) {
         // AGENT-NOTE: the menu slot is the launcher by default, but the Bliss
@@ -573,9 +588,10 @@ void AppletInstanceResolverTests::globalMenuUsesLeastAuthorityAndStockTopPanels(
             ++enabledFamilies;
         }
     }
-    // Menu and Dock, Unity, QindaQt, and both Neon Confluence profiles opt
+    // Menu and Dock, Unity, QindaQt, both Neon Confluence profiles, and Qind
+    // Qompany (ADR-0455) opt
     // into the global menu workflow.
-    QCOMPARE(enabledFamilies, 5);
+    QCOMPARE(enabledFamilies, 6);
 }
 
 void AppletInstanceResolverTests::globalMenuResolvesOnVerticalPanelsWithLeastAuthority()
@@ -718,7 +734,7 @@ void AppletInstanceResolverTests::agentUsageResolvesBesideStatusAcrossAllProfile
     }
     // One Agent Usage placement per stock profile (13; see
     // stockProfilesPlaceOneResolvedLauncher).
-    QCOMPARE(hosted, 13);
+    QCOMPARE(hosted, 14);
 }
 
 void AppletInstanceResolverTests::firewallAppletResolvesWithSecurityReadOnly()

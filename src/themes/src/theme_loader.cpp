@@ -95,7 +95,8 @@ bool readSchemaV2(const QJsonObject &root, ThemeSpec *theme, QString *error)
 {
     const QStringList v2Keys{QStringLiteral("surfaces"), QStringLiteral("radii"),
                              QStringLiteral("motion"), QStringLiteral("accent"),
-                             QStringLiteral("decorationTheme"), QStringLiteral("variants")};
+                             QStringLiteral("decorationTheme"), QStringLiteral("variants"),
+                             QStringLiteral("cornerStyle")};
     if (theme->schemaVersion == 1) {
         for (const auto &key : v2Keys) {
             if (root.contains(key)) {
@@ -104,6 +105,15 @@ bool readSchemaV2(const QJsonObject &root, ThemeSpec *theme, QString *error)
             }
         }
         return true;
+    }
+    const QJsonValue cornerStyle = root.value(QStringLiteral("cornerStyle"));
+    if (!cornerStyle.isUndefined()) {
+        if (!cornerStyle.isString()
+            || !DecorationThemeTokens::cornerStyles().contains(cornerStyle.toString())) {
+            *error = QStringLiteral("cornerStyle must be round or chamfer");
+            return false;
+        }
+        theme->cornerStyle = cornerStyle.toString();
     }
     const auto surfaceNames = SurfaceNames::all();
     const QJsonValue surfaces = root.value(QStringLiteral("surfaces"));

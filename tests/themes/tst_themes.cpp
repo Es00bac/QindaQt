@@ -45,7 +45,7 @@ private slots:
 void ThemeTests::loadsEveryBuiltInTheme()
 {
     const auto results = ThemeLoader::fromDirectory(QStringLiteral(QINDAQT_SOURCE_DIR "/data/themes"));
-    QCOMPARE(results.size(), 25);
+    QCOMPARE(results.size(), 27);
     int schemaV2 = 0;
     for (const auto &result : results) {
         QVERIFY2(result.ok, qPrintable(result.error));
@@ -54,8 +54,9 @@ void ThemeTests::loadsEveryBuiltInTheme()
     }
     // ADR-0206: six theming-v2 themes, six schema-v1 originals, four
     // experience themes, two Corner Bar color/radius variants, and the three
-    // dark Corner Bar treatments (ADR-0281), plus two paired Neon families.
-    QCOMPARE(schemaV2, 19);
+    // dark Corner Bar treatments (ADR-0281), plus two paired Neon families,
+    // plus the Qind Qompany pair.
+    QCOMPARE(schemaV2, 21);
 }
 
 void ThemeTests::everyShippedProfileNamesAnInstalledTheme()
@@ -639,6 +640,8 @@ void ThemeTests::everyBuiltInThemeNamesItsIconFamily()
         {QStringLiteral("qinda-studio"), QStringLiteral("QindaCopperplate")},
         {QStringLiteral("qinda-marigold"), QStringLiteral("QindaKith")},
         {QStringLiteral("qinda-corner-violet"), QStringLiteral("QindaKith")},
+        {QStringLiteral("qind-qompany"), QStringLiteral("QindaCopperplate")},
+        {QStringLiteral("qind-qompany-seawall"), QStringLiteral("QindaCopperplate")},
     };
     const auto results = ThemeLoader::fromDirectory(QStringLiteral(QINDAQT_SOURCE_DIR "/data/themes"));
     QCOMPARE(results.size(), expected.size());

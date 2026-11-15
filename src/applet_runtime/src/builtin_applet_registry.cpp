@@ -62,6 +62,9 @@ BuiltinAppletRegistry BuiltinAppletRegistry::firstParty()
         // QindaQt.Shell.DesktopSurface.
         QStringLiteral("qindaqt.applets.start-menu"),
         QStringLiteral("qindaqt.applets.desktop-icons"),
+        // Desktop-zone date card (ADR-0455): rendered by the desktop surface
+        // beside desktop-icons, not by the panel dispatcher.
+        QStringLiteral("qindaqt.applets.chapter-card"),
     });
 }
 

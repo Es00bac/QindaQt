@@ -131,7 +131,11 @@ DecorationThemeLoadResult DecorationThemeLoader::fromJson(const QByteArray &json
                       &theme.containerBadgeStyle, &error)
         || !readToken(root, QStringLiteral("containerTitleLayout"),
                       DecorationThemeTokens::containerTitleLayouts(),
-                      &theme.decoration.containerTitleLayout, &error)) {
+                      &theme.decoration.containerTitleLayout, &error)
+        || !readToken(root, QStringLiteral("cornerStyle"), DecorationThemeTokens::cornerStyles(),
+                      &theme.cornerStyle, &error)
+        || !readToken(root, QStringLiteral("titleDressing"),
+                      DecorationThemeTokens::titleDressings(), &theme.titleDressing, &error)) {
         return failure(origin, error);
     }
     if (root.contains(QStringLiteral("hoverGlyphs"))) {
@@ -145,6 +149,7 @@ DecorationThemeLoadResult DecorationThemeLoader::fromJson(const QByteArray &json
              std::pair{QStringLiteral("minimizeColor"), &theme.decoration.minimizeColor},
              std::pair{QStringLiteral("maximizeColor"), &theme.decoration.maximizeColor},
              std::pair{QStringLiteral("restoreColor"), &theme.decoration.restoreColor},
+             std::pair{QStringLiteral("liveryColor"), &theme.liveryColor},
              std::pair{QStringLiteral("titleBarColor"), &theme.decoration.titleBarColor},
              std::pair{QStringLiteral("titleBarInactiveColor"),
                        &theme.decoration.titleBarInactiveColor}}) {

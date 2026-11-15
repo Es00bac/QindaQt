@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "chapter-card",
+  "name": "Chapter Card",
+  "description": "A quiet date-and-time card on the desktop: a strip of label tape with the day of the year, the weekday, the date and the time.",
+  "apiVersion": "1.0",
+  "entryPoint": {
+    "kind": "builtin",
+    "value": "qindaqt.applets.chapter-card"
+  },
+  "placements": {
+    "zones": ["desktop"],
+    "orientations": ["horizontal", "vertical"]
+  },
+  "sizing": {
+    "mainAxis": {"minimum": 260, "preferred": 300, "maximum": 640, "stretch": false},
+    "crossAxis": {"minimum": 120, "preferred": 150, "maximum": 320, "stretch": false}
+  },
+  "capabilities": [],
+  "settingsSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "corner": {
+        "type": "string",
+        "enum": ["bottom-left", "bottom-right", "top-left", "top-right"],
+        "default": "bottom-left",
+        "title": "Corner"
+      },
+      "showDayCount": {"type": "boolean", "default": true, "title": "Show day count"},
+      "format": {
+        "type": "string",
+        "enum": ["locale", "12-hour", "24-hour"],
+        "default": "locale",
+        "title": "Time format"
+      }
+    }
+  }
+}

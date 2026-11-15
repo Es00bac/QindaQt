@@ -103,6 +103,13 @@ QList<DecorationButtonStyle> buildStyles()
          .colors = Colors::Action, .hover = Hover::Tint, .glyphs = Glyphs::Lines,
          .ink = Ink::Contrast, .stroke = 2.2, .radius = 6.0, .size = 26.0, .spacing = 8.0,
          .titleHeight = 34.0, .side = Side::Right},
+        // Keycaps (Qind Qompany "workshop issue"): bone keys with a heavier
+        // bottom edge and a navy legend, on a title tab at the left.
+        {.name = QStringLiteral("keycaps"), .shape = Shape::RoundedSquare, .fill = Fill::Keycap,
+         .colors = Colors::Own, .hover = Hover::Tint, .glyphs = Glyphs::Lines,
+         .ink = Ink::Contrast, .stroke = 1.5, .radius = 2.5, .size = 16.0, .spacing = 5.0,
+         .side = Side::Left, .face = QColor(0xF3, 0xEB, 0xDD), .skirt = QColor(0xB9, 0xAE, 0x9B),
+         .legend = QColor(0x13, 0x21, 0x2B), .titleTab = true},
     };
 }
 

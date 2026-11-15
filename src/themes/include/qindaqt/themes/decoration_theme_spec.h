@@ -31,6 +31,14 @@ struct DecorationThemeSpec final {
     QString memberHandleStyle = QStringLiteral("grip");
     // Rolled-up container badge: pill or square corners.
     QString containerBadgeStyle = QStringLiteral("pill");
+    // Corner language of window and container chrome: `round` (default) or
+    // `chamfer` (45 degree cuts; the window body stays square).
+    QString cornerStyle = QStringLiteral("round");
+    // Title dressing: `plain` (default) or `livery` (stripe on the tab of the
+    // window in use plus a fine inset line; the title is painted clean).
+    QString titleDressing = QStringLiteral("plain");
+    // Livery stripe colour; invalid defers to the colour theme's accent.
+    QColor liveryColor;
 
     [[nodiscard]] QVariantMap toVariantMap() const;
     [[nodiscard]] bool hasAuthoredColors() const;
@@ -44,6 +52,9 @@ namespace DecorationThemeTokens {
 [[nodiscard]] QStringList containerBadgeStyles();
 // ADR-0281: the container title row arrangements a theme or document names.
 [[nodiscard]] QStringList containerTitleLayouts();
+// Corner languages (`round`, `chamfer`) and title dressings (`plain`, `livery`).
+[[nodiscard]] QStringList cornerStyles();
+[[nodiscard]] QStringList titleDressings();
 } // namespace DecorationThemeTokens
 
 } // namespace QindaQt::Themes

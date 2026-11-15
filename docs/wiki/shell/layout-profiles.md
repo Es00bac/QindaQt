@@ -254,7 +254,7 @@ still offered.
 
 ## Built-in workflow families
 
-QindaQt ships **one stock profile per distinct feel** — eleven of them. Each
+QindaQt ships **one stock profile per distinct feel** — fourteen of them. Each
 one is a different idea about where the shell lives, not a reshuffle of the
 same bar, and each pairs with its own default theme
 ([ADR-0223](../adr/0223-one-stock-profile-per-distinct-feel.md),
@@ -272,6 +272,9 @@ same bar, and each pairs with its own default theme
 | `windows-modern` | Centered Taskbar (Windows 11-like) | one 48 px bottom bar whose start button and glyph-only task tiles stay centred, with the **modern** start panel (search, pinned grid, All apps; no advertising, promoted apps, web results or account prompts); widgets left, status right | `qinda-daylight` |
 | `beos-inspired` | Corner Bar (BeOS-like) | one 32 px bar across the right half of the top edge: applications menu, a button per application, status, tray, clock; with its theme, a short colored title tab that rolls up on double-click and has a click-through clear strip (ADR-0276) | `qinda-marigold`; Sea Glass and Lilac are alternate color/radius themes |
 | `win31-inspired` | Program Groups (Windows 3.1-like) | one 34 px top bar: applications menu and the dock's groups as program groups, status, tray, clock; no task bar, and with its theme a minimized window becomes an icon on the desktop | `qinda-classic-grey` |
+| `neon-confluence` | Neon Confluence | 30 px global menu ledger plus a centred 68 px dock that hides intelligently: the Menu and Dock workflow in the Neon Confluence dress | `qinda-neon-confluence` |
+| `neon-confluence-shelf` | Neon Confluence · Shelf | 30 px command ledger with the focused application and its menu, a 54 px left task shelf and a 36 px instrument strip | `qinda-neon-confluence` |
+| `qind-qompany` | Ledger and Roster | 28 px top ledger (system menu, focused window, its whole menu, tray, status, label-tape clock) plus a 48 px left roster whose task list shows every member of a container, with the desktops as rungs at its foot; a chapter card on the desktop ([Qind Qompany](qind-qompany.md)) | `qind-qompany` (Qind Qompany); Qind Qompany Seawall is its light twin |
 | `minimal` | Nothing until you ask | one always-hidden 32 px strip, a third of the width, holding the command palette and four glyphs: no clock, no task buttons, no workspace switcher | `qinda-glass-dark` |
 
 Panel thickness, edge, alignment, length, layer, and hide mode all differ
@@ -297,8 +300,8 @@ Only layouts that resolve a global-menu applet own the AppMenu registrar;
 every other layout keeps application menus inside their windows, and a live
 layout switch moves the registrar with it
 ([ADR-0130](../adr/0130-window-attached-menus-without-a-global-menu.md)).
-Among the stock layouts only Menu and Dock, QindaQt and Command Rail show the
-global menu.
+Among the stock layouts Menu and Dock, QindaQt, Command Rail, the two Neon
+Confluence layouts and Ledger and Roster show the global menu.
 
 ## Familiar desktop experiences
 
@@ -385,6 +388,17 @@ control. Reduced motion disables dock lift in the owning
 applets; reduced transparency and high contrast select opaque material from
 the published QST accessibility projection.
 
+## Plate dressing
+
+A third derivation sits beside `dockMode` and `lunaMode`, and unlike them it
+follows the theme rather than a panel id: when the theme map carries
+`cornerStyle: chamfer` ([theme schema v2](../reference/theme-schema-v2.md)),
+`PanelContent` paints every panel as an opaque plate with a fine inset line
+and stitched seams between its zones, and applet chips are bare at rest, a
+cut-corner plate under the pointer and a striped plate while selected. It
+survives a renamed or copied panel and applies to any layout; `lunaMode`
+wins where both would apply. See [Qind Qompany](qind-qompany.md#plate-dressing).
+
 ## Worn Luna taskbar material
 
 The Classic Taskbar profile's (`qinda-bliss`) one bottom panel carries the id
@@ -417,7 +431,7 @@ beside its notification center, and the stock-profile invariants assert one
 resolved clipboard per profile except qinda-bliss and exactly one resolved
 menu slot that is either a launcher or the start-menu applet.
 
-Every one of the eleven shipped profiles contains exactly one
+Every shipped profile contains exactly one
 `notification-center` applet instance. This is a stock default, not a schema
 requirement: customization may remove it, and imported or user-created profiles
 may omit it. When the authenticated notification presentation runtime is
@@ -452,7 +466,7 @@ in its own placement.
 
 ## Tile shapes and start-menu variants
 
-Two applets present more than one way, selected per instance from the profile:
+Four applets present more than one way, selected per instance from the profile:
 
 - `task-list` takes `presentation`: `standard` panel rows with titles, `luna`
   for the Bliss dressing, `centered` for the Windows-11 taskbar's glyph-only
@@ -469,6 +483,16 @@ Two applets present more than one way, selected per instance from the profile:
   a typo never produces an empty panel. Exactly one panel is built per
   instance: a `Popup` creates its content item whether or not it ever opens,
   so a Luna taskbar must not pay for the modern panel's grid and list.
+
+- `task-list` also takes `roster`: a plate for each window, and for each
+  container one taller plate holding an icon for every member, so a tab or a
+  split is one click away ([Task list](task-list.md#roster-presentation)).
+- `clock` takes `presentation`: `standard`, `luna`, or `tape`, the date in
+  capitals and the time on a strip of label tape (horizontal panels; a
+  vertical panel shows the standard clock).
+- `workspace-switcher` takes `presentation`: `standard` or `rungs`, each
+  desktop a rung between two side rails, the current rung wider and filled
+  with the accent ([Desktop controls](desktop-controls.md)).
 
 Unlike the Luna dressing, the modern panel is tokenized. Windows 11's start
 menu has no fixed period palette to reproduce — it follows the system accent

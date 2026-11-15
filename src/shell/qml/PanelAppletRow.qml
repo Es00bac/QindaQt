@@ -43,6 +43,9 @@ Flickable {
     // Worn Luna taskbar (ADR-0124): PanelContent's panel-derived lunaMode,
     // forwarded to every chip of this zone. PanelAppletColumn inherits it.
     property bool lunaMode: false
+    // Enamel-plate dressing (ADR-0455): PanelContent's theme-derived plateMode,
+    // forwarded to every chip of this zone.
+    property bool plateMode: false
     readonly property int lanes: Math.max(1, Number(panel.rows ?? 1))
     readonly property var zoneApplets: (panel.applets ?? []).filter(
         applet => appletZone(applet) === zone)
@@ -432,6 +435,7 @@ Flickable {
                 desktopControlsAccess: root.desktopControlsAccess
                 dockMode: root.dockMode
                 lunaMode: root.lunaMode
+                plateMode: root.plateMode
                 dockTileSize: root.effectiveDockTileSize
                 reducedMotion: root.reducedMotion
                 dockZoomEnabled: root.dockZoomEnabled

@@ -51,6 +51,9 @@ QtObject {
             anchors.fill: parent
             access: root.facade("workspaces")
             vertical: root.vertical
+            // ADR-0455: the profile's `rungs` presentation and name display.
+            presentation: String(root.appletSettings.presentation ?? "standard")
+            showNames: Boolean(root.appletSettings.showNames ?? false)
         }
     }
 

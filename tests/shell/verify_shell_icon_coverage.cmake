@@ -83,6 +83,11 @@ require_declaration("src/shell/desktop_controls/qml/DesktopControlButton.qml" "d
 # view (docs/wiki/adr/0125-host-desktop-zone-applets.md).
 require_declaration("src/shell/start_menu/qml/StartMenuApplet.qml" "startMenuButton")
 require_declaration("src/shell/desktop_surface/qml/DesktopIconTile.qml" "desktopIconsTile")
+# Chapter card (ADR-0455): a text-and-tape desktop card, no icon of its own.
+require_declaration("src/shell/desktop_surface/qml/ChapterCard.qml" "chapterCard")
+# Task-list roster (ADR-0455): one icon per window on each plate.
+require_declaration("src/shell/task_list/applet/qml/TaskListRosterPlate.qml" "taskListRosterIcon")
+require_declaration("src/shell/task_list/applet/qml/TaskListRosterMember.qml" "taskListRosterMemberIcon")
 
 # AGENT-GUARD: this is the complete literal name set selected by built-in
 # summary policy. The fixture is the intersection of the Breeze and

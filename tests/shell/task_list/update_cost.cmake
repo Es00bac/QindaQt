@@ -51,3 +51,8 @@ set_tests_properties(
             "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QML2_IMPORT_PATH=${CMAKE_BINARY_DIR}/qml"
         TIMEOUT 300
 )
+
+# Roster presentation tests (ADR-0455). CMakeLists.txt sits exactly at the
+# 600-line source-shape limit, so the roster registrations are chained from this
+# already-included file rather than from the parent.
+include("${CMAKE_CURRENT_LIST_DIR}/RosterTests.cmake")

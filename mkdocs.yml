@@ -117,6 +117,7 @@ nav:
       - "OBS applet": shell/obs-applet.md
       - Status notifier tray: shell/status-tray.md
       - Visual identity: shell/visual-identity.md
+      - Qind Qompany: shell/qind-qompany.md
       - Wallpapers: shell/wallpapers.md
       - Shell iconography: shell/iconography.md
       - QindaQt icon theme: shell/icon-theme.md
@@ -658,3 +659,4 @@ nav:
       - "0452: Restrict the Compositor1 window inventory to the shell": adr/0452-restrict-the-compositor-window-inventory-to-the-shell.md
       - "0453: Admit dock panels only from the installed shell executable": adr/0453-admit-dock-panels-only-from-the-installed-shell-executable.md
       - "0454: Keep QQ_Term assistant suggestions outside the PTY": adr/0454-keep-qqterm-assistant-suggestions-outside-the-pty.md
+      - "0455: Add the Qind Qompany option set and a cut-corner chrome vocabulary": adr/0455-add-the-qind-qompany-option-set-and-cut-corner-chrome.md

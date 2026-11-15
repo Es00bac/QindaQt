@@ -107,6 +107,16 @@ animation. Telemetry and scene animation have independent rates.
 
 ## Artwork and acceptance
 
+The Lantern (`the-lantern`, [ADR-0455](../adr/0455-add-the-qind-qompany-option-set-and-cut-corner-chrome.md))
+holds three finished night paintings from the Qind Qompany wallpaper set
+still: a slow drift, rain down the launch shaft on that picture only, the day
+of the year on label tape and the picture's name. Every value is a pure
+function of the host clock; with reduced motion the drift and rain stop and
+the cross-fade between pictures becomes a cut. Options: `picture` (`cycle`,
+`the-lantern`, `the-climb`, `the-marigold`), `minutes` per picture (1–30),
+`motion`, and the shared `quality` and `hudDensity`. It is installed with the
+shell.
+
 Tidal Observatory uses bounded Quick geometry. The owner rejected Neon
 Confluence's initial camera/weather and vector treatments and its later
 two-setting painted study. The current candidate contains twenty distinct

@@ -164,7 +164,9 @@ QList<DecorationButtonVisual> layoutDecorationButtons(const DecorationChrome &ch
     const qreal groupWidth = count * cell.width() + (count - 1.0) * gap;
     qreal x = effectiveButtonSide(chrome) == DecorationButtonSide::Right
         ? size.width() - groupWidth - (style.flush ? 0.0 : kRightClusterInset)
-        : (style.flush ? 0.0 : kLeftClusterInset);
+        : (style.flush ? 0.0 : kLeftClusterInset)
+            // The livery stripe occupies the tab's left edge: keys start after it.
+            + (chrome.liveryDressing() ? DecorationLiveryStripeWidth : 0.0);
     const qreal y = (decorationTitleHeight(chrome) - cell.height()) / 2.0;
     for (const auto kind : kinds) {
         buttons.append({kind, QRectF(QPointF(x, y), cell)});

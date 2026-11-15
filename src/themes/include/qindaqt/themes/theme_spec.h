@@ -124,6 +124,10 @@ public:
     QString iconTheme;
     QHash<QString, QColor> colors;
     int cornerRadius = 10;
+    // Schema v2 root `cornerStyle`: `round` (default) or `chamfer` (45 degree
+    // cut corners). Read by the shell for its own surfaces; window and
+    // container chrome take theirs from the decoration document.
+    QString cornerStyle = QStringLiteral("round");
     int motionDuration = 160;
     bool blurEnabled = false;
     DecorationSpec decoration;

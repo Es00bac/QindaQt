@@ -76,3 +76,30 @@ target_link_libraries(qindaqt_decoration_shapes_tests PRIVATE QindaQt::Decoratio
 qindaqt_enable_warnings(qindaqt_decoration_shapes_tests)
 add_test(NAME qindaqt.decoration-shapes COMMAND qindaqt_decoration_shapes_tests)
 set_tests_properties(qindaqt.decoration-shapes PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# Qind Qompany "workshop issue" window chrome: chamfer tab, livery, keycaps.
+qt_add_executable(qindaqt_decoration_chamfer_tests
+    tst_decoration_chamfer.cpp chamfer_test_support.h)
+target_compile_definitions(qindaqt_decoration_chamfer_tests PRIVATE QINDAQT_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+target_link_libraries(
+    qindaqt_decoration_chamfer_tests
+    PRIVATE QindaQt::DecorationPainter qindaqt_themes Qt6::Gui Qt6::Test
+)
+qindaqt_enable_warnings(qindaqt_decoration_chamfer_tests)
+add_test(NAME qindaqt.decoration-chamfer COMMAND qindaqt_decoration_chamfer_tests)
+set_tests_properties(qindaqt.decoration-chamfer PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# Review PNGs for the workshop-issue chrome (written only when
+# QINDAQT_REVIEW_DIR is set).
+qt_add_executable(qindaqt_chamfer_review_tests tst_chamfer_review.cpp chamfer_test_support.h)
+target_compile_definitions(qindaqt_chamfer_review_tests PRIVATE QINDAQT_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+target_link_libraries(
+    qindaqt_chamfer_review_tests
+    PRIVATE QindaQt::DecorationPainter QindaQt::HybridChrome qindaqt_themes Qt6::Gui Qt6::Test
+)
+qindaqt_enable_warnings(qindaqt_chamfer_review_tests)
+add_test(NAME qindaqt.decoration-chamfer-review COMMAND qindaqt_chamfer_review_tests)
+set_tests_properties(
+    qindaqt.decoration-chamfer-review
+    PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+)

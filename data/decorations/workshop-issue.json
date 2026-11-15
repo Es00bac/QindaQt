@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "workshop-issue",
+  "name": "Workshop Issue",
+  "description": "Navy enamel title tabs with a cut corner and a fine inset line, a marigold livery stripe on the window in use, bone keycap buttons on the left, and a deck of cut-corner cards for a container's tabs.",
+  "buttonPlacement": "left",
+  "tabDirection": "left-to-right",
+  "buttonStyle": "keycaps",
+  "hoverGlyphs": false,
+  "cornerStyle": "chamfer",
+  "titleDressing": "livery",
+  "liveryColor": "#F6BE4A",
+  "titleBarColor": "#1E3341",
+  "closeColor": "#FF7A66",
+  "minimizeColor": "#F6BE4A",
+  "maximizeColor": "#9FF0C8",
+  "restoreColor": "#63C7BA",
+  "material": {
+    "opacity": 1.0,
+    "blur": false,
+    "border": 1.0,
+    "highlight": false,
+    "shadow": 0.8
+  },
+  "cornerRadius": 9,
+  "shadow": {
+    "extent": 10,
+    "opacity": 0.38
+  },
+  "memberHandle": "plain",
+  "containerBadge": "square",
+  "containerTitleLayout": "split-deck"
+}

@@ -78,6 +78,11 @@ with its provenance. The owner collection (Horizon Arc, Light Waves, Valley
 Sunrise, Neon Harbor, Aurora Plain) was added beside the original six without
 changing them or the default selection.
 
+The seven `origin-*` pictures are the [Qind Qompany](qind-qompany.md)
+collection: five 1672 × 941 paintings and two procedural 2560 × 1440 plates
+that `tools/render-stitched-ring OUT.png dark|light [WIDTH HEIGHT]` redraws at
+any size. Their briefs and hashes are in `docs/art/qind-qompany/`.
+
 `tools/import-wallpapers LIST.json` adds more. The list is a JSON array of
 `{"source", "title", "description", "credit"}` objects (credit defaults to
 "Jarrod C, AI-assisted"). The tool:

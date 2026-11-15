@@ -4,10 +4,13 @@ import QtQuick
 // Dispatcher-only double for the compiled QindaQt.Shell.DesktopControls
 // module (see tests/shell/qml/imports/QindaQt/Shell/GlobalMenu for the
 // precedent). It mirrors the production boundary exactly: `access` and
-// `vertical` only; tokens come from QindaQt.Tokens, never a theme map.
+// `vertical` plus the profile-supplied `presentation` / `showNames` (ADR-0455);
+// tokens come from QindaQt.Tokens, never a theme map.
 Item {
     required property var access
     property bool vertical: false
+    property string presentation: "standard"
+    property bool showNames: false
 
     objectName: "workspaceSwitcherApplet"
     implicitWidth: 48

@@ -68,6 +68,21 @@ set_tests_properties(
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
 )
 
+# Cut-corner vocabulary (ADR-0455): ChamferPlate, StitchSeam and LabelTape.
+qt_add_executable(qindaqt_controls_plates_tests tst_controls_plates.cpp)
+target_link_libraries(
+    qindaqt_controls_plates_tests
+    PRIVATE qindaqt_controls_test_support Qt6::QuickControls2 Qt6::Test
+)
+qindaqt_enable_warnings(qindaqt_controls_plates_tests)
+add_test(NAME qindaqt.controls-plates COMMAND qindaqt_controls_plates_tests)
+set_tests_properties(
+    qindaqt.controls-plates
+    PROPERTIES
+        LABELS "controls;offscreen"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
+)
+
 qt_add_executable(qindaqt_controls_visual_tests tst_controls_visual.cpp)
 target_link_libraries(
     qindaqt_controls_visual_tests

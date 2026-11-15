@@ -10,8 +10,10 @@ using namespace HybridChrome;
 // field (x86_64, Qt 6). When one fails, a hybrid_chrome type gained or lost a
 // field: compare the new field below, then update the size. Never just bump
 // the number, or a change to that field alone stops reaching the screen.
-static_assert(sizeof(ChromeRenderPlan) == 1216, "compare the new ChromeRenderPlan field");
-static_assert(sizeof(ChromeStyle) == 328, "compare the new ChromeStyle field");
+// ChromeMaterial gained cutCorners, liveryTitle and liveryColor (workshop
+// issue); sameStyle compares them through ChromeMaterial::operator==.
+static_assert(sizeof(ChromeRenderPlan) == 1232, "compare the new ChromeRenderPlan field");
+static_assert(sizeof(ChromeStyle) == 344, "compare the new ChromeStyle field");
 static_assert(sizeof(ChromeMetrics) == 152, "compare the new ChromeMetrics field");
 static_assert(sizeof(ChromePalette) == 176, "compare the new ChromePalette field");
 static_assert(sizeof(TabGeometry) == 96, "compare the new TabGeometry field");

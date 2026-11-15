@@ -33,7 +33,8 @@ const QList<PreferenceField> &preferenceFields()
             QStringLiteral("glyph"), QStringLiteral("gel"), QStringLiteral("bevel"),
             QStringLiteral("blue-tiles"), QStringLiteral("wide"), QStringLiteral("tab"),
             QStringLiteral("bold"), QStringLiteral("minimal"), QStringLiteral("pills"),
-            QStringLiteral("dots"), QStringLiteral("outline"), QStringLiteral("chunky")};
+            QStringLiteral("dots"), QStringLiteral("outline"), QStringLiteral("chunky"),
+            QStringLiteral("keycaps")};
         const QStringList sizes{theme, QStringLiteral("small"), QStringLiteral("large")};
         const QStringList spacings{theme, QStringLiteral("tight"), QStringLiteral("roomy")};
         const QStringList switches{QStringLiteral("hidden"), QStringLiteral("shown")};
@@ -271,6 +272,15 @@ DecorationChrome applyDecorationTheme(DecorationChrome chrome,
     const auto &decoration = document.decoration;
     chrome.buttonStyle = decoration.buttonStyle;
     chrome.buttonSide = decoration.buttonPlacement;
+    // Qind Qompany: corner language and dressing. "round" / "plain" are stored
+    // as empty so the published map stays byte-identical for every older
+    // document; the livery colour falls back to the theme accent.
+    chrome.cornerStyle = document.cornerStyle == QLatin1String("chamfer") ? document.cornerStyle
+                                                                          : QString();
+    chrome.titleDressing = document.titleDressing == QLatin1String("livery")
+        ? document.titleDressing : QString();
+    chrome.livery = chrome.titleDressing.isEmpty()
+        ? QColor() : (document.liveryColor.isValid() ? document.liveryColor : chrome.accent);
     // Colors apply only where the document authors them; the palette's own
     // button and title colors otherwise stay, so a neutral document serves
     // every color theme.
@@ -285,11 +295,23 @@ DecorationChrome applyDecorationTheme(DecorationChrome chrome,
     authoredColor(&chrome.restore, decoration.restoreColor);
     if (decoration.titleBarColor.isValid()) {
         chrome.titleBar = decoration.titleBarColor;
-        chrome.titleBarInactive = decoration.titleBarInactiveColor.isValid()
-            ? decoration.titleBarInactiveColor : decoration.titleBarColor;
+        // An absent inactive colour defers to the colour theme's own inline
+        // decoration.titleBarInactiveColor (already in the chrome); only when
+        // the theme authors none does the active colour stand for both.
+        if (decoration.titleBarInactiveColor.isValid()) {
+            chrome.titleBarInactive = decoration.titleBarInactiveColor;
+        } else if (!chrome.titleBarInactive.isValid()) {
+            chrome.titleBarInactive = decoration.titleBarColor;
+        }
         // A document's authored bar is the weathered one it always was, even
-        // over a theme that paints its own bar clean (ADR-0268).
-        chrome.titleWorn = true;
+        // over a theme that paints its own bar clean (ADR-0268). The
+        // workshop-issue documents (livery dressing, chamfer corners) are
+        // the exception: their enamel title is flat, never worn.
+        if (chrome.titleDressing.isEmpty() && chrome.cornerStyle.isEmpty()) {
+            chrome.titleWorn = true;
+        } else {
+            chrome.titleWorn = false;
+        }
     } else if (chrome.wornLuna() && document.titleMaterial.authored) {
         // A material document over a Luna theme paints the material, not the
         // theme's worn bar: the document owns the title surface.

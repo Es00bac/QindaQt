@@ -22,6 +22,9 @@ class DesktopControlsQmlWorkspaceTests final : public QObject {
 
 private Q_SLOTS:
     void workspaceSwitcherIsKeyboardOperableAndAccessible();
+    void workspaceRungsMarkTheCurrentDesktopAndSwitchThroughTheFacade();
+    void workspaceRungsLayHorizontallyAndShowNamesOnRequest();
+    void standardPresentationBuildsNoRungs();
     void workspaceTilesShowNamesAndUnavailableStateStaysIconOnly();
     void showDesktopButtonTogglesThroughTheFacade();
     void showDesktopLunaGlyphKeepsTheButtonAsInputSurface();
@@ -69,6 +72,143 @@ void DesktopControlsQmlWorkspaceTests::workspaceSwitcherIsKeyboardOperableAndAcc
     QTRY_VERIFY(tiles.at(0)->isEnabled());
     QVERIFY(QAccessible::queryAccessibleInterface(host.visualItemsNamed(
                 QStringLiteral("workspaceTile")).at(2))->state().checked);
+}
+
+// ADR-0455: the `rungs` presentation. The facade contract (revision-echoing
+// switchTo, keyboard focus, radio-button accessibility) is the strip's; only
+// the look changes: one plate per desktop in compositor order, the current one
+// wider and filled with the accent so it never rests on colour alone.
+void DesktopControlsQmlWorkspaceTests::workspaceRungsMarkTheCurrentDesktopAndSwitchThroughTheFacade()
+{
+    WorkspaceStack workspaces;
+    workspaces.publishReady();
+    AppletHost host;
+    QString error;
+    QVERIFY2(host.create(QStringLiteral("WorkspaceSwitcherApplet"), &workspaces.controller, &error,
+                         true, false, 60, 120,
+                         {{QStringLiteral("presentation"), QStringLiteral("rungs")}}),
+             qPrintable(error));
+    QTRY_VERIFY(host.window->isExposed());
+
+    QCOMPARE(host.visualItemsNamed(QStringLiteral("workspaceTile")).size(), 0);
+    const auto rungs = host.visualItemsNamed(QStringLiteral("workspaceRung"));
+    QCOMPARE(rungs.size(), 3);
+    QCOMPARE(host.visualItemsNamed(QStringLiteral("workspaceRail")).size(), 2);
+    for (const auto *rung : rungs) {
+        QCOMPARE(rung->height(), 14.0);
+    }
+    // The fixture's current desktop is the second: 40 px wide, the rest 32.
+    QCOMPARE(rungs.at(0)->width(), 28.0);
+    QCOMPARE(rungs.at(1)->width(), 36.0);
+    QCOMPARE(rungs.at(2)->width(), 28.0);
+    // Compositor order, first desktop at the top, 4 px apart.
+    QCOMPARE(rungs.at(1)->y() - rungs.at(0)->y(), 18.0);
+    QCOMPARE(rungs.at(2)->y() - rungs.at(1)->y(), 18.0);
+    // Centred on the ladder's axis.
+    QCOMPARE(rungs.at(0)->x() + rungs.at(0)->width() / 2, rungs.at(1)->x() + rungs.at(1)->width() / 2);
+
+    const auto plateColor = [](QQuickItem *rung) {
+        auto *plate = rung->findChild<QQuickItem *>(QStringLiteral("workspaceRungPlate"));
+        return plate != nullptr ? plate->property("color").value<QColor>() : QColor();
+    };
+    QVERIFY(plateColor(rungs.at(1)).isValid());
+    QVERIFY(plateColor(rungs.at(1)) != plateColor(rungs.at(0)));
+    QCOMPARE(plateColor(rungs.at(0)), plateColor(rungs.at(2)));
+    const auto numeral = [](QQuickItem *rung) {
+        return rung->findChild<QQuickItem *>(QStringLiteral("workspaceRungLabel"));
+    };
+    QCOMPARE(numeral(rungs.at(0))->property("text").toString(), QStringLiteral("1"));
+    QCOMPARE(numeral(rungs.at(2))->property("text").toString(), QStringLiteral("3"));
+    QCOMPARE(numeral(rungs.at(0))->property("font").value<QFont>().pixelSize(), 9);
+
+    QAccessibleInterface *second = QAccessible::queryAccessibleInterface(rungs.at(1));
+    QVERIFY(second != nullptr);
+    QCOMPARE(second->role(), QAccessible::RadioButton);
+    QVERIFY(second->state().checked);
+    QVERIFY(!QAccessible::queryAccessibleInterface(rungs.at(0))->state().checked);
+
+    const auto finish = [&](const QString &currentId) {
+        workspaces.transport.finishSwitch(workspaces.transport.switchRequests.constLast(), true);
+        workspaces.transport.change(QStringLiteral(":1.7"));
+        workspaces.transport.reply(workspaces.transport.snapshotRequests.constLast(),
+                                   QindaQt::Tests::Workspaces::fixtureSnapshot(currentId));
+    };
+    const auto clickRung = [&](int index) {
+        const auto current = host.visualItemsNamed(QStringLiteral("workspaceRung"));
+        const QPointF scene = current.at(index)->mapToScene(QPointF(current.at(index)->width() / 2, 7));
+        QTest::mouseClick(host.window.get(), Qt::LeftButton, Qt::NoModifier, scene.toPoint());
+    };
+
+    // A click switches, echoing the row's revision through the facade.
+    clickRung(0);
+    QTRY_COMPARE(workspaces.transport.switchRequests.size(), 1);
+    QCOMPARE(workspaces.transport.switchRequests.constLast().desktopId, QStringLiteral("ws-1"));
+    // Pending: every other rung is disabled until the compositor answers.
+    QVERIFY(!host.visualItemsNamed(QStringLiteral("workspaceRung")).at(2)->isEnabled());
+    finish(QStringLiteral("ws-1"));
+    QTRY_VERIFY(host.visualItemsNamed(QStringLiteral("workspaceRung")).at(2)->isEnabled());
+    QCOMPARE(host.visualItemsNamed(QStringLiteral("workspaceRung")).at(0)->width(), 36.0);
+
+    // Keyboard: Down moves focus along the ladder, Space switches.
+    auto after = host.visualItemsNamed(QStringLiteral("workspaceRung"));
+    after.at(0)->forceActiveFocus();
+    QVERIFY(after.at(0)->hasActiveFocus());
+    QTest::keyClick(host.window.get(), Qt::Key_Down);
+    QVERIFY(after.at(1)->hasActiveFocus());
+    QTest::keyClick(host.window.get(), Qt::Key_Down);
+    QVERIFY(after.at(2)->hasActiveFocus());
+    QTest::keyClick(host.window.get(), Qt::Key_Space);
+    QCOMPARE(workspaces.transport.switchRequests.size(), 2);
+    QCOMPARE(workspaces.transport.switchRequests.constLast().desktopId, QStringLiteral("ws-3"));
+    finish(QStringLiteral("ws-3"));
+    QTRY_VERIFY(host.visualItemsNamed(QStringLiteral("workspaceRung")).at(0)->isEnabled());
+}
+
+void DesktopControlsQmlWorkspaceTests::workspaceRungsLayHorizontallyAndShowNamesOnRequest()
+{
+    WorkspaceStack workspaces;
+    workspaces.publishReady();
+    AppletHost host;
+    QString error;
+    QVERIFY2(host.create(QStringLiteral("WorkspaceSwitcherApplet"), &workspaces.controller, &error,
+                         false, false, 60, 28,
+                         {{QStringLiteral("presentation"), QStringLiteral("rungs")}}),
+             qPrintable(error));
+    QTRY_VERIFY(host.window->isExposed());
+    auto rungs = host.visualItemsNamed(QStringLiteral("workspaceRung"));
+    QCOMPARE(rungs.size(), 3);
+    QCOMPARE(host.visualItemsNamed(QStringLiteral("workspaceRail")).size(), 0);
+    QCOMPARE(rungs.at(0)->width(), 22.0);
+    QCOMPARE(rungs.at(0)->height(), 16.0);
+    QCOMPARE(rungs.at(1)->width(), 28.0);
+    QVERIFY(rungs.at(1)->x() > rungs.at(0)->x());
+    QCOMPARE(rungs.at(1)->x() - (rungs.at(0)->x() + rungs.at(0)->width()), 4.0);
+    // Vertically centred in the 28 px row (the host adds the 1 px margin).
+    QVERIFY(qAbs(rungs.at(0)->mapToItem(host.item, QPointF(0, 8)).y() - host.item->height() / 2) <= 1.0);
+
+    QVERIFY2(host.create(QStringLiteral("WorkspaceSwitcherApplet"), &workspaces.controller, &error,
+                         false, false, 60, 28,
+                         {{QStringLiteral("presentation"), QStringLiteral("rungs")},
+                          {QStringLiteral("showNames"), true}}),
+             qPrintable(error));
+    QTRY_VERIFY(host.window->isExposed());
+    const auto labels = host.visualItemsNamed(QStringLiteral("workspaceRungLabel"));
+    QCOMPARE(labels.size(), 3);
+    QCOMPARE(labels.at(0)->property("text").toString(), QStringLiteral("Main"));
+}
+
+void DesktopControlsQmlWorkspaceTests::standardPresentationBuildsNoRungs()
+{
+    WorkspaceStack workspaces;
+    workspaces.publishReady();
+    AppletHost host;
+    QString error;
+    QVERIFY2(host.create(QStringLiteral("WorkspaceSwitcherApplet"), &workspaces.controller, &error),
+             qPrintable(error));
+    QTRY_VERIFY(host.window->isExposed());
+    QCOMPARE(host.visualItemsNamed(QStringLiteral("workspaceTile")).size(), 3);
+    QCOMPARE(host.visualItemsNamed(QStringLiteral("workspaceRung")).size(), 0);
+    QCOMPARE(host.visualItemsNamed(QStringLiteral("workspaceRail")).size(), 0);
 }
 
 void DesktopControlsQmlWorkspaceTests::workspaceTilesShowNamesAndUnavailableStateStaysIconOnly()

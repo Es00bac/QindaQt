@@ -44,6 +44,11 @@
       "showNames": {
         "type": "boolean",
         "default": false
+      },
+      "presentation": {
+        "type": "string",
+        "enum": ["standard", "rungs"],
+        "default": "standard"
       }
     }
   }
