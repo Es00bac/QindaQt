@@ -1,3 +1,33 @@
+## November 15 — Qind Qompany option set installed as desktop r55
+
+Main `6c0888f1c` adds the Qind Qompany option set
+([ADR-0455](wiki/adr/0455-add-the-qind-qompany-option-set-and-cut-corner-chrome.md),
+[owner page](wiki/shell/qind-qompany.md)): two themes, the Workshop Issue
+decoration, the Ledger and Roster layout, the roster, rungs and tape
+presentations, the chapter card, seven wallpapers and The Lantern saver. It is
+opt-in; defaults and every shipped look are unchanged.
+
+Desktop `r55` is one Portage build of `package/qind-qompany-r55` (`fd7933223`):
+main joined with `work/controller-visual-mapper` (`dd37a78fb`), because qinda
+ran that mapper as the host-local r54 repack and a cut from main alone would
+have dropped it. The mapper is not on main. qinda built r55 with MAKEOPTS
+unchanged and replaced r54; qinda-top installed the signed binary over r53
+with `--backtrack=0`. `qcheck` reports 2761 of 2761 files on both, and the
+installed `qindaqt-shell --list` names the layout and both themes. The overlay
+delivery list (`a9aa69b`) now names desktop r55 and fork r8. No desktop process
+was restarted on either host; adoption is the next login, and a reboot is the
+safe way.
+
+Evidence: 555 of 596 rows in the broad sweep; the audio-applet and Bluetooth
+surface rows fail identically on untouched main; the nested pixel suites cannot
+run here. Three independent reviews (compositor-side C++, shell and data,
+recipe) accepted with no blocking finding.
+
+Open: nobody has looked at the cut-corner decoration on a real window; Barlow
+is not packaged; both this record and the unmerged mapper claim ADR-0455, so
+renumber the mapper's at its integration.
+[Exact handoff](../ops/team/messages/20261115T234802Z-claude-qind-qompany-r55-handoff.md).
+
 ## November 12 — application-menu labels follow their content
 
 Native global-menu popups now measure the full command, check column and

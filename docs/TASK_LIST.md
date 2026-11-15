@@ -1,3 +1,28 @@
+## November 15 — Qind Qompany option set, desktop r55
+
+An opt-in appearance for the whole desktop from the owner's game *Qind
+Qompany: Origin of Species* (ADR-0455): themes Qind Qompany and Qind Qompany
+Seawall; the Workshop Issue decoration (cut-corner navy title tabs on windows
+and containers, a marigold livery stripe on the one in use, bone keycap
+buttons); the Ledger and Roster layout with the global menu, whose task list
+shows every window a container holds; desktops as rungs, a label-tape clock, a
+chapter card on the desktop; seven Origin wallpapers and The Lantern saver.
+Every default, shipped theme and layout is unchanged.
+
+Container-wm `6c0888f1c` on hub main. The broad sweep passes 555 of 596 rows;
+the rest fail identically without this change or cannot run on this host.
+Three independent reviews accepted the commit and the recipe with no blocking
+finding. Desktop `0.1.0_pre20261002-r55` (overlay `a71e5a4`, source
+`package/qind-qompany-r55` `fd7933223` = main plus the controller picture
+mapper qinda ran as r54) is installed on qinda from source and on qinda-top
+from the signed binary; `qcheck` verifies 2761 files on each and the installed
+shell lists the set. Nothing was restarted; both hosts adopt it at next login.
+
+Open: a person looking at the cut-corner decoration on a real window; Barlow
+is not packaged; the mapper is still unmerged on main and also claims ADR-0455.
+[Qind Qompany](wiki/shell/qind-qompany.md).
+[Exact handoff](../ops/team/messages/20261115T234802Z-claude-qind-qompany-r55-handoff.md).
+
 ## November 15 — QQ_Term hosts agent CLIs
 
 QQ_Term 0.4.0 (QindaQt_Apps `215554e`, release `3ea533e`) with QindaTK r23

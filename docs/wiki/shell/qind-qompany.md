@@ -42,10 +42,10 @@ not in use recedes, to `#13212B` on the dark theme and to slate `#4A5C66` on
 the light one. The document authors the active color and the themes author the
 inactive one.
 
-The themes name **Fira Sans**; signage text (the tape clock, the rungs, the
-chapter card) uses **Barlow** when that family is installed and the theme
-family otherwise. Neither is a package dependency yet, so without them Qt
-substitutes its default family.
+The themes name **Fira Sans**, which the desktop package depends on since
+r55. Signage text (the tape clock, the rungs, the chapter card) uses
+**Barlow** when that family is installed and the theme family otherwise;
+Barlow is not packaged yet.
 
 ## Window and container chrome
 
@@ -183,6 +183,7 @@ The candidate was reviewed as `62b10b4c1` and integrated, rebased onto main, as
 | Still failing, not from this change | eight `qindaqt.audio-applet-*` rows and `qindaqt.bluetooth-applet-surface` fail identically on a build of untouched main; the nested pixel suites cannot read the private compositor's `/proc` maps on this host; `compositor.production-control-read-only` times out its 20 s nested boot; `qindaqt.launcher-contract-text`, `qindaqt.dev-harness` (no `kde.portal`), the install-stage consumer row and two OBS rows were red before |
 | Source and docs gates | `tools/check-source-shape` reports no new error; `tools/docs_validation.py`, `mkdocs build --strict` and `tools/import-wallpapers --check` pass |
 | Independent review | two reviewers read the exact commit, one the compositor-side C++ and one the shell, data and docs: both accept, no blocking finding; their non-blocking findings are fixed in the follow-up commit |
+| Installed | desktop `0.1.0_pre20261002-r55` on qinda (Portage build from source) and qinda-top (the signed binary): `qcheck` 2761 of 2761 files on each, and the installed `qindaqt-shell --list` names the layout and both themes |
 
 The compiled shell's own preview resolves the layout and dresses both panels
 from the real theme file, and the private saver fixture renders The Lantern.

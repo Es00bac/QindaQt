@@ -134,9 +134,9 @@ document or profile changes.
   it by cutting into an application's pixels.
 - Plate dressing is opaque by design. A panel's translucency quick setting has
   no effect while a chamfer theme is selected.
-- Fira Sans and Barlow are not dependencies of the package today. Without them
-  Qt substitutes the default family and the look loses its lettering, not its
-  function. Packaging them is a separate Portage change.
+- Fira Sans is a dependency of the desktop package from revision r55. Barlow is
+  not packaged: where it is missing the signage falls back to the theme family,
+  so the look loses some of its lettering, not its function.
 - A chapter card moved to the top-right corner can overlap the shortcut note
   card, because nothing publishes the note's rectangle to the desktop surface
   yet. The default corner cannot; the card's `avoidRect` seam is in place.
