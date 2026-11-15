@@ -29,8 +29,9 @@ with signed binary packages; `qcheck` verifies 743 and 58 files and
 application's eight groups pass; the installed engine shows a two-line prompt
 after Shift+Enter in all four CLIs; the installed terminal hosts Claude Code
 on headless Weston and ends it on close. Existing sessions keep loaded code;
-`qqterm --new-instance` starts the updated executable. qinda-top adopts both
-at its next `qinda-sync packages`.
+`qqterm --new-instance` starts the updated executable. qinda-top installed
+both signed binary packages the same day (`qcheck` 743 and 58 files); its
+default resolver needed `--backtrack=0`, see the November 15 laptop message.
 
 Open: a person at the keyboard on the live desktop, logical-line reflow,
 `OSC 8` hyperlinks and grapheme-cluster widths.

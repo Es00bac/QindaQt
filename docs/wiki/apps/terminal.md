@@ -126,7 +126,8 @@ unsupported.
 Overlay `9f5f1a5` publishes `=dev-libs/qindatk-0.1.0-r23` (ABI subslot 0/18
 unchanged) and `=gui-apps/qqterm-0.4.0`; both were built and installed on
 qinda on November 15 through `qinda-sync packages`, with signed binary
-packages kept for qinda-top. `qcheck` verifies their 743 and 58 files and
+packages that qinda-top installed the same day. `qcheck` verifies their 743
+and 58 files on both machines and
 `qqterm --version` prints 0.4.0. Against the installed toolkit the
 application's eight regression groups pass and all four CLIs take Shift+Enter
 as a new line; the installed terminal hosts Claude Code on a headless Wayland
