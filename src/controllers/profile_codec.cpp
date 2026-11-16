@@ -9,11 +9,18 @@
 namespace QindaQt::Controllers {
 namespace {
 bool readBindings(const QJsonObject &values, QMap<QString, Binding> &bindings, QString &reason) {
-    if (values.size() > buttonIds().size()) { reason = "invalid-binding"; return false; }
+    if (values.size() > buttonIds().size() + MaxRawButtons + MaxRawHats * HatDirections) {
+        reason = "invalid-binding";
+        return false;
+    }
     for (auto it = values.begin(); it != values.end(); ++it) {
         Binding binding;
-        if (!buttonIds().contains(it.key()) || !it->isObject()) { reason = "invalid-binding"; return false; }
+        if (!isButtonId(it.key()) || !it->isObject()) { reason = "invalid-binding"; return false; }
         if (!readBinding(it->toObject(), binding, reason)) return false;
+        if (binding.action == "none" && !buttonIds().contains(it.key())) {
+            bindings.remove(it.key());
+            continue;
+        }
         bindings[it.key()] = binding;
     }
     return true;

@@ -15,6 +15,9 @@ ColumnLayout {
     readonly property bool playstation: selected.family === "playstation" || selected.family === "dualsense"
     readonly property bool hasTouchpad: Boolean(selected.hasTouchpad ?? (selected.template && playstation))
     readonly property bool hasGyro: Boolean(selected.hasGyro ?? (selected.template && (playstation || selected.family === "nintendo")))
+    readonly property bool hasLeftStick: selected.hasLeftStick ?? true
+    readonly property bool hasRightStick: selected.hasRightStick ?? true
+    readonly property bool hasStick: hasLeftStick || hasRightStick
     readonly property Item firstFocusTarget: controllers.available ? controllerChoice : retryButton
     signal captureActivityChanged(bool active)
     signal audioSettingsRequested()
@@ -22,12 +25,6 @@ ColumnLayout {
     spacing: Tokens.space["2"]
 
     SectionHeader { Layout.fillWidth: true; title: qsTr("Controllers") }
-    Label {
-        Layout.fillWidth: true
-        text: qsTr("Use Xbox, PlayStation, Nintendo and other game controllers on the desktop. Steam takes priority while it is running; desktop input also pauses when another application uses a controller. Fullscreen video keeps desktop control.")
-        wrapMode: Text.Wrap
-        Accessible.name: text
-    }
     DegradedNotice {
         Layout.fillWidth: true
         visible: !root.controllers.available
@@ -48,7 +45,7 @@ ColumnLayout {
         editor: ComboBox {
             id: controllerChoice
             objectName: "controllerChoice"
-            width: 320
+            width: root.width >= 580 ? 320 : Math.max(0, Math.min(270, root.width - (root.width >= 480 ? 240 : 0)))
             model: root.controllers.controllers
             textRole: "displayName"
             valueRole: "id"
@@ -84,34 +81,51 @@ ColumnLayout {
             }
         }
     }
-    ControllerPagesSection {
+    ControllerVisualMapper {
+        id: mapper
         Layout.fillWidth: true
-        visible: root.controllers.available
+        visible: root.controllers.available && root.controllers.selectedId.length > 0
         controllerModel: root.controllers
+        macroModel: root.inputSettings.macros ?? null
         onCaptureActivityChanged: active => root.captureActivityChanged(active)
     }
-    SectionHeader { Layout.fillWidth: true; visible: root.controllers.available; title: qsTr("Mouse control") }
+    ControllerPagesSection {
+        Layout.fillWidth: true
+        visible: mapper.visible
+        controllerModel: root.controllers
+        buttons: mapper.controls.map(control => control.binding)
+        onCaptureActivityChanged: active => root.captureActivityChanged(active)
+    }
+    SectionHeader {
+        Layout.fillWidth: true
+        visible: root.controllers.available && (root.hasStick || root.hasTouchpad || root.hasGyro)
+        title: qsTr("Mouse control")
+    }
     FormRow {
         Layout.fillWidth: true
-        visible: root.controllers.available
+        visible: root.controllers.available && root.hasStick
         label: qsTr("Pointer stick")
-        description: qsTr("The other stick scrolls")
+        description: root.hasLeftStick && root.hasRightStick ? qsTr("The other stick scrolls") : ""
         editor: ComboBox {
             objectName: "controllerPointerStick"
             width: 220
-            model: [{ value: "left", label: qsTr("Left stick") }, { value: "right", label: qsTr("Right stick") }, { value: "off", label: qsTr("Off") }]
+            model: [
+                { value: "left", label: root.hasRightStick ? qsTr("Left stick") : qsTr("Joystick"), shown: root.hasLeftStick },
+                { value: "right", label: root.hasLeftStick ? qsTr("Right stick") : qsTr("Joystick"), shown: root.hasRightStick },
+                { value: "off", label: qsTr("Off"), shown: true }
+            ].filter(choice => choice.shown)
             textRole: "label"; valueRole: "value"
-            currentIndex: root.config.pointerStick === "right" ? 1 : root.config.pointerStick === "off" ? 2 : 0
+            currentIndex: model.findIndex(choice => choice.value === root.config.pointerStick)
             enabled: root.editable
             onActivated: index => {
                 root.controllers.setOption("pointerStick", model[index].value)
-                currentIndex = Qt.binding(() => root.config.pointerStick === "right" ? 1 : root.config.pointerStick === "off" ? 2 : 0)
+                currentIndex = Qt.binding(() => model.findIndex(choice => choice.value === root.config.pointerStick))
             }
         }
     }
     FormRow {
         Layout.fillWidth: true
-        visible: root.controllers.available
+        visible: root.controllers.available && (root.hasStick || root.hasTouchpad)
         label: qsTr("Pointer speed")
         editor: Slider {
             objectName: "controllerPointerSpeed"
@@ -131,7 +145,7 @@ ColumnLayout {
     }
     FormRow {
         Layout.fillWidth: true
-        visible: root.controllers.available
+        visible: root.controllers.available && root.hasStick
         label: qsTr("Stick dead zone")
         description: qsTr("Increase this if the pointer drifts when the stick is centered")
         editor: Slider {
@@ -208,35 +222,6 @@ ColumnLayout {
         editor: Button { text: qsTr("Audio settings"); onClicked: root.audioSettingsRequested() }
     }
 
-    SectionHeader { Layout.fillWidth: true; visible: root.controllers.available; title: qsTr("Button bindings") }
-    Label {
-        Layout.fillWidth: true
-        visible: root.controllers.available
-        text: root.selected.family === "dualsense"
-              ? qsTr("Cross holds dictation, Square holds voice commands, touching the touchpad enables precision gyro, and clicking it sends a left click. Hold R2 to drag and nudge with the D-pad. Mute switches Desktop and Navigation pages; Navigation uses arrows and Shift selection, plus a Ctrl editing layer. L3/R3 switch windows, Triangle maximizes the current window or tile, Circle opens the overview, and PS opens applications. Each button can be changed below.")
-              : qsTr("Share / View / Minus holds dictation by default. Shoulders switch windows, the top face button opens the overview, and Menu / Options / Plus opens the launcher. Each button can be changed below.")
-        wrapMode: Text.Wrap
-        Accessible.name: text
-    }
-    TextField {
-        id: bindingSearch
-        objectName:"controllerBindingSearch"
-        Layout.fillWidth:true
-        visible:root.controllers.available
-        placeholderText:qsTr("Find a button or binding…")
-        accessibleName:qsTr("Find controller bindings")
-    }
-    Repeater {
-        model: root.controllers.available ? root.controllers.buttons.filter(button => (button.label + " " + button.summary).toLowerCase().includes(bindingSearch.text.toLowerCase())) : []
-        delegate: ControllerBindingRow {
-            required property var modelData
-            Layout.fillWidth: true
-            binding: modelData
-            controllerModel: root.controllers
-            macroModel: root.inputSettings.macros ?? null
-            onCaptureActivityChanged: active => root.captureActivityChanged(active)
-        }
-    }
     Button {
         objectName: "controllerReset"
         visible: root.controllers.available
