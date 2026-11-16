@@ -27,12 +27,12 @@ Item {
     readonly property int summaryIconExtent:
         Math.max(0, Math.min(root.dockMode
                              ? Math.min(40, Math.max(
-                                 16, root.resolvedDockTileSize - 8)) : 20,
+                                 16, root.resolvedDockTileSize - 8)) : Math.round(20 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)),
                              height - Tokens.space["2"]))
 
     objectName: "launcherApplet"
-    implicitWidth: dockMode ? resolvedDockTileSize : 32
-    implicitHeight: dockMode ? resolvedDockTileSize : 28
+    implicitWidth: dockMode ? resolvedDockTileSize : Math.round(32 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
+    implicitHeight: dockMode ? resolvedDockTileSize : Math.round(28 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
 
     // Flat cross-section traversal: section order is the focus order; each
     // section resolves its own delegates, so no stale item registry exists.

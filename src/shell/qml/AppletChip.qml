@@ -56,7 +56,9 @@ Rectangle {
     readonly property bool emptyLiveContent:
         usesLiveContent && builtinContent.implicitWidth <= 0
         && (pluginId !== "global-menu" || unavailableGlobalMenu)
-    readonly property int compactExtent: Tokens.space["6"] + Tokens.space["2"]
+    // ADR-0458: the chip's minimum extent (32 px at 10 pt) grows with the text.
+    readonly property int compactExtent: Math.round((Tokens.space["6"] + Tokens.space["2"])
+        * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
     readonly property int minimumLiveWidth:
         pluginId === "global-menu" ? compactExtent * 2 : compactExtent
 
@@ -166,7 +168,7 @@ Rectangle {
         objectName: "staticAppletIcon"
         anchors.centerIn: parent
         name: root.iconName(root.pluginId)
-        size: Math.min(20, root.height - Tokens.space["2"])
+        size: Math.min(Math.round(20 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)), root.height - Tokens.space["2"])
         // White glyphs read on the Luna gradient; other hosts keep tokens.
         color: root.lunaMode ? "white" : Tokens.fg.default
         symbolic: true

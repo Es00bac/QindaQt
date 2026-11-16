@@ -120,6 +120,14 @@ reconcile when the factor moved. A 28 px panel is 28 / 34 / 42 px at
 10 / 12 / 15 pt. Dock tile sizes are user-chosen and are not scaled. Below
 10 pt the factor stays 1, so smaller text never shrinks a panel.
 
+Every neighbour inset uses the effective depth: the solver (and the preview's
+`PanelSurface`, which mirrors it) gives top and bottom panels the full width
+and side panels the lane between them, at grown depths, so at 10/12/15 pt the
+Roster is 48/58/72 px wide, starts below the Ledger and nothing of either
+lies under the other. Applet chip extents and icon caps (generic chip, system
+menu, status, workspace, gather, tray, notification entry) scale by the same
+factor.
+
 `qindaqt-shell-preview --point-size <pt> --text-scale <x>` feeds the same
 accessibility inputs, so a reviewer can render a profile at 10 and 15 pt.
 

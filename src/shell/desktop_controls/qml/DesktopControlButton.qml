@@ -23,7 +23,7 @@ T.ToolButton {
     property bool vertical: false
     property bool active: false
     property string accessibleDescription: ""
-    property int iconExtent: Math.max(0, Math.min(20, height - Tokens.space["2"]))
+    property int iconExtent: Math.max(0, Math.min(Math.round(20 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)), height - Tokens.space["2"]))
 
     signal triggered()
 
@@ -32,8 +32,8 @@ T.ToolButton {
     hoverEnabled: true
     padding: Tokens.space["1"]
     text: ""
-    implicitWidth: Math.max(28, contentRow.implicitWidth + leftPadding + rightPadding)
-    implicitHeight: 28
+    implicitWidth: Math.max(Math.round(28 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)), contentRow.implicitWidth + leftPadding + rightPadding)
+    implicitHeight: Math.round(28 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
 
     Accessible.role: Accessible.Button
     Accessible.description: accessibleDescription

@@ -24,7 +24,7 @@ Item {
 
     objectName: "systemMenuApplet"
     implicitWidth: button.implicitWidth
-    implicitHeight: 28
+    implicitHeight: Math.round(28 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
 
     function sessionEnabled(capability) {
         return root.sessionReady && Boolean(root.session[capability]) && !root.session.pending

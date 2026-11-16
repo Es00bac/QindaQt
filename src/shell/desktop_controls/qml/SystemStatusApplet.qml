@@ -19,11 +19,11 @@ Item {
 
     readonly property bool ready: access !== null && Tokens.ready
     readonly property var lanes: ready ? access.laneRows : []
-    readonly property int iconExtent: Math.max(0, Math.min(18, height - Tokens.space["2"]))
+    readonly property int iconExtent: Math.max(0, Math.min(Math.round(18 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)), height - Tokens.space["2"]))
 
     objectName: "systemStatusApplet"
     implicitWidth: summary.implicitWidth
-    implicitHeight: vertical ? summary.implicitHeight : 28
+    implicitHeight: vertical ? summary.implicitHeight : Math.round(28 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
 
     function facadeFor(laneId) {
         if (!root.ready)

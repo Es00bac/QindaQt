@@ -70,6 +70,50 @@ private slots:
         QCOMPARE(layout.outputs.constFirst().workArea.top(), expected);
     }
 
+    void ledgerAndRosterShareTheEffectiveDepths_data()
+    {
+        QTest::addColumn<double>("pointSize");
+        QTest::addColumn<int>("ledger");
+        QTest::addColumn<int>("roster");
+        QTest::newRow("10 pt") << 10.0 << 28 << 48;
+        QTest::newRow("12 pt") << 12.0 << 34 << 58;
+        QTest::newRow("15 pt") << 15.0 << 42 << 72;
+    }
+
+    // ADR-0458: the Qind Qompany Ledger (top, 28) and Roster (left, 48) are
+    // solved at their EFFECTIVE depths. The roster takes the lane below the
+    // ledger using the ledger's grown depth, so nothing of the ledger lies
+    // under the roster at any text size, and the reserved work area starts at
+    // the roster's grown thickness.
+    void ledgerAndRosterShareTheEffectiveDepths()
+    {
+        QFETCH(double, pointSize);
+        QFETCH(int, ledger);
+        QFETCH(int, roster);
+        Profiles::PanelSpec top = panel(28, Profiles::Edge::Top);
+        top.id = QStringLiteral("issue-ledger");
+        Profiles::PanelSpec left = panel(48, Profiles::Edge::Left);
+        left.id = QStringLiteral("issue-roster");
+        const double growth = ShellLayout::PanelTextGrowth::factor(pointSize, 1.0);
+        const auto layout = ShellLayout::PanelLayoutSolver::solve(
+            ShellLayout::PanelTextGrowth::apply({top, left}, growth),
+            {{QStringLiteral("o"), QRect(0, 0, 1920, 1080), 1.0}});
+        QVERIFY(layout.ok());
+        QRect ledgerRect;
+        QRect rosterRect;
+        for (const auto &surface : layout.surfaces) {
+            (surface.panelId == QLatin1String("issue-ledger") ? ledgerRect : rosterRect) =
+                surface.geometry;
+        }
+        QCOMPARE(ledgerRect.height(), ledger);
+        QCOMPARE(rosterRect.width(), roster);
+        QCOMPARE(rosterRect.left(), 0);
+        QCOMPARE(rosterRect.top(), ledger);
+        QVERIFY(!ledgerRect.intersects(rosterRect));
+        QCOMPARE(layout.outputs.constFirst().workArea.left(), roster);
+        QCOMPARE(layout.outputs.constFirst().workArea.top(), ledger);
+    }
+
     void effectiveThicknessStaysInsideTheSchemaRange()
     {
         QCOMPARE(ShellLayout::PanelTextGrowth::effectiveThickness(180, 3.0), 192);

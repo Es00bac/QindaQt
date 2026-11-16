@@ -27,6 +27,18 @@ Item {
     // applications' own pixmaps and are never recolored.
     property bool luna: false
 
+    // ADR-0458: tray icons are rendered at 22 px times the text growth factor,
+    // so they grow with the panel instead of being scaled bitmaps. The
+    // controller re-renders when its iconSize changes.
+    readonly property int iconPixels: Math.round(22 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
+    function syncIconSize() {
+        if (hasAccess && typeof access.iconSize === "number" && access.iconSize !== iconPixels) {
+            try { access.iconSize = iconPixels } catch (error) { }
+        }
+    }
+    onIconPixelsChanged: syncIconSize()
+    onAccessChanged: syncIconSize()
+    Component.onCompleted: syncIconSize()
     readonly property bool hasAccess: access !== null && access !== undefined
     readonly property string phase: hasAccess ? String(access.phaseText) : "unavailable"
     readonly property bool showItems: hasAccess && (phase === "ready" || phase === "degraded")
@@ -194,12 +206,12 @@ Item {
             Accessible.role: Accessible.StaticText
             Accessible.name: root.hasAccess ? access.overflowText : ""
 
-            implicitWidth: 32
-            implicitHeight: 28
+            implicitWidth: Math.round(32 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
+            implicitHeight: Math.round(28 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
 
             contentItem: ShellIcons.Icon {
                 name: "view-more-symbolic"
-                size: 18
+                size: Math.round(18 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
                 color: root.luna ? "white" : Tokens.fg.muted
                 symbolic: true
                 fallbackText: qsTr("More")
@@ -228,7 +240,7 @@ Item {
                     required property var modelData
                     item: modelData
                     access: root.access
-                    iconSize: root.hasAccess ? access.iconSize : 22
+                    iconSize: root.hasAccess ? access.iconSize : root.iconPixels
                 }
             }
 
@@ -255,7 +267,7 @@ Item {
                     required property var modelData
                     item: modelData
                     access: root.access
-                    iconSize: root.hasAccess ? access.iconSize : 22
+                    iconSize: root.hasAccess ? access.iconSize : root.iconPixels
                 }
             }
 

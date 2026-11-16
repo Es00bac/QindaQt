@@ -43,7 +43,10 @@ Item {
 
         PanelSurface {
             required property var modelData
+            required property int index
             panel: modelData
+            allPanels: root.profile.panels ?? []
+            precedingPanels: (root.profile.panels ?? []).slice(0, index)
             theme: root.theme
             desktopWidth: root.width
             desktopHeight: root.height

@@ -33,8 +33,8 @@ Item {
                                           && Tokens.accessibility.reducedMotion
 
     objectName: "gatherOverviewApplet"
-    implicitWidth: 28
-    implicitHeight: 28
+    implicitWidth: Math.round(28 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
+    implicitHeight: Math.round(28 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
 
     Accessible.role: Accessible.Button
     Accessible.name: qsTr("Gather")
