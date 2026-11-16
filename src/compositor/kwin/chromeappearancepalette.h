@@ -35,4 +35,17 @@ decorationPaletteProperties(const HybridChrome::ChromePalette &palette,
     const std::optional<Themes::DecorationThemeSpec> &document,
     const Decoration::ChromePreferences &preferences);
 
+// ADR-0457: the one chrome typeface. `confirmed` is true only once a
+// Settings1 snapshot carried fonts.pointSize; before that (or after a rejected
+// snapshot) the result is unset and every chrome surface keeps its fallback
+// font. The point size is fonts.pointSize x accessibility.textScale, the
+// QST-1 body size, so chrome and Tokens-driven apps share one text size.
+[[nodiscard]] HybridChrome::ChromeTypeface
+chromeTypefaceFor(bool confirmed, const QString &family, double basePointSize,
+                  double textScale);
+// The decoration map with the typeface keys DecorationChrome decodes; an
+// unset typeface leaves the map byte-identical.
+[[nodiscard]] QVariantMap
+withChromeTypeface(QVariantMap map, const HybridChrome::ChromeTypeface &typeface);
+
 } // namespace QindaQt::Compositor::KWinIntegration

@@ -45,6 +45,8 @@ struct IconChipRequest final
     // Invalid derives every identity shade from the palette accent.
     QColor identityColor;
     bool focused = false;
+    // Interface typeface for the monogram and hover label (ADR-0457).
+    ChromeTypeface typeface;
 };
 
 struct IconChipPlan final
@@ -67,6 +69,7 @@ struct IconChipPlan final
     ChromeIdentityShades identity;
     QImage icon;
     bool focused = false;
+    ChromeTypeface typeface;
 
     [[nodiscard]] bool isValid() const;
 };

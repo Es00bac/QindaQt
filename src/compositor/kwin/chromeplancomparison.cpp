@@ -12,8 +12,8 @@ using namespace HybridChrome;
 // the number, or a change to that field alone stops reaching the screen.
 // ChromeMaterial gained cutCorners, liveryTitle and liveryColor (workshop
 // issue); sameStyle compares them through ChromeMaterial::operator==.
-static_assert(sizeof(ChromeRenderPlan) == 1232, "compare the new ChromeRenderPlan field");
-static_assert(sizeof(ChromeStyle) == 344, "compare the new ChromeStyle field");
+static_assert(sizeof(ChromeRenderPlan) == 1264, "compare the new ChromeRenderPlan field");
+static_assert(sizeof(ChromeStyle) == 376, "compare the new ChromeStyle field");
 static_assert(sizeof(ChromeMetrics) == 152, "compare the new ChromeMetrics field");
 static_assert(sizeof(ChromePalette) == 176, "compare the new ChromePalette field");
 static_assert(sizeof(TabGeometry) == 96, "compare the new TabGeometry field");
@@ -40,7 +40,7 @@ bool sameStyle(const ChromeStyle &a, const ChromeStyle &b)
         && a.namedButtonStyle == b.namedButtonStyle && a.buttonSize == b.buttonSize
         && a.buttonSpacing == b.buttonSpacing
         && a.titleDoubleClick == b.titleDoubleClick && a.titleLayout == b.titleLayout
-        && a.deckMotionMs == b.deckMotionMs;
+        && a.deckMotionMs == b.deckMotionMs && a.typeface == b.typeface;
 }
 
 bool sameMetrics(const ChromeMetrics &a, const ChromeMetrics &b)

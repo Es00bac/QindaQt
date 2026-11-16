@@ -200,7 +200,12 @@ void placeCarousel(ChromeRenderPlan *plan, const ChromeLayoutRequest &request,
 
 QFont ChromeSplitDeck::titleFont()
 {
-    return QFont();
+    return titleFont(ChromeTypeface{});
+}
+
+QFont ChromeSplitDeck::titleFont(const ChromeTypeface &typeface)
+{
+    return typeface.font();
 }
 
 qreal ChromeSplitDeck::titleTextWidth(const QString &title, const QFontMetricsF &metrics)

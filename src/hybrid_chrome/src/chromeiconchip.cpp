@@ -120,6 +120,7 @@ std::optional<IconChipPlan> ChromeIconChip::layout(const IconChipRequest &reques
     plan.identity = resolveIdentityShades(request.identityColor, request.palette);
     plan.icon = request.icon;
     plan.focused = request.focused;
+    plan.typeface = request.typeface;
 
     const qreal extent = ChipExtent * plan.scale;
     plan.frame = clampInto(QRectF(request.anchor, QSizeF(extent, extent)), request.bounds);
@@ -141,7 +142,7 @@ std::optional<IconChipPlan> ChromeIconChip::layout(const IconChipRequest &reques
 
     plan.imageRect = plan.frame.united(plan.closeRect);
     if (!plan.title.isEmpty()) {
-        const QFontMetricsF metrics((QFont()));
+        const QFontMetricsF metrics(request.typeface.font());
         const qreal inset = 8.0 * plan.scale;
         const qreal labelWidth = std::min(LabelMaximumWidth * plan.scale,
                                           metrics.horizontalAdvance(plan.title) + 2.0 * inset);
@@ -182,6 +183,11 @@ void ChromeIconChip::paint(QPainter &painter,
     painter.save();
     painter.setRenderHint(QPainter::Antialiasing, true);
     painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+    // ADR-0457: the hover label and the monogram's family follow the
+    // interface typeface; the monogram keeps its pill-relative pixel size.
+    if (plan.typeface.isSet()) {
+        painter.setFont(plan.typeface.font());
+    }
 
     const bool emphasized = state.hovered || state.pressed || plan.focused;
     if (emphasized) {

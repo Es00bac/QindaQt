@@ -103,3 +103,16 @@ set_tests_properties(
     qindaqt.decoration-chamfer-review
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
 )
+
+# Chrome typography and the handlebar button style (ADR-0457).
+qt_add_executable(qindaqt_chrome_typography_tests tst_chrome_typography.cpp)
+target_link_libraries(
+    qindaqt_chrome_typography_tests
+    PRIVATE QindaQt::DecorationPainter Qt6::Gui Qt6::Test
+)
+qindaqt_enable_warnings(qindaqt_chrome_typography_tests)
+add_test(NAME qindaqt.chrome-typography COMMAND qindaqt_chrome_typography_tests)
+set_tests_properties(
+    qindaqt.chrome-typography
+    PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+)

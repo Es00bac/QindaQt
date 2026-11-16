@@ -504,8 +504,10 @@ dropping to zero:
 ## Contained window handlebar and wheel roll-up
 
 Container members draw a 14 px handlebar instead of a full native title bar:
-title color, a centered grip, miniature stoplights on the effective button
-side, and a "more" control that opens the window menu. The compositor's
+title color, a centered grip, miniature controls on the effective button
+side (the 8 px stoplight dot for the traffic-light family, the shared style
+painter's plate, such as keycaps, for every other button style,
+[ADR-0457](../adr/0457-chrome-typography-follows-the-interface-font.md)), and a "more" control that opens the window menu. The compositor's
 `memberTitleHeight` equals the handlebar height, so member title regions match
 the painted bar. One painter-owned value layout also supplies the live
 decoration's control clusters and its button-free native drag rectangle. At
@@ -520,6 +522,22 @@ title bar the same wheel rolls that window up to its icon chip (next section),
 not into KWin's shade. See
 [ADR-0131](../adr/0131-contained-window-handlebar-and-wheel-roll-up.md) and
 [ADR-0203](../adr/0203-an-ordinary-window-rolls-up-to-its-icon.md).
+
+## Chrome typography
+
+Window titles and container chrome use the QindaQt interface font, not
+KDecoration's or the compositor's default: `KWinChromeAppearance` projects one
+typeface (`fonts.family` at `fonts.pointSize x accessibility.textScale` points)
+once a Settings1 snapshot confirms it. Windows receive it as `fontFamily` and
+`fontPointSize` in `qindaqtChromePalette`; containers receive it as
+`ChromeStyle::typeface`, which the plan builder measures with and
+`ChromeRenderer::paint` paints with, so the split-deck name tab, rolled-up
+badge and icon-chip label are never sized for one font and drawn in another. A
+window title bar grows to `max(authored, ceil(line height + 4))`; a container
+row keeps its 28 px thickness (the scene solver bakes it into member frames), so
+its text is fitted to the row instead of clipped. An unset typeface leaves every
+surface on its fallback font. See
+[ADR-0457](../adr/0457-chrome-typography-follows-the-interface-font.md).
 
 ## Iconified windows
 

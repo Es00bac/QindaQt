@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 using namespace QindaQt::Compositor::KWinIntegration;
 
@@ -33,7 +34,45 @@ class ChromeAppearancePaletteTest final : public QObject {
 private Q_SLOTS:
   void mapsThemeColors_data();
   void mapsThemeColors();
+  void typefaceFollowsFamilySizeAndTextScale();
+  void absentOrRejectedSnapshotKeepsTheFallback();
+  void typefaceReachesTheDecorationMapAndRoundTrips();
 };
+
+// ADR-0457: the chrome typeface is fonts.pointSize x accessibility.textScale
+// in fonts.family, and exists only once a snapshot confirmed it.
+void ChromeAppearancePaletteTest::typefaceFollowsFamilySizeAndTextScale() {
+  auto face = chromeTypefaceFor(true, QStringLiteral(" Noto Sans "), 10.0, 1.0);
+  QVERIFY(face.isSet());
+  QCOMPARE(face.family, QStringLiteral("Noto Sans"));
+  QCOMPARE(face.pointSize, 10.0);
+  QCOMPARE(chromeTypefaceFor(true, QStringLiteral("Noto Sans"), 12.0, 1.0).pointSize, 12.0);
+  QCOMPARE(chromeTypefaceFor(true, QStringLiteral("Noto Sans"), 12.0, 1.5).pointSize, 18.0);
+  // Out-of-range inputs clamp exactly as AccessibilityInputs::normalized().
+  QCOMPARE(chromeTypefaceFor(true, {}, 2.0, 1.0).pointSize, 6.0);
+  QCOMPARE(chromeTypefaceFor(true, {}, 10.0, 9.0).pointSize, 30.0);
+  QCOMPARE(face.font().pointSizeF(), 10.0);
+  QCOMPARE(face.font().family(), QStringLiteral("Noto Sans"));
+}
+
+void ChromeAppearancePaletteTest::absentOrRejectedSnapshotKeepsTheFallback() {
+  QVERIFY(!chromeTypefaceFor(false, QStringLiteral("Noto Sans"), 16.0, 2.0).isSet());
+  QVERIFY(!chromeTypefaceFor(true, QStringLiteral("Noto Sans"),
+                             std::numeric_limits<double>::quiet_NaN(), 1.0).isSet());
+  // An unset typeface leaves the map byte-identical and the font the app's.
+  const QVariantMap map{{QStringLiteral("text"), QColor(Qt::black)}};
+  QCOMPARE(withChromeTypeface(map, {}), map);
+  QCOMPARE(chromeTypefaceFor(false, {}, 16.0, 2.0).font(), QFont());
+}
+
+void ChromeAppearancePaletteTest::typefaceReachesTheDecorationMapAndRoundTrips() {
+  const auto face = chromeTypefaceFor(true, QStringLiteral("Noto Sans"), 12.0, 1.25);
+  const auto map = withChromeTypeface({}, face);
+  const auto chrome = QindaQt::Decoration::DecorationChrome::fromVariantMap(map);
+  QCOMPARE(chrome.fontPointSize, 15.0);
+  QCOMPARE(chrome.fontFamily, QStringLiteral("Noto Sans"));
+  QCOMPARE(QindaQt::Decoration::decorationCaptionFont(chrome, QFont()).pointSizeF(), 15.0);
+}
 
 void ChromeAppearancePaletteTest::mapsThemeColors_data() {
   QTest::addColumn<QString>("themeId");

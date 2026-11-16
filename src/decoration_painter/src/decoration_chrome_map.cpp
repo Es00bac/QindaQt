@@ -101,6 +101,13 @@ DecorationChrome DecorationChrome::fromVariantMap(const QVariantMap &map)
     chrome.cornerStyle = token("cornerStyle", {QStringLiteral("chamfer")}, {});
     chrome.titleDressing = token("titleDressing", {QStringLiteral("livery")}, {});
     chrome.livery = mapColor(map, "livery");
+    // Chrome typography (ADR-0457): the family is any string, the size is
+    // bounded so a corrupt value cannot make an enormous title bar.
+    const auto family = map.value(QStringLiteral("fontFamily"));
+    if (family.metaType().id() == QMetaType::QString) {
+        chrome.fontFamily = family.toString();
+    }
+    chrome.fontPointSize = number("fontPointSize", 4.0, 160.0, 0.0);
     return chrome;
 }
 
@@ -206,6 +213,12 @@ QVariantMap DecorationChrome::toVariantMap() const
     }
     if (livery.isValid()) {
         map.insert(QStringLiteral("livery"), livery);
+    }
+    if (fontPointSize > 0.0) {
+        map.insert(QStringLiteral("fontPointSize"), fontPointSize);
+        if (!fontFamily.isEmpty()) {
+            map.insert(QStringLiteral("fontFamily"), fontFamily);
+        }
     }
     return map;
 }

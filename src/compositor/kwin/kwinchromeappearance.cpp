@@ -28,7 +28,14 @@ KWinChromeAppearance::KWinChromeAppearance(ManagedWindowRegistry &registry,
       *m_transport, QStringList{QStringLiteral("appearance.theme"),
                                 QStringLiteral("appearance.colorScheme"),
                                 // ADR-0281: stills the split-deck glide.
-                                QStringLiteral("accessibility.reducedMotion")});
+                                QStringLiteral("accessibility.reducedMotion"),
+                                // ADR-0457: the chrome typeface. These keys
+                                // pre-date the scope, so an older resident
+                                // service accepts them (Settings1 rejects a
+                                // whole snapshot for an unknown key only).
+                                QStringLiteral("fonts.family"),
+                                QStringLiteral("fonts.pointSize"),
+                                QStringLiteral("accessibility.textScale")});
   m_appearance =
       std::make_unique<AppAppearance::ApplicationAppearanceController>(
           *m_settings, AppAppearance::standardThemeDirectories(),
@@ -131,6 +138,20 @@ void KWinChromeAppearance::publish() {
   // unless the user asked for reduced motion.
   if (m_appearance->accessibilityInputs().reducedMotion)
     m_containerStyle.deckMotionMs = 0;
+  // ADR-0457: window titles and container rows paint with the confirmed
+  // QindaQt interface font; before the first snapshot the typeface is unset
+  // and KDecoration's font / the application default stay in charge.
+  const auto &snapshot = m_settings->snapshot();
+  const auto accessibility = m_appearance->accessibilityInputs();
+  const auto typeface = chromeTypefaceFor(
+      snapshot && snapshot->values.contains(QStringLiteral("fonts.pointSize")),
+      theme.fontFamily, accessibility.basePointSize, accessibility.textScale);
+  m_qmlPalette = withChromeTypeface(std::move(m_qmlPalette), typeface);
+  // AGENT-GUARD (ADR-0457): the container row keeps its authored 28 px
+  // thickness (scene insets, aspect lock and shade strip all bake it in), so
+  // the row's text is fitted to it instead of clipped.
+  m_containerStyle.typeface = typeface.fittedTo(
+      HybridChrome::ChromeMetrics{}.titleBarHeight - 6.0);
   m_qmlPalette.insert(QStringLiteral("accent"),
                       m_nativePalette.color(QPalette::Highlight));
   m_qmlPalette.insert(QStringLiteral("accentText"),

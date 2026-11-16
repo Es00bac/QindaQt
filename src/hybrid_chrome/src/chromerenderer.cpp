@@ -260,6 +260,11 @@ void ChromeRenderer::paint(QPainter &painter,
                            const ChromePaintState &state)
 {
     painter.save();
+    // ADR-0457: every row, tab and badge below reads painter.font(); the plan's
+    // typeface is the same one the caller measured titles and labels with.
+    if (plan.style.typeface.isSet()) {
+        painter.setFont(plan.style.typeface.font());
+    }
     // AGENT-GUARD: Scene chrome is an ARGB image that can be reused after a
     // reflow. Clear with Source before painting so pixels that become member
     // holes cannot retain an opaque surface from the previous plan.

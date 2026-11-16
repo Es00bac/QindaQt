@@ -26,8 +26,6 @@ void paintMiniButton(QPainter &painter, const DecorationChrome &chrome,
 {
     // Miniature stoplights (ADR-0131): an 8 px dot centered in its 12 px hit
     // cell, with its glyph revealed while the handle's controls are hovered.
-    // Glyph-style themes color their buttons as console glyphs, so the
-    // handlebar keeps classic stoplight colors for them.
     const QPointF center = button.geometry.center();
     if (button.kind == DecorationButtonKind::More) {
         // ADR-0139: on a focused member's identity bar the "more" dots use
@@ -50,17 +48,31 @@ void paintMiniButton(QPainter &painter, const DecorationChrome &chrome,
         }
         return;
     }
-    QColor fill;
-    if (chrome.glyphChrome()) {
-        fill = button.kind == DecorationButtonKind::Close ? QColor(QStringLiteral("#f07c76"))
-            : button.kind == DecorationButtonKind::Minimize ? QColor(QStringLiteral("#e8bf63"))
-                                                             : QColor(QStringLiteral("#71bd8a"));
-        if (!frame.active) {
-            fill = fill.darker(112);
-        }
-    } else {
-        fill = decorationButtonFill(chrome, button.kind, frame.active);
+    // ADR-0457: the handlebar follows the effective button style. The solid
+    // traffic-light family (traffic-lights, symbols, dots) keeps the 8 px
+    // stoplight dot this bar always drew; every other style paints through
+    // the shared style painter in the same 12 px cell, so a keycaps window
+    // never wears macOS dots while its container's own tab shows keycaps.
+    const auto &style = decorationButtonStyle(chrome.buttonStyle);
+    const bool dotFamily = (style.shape == DecorationButtonShape::Circle
+                            || style.shape == DecorationButtonShape::Dot)
+        && style.fill == DecorationButtonFill::Solid;
+    if (!dotFamily) {
+        const auto kinds = decorationButtonKinds(chrome);
+        DecorationStyledButton styled;
+        styled.kind = button.kind;
+        styled.geometry = button.geometry;
+        styled.active = frame.active;
+        styled.hovered = button.hovered;
+        styled.pressed = button.pressed;
+        styled.glyphVisible = !style.glyphsOnHover || frame.controlsHovered;
+        styled.restoreGlyph = frame.restoreGlyph;
+        styled.index = std::max<qsizetype>(0, kinds.indexOf(button.kind));
+        styled.count = std::max<qsizetype>(1, kinds.size());
+        paintStyledButton(painter, style, chrome, styled);
+        return;
     }
+    QColor fill = decorationButtonFill(chrome, button.kind, frame.active);
     if (button.pressed) {
         fill = fill.darker(125);
     } else if (button.hovered) {
