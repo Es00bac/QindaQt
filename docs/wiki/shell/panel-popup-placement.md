@@ -72,6 +72,33 @@ own top-level window and Qt-driven submenu chain and cannot inherit
 `PanelPopup`. The two must stay in step. Both are pinned by tests: see
 [Tests](#tests).
 
+## Panel tooltips
+
+A hover explanation on a panel control is `QindaQt.Controls.PanelToolTip`,
+never the attached `ToolTip`. The attached tooltip is an item popup, so on a
+26-46 px panel band it was clamped into the band, drawn over the very icon it
+explained, and took that icon's clicks — the status tray defect of 2026-11-16.
+The tray items and the firewall, OBS and QindaLink applets use
+`PanelToolTip`.
+
+It reuses this page's edge rule (panel model, then position, then `vertical`,
+with a `panelEdge` override) and the 1x1 positioner cell, but its vectors
+differ from a popup's because a tip is a label rather than a surface that
+continues the control:
+
+- `top` panel: centred on the control, one `space.1` gap below it;
+- `bottom` panel: centred, the same gap above it;
+- `left` / `right` panel: beside the control on its outer side, centred on it
+  vertically.
+
+The window is a `ToolTip` (`Qt::ToolTip`, an ungrabbed `xdg_popup`), never a
+plain `Popup`, which would grab the seat when hover opened it and swallow the
+next click. It is created when first wanted and destroyed after it closes, so
+an idle panel owns no tooltip window
+([ADR-0396](../adr/0396-create-per-tile-popups-on-demand-and-release-their-windows.md) pattern). The
+consumer binds `wanted` to the control's hover and suppresses it while the
+control's own popup or menu is open.
+
 ## Tests
 
 | Row | Pins |
@@ -81,6 +108,7 @@ own top-level window and Qt-driven submenu chain and cannot inherit
 | `qindaqt.start-menu-qml` | the start panel's anchor is the applet cell, its vectors on all four edges, and the 1x1 cell whose right edge is the placement origin |
 | `qindaqt.global-menu-applet-qml-*` | the same vectors for the `Menu` implementation on every panel edge |
 | `qindaqt.controls-source-policy` | `PanelPopup` stays inside the Controls import allowlist and carries no palette literal |
+| `qindaqt.status-notifier-applet-qml-offscreen` | a tray item's `PanelToolTip` is a window opened below a horizontal strip and beside a vertical one, never over the icon; none exists while idle or while the item's menu is open; the tooltip vectors for all four edges and the clamped positioner cell |
 
 ## Related
 

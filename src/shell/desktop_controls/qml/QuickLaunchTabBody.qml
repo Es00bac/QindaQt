@@ -48,7 +48,9 @@ Item {
     readonly property color tapeColor: darkPlate ? Tokens.bg.base : Tokens.fg.default
     readonly property color inkColor: darkPlate ? Tokens.fg.default : Tokens.bg.raised
     // Tokens.type.body is a point size; the shell's logical unit is 96 dpi.
-    readonly property int bodyPixels: Math.round(Tokens.type.body * 96 / 72)
+    // Before the theme publishes, Tokens.type.body is undefined and the
+    // rounded NaN became pixelSize 0 ("QFont::setPixelSize: Pixel size <= 0").
+    readonly property int bodyPixels: Math.max(1, Math.round((Tokens.type.body ?? 10) * 96 / 72))
     readonly property string shownText: plateStyle ? label.toUpperCase() : label
 
     TextMetrics {

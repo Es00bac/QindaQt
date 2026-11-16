@@ -67,6 +67,7 @@ with the consuming view model.
 | `TabBar` | Page-section switcher with `PageTabList` semantics. Tabs sit on one shared divider rule and the selected tab is marked by an accent indicator on that rule, never by a filled surface, so a strip cannot be mistaken for a row of buttons. |
 | `TabButton` | One `PageTab` of a `TabBar`: an optional `iconSource` glyph, a short label, hover/pressed state, and the focus ring. `available` is the caller-owned capability input. `accessibleDescription` is the one explanation: it is exposed to assistive technology and shown as the tooltip, so the visible strip stays glyph-first. |
 | `ToolTip` | Tokenized hover/focus explanation with QST surface, outline, caption type, and short motion. Consumers move sentences here and keep controls glyph-first; a tip never carries state that the control does not also expose through `Accessible.description`. |
+| `PanelToolTip` | `ToolTip` for a control on a panel: its own `Qt::ToolTip` window placed outside the panel band (below a top panel, above a bottom one, beside a side panel) instead of an item popup clamped over the control, where it took the control's clicks. Declare it inside the control with `target`, bind `wanted` to hover, and set `vertical` from the applet. It is created when first wanted and destroyed after closing. Placement follows [Panel popup placement](panel-popup-placement.md#panel-tooltips). |
 
 `QindaQt.Controls 1.0` names and property meanings form the compatibility
 boundary. Removing or renaming a component/property, changing a required

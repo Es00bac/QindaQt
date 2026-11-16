@@ -29,7 +29,10 @@ section it replaces.
   delay (1–240 minutes) is enabled only when a real program was chosen.
 - **Preview** — runs each discovered saver as its own program with the same
   catalog arguments used by the unlocked idle path, regardless of whether the
-  lock screen can draw that saver. Blank screen opens a full-screen black
+  lock screen can draw that saver. A running saver closes on any key at once,
+  and on a click or real pointer movement only after it has been on screen for
+  800 ms ([dismissal](../architecture/screensaver-runtime.md)), so a slow
+  first frame no longer ends the preview before it is seen. Blank screen opens a full-screen black
   window on every available display. A partial show closes all opened windows
   and reports failure. Blank closes on any key (including Escape), click, or
   pointer movement; it also closes if keyboard focus is not confirmed within

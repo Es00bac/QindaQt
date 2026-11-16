@@ -73,8 +73,13 @@ ServiceStartStatus ResidentAudioService::start()
     m_objectRegistered = true;
 
     if (!m_connection.registerService(m_serviceName)) {
-        const bool alreadyOwned = m_connection.lastError().name()
-            == QStringLiteral("org.freedesktop.DBus.Error.NameExists");
+        // AGENT-GUARD: Qt reports a name held by another connection as a bare
+        // failure without a D-Bus error (RequestName answers EXISTS as a
+        // result code), so the old NameExists error check never matched and
+        // a duplicate exited 1 into Restart=on-failure. Ask the bus who owns
+        // the name, as ResidentPowerService::start does.
+        const bool alreadyOwned =
+            !m_connection.interface()->serviceOwner(m_serviceName).value().isEmpty();
         stop();
         return alreadyOwned ? ServiceStartStatus::NameAlreadyOwned
                             : ServiceStartStatus::NameRegistrationFailed;

@@ -5,7 +5,8 @@
 // (`Disconnected -> quit()`), which systemd's Restart=on-failure treats as a
 // clean finish: the unit stayed stopped after the bus came back. The sibling
 // process-lifecycle test only proves the process disappears; it cannot see the
-// status because the daemon, not the test, spawns that process.
+// status because the daemon, not the test, spawns that process. A duplicate
+// beside a live owner, by contrast, must exit 0 so systemd lets it settle.
 
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
@@ -54,22 +55,11 @@ private:
 
 } // namespace
 
-class SettingsServiceBusLossStatusTests final : public QObject {
-    Q_OBJECT
-
-private Q_SLOTS:
-    void exitsWithAFailureStatusWhenTheBusIsLost();
-};
-
-void SettingsServiceBusLossStatusTests::exitsWithAFailureStatusWhenTheBusIsLost()
+namespace {
+QProcessEnvironment serviceEnvironment(const QString &busAddress, const QTemporaryDir &directory)
 {
-    QTemporaryDir directory;
-    QVERIFY(directory.isValid());
-    PrivateBusDaemon daemon;
-    QVERIFY2(daemon.start(), "could not start a private dbus-daemon");
-
     auto environment = QProcessEnvironment::systemEnvironment();
-    environment.insert(QStringLiteral("DBUS_SESSION_BUS_ADDRESS"), daemon.address());
+    environment.insert(QStringLiteral("DBUS_SESSION_BUS_ADDRESS"), busAddress);
     environment.insert(QStringLiteral("XDG_CONFIG_HOME"),
                        QDir(directory.path()).filePath(QStringLiteral("config")));
     environment.insert(QStringLiteral("QINDAQT_SETTINGS_SCHEMA_DIR"),
@@ -78,9 +68,53 @@ void SettingsServiceBusLossStatusTests::exitsWithAFailureStatusWhenTheBusIsLost(
     environment.remove(QStringLiteral("DBUS_STARTER_BUS_TYPE"));
     environment.remove(QStringLiteral("NOTIFY_SOCKET"));
     environment.remove(QStringLiteral("WATCHDOG_USEC"));
+    return environment;
+}
+} // namespace
+
+class SettingsServiceBusLossStatusTests final : public QObject {
+    Q_OBJECT
+
+private Q_SLOTS:
+    void exitsWithAFailureStatusWhenTheBusIsLost();
+    void exitsCleanlyWhenASiblingAlreadyServesTheName();
+};
+
+
+// A duplicate Settings1 beside a live owner used to exit 3, which the unit's
+// Restart=on-failure with StartLimitIntervalSec=0 retries without end.
+void SettingsServiceBusLossStatusTests::exitsCleanlyWhenASiblingAlreadyServesTheName()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    PrivateBusDaemon daemon;
+    QVERIFY2(daemon.start(), "could not start a private dbus-daemon");
+    const QString siblingName = QStringLiteral("settings-name-sibling");
+    QDBusConnection sibling = QDBusConnection::connectToBus(daemon.address(), siblingName);
+    QVERIFY(sibling.isConnected());
+    QVERIFY(sibling.registerService(QStringLiteral("org.qindaqt.Settings1")));
 
     QProcess service;
-    service.setProcessEnvironment(environment);
+    service.setProcessEnvironment(serviceEnvironment(daemon.address(), directory));
+    service.start(QStringLiteral(QINDAQT_SETTINGS_SERVICE_EXECUTABLE), {});
+    QVERIFY2(service.waitForStarted(5'000), qPrintable(service.errorString()));
+    QVERIFY2(service.waitForFinished(10'000), "the duplicate did not stop beside the live owner");
+    QCOMPARE(service.exitStatus(), QProcess::NormalExit);
+    QVERIFY2(service.exitCode() == 0, service.readAllStandardError().constData());
+    QCOMPARE(sibling.interface()->serviceOwner(QStringLiteral("org.qindaqt.Settings1")).value(),
+             sibling.baseService());
+    QDBusConnection::disconnectFromBus(siblingName);
+}
+
+void SettingsServiceBusLossStatusTests::exitsWithAFailureStatusWhenTheBusIsLost()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    PrivateBusDaemon daemon;
+    QVERIFY2(daemon.start(), "could not start a private dbus-daemon");
+
+    QProcess service;
+    service.setProcessEnvironment(serviceEnvironment(daemon.address(), directory));
     service.start(QStringLiteral(QINDAQT_SETTINGS_SERVICE_EXECUTABLE), {});
     QVERIFY2(service.waitForStarted(5'000), qPrintable(service.errorString()));
 

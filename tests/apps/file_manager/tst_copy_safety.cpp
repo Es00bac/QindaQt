@@ -5,8 +5,11 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QTest>
+
+#include <sys/stat.h>
 
 using namespace QindaQt::Apps::FileManager;
 
@@ -198,6 +201,40 @@ private Q_SLOTS:
     QVERIFY(result.outputObservation.copyFinished);
     QCOMPARE(readBytes(QDir(destination).filePath(QStringLiteral("nested/file"))),
              QByteArray("nested bytes"));
+  }
+
+  void readOnlyFoldersCopyWithTheirPermissions() {
+    // A folder created with its final mode up front (0555, 0500) refused its
+    // own children with EACCES, so Duplicate and Copy left a partial folder.
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QByteArray source = QFile::encodeName(temp.filePath(QStringLiteral("source")));
+    const QByteArray destination = QFile::encodeName(temp.filePath(QStringLiteral("copy")));
+    const QByteArray nested = "/nested";
+    QVERIFY(QDir().mkpath(QFile::decodeName(source + nested)));
+    QVERIFY(writeBytes(QFile::decodeName(source + nested + "/file"), "read-only bytes"));
+    const auto mode = [](const QByteArray &path) {
+      struct stat status {};
+      return ::stat(path.constData(), &status) == 0 ? int(status.st_mode & 07777) : -1;
+    };
+    // QTemporaryDir cannot remove a tree it may not write into.
+    const auto restore = qScopeGuard([&] {
+      for (const auto &root : {source, destination}) {
+        ::chmod(root.constData(), 0700);
+        ::chmod((root + nested).constData(), 0700);
+      }
+    });
+    QCOMPARE(::chmod((source + nested).constData(), 0500), 0);
+    QCOMPARE(::chmod(source.constData(), 0555), 0);
+    LocalMutationBackend backend(temp.filePath(QStringLiteral("Trash")));
+    const auto result = backend.execute(
+        copyRequest(QFile::decodeName(source), QFile::decodeName(destination)), {}, {});
+    QVERIFY2(result.ok(), qPrintable(result.diagnostic));
+    QCOMPARE(readBytes(QFile::decodeName(destination + nested + "/file")),
+             QByteArray("read-only bytes"));
+    // The copy still ends with the source's own modes.
+    QCOMPARE(mode(destination), 0555);
+    QCOMPARE(mode(destination + nested), 0500);
   }
 
 };

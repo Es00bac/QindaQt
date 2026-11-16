@@ -11,6 +11,7 @@
 #include <qindaqt/services/settings_protocol/settings_wire_status.h>
 
 #include <QDBusConnection>
+#include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QFile>
 #include <QProcess>
@@ -140,7 +141,36 @@ class NightLightScheduleServiceTests final : public QObject {
 private Q_SLOTS:
     void residentServicePublishesSettingsBackedTargetedScheduleReceipt();
     void refusedNameReportsTheRealFailureAndRetrySucceeds();
+    void aNameHeldByASiblingStopsStartupCleanly();
 };
+
+void NightLightScheduleServiceTests::aNameHeldByASiblingStopsStartupCleanly()
+{
+    // A second copy found the name held by the D-Bus-activated unit, reported
+    // Failed, exited 1, and its supervisor restarted it 354 times (qinda,
+    // 2026-11-16). RequestName answers EXISTS without a D-Bus error.
+    PolicyBus daemon(false);
+    QVERIFY(!daemon.address.isEmpty());
+    auto sibling = QDBusConnection::connectToBus(daemon.address, QStringLiteral("night-light-sibling"));
+    auto serviceBus = QDBusConnection::connectToBus(daemon.address, QStringLiteral("duplicate-night-light"));
+    QVERIFY(sibling.isConnected() && serviceBus.isConnected());
+    QVERIFY(sibling.registerService(ServiceName));
+    FakeTransport transport;
+    SettingsClient settings(transport, nightLightSettingKeys());
+    QindaQt::DisplayClient::TestSupport::FakeDisplayTransport displayTransport;
+    QindaQt::DisplayClient::Client displayClient(&displayTransport);
+    FakeLocationProvider location;
+    {
+        NightLightScheduleService service(serviceBus, settings, displayClient, location);
+        QString error;
+        QCOMPARE(service.start(&error), ScheduleServiceStart::NameAlreadyOwned);
+        QVERIFY2(error.contains(ServiceName), qPrintable(error));
+    }
+    // The refused copy took nothing from the sibling.
+    QCOMPARE(serviceBus.interface()->serviceOwner(ServiceName).value(), sibling.baseService());
+    QDBusConnection::disconnectFromBus(QStringLiteral("duplicate-night-light"));
+    QDBusConnection::disconnectFromBus(QStringLiteral("night-light-sibling"));
+}
 
 void NightLightScheduleServiceTests::refusedNameReportsTheRealFailureAndRetrySucceeds()
 {
