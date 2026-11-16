@@ -137,6 +137,15 @@ desktop surface where it is yet, so a chapter card moved to `top-right` can
 overlap it. The default corner cannot. The card has an `avoidRect` seam, and
 its test, ready for that wiring.
 
+## Text size
+
+The Ledger, Roster, rungs, tape clock and chapter card follow Settings →
+Appearance → Font size and the text scale
+([ADR-0458](../adr/0458-make-shell-text-and-geometry-follow-the-font-preference.md)).
+Their authored 10 pt dimensions (panel thickness 28/48, plate 40, rung 14-16,
+tape 20) are multiplied by `max(1, body / 10)`; text uses the QST-1 type ramp.
+At the default the set looks as it did.
+
 ## Wallpapers
 
 | Wallpaper | Character |

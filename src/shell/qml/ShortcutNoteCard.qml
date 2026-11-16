@@ -2,6 +2,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
+import QindaQt.Tokens 1.0
 
 // Dismissible shortcut cheat-sheet pinned to the desktop background surface
 // (ADR-0084). One instance is attached per wallpaper output by
@@ -46,7 +47,8 @@ Rectangle {
     anchors.topMargin: (note !== null ? note.topInset : 0) + 16
     anchors.rightMargin: (note !== null ? note.rightInset : 0) + 16
     width: parent
-           ? Math.min(320, parent.width - anchors.rightMargin - 16)
+           ? Math.min(Math.round(320 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)),
+                       parent.width - anchors.rightMargin - 16)
            : 0
     implicitHeight: parent
                     ? Math.min(content.implicitHeight + 24,
@@ -81,7 +83,7 @@ Rectangle {
             text: qsTr("Desktop shortcuts")
             color: colors.text ?? "#F2EFE8"
             font.family: root.textFontFamily.length > 0 ? root.textFontFamily : ""
-            font.pixelSize: 15
+            font.pointSize: (Tokens.type.body ?? 10) * 1.125
             font.bold: true
             elide: Text.ElideRight
             Accessible.role: Accessible.StaticText
@@ -123,7 +125,7 @@ Rectangle {
                               : colors.text ?? "#F2EFE8"
                         font.family: root.keyFontFamily.length > 0
                                      ? root.keyFontFamily : "monospace"
-                        font.pixelSize: 11
+                        font.pointSize: (Tokens.type.caption ?? 8.5)
                         font.bold: true
                     }
                 }
@@ -138,7 +140,7 @@ Rectangle {
                     color: colors.textMuted ?? "#B0B6B7"
                     font.family: root.textFontFamily.length > 0
                                  ? root.textFontFamily : ""
-                    font.pixelSize: 11
+                    font.pointSize: (Tokens.type.caption ?? 8.5)
                     elide: Text.ElideRight
                     Accessible.role: Accessible.StaticText
                     Accessible.name: row.modelData.label
@@ -155,7 +157,7 @@ Rectangle {
             color: colors.textMuted ?? "#B0B6B7"
             font.family: root.textFontFamily.length > 0
                          ? root.textFontFamily : ""
-            font.pixelSize: 9
+            font.pointSize: (Tokens.type.caption ?? 8.5) * 0.8
             font.italic: true
             elide: Text.ElideRight
             Accessible.role: Accessible.StaticText
@@ -191,7 +193,7 @@ Rectangle {
                        : colors.text ?? "#F2EFE8"
                 font.family: root.textFontFamily.length > 0
                              ? root.textFontFamily : ""
-                font.pixelSize: 11
+                font.pointSize: (Tokens.type.caption ?? 8.5)
                 font.bold: true
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter

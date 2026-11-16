@@ -43,6 +43,13 @@ T.ToolButton {
     // Member icons hovered right now; the plate's own tooltip yields to theirs.
     property int hoveredMembers: 0
 
+    // ADR-0458: every metric below is authored at the default 10 pt and
+    // grows with the confirmed text size, exactly like the panel that holds
+    // the plate (growth = max(1, (Tokens.type.body ?? 10) / 10)).
+    readonly property real growth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
+    // The plate's cross-axis size in a vertical bar (40 px at 10 pt).
+    readonly property int barWidth: Math.round(40 * growth)
+
     readonly property bool isContainer: entry.kind === "container"
     readonly property int memberCount: members.length
     // AGENT-GUARD: vertical member layout inside the 40 px plate. Icons stay
@@ -57,10 +64,11 @@ T.ToolButton {
     readonly property int cellCount: Math.min(memberCount, maxCells)
     readonly property int shownMembers: overflowing ? maxCells - 1 : memberCount
     readonly property bool twoColumns: vertical && memberCount > 8
-    readonly property int cellSize: !vertical ? Math.min(20, Math.max(12, thickness - 8))
-                                    : memberCount <= 4 ? 22 : memberCount <= 8 ? 18 : 12
-    readonly property int pad: 7
-    readonly property int gap: vertical && memberCount > 4 && memberCount <= 8 ? 3 : 4
+    readonly property int cellSize: !vertical
+        ? Math.min(Math.round(20 * growth), Math.max(12, thickness - 8))
+        : Math.round((memberCount <= 4 ? 22 : memberCount <= 8 ? 18 : 12) * growth)
+    readonly property int pad: Math.round(7 * growth)
+    readonly property int gap: Math.round((vertical && memberCount > 4 && memberCount <= 8 ? 3 : 4) * growth)
     readonly property int rows: Math.ceil(cellCount / 2)
 
     readonly property bool entryActive: entry.active === true
@@ -83,11 +91,11 @@ T.ToolButton {
     padding: 0
     enabled: access !== null && access.phaseText === "ready" && !entry.pending
 
-    implicitWidth: vertical ? 40
+    implicitWidth: vertical ? barWidth
         : !isContainer ? thickness
         : 2 * pad + cellCount * cellSize + Math.max(0, cellCount - 1) * gap
     implicitHeight: !vertical ? thickness
-        : !isContainer ? 40
+        : !isContainer ? barWidth
         : twoColumns ? 2 * pad + rows * cellSize + Math.max(0, rows - 1) * gap
         : 2 * pad + Math.max(1, cellCount) * cellSize + Math.max(0, cellCount - 1) * gap
 
@@ -116,8 +124,9 @@ T.ToolButton {
         if (!vertical)
             return Qt.point(pad + cell * (cellSize + gap), (height - cellSize) / 2)
         if (!twoColumns)
-            return Qt.point(6 + (28 - cellSize) / 2, pad + cell * (cellSize + gap))
-        return Qt.point(6 + (cell % 2) * (cellSize + gap),
+            return Qt.point(Math.round(6 * growth) + (Math.round(28 * growth) - cellSize) / 2,
+                            pad + cell * (cellSize + gap))
+        return Qt.point(Math.round(6 * growth) + (cell % 2) * (cellSize + gap),
                         pad + Math.floor(cell / 2) * (cellSize + gap))
     }
     // The keyboard-reachable member cells, in order.
@@ -194,7 +203,7 @@ T.ToolButton {
             // The stripe takes the left 3 px; centre in the rest.
             anchors.horizontalCenterOffset: plate.vertical ? 1 : 0
             name: String(plate.entry.iconName ?? "")
-            size: Math.min(24, Math.max(16, plate.thickness - 8))
+            size: Math.min(Math.round(24 * plate.growth), Math.max(16, plate.thickness - 8))
             fallbackText: plate.entry.applicationName
             opacity: plate.iconOpacity * plate.urgentAttentionLevel
             Accessible.ignored: true
@@ -228,7 +237,7 @@ T.ToolButton {
             text: "+" + (plate.memberCount - plate.shownMembers)
             color: Tokens.fg.muted
             font.family: Tokens.type.fontFamily
-            font.pixelSize: 10
+            font.pointSize: (Tokens.type.caption ?? 8.5) * 0.9
             font.weight: Font.DemiBold
             Accessible.ignored: true
         }

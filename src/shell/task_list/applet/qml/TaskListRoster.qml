@@ -57,8 +57,10 @@ Item {
     }
 
     objectName: "taskListRoster"
-    implicitWidth: vertical ? 44 : strip.implicitWidth
-    implicitHeight: vertical ? strip.implicitHeight : 32
+    // ADR-0458: authored at 10 pt, grown with the text like the panel.
+    readonly property real growth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
+    implicitWidth: vertical ? Math.round(44 * growth) : strip.implicitWidth
+    implicitHeight: vertical ? strip.implicitHeight : Math.round(32 * growth)
     clip: true
 
     Accessible.role: Accessible.Grouping
@@ -107,7 +109,8 @@ Item {
                     access: root.access
                     members: rowData.kind === "container" ? root.membersOf(rowData) : []
                     vertical: root.vertical
-                    thickness: root.vertical ? 40 : Math.max(20, root.height - 8)
+                    thickness: root.vertical ? Math.round(40 * root.growth)
+                                 : Math.max(20, root.height - 8)
                     reducedMotion: root.reducedMotion
                     Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 

@@ -2,6 +2,7 @@
 #include "qindaqt/shell_surface/notification_surface_layout.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace QindaQt::ShellSurface {
 namespace {
@@ -23,6 +24,13 @@ bool validMargins(const QMargins &margins)
         margins.bottom() <= 4'096;
 }
 
+int grown(int authored, double growth)
+{
+    return std::isfinite(growth) && growth > 1.0
+        ? static_cast<int>(std::lround(authored * std::min(growth, 8.0)))
+        : authored;
+}
+
 QSize availableSize(const QSize &output, const QMargins &margins)
 {
     return {output.width() - margins.left() - margins.right(),
@@ -33,7 +41,7 @@ QSize availableSize(const QSize &output, const QMargins &margins)
 
 NotificationSurfaceLayoutResult NotificationSurfaceLayoutPlanner::plan(
     const QSize &logicalOutputSize, const QMargins &popupMargins,
-    const QMargins &centerMargins, int popupCount)
+    const QMargins &centerMargins, int popupCount, double textGrowth)
 {
     if (logicalOutputSize.width() <= 0 || logicalOutputSize.height() <= 0 ||
         logicalOutputSize.width() > 16'384 ||
@@ -48,11 +56,11 @@ NotificationSurfaceLayoutResult NotificationSurfaceLayoutPlanner::plan(
     // AGENT-CONTRACT: the runtime maps a header-only popup surface for busy
     // and error feedback. A zero popup count must therefore remain a valid
     // plan without reserving an invisible card-height region.
-    const int desiredPopupHeight =
-        PopupHeaderHeight + PopupCardHeight * visibleCount;
+    const int headerHeight = grown(PopupHeaderHeight, textGrowth);
+    const int cardHeight = grown(PopupCardHeight, textGrowth);
+    const int desiredPopupHeight = headerHeight + cardHeight * visibleCount;
     const int minimumPopupHeight =
-        visibleCount == 0 ? PopupHeaderHeight
-                          : PopupHeaderHeight + PopupCardHeight;
+        visibleCount == 0 ? headerHeight : headerHeight + cardHeight;
     if (popupAvailable.width() < MinimumSurfaceWidth ||
         popupAvailable.height() < minimumPopupHeight ||
         centerAvailable.width() < MinimumCenterWidth ||
@@ -61,11 +69,13 @@ NotificationSurfaceLayoutResult NotificationSurfaceLayoutPlanner::plan(
     }
     return {NotificationSurfaceLayout{
                 .popupSize =
-                    {std::min(DesiredPopupWidth, popupAvailable.width()),
+                    {std::min(grown(DesiredPopupWidth, textGrowth), popupAvailable.width()),
                      std::min(desiredPopupHeight, popupAvailable.height())},
                 .centerSize =
-                    {std::min(DesiredCenterSize.width(), centerAvailable.width()),
-                     std::min(DesiredCenterSize.height(), centerAvailable.height())},
+                    {std::min(grown(DesiredCenterSize.width(), textGrowth),
+                              centerAvailable.width()),
+                     std::min(grown(DesiredCenterSize.height(), textGrowth),
+                              centerAvailable.height())},
                 .visiblePopupCount = visibleCount},
             {}};
 }

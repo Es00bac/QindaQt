@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "surface_test_fixtures.h"
 
+#include "qindaqt/shell_layout/panel_text_growth.h"
 #include "qindaqt/shell_surface/panel_surface_configuration_planner.h"
 
 #include <QtTest>
@@ -45,7 +46,40 @@ private slots:
     void expandsMultipleOutputsWithStableIdentity();
     void stretchesFullWidthSurfacesAndSizesPartialSurfaces();
     void rejectsInconsistentSolverResultsAtomically();
+    void exclusiveZoneAndSurfaceFollowTextGrowth_data();
+    void exclusiveZoneAndSurfaceFollowTextGrowth();
 };
+
+void PanelSurfaceConfigurationTests::exclusiveZoneAndSurfaceFollowTextGrowth_data()
+{
+    QTest::addColumn<double>("pointSize");
+    QTest::addColumn<int>("expected");
+    QTest::newRow("10 pt") << 10.0 << 28;
+    QTest::newRow("12 pt") << 12.0 << 34;
+    QTest::newRow("15 pt") << 15.0 << 42;
+}
+
+// ADR-0458: the runtime solves panels at authored thickness times the text
+// growth factor, so the surface size and the layer-shell exclusive zone must
+// both carry the grown value for a 28 px authored panel.
+void PanelSurfaceConfigurationTests::exclusiveZoneAndSurfaceFollowTextGrowth()
+{
+    using namespace ShellSurface::TestFixtures;
+    QFETCH(double, pointSize);
+    QFETCH(int, expected);
+    const auto authored = panel(QStringLiteral("ledger"), Profiles::Edge::Top,
+                                Profiles::Layer::Above, 28);
+    const double growth = ShellLayout::PanelTextGrowth::factor(pointSize, 1.0);
+    const auto layout = solve(ShellLayout::PanelTextGrowth::apply({authored}, growth),
+                              {output(QStringLiteral("main"), {0, 0, 1920, 1080}, 1.0)});
+    QVERIFY2(layout.ok(), qPrintable(layout.error.message));
+    const auto plan = ShellSurface::PanelSurfaceConfigurationPlanner::plan(layout);
+    QVERIFY2(plan.ok(), qPrintable(plan.error.message));
+    const auto &ledger = surface(plan, "ledger");
+    QCOMPARE(ledger.desiredSize.height(), expected);
+    QCOMPARE(ledger.geometry.height(), expected);
+    QCOMPARE(ledger.exclusiveZone, expected);
+}
 
 void PanelSurfaceConfigurationTests::mapsAllEdgesAndLayersWithoutPhysicalScaling()
 {

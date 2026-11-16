@@ -213,6 +213,14 @@ presentation still use `TaskListApplet`.
 `qindaqt.task-list-roster-qml` and its companion cover the geometry, the
 states, the clearances and the intents.
 
+### Text size
+
+The roster's plate, cell, padding and gap metrics are authored at the default
+10 pt and multiplied by `growth = max(1, Tokens.type.body / 10)`
+([ADR-0458](../adr/0458-make-shell-text-and-geometry-follow-the-font-preference.md)),
+the same factor the panel's effective thickness uses, so a larger font setting
+grows the plates with the bar that holds them.
+
 ## Public facts producer boundary
 
 `src/shell/task_list/producer/` is the shell-side facts producer over the

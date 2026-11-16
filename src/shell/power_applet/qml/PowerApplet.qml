@@ -80,7 +80,7 @@ Item {
                 visible: !root.vertical && root.percentageText !== ""
                 text: root.percentageText
                 color: Tokens.fg.default
-                font.pixelSize: 11
+                font.pointSize: (Tokens.type.caption ?? 8.5)
                 textFormat: Text.PlainText
                 Accessible.ignored: true
             }

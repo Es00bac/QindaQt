@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Controls
 import QindaQt.Shell
+import QindaQt.Tokens 1.0
 
 Item {
     id: root
@@ -63,7 +64,7 @@ Item {
             anchors.centerIn: parent
             text: qsTr("Activities overview · Search applications and workspaces")
             color: root.colors.text ?? "white"
-            font.pixelSize: 22
+            font.pointSize: (Tokens.type.body ?? 10) * 1.65
         }
     }
 }

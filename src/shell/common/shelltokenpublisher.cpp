@@ -6,6 +6,7 @@
 #include "qindaqt/themes/theme_catalog.h"
 
 #include <QEventLoop>
+#include <QGuiApplication>
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QTimer>
@@ -82,6 +83,10 @@ ShellTokenPublisher::ShellTokenPublisher(QQmlEngine &engine,
     , m_engine(engine)
     , m_themes(themes)
 {
+    if (qGuiApp != nullptr) {
+        m_baseApplicationFont = QGuiApplication::font();
+        m_hasBaseApplicationFont = m_baseApplicationFont.pointSizeF() > 0.0;
+    }
 }
 
 bool ShellTokenPublisher::start(QString *error)
@@ -163,7 +168,25 @@ bool ShellTokenPublisher::publishSelected(QString *error)
     if (!m_fontFamilyOverride.isEmpty()) {
         selected.fontFamily = m_fontFamilyOverride;
     }
-    return m_facade->publish(selected, m_accessibilityInputs, error);
+    if (!m_facade->publish(selected, m_accessibilityInputs, error)) {
+        return false;
+    }
+    applyApplicationFont();
+    return true;
+}
+
+void ShellTokenPublisher::applyApplicationFont()
+{
+    if (!m_hasBaseApplicationFont || qGuiApp == nullptr) {
+        return;
+    }
+    const double body = m_accessibilityInputs.basePointSize * m_accessibilityInputs.textScale;
+    QFont font = m_baseApplicationFont;
+    font.setPointSizeF(m_baseApplicationFont.pointSizeF() * body
+                       / DesignTokens::AccessibilityInputs::defaultBasePointSize);
+    if (font != QGuiApplication::font()) {
+        QGuiApplication::setFont(font);
+    }
 }
 
 } // namespace QindaQt::Shell

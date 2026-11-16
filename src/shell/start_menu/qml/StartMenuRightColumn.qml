@@ -81,7 +81,7 @@ Rectangle {
                     enabled: root.ready
                     hoverEnabled: true
                     focusPolicy: Qt.StrongFocus
-                    implicitHeight: 30
+                    implicitHeight: Math.round(30 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
                     leftPadding: 8
                     rightPadding: 4
                     Accessible.role: Accessible.ListItem
@@ -120,7 +120,7 @@ Rectangle {
                         ShellIcons.Icon {
                             anchors.verticalCenter: parent.verticalCenter
                             name: String(row.modelData.iconName ?? "")
-                            size: 16
+                            size: Math.round(16 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
                             fallbackText: row.modelData.label
                             Accessible.ignored: true
                         }

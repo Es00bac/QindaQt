@@ -45,6 +45,11 @@ public:
     // popup/center windows' theme properties.
     void setTheme(const QVariantMap &theme);
 
+    // ADR-0458: text growth factor the popup and center surfaces are planned
+    // with. Takes effect on the next reconcile(); the runtime sets it from its
+    // confirmed font preference right before reconciling.
+    void setTextGrowth(double growth) noexcept { m_textGrowth = growth; }
+
 private:
     [[nodiscard]] bool ensureComponents(QString *error);
     [[nodiscard]] std::unique_ptr<QQuickWindow> createWindow(
@@ -60,6 +65,7 @@ private:
     Services::SettingsClient::DoNotDisturbController &m_quietingSettings;
     SettingsRouteLauncher &m_settingsLauncher;
     QVariantMap m_theme;
+    double m_textGrowth = 1.0;
     std::unique_ptr<QQmlComponent> m_popupComponent;
     std::unique_ptr<QQmlComponent> m_centerComponent;
     std::unique_ptr<QQuickWindow> m_popupWindow;

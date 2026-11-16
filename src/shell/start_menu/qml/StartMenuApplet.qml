@@ -134,7 +134,7 @@ Item {
 
         objectName: "startMenuLogOffConfirmation"
         popupType: T.Popup.Window
-        width: 320
+        width: Math.round(320 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
         modal: true
         focus: true
         title: qsTr("Log off?")
@@ -213,7 +213,7 @@ Item {
                     style: Text.Raised
                     styleColor: Qt.rgba(0, 0, 0, 0.5)
                     font.family: "Trebuchet MS"
-                    font.pointSize: 11
+                    font.pointSize: (Tokens.type.body ?? 10) * 1.1
                     font.bold: true
                     font.italic: true
                     Accessible.ignored: true

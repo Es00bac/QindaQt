@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Controls
+import QindaQt.Tokens 1.0
 
 Window {
     id: root
@@ -10,6 +11,8 @@ Window {
     required property var settingsLauncher
     required property var theme
     readonly property var colors: theme.colors ?? ({})
+    // ADR-0458: the center window is planned with this same factor.
+    readonly property real growth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
 
     visible: false
     color: "transparent"
@@ -54,7 +57,7 @@ Window {
             anchors.margins: 16
             text: qsTr("Notifications")
             color: root.colors.text ?? "#f2f1eb"
-            font.pixelSize: 20
+            font.pointSize: (Tokens.type.title ?? 15)
             font.bold: true
             textFormat: Text.PlainText
         }
@@ -65,8 +68,8 @@ Window {
             anchors.right: clearButton.left
             anchors.rightMargin: 6
             anchors.verticalCenter: titleText.verticalCenter
-            width: 40
-            height: 32
+            width: Math.round(40 * root.growth)
+            height: Math.round(32 * root.growth)
             theme: root.theme
             text: "☾"
             checkable: true
@@ -116,8 +119,8 @@ Window {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: 8
-            width: 36
-            height: 36
+            width: Math.round(36 * root.growth)
+            height: Math.round(36 * root.growth)
             theme: root.theme
             text: "×"
             focusPolicy: Qt.TabFocus
@@ -135,7 +138,7 @@ Window {
             anchors.right: parent.right
             anchors.top: titleText.bottom
             anchors.margins: 12
-            height: Math.min(implicitHeight, 300)
+            height: Math.min(implicitHeight, Math.round(300 * root.growth))
             heading: qsTr("Active")
             notificationModel: root.presentation.activeModel
             presentation: root.presentation
@@ -224,7 +227,7 @@ Window {
             visible: activeSection.count === 0 && historySection.count === 0
             text: qsTr("No notifications")
             color: root.colors.textMuted ?? "#a9afa9"
-            font.pixelSize: 14
+            font.pointSize: (Tokens.type.body ?? 10)
             textFormat: Text.PlainText
         }
     }

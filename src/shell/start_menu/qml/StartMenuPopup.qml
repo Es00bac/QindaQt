@@ -53,8 +53,10 @@ C.PanelPopup {
     signal logOffRequested()
 
     objectName: "startMenuPopup"
-    width: 380
-    height: Math.min(480, panelColumn.implicitHeight + 2)
+    // ADR-0458: authored at the default 10 pt; grows with the text size.
+    readonly property real growth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
+    width: Math.round(380 * growth)
+    height: Math.min(Math.round(480 * growth), panelColumn.implicitHeight + 2)
     padding: 0
 
     onOpened: Qt.callLater(function() {
@@ -78,7 +80,7 @@ C.PanelPopup {
         Rectangle {
             objectName: "startMenuHeader"
             Layout.fillWidth: true
-            Layout.preferredHeight: 34
+            Layout.preferredHeight: Math.round(34 * popup.growth)
             radius: 3
             gradient: Gradient {
                 GradientStop { position: 0.0; color: "#1b47a4" }
@@ -103,7 +105,7 @@ C.PanelPopup {
                 text: qsTr("QindaQt")
                 color: "#ffffff"
                 font.family: "Trebuchet MS"
-                font.pointSize: 12
+                font.pointSize: (Tokens.type.subtitle ?? 12.5)
                 font.bold: true
                 Accessible.role: Accessible.Heading
             }
@@ -127,7 +129,7 @@ C.PanelPopup {
             StartMenuRightColumn {
                 id: rightColumn
 
-                Layout.preferredWidth: 130
+                Layout.preferredWidth: Math.round(130 * popup.growth)
                 Layout.fillHeight: true
                 places: popup.controlsReady
                         ? popup.controls.places ?? null : null
@@ -138,7 +140,7 @@ C.PanelPopup {
         Rectangle {
             objectName: "startMenuFooter"
             Layout.fillWidth: true
-            Layout.preferredHeight: 30
+            Layout.preferredHeight: Math.round(30 * popup.growth)
             radius: 3
             gradient: Gradient {
                 GradientStop { position: 0.0; color: "#1b47a4" }
@@ -186,7 +188,7 @@ C.PanelPopup {
                     ShellIcons.Icon {
                         anchors.verticalCenter: parent.verticalCenter
                         name: "system-log-out"
-                        size: 16
+                        size: Math.round(16 * popup.growth)
                         color: "#ffffff"
                         fallbackText: qsTr("Log Off")
                         Accessible.ignored: true
@@ -197,7 +199,7 @@ C.PanelPopup {
                         text: qsTr("Log Off")
                         color: logOffButton.enabled ? "#ffffff" : "#b7c8ea"
                         font.family: "Trebuchet MS"
-                        font.pointSize: 10
+                        font.pointSize: (Tokens.type.body ?? 10)
                         font.bold: true
                         Accessible.ignored: true
                     }

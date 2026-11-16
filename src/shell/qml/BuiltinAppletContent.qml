@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 pragma ComponentBehavior: Bound
 import QtQuick
+import QindaQt.Tokens 1.0
 import QindaQt.Shell.AudioApplet 1.0 as AudioAppletModule
 import QindaQt.Shell.BluetoothApplet 1.0 as BluetoothAppletModule
 import QindaQt.Shell.ClipboardApplet 1.0 as ClipboardAppletModule
@@ -358,6 +359,7 @@ Item {
             access: root.globalMenuAppletAccess
             theme: root.theme
             vertical: root.vertical
+            textPointSize: (Tokens.type.body ?? 10) * 0.9
         }
     }
 

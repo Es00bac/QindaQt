@@ -2,6 +2,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
+import QindaQt.Tokens 1.0
 
 Rectangle {
     id: root
@@ -19,9 +20,9 @@ Rectangle {
     readonly property var colors: theme.colors ?? ({})
     readonly property int actionCount: typeof actions.count === "number"
                                        ? actions.count : actions.length
-    readonly property int primaryActionCount: width >= 390
+    readonly property int primaryActionCount: width >= 390 * growth
                                               ? Math.min(actionCount, 2)
-                                              : width >= 300
+                                              : width >= 300 * growth
                                                 ? Math.min(actionCount, 1) : 0
 
     function actionAt(index) {
@@ -29,7 +30,13 @@ Rectangle {
                                                   : actions[index];
     }
 
-    implicitHeight: 136
+    // ADR-0458: card metrics are authored at the default 10 pt and grow with
+    // the confirmed text size; the popup surface is planned with the same
+    // factor (NotificationSurfaceLayoutPlanner), so a card never clips.
+    readonly property real growth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
+    function px(authored) { return Math.round(authored * growth) }
+
+    implicitHeight: px(136)
     radius: Math.min(theme.cornerRadius ?? 10, 14)
     color: colors.surfaceRaised ?? "#2c312e"
     border.width: urgency === 2 ? 2 : 1
@@ -44,8 +51,8 @@ Rectangle {
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.margins: 12
-        width: 32
-        height: 32
+        width: root.px(32)
+        height: root.px(32)
         radius: 10
         color: root.urgency === 2 ? root.colors.danger ?? "#f07c76"
                                   : root.colors.accent ?? "#8fc8b7"
@@ -69,7 +76,7 @@ Rectangle {
         anchors.topMargin: 10
         text: root.applicationName.length > 0 ? root.applicationName : qsTr("Notification")
         color: root.colors.textMuted ?? "#a9afa9"
-        font.pixelSize: 11
+        font.pointSize: (Tokens.type.caption ?? 8.5)
         elide: Text.ElideRight
         textFormat: Text.PlainText
     }
@@ -79,8 +86,8 @@ Rectangle {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: 5
-        width: 34
-        height: 34
+        width: root.px(34)
+        height: root.px(34)
         visible: root.popup
         text: "×"
         theme: root.theme
@@ -99,7 +106,7 @@ Rectangle {
         anchors.topMargin: 3
         text: root.summary
         color: root.colors.text ?? "#f2f1eb"
-        font.pixelSize: 14
+        font.pointSize: (Tokens.type.body ?? 10)
         font.bold: true
         elide: Text.ElideRight
         textFormat: Text.PlainText
@@ -113,10 +120,10 @@ Rectangle {
         anchors.rightMargin: 12
         anchors.top: identity.bottom
         anchors.topMargin: 8
-        height: actionRow.visible ? 36 : 58
+        height: actionRow.visible ? root.px(36) : root.px(58)
         text: root.body
         color: root.colors.text ?? "#f2f1eb"
-        font.pixelSize: 12
+        font.pointSize: (Tokens.type.body ?? 10) * 0.9
         wrapMode: Text.Wrap
         elide: Text.ElideRight
         maximumLineCount: actionRow.visible ? 2 : 3
@@ -147,8 +154,8 @@ Rectangle {
                 readonly property bool hasNotificationAction:
                     notificationAction !== null
                     && notificationAction !== undefined
-                height: 30
-                width: 96
+                height: root.px(30)
+                width: root.px(96)
                 enabled: hasNotificationAction
                          && !Boolean(root.presentation.operationBusy)
                 text: hasNotificationAction
@@ -169,8 +176,8 @@ Rectangle {
         NotificationButton {
             id: moreButton
             objectName: "notificationMoreActions"
-            height: 30
-            width: 64
+            height: root.px(30)
+            width: root.px(64)
             visible: root.actionCount > root.primaryActionCount
             enabled: !Boolean(root.presentation.operationBusy)
             text: qsTr("More")
@@ -195,7 +202,7 @@ Rectangle {
                         readonly property bool hasNotificationAction:
                             notificationAction !== null
                             && notificationAction !== undefined
-                        width: 240
+                        width: root.px(240)
                         enabled: hasNotificationAction
                                  && !Boolean(root.presentation.operationBusy)
                         text: hasNotificationAction
@@ -221,8 +228,8 @@ Rectangle {
 
         NotificationButton {
             objectName: "notificationDismiss"
-            height: 30
-            width: 84
+            height: root.px(30)
+            width: root.px(84)
             visible: root.active
             enabled: !Boolean(root.presentation.operationBusy)
             text: qsTr("Dismiss")

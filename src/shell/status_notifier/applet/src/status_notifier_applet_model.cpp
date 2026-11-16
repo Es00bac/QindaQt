@@ -110,12 +110,32 @@ StatusNotifierAppletProjection StatusNotifierAppletModel::project(
 
     // Row order is the S1 presentation's stable order; truncation is truthful
     // through overflowCount/overflowText rather than silently dropping items.
-    const qsizetype total = presentation.items.size();
+    //
+    // AGENT-CONTRACT (ADR-0458): the StatusNotifierItem spec says Passive
+    // items "should be hidden" (an app that runs but has nothing to report,
+    // e.g. the KDE Xwayland Video Bridge). They are dropped before the cap
+    // and before the overflow count, so they neither draw a button nor
+    // count as hidden items. This tray has no expanded/overflow view to show
+    // them in. An item whose descriptor is absent has unknown status and is
+    // kept: withholding on a guess would hide a live item.
+    QList<const TrayItemPresentation *> visible;
+    QList<const ItemDescriptor *> visibleDescriptors;
+    for (const TrayItemPresentation &item : presentation.items) {
+        const ItemDescriptor *descriptor = matchDescriptor(descriptors, item);
+        if (descriptor != nullptr && descriptor->status == ItemStatus::Passive) {
+            continue;
+        }
+        visible.append(&item);
+        visibleDescriptors.append(descriptor);
+    }
+    const qsizetype total = visible.size();
     const qsizetype presented = qMin(total, kMaxPresentedItems);
     projection.rows.reserve(presented);
     for (qsizetype i = 0; i < presented; ++i) {
-        const TrayItemPresentation &item = presentation.items.at(i);
-        projection.rows.append(projectRow(item, matchDescriptor(descriptors, item)));
+        projection.rows.append(projectRow(*visible.at(i), visibleDescriptors.at(i)));
+    }
+    if (total == 0 && projection.phase == AppletPhase::Ready) {
+        projection.phase = AppletPhase::Empty;
     }
     projection.presentedCount = static_cast<int>(presented);
     projection.overflowCount = static_cast<int>(total - presented);

@@ -94,8 +94,12 @@ Item {
     readonly property real areaX: Number(workArea.x) - Number(ownRect.x)
     readonly property real areaY: Number(workArea.y) - Number(ownRect.y)
     readonly property real inset: 24
+    // ADR-0458: authored metrics are for the default 10 pt; the card's
+    // non-text geometry grows with the confirmed text size (the text itself
+    // follows the Tokens.type.body multiples below).
+    readonly property real growth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
 
-    width: Math.max(260, content.implicitWidth + 36)
+    width: Math.max(Math.round(260 * growth), content.implicitWidth + 36)
     height: content.implicitHeight + 36
     x: corner.endsWith("left") ? areaX + inset
                                : areaX + Number(workArea.width) - inset - width
@@ -143,7 +147,8 @@ Item {
         id: content
         x: 18
         y: 18
-        readonly property real tapeBlock: root.showDayCount ? 20 + 6 : 0
+        readonly property real tapeHeight: Math.round(20 * root.growth)
+        readonly property real tapeBlock: root.showDayCount ? tapeHeight + 6 : 0
         implicitWidth: Math.max(root.showDayCount ? tape.width : 0, weekday.implicitWidth,
                                 dateLabel.implicitWidth + 24 + timeLabel.implicitWidth)
         implicitHeight: tapeBlock + weekday.implicitHeight + 6 + seam.height + 6
@@ -154,13 +159,13 @@ Item {
             id: tapeRow
             visible: root.showDayCount
             width: tape.width
-            height: 20
+            height: content.tapeHeight
 
             C.LabelTape {
                 id: tape
                 objectName: "chapterCardTape"
-                width: dayText.implicitWidth + 20
-                height: 20
+                width: dayText.implicitWidth + Math.round(20 * root.growth)
+                height: content.tapeHeight
                 notch: 3
                 color: root.darkTape ? Tokens.bg.base : Tokens.fg.default
                 edgeColor: Qt.alpha(root.darkTape ? Tokens.fg.default : Tokens.bg.raised, 0.18)
@@ -172,9 +177,9 @@ Item {
                 text: qsTr("DAY %1").arg(root.dayNumber)
                 color: root.darkTape ? Tokens.fg.default : Tokens.bg.raised
                 font.family: root.signageFace
-                font.pixelSize: 11
+                font.pointSize: (Tokens.type.caption ?? 8.5)
                 font.weight: Font.DemiBold
-                font.letterSpacing: 11 * 0.06
+                font.letterSpacing: (Tokens.type.caption ?? 8.5) * 4 / 3 * 0.06
                 Accessible.ignored: true
             }
         }
@@ -186,9 +191,9 @@ Item {
             text: root.weekdayName.toUpperCase()
             color: Tokens.fg.default
             font.family: root.signageFace
-            font.pixelSize: 44
+            font.pointSize: (Tokens.type.body ?? 10) * 3.3
             font.weight: Font.ExtraBold
-            font.letterSpacing: 44 * 0.02
+            font.letterSpacing: (Tokens.type.body ?? 10) * 3.3 * 4 / 3 * 0.02
             Accessible.ignored: true
         }
 
@@ -216,7 +221,7 @@ Item {
                 text: root.dateText
                 color: Tokens.fg.default
                 font.family: Tokens.type.fontFamily
-                font.pixelSize: 18
+                font.pointSize: (Tokens.type.body ?? 10) * 1.35
                 font.weight: Font.Medium
                 Accessible.ignored: true
             }
@@ -227,7 +232,7 @@ Item {
                 text: root.timeText
                 color: Tokens.fg.default
                 font.family: root.signageFace
-                font.pixelSize: 28
+                font.pointSize: (Tokens.type.body ?? 10) * 2.1
                 font.weight: Font.Bold
                 font.features: { "tnum": 1 }
                 Accessible.ignored: true

@@ -7,12 +7,14 @@ target_sources(
     qindaqt_shell_layout
     PRIVATE
         src/panel_layout_solver.cpp
+        src/panel_text_growth.cpp
     PUBLIC
         FILE_SET HEADERS
         BASE_DIRS include
         FILES
             include/qindaqt/shell_layout/panel_layout_solver.h
             include/qindaqt/shell_layout/panel_layout_types.h
+            include/qindaqt/shell_layout/panel_text_growth.h
 )
 
 target_link_libraries(qindaqt_shell_layout PUBLIC qindaqt_profiles Qt6::Core)

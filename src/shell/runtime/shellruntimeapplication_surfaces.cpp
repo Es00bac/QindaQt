@@ -6,6 +6,9 @@
 #include "panelreservationinsets.h"
 #include "panelvisibilityruntime.h"
 #include "qtcompositoroutputauthority.h"
+#include "shellappearancebridge.h"
+#include "shortcutnotecontroller.h"
+#include "wallpapercontroller.h"
 
 #include "desktopcontrolscomposition.h"
 #include "launcherappletcomposition.h"
@@ -15,6 +18,7 @@
 #include "qindaqt/shell/desktop_surface/desktop_surface_controller.h"
 
 #include "qindaqt/shell_layout/panel_layout_solver.h"
+#include "qindaqt/shell_layout/panel_text_growth.h"
 #include "qindaqt/shell_orchestration/output_inventory_matcher.h"
 #include "qindaqt/shell_orchestration/panel_interaction_store.h"
 #include "qindaqt/shell_orchestration/panel_profile_output_filter.h"
@@ -184,9 +188,16 @@ bool ShellRuntimeApplication::reconcileSurfaces(QString *error)
         }
     }
 
-    const Profiles::LayoutProfile presentProfile =
+    Profiles::LayoutProfile presentProfile =
         ShellOrchestration::PanelProfileOutputOccupancy::presentOutputsOnly(
             profile, selectedOutputs);
+    // AGENT-CONTRACT (ADR-0458): the one place authored thickness becomes
+    // surface geometry. Solve, exclusive zone, visibility inventory and the
+    // painted panel all read this grown copy; the stored profile and the
+    // Customize editor keep the authored value.
+    m_appliedTextGrowth = panelTextGrowth();
+    presentProfile.panels =
+        ShellLayout::PanelTextGrowth::apply(presentProfile.panels, m_appliedTextGrowth);
     const auto layout = ShellLayout::PanelLayoutSolver::solve(presentProfile.panels,
                                                                selectedOutputs);
     if (!layout.ok()) {
@@ -261,6 +272,18 @@ bool ShellRuntimeApplication::reconcileSurfaces(QString *error)
     // a hotplug, a profile adoption, a panel mapping or unmapping all land
     // here - and never from a rejected one, which keeps the prior surfaces
     // and therefore the prior reservations. The controller ignores repeats.
+    if (m_wallpaper && m_wallpaper->shortcutNote() != nullptr) {
+        int topInset = 0;
+        int rightInset = 0;
+        for (const Profiles::PanelSpec &panel : presentProfile.panels) {
+            if (panel.edge == Profiles::Edge::Top) {
+                topInset = std::max(topInset, panel.thickness);
+            } else if (panel.edge == Profiles::Edge::Right) {
+                rightInset = std::max(rightInset, panel.thickness);
+            }
+        }
+        m_wallpaper->shortcutNote()->setPanelInsets(topInset, rightInset);
+    }
     if (m_desktopSurface) {
         m_desktopSurface->setOutputReservations(
             PanelReservationInsets::fromPlan(m_controller->currentPlan()));
@@ -268,6 +291,7 @@ bool ShellRuntimeApplication::reconcileSurfaces(QString *error)
     if (m_notificationWindows) {
         QScreen *const screen = notificationScreen(
             m_outputAuthority.get(), visibilitySnapshot, inventory.outputs);
+        m_notificationWindows->setTextGrowth(m_appliedTextGrowth);
         if (!m_notificationWindows->reconcile(screen, error)) {
             return false;
         }
@@ -290,6 +314,22 @@ void ShellRuntimeApplication::attachOutputSignals(QScreen *screen)
 void ShellRuntimeApplication::scheduleOutputReconcile()
 {
     m_outputDebounce.start();
+}
+
+double ShellRuntimeApplication::panelTextGrowth() const
+{
+    const auto &preferences = m_appearanceBridge && m_appearanceBridge->lastConfirmed()
+        ? m_appearanceBridge->lastConfirmed() : m_startupPreferences;
+    const DesignTokens::AccessibilityInputs inputs = preferences
+        ? preferences->accessibility.normalized() : DesignTokens::AccessibilityInputs{};
+    return ShellLayout::PanelTextGrowth::factor(inputs.basePointSize, inputs.textScale);
+}
+
+void ShellRuntimeApplication::refreshTextGrowth()
+{
+    if (!qFuzzyCompare(panelTextGrowth(), m_appliedTextGrowth)) {
+        scheduleOutputReconcile();
+    }
 }
 
 } // namespace QindaQt::Shell

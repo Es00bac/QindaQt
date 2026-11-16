@@ -8,6 +8,10 @@ Item {
     id: root
 
     required property var access
+    // ADR-0458: entry text size in points. The host binds it to the QST-1 body
+    // size (this module deliberately does not import QindaQt.Tokens, which would
+    // widen its installed-module closure); the default is the old 12 px.
+    property real textPointSize: 9
     required property var theme
     property bool vertical: false
     // Explicit top-level popup edge; empty follows the hosting panel's edge.
@@ -229,7 +233,7 @@ Item {
 
     FontMetrics {
         id: entryMetrics
-        font.pixelSize: 12
+        font.pointSize: root.textPointSize
     }
 
     // ADR-0260: a shell-owned provider's confirmation (the desktop menu's

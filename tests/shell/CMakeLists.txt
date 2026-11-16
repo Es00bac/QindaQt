@@ -204,6 +204,13 @@ add_test(
 )
 
 add_test(
+    NAME qindaqt.text-size-offscreen
+    COMMAND $<TARGET_FILE:Qt6::qmltestrunner>
+        -import "${CMAKE_CURRENT_SOURCE_DIR}/qml/imports"
+        -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_textsize.qml"
+)
+
+add_test(
     NAME qindaqt.plate-mode-offscreen
     COMMAND $<TARGET_FILE:Qt6::qmltestrunner>
         -import "${CMAKE_CURRENT_SOURCE_DIR}/qml/imports"
@@ -215,6 +222,7 @@ set_tests_properties(
     qindaqt.panel-zone-budget-offscreen
     qindaqt.luna-taskbar-offscreen
     qindaqt.plate-mode-offscreen
+    qindaqt.text-size-offscreen
     qindaqt.decoration-hover
     qindaqt.notification-surfaces-offscreen
     qindaqt.notification-focus-offscreen

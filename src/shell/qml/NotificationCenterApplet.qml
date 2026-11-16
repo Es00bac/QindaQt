@@ -63,7 +63,7 @@ AbstractButton {
                    : !root.available ? (root.colors.textMuted ?? "#a9afa9")
                    : root.down ? (root.colors.accentText ?? "#10201b")
                    : (root.colors.text ?? "white")
-            font.pixelSize: root.vertical ? 17 : 15
+            font.pointSize: (Tokens.type.body ?? 10) * (root.vertical ? 1.275 : 1.125)
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             textFormat: Text.PlainText

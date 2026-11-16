@@ -357,13 +357,15 @@ Item {
     }
 
     objectName: "taskListApplet"
+    // ADR-0458: the non-dock strip's authored 44 x 32 grows with the text.
+    readonly property real textGrowth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
     visible: !dockEmpty
     implicitWidth: dockEmpty ? 0 : dockMode
         ? (vertical ? resolvedDockTileSize : strip.implicitWidth)
-        : (vertical ? 44 : strip.implicitWidth)
+        : (vertical ? Math.round(44 * textGrowth) : strip.implicitWidth)
     implicitHeight: dockEmpty ? 0 : dockMode
         ? (vertical ? strip.implicitHeight : resolvedDockTileSize)
-        : (vertical ? strip.implicitHeight : 32)
+        : (vertical ? strip.implicitHeight : Math.round(32 * textGrowth))
 
     Accessible.role: Accessible.Grouping
     Accessible.name: qsTr("Task list")

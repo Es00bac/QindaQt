@@ -2,6 +2,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
+import QindaQt.Tokens 1.0
 
 Window {
     id: root
@@ -9,6 +10,8 @@ Window {
     required property var presentation
     required property var theme
     readonly property var colors: theme.colors ?? ({})
+    // ADR-0458: same growth factor the popup surface is planned with.
+    readonly property real growth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
 
     visible: false
     color: "transparent"
@@ -24,14 +27,14 @@ Window {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            height: 38
+            height: Math.round(38 * root.growth)
 
             NotificationButton {
                 id: historyButton
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                width: 90
-                height: 32
+                width: Math.round(90 * root.growth)
+                height: Math.round(32 * root.growth)
                 text: qsTr("History")
                 theme: root.theme
                 focusPolicy: Qt.TabFocus

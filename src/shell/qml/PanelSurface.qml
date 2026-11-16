@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QindaQt.Shell
+import QindaQt.Tokens 1.0
 
 Item {
     id: root
@@ -13,7 +14,11 @@ Item {
     required property real desktopWidth
     required property real desktopHeight
     readonly property bool horizontal: panel.edge === "top" || panel.edge === "bottom"
-    readonly property real scaledThickness: Math.max(22, panel.thickness * Math.min(desktopWidth / 1920, 1.25))
+    // ADR-0458: the production shell solves panels at authored thickness times
+    // the text growth factor (PanelTextGrowth); the preview mirrors it from
+    // the same (Tokens.type.body ?? 10) so --point-size / --text-scale show the result.
+    readonly property real textGrowth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
+    readonly property real scaledThickness: Math.max(22, Math.round(panel.thickness * textGrowth) * Math.min(desktopWidth / 1920, 1.25))
 
     width: horizontal ? desktopWidth * panel.length : scaledThickness
     height: horizontal ? scaledThickness * panel.rows : desktopHeight * panel.length

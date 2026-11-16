@@ -11,7 +11,10 @@ Rectangle {
     property real sampleAgeMilliseconds: -1
     property bool embedded: false
     readonly property bool painted: embedded && parent && "painted" in parent && parent.painted
+    // ADR-0458: the confirmed text size (SaverConfiguration.textGrowth), 1 = shipped.
+    property real textGrowth: 1
     property real fontScale: embedded && parent && "fontScale" in parent ? Math.max(1,Math.min(2,parent.fontScale)) : 1
+    readonly property real textUnit: fontScale * textGrowth
     readonly property var gpu: readings.gpus && readings.gpus.length ? readings.gpus[0] : ({})
     readonly property var disk: readings.disks && readings.disks.length ? readings.disks[0] : ({})
     function number(value, unit, decimals) {
@@ -35,9 +38,9 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             Text { text: root.fresh ? "SYSTEM / LIVE" : Object.keys(root.readings).length ? "SYSTEM / STALE" : "SYSTEM / SAMPLING"
-                color: root.fresh ? "#85f0de" : "#f1c793"; font.family: "monospace"; font.pixelSize: 11 * root.fontScale; font.letterSpacing: 2 }
+                color: root.fresh ? "#85f0de" : "#f1c793"; font.family: "monospace"; font.pixelSize: Math.round(11 * root.textUnit); font.letterSpacing: 2 }
             Item { Layout.fillWidth: true }
-            Text { text: root.sampleAgeMilliseconds>=0 ? root.number(root.sampleAgeMilliseconds/1000,"s age",1) : root.number(root.readings.sampleCostMicroseconds / 1000, " ms sample", 1); color: "#a7bacd"; font.family: "monospace"; font.pixelSize: 10 }
+            Text { text: root.sampleAgeMilliseconds>=0 ? root.number(root.sampleAgeMilliseconds/1000,"s age",1) : root.number(root.readings.sampleCostMicroseconds / 1000, " ms sample", 1); color: "#a7bacd"; font.family: "monospace"; font.pixelSize: Math.round(10 * root.textUnit) }
         }
         GridLayout {
             Layout.fillWidth: true; columns: 4; columnSpacing: 14; rowSpacing: root.embedded ? 4 : 8
@@ -53,8 +56,8 @@ Rectangle {
                 delegate: RowLayout {
                     required property var modelData
                     Layout.columnSpan: 2; Layout.fillWidth: true; spacing: 9
-                    Text { text: modelData[0]; color: "#9aadc3"; font.family: "monospace"; font.pixelSize: 10 * root.fontScale; Layout.preferredWidth: 41 * root.fontScale }
-                    Text { text: modelData[1]; color: "#edf4f6"; font.family: "monospace"; font.pixelSize: 11 * root.fontScale; Layout.fillWidth: true; elide: Text.ElideRight }
+                    Text { text: modelData[0]; color: "#9aadc3"; font.family: "monospace"; font.pixelSize: Math.round(10 * root.textUnit); Layout.preferredWidth: 41 * root.textUnit }
+                    Text { text: modelData[1]; color: "#edf4f6"; font.family: "monospace"; font.pixelSize: Math.round(11 * root.textUnit); Layout.fillWidth: true; elide: Text.ElideRight }
                 }
             }
         }
@@ -76,22 +79,22 @@ Rectangle {
         Text {
             visible: !root.compact; Layout.fillWidth: true
             text: (root.disk.name || "DISK") + "  R " + root.bytes(root.disk.readBytesPerSecond) + "/s  W " + root.bytes(root.disk.writeBytesPerSecond) + "/s"
-            color: "#b9c6d8"; font.family: "monospace"; font.pixelSize: 10 * root.fontScale; elide: Text.ElideRight
+            color: "#b9c6d8"; font.family: "monospace"; font.pixelSize: Math.round(10 * root.textUnit); elide: Text.ElideRight
         }
         Text {
             visible: !root.compact; Layout.fillWidth: true
             text: "CPU0 " + root.number(root.readings.cpuFrequencyMHz, " MHz") + "  ·  " + (root.readings.batteryState || "POWER —")
-            color: "#b9c6d8"; font.family: "monospace"; font.pixelSize: 10 * root.fontScale; elide: Text.ElideRight
+            color: "#b9c6d8"; font.family: "monospace"; font.pixelSize: Math.round(10 * root.textUnit); elide: Text.ElideRight
         }
         Rectangle { Layout.fillWidth: true; height: 1; color: "#394656" }
         Text {
-            Layout.fillWidth: true; color: "#bdccd9"; font.family: "monospace"; font.pixelSize: 10 * root.fontScale; elide: Text.ElideRight
+            Layout.fillWidth: true; color: "#bdccd9"; font.family: "monospace"; font.pixelSize: Math.round(10 * root.textUnit); elide: Text.ElideRight
             text: (root.display.name || "DISPLAY") + "  " + root.number(root.display.width, "") + "×" + root.number(root.display.height, "")
                 + "  " + root.number(root.display.refreshHertz, " Hz", 1) + "  /  " + root.number(root.display.renderFramesPerSecond, " fps", 1)
                 + "  ·  " + root.number(root.display.scale, "×", 2)
         }
         Text {
-            visible: !root.compact; Layout.fillWidth: true; color: "#9aadc0"; font.family: "monospace"; font.pixelSize: 10 * root.fontScale
+            visible: !root.compact; Layout.fillWidth: true; color: "#9aadc0"; font.family: "monospace"; font.pixelSize: Math.round(10 * root.textUnit)
             text: "RENDER BUFFER  " + root.number(root.display.bufferWidth, "") + "×" + root.number(root.display.bufferHeight, "")
                 + "  ·  DPR " + root.number(root.display.renderScale, "", 2)
         }

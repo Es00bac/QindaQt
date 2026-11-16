@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Controls as T
+import QindaQt.Tokens 1.0
 
 T.ToolButton {
     id: control
     required property var theme
     readonly property var colors: theme.colors ?? ({})
-    font.pixelSize: 18
+    font.pointSize: (Tokens.type.body ?? 10) * 1.35
     contentItem: Text {
         text: control.text
         font: control.font

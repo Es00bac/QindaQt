@@ -100,6 +100,29 @@ static work area, so a hidden or overlay panel reserves nothing for desktop
 icons either
 ([ADR-0261](../adr/0261-lay-desktop-icons-out-inside-the-panel-work-area.md)).
 
+## Text size and effective thickness
+
+A panel's profile thickness is its **authored** thickness: Customize edits and
+stores it, and the profile schema bounds it to 20-192. The thickness a panel is
+actually solved, reserved and painted at is the **effective** thickness
+([ADR-0458](../adr/0458-make-shell-text-and-geometry-follow-the-font-preference.md)):
+
+    growth = max(1.0, body / 10.0)        body = fonts.pointSize x accessibility.textScale
+    effective = round(authored x growth)  clamped to 192
+
+`ShellRuntimeApplication::reconcileSurfaces` is the single place the
+conversion happens (`ShellLayout::PanelTextGrowth`). The grown copy feeds the
+solver, the configuration planner (surface size and exclusive zone), the
+visibility inventory, the desktop and shortcut-note work-area insets and the
+notification surfaces, so all of them agree; a confirmed font change
+(`ShellAppearanceBridge::confirmedPreferencesChanged`) schedules one
+reconcile when the factor moved. A 28 px panel is 28 / 34 / 42 px at
+10 / 12 / 15 pt. Dock tile sizes are user-chosen and are not scaled. Below
+10 pt the factor stays 1, so smaller text never shrinks a panel.
+
+`qindaqt-shell-preview --point-size <pt> --text-scale <x>` feeds the same
+accessibility inputs, so a reviewer can render a profile at 10 and 15 pt.
+
 ## Output changes
 
 The runtime listens for screen addition/removal, geometry, orientation, and

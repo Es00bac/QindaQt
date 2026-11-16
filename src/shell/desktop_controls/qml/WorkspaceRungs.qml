@@ -33,10 +33,14 @@ Item {
     readonly property string signageFace:
         Qt.fontFamilies().includes("Barlow") ? "Barlow" : Tokens.type.fontFamily
 
-    readonly property real rungGap: 4
-    readonly property real rungHeight: vertical ? 14 : 16
-    readonly property real rungWidth: vertical ? 28 : 22
-    readonly property real currentWidth: rungWidth + (vertical ? 8 : 6)
+    // ADR-0458: rung metrics are authored at the default 10 pt and grow with
+    // the confirmed text size like the panel (growth = max(1, body / 10)), so
+    // the numeral never outgrows its plate.
+    readonly property real growth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
+    readonly property real rungGap: Math.round(4 * growth)
+    readonly property real rungHeight: Math.round((vertical ? 14 : 16) * growth)
+    readonly property real rungWidth: Math.round((vertical ? 28 : 22) * growth)
+    readonly property real currentWidth: rungWidth + Math.round((vertical ? 8 : 6) * growth)
 
     implicitWidth: showRows ? layout.implicitWidth : placeholder.implicitWidth
     implicitHeight: showRows ? layout.implicitHeight : placeholder.implicitHeight
@@ -60,7 +64,7 @@ Item {
         visible: !ladder.showRows
         anchors.centerIn: parent
         name: "virtual-desktops"
-        size: 18
+        size: Math.round(18 * ladder.growth)
         color: Tokens.fg.muted
         symbolic: true
         fallbackText: qsTr("Workspaces")
@@ -111,8 +115,9 @@ Item {
                 readonly property real plateWidth: {
                     if (ladder.namesShown) {
                         const natural = Math.ceil(numeral.implicitWidth) + 10
-                        return Math.max(ladder.rungWidth, Math.min(64, natural))
-                            + (current ? 6 : 0)
+                        return Math.max(ladder.rungWidth,
+                                        Math.min(Math.round(64 * ladder.growth), natural))
+                            + (current ? Math.round(6 * ladder.growth) : 0)
                     }
                     return current ? ladder.currentWidth : ladder.rungWidth
                 }
@@ -154,7 +159,7 @@ Item {
                     color: rung.current ? Tokens.accent.fg
                          : rung.enabled ? Tokens.fg.muted : Tokens.fg.disabled
                     font.family: ladder.signageFace
-                    font.pixelSize: 9
+                    font.pointSize: (Tokens.type.caption ?? 8.5) * 0.8
                     font.weight: Font.Bold
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter

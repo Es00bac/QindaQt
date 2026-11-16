@@ -119,7 +119,10 @@ void DesktopControlsQmlWorkspaceTests::workspaceRungsMarkTheCurrentDesktopAndSwi
     };
     QCOMPARE(numeral(rungs.at(0))->property("text").toString(), QStringLiteral("1"));
     QCOMPARE(numeral(rungs.at(2))->property("text").toString(), QStringLiteral("3"));
-    QCOMPARE(numeral(rungs.at(0))->property("font").value<QFont>().pixelSize(), 9);
+    // ADR-0458: the numeral follows the type ramp (caption x 0.8 = 6.8 pt at
+    // the default 10 pt, today's 9 px within a pixel), not a literal pixel size.
+    const double numeralPoints = numeral(rungs.at(0))->property("font").value<QFont>().pointSizeF();
+    QVERIFY2(qAbs(numeralPoints * 96.0 / 72.0 - 9.0) < 1.0, qPrintable(QString::number(numeralPoints)));
 
     QAccessibleInterface *second = QAccessible::queryAccessibleInterface(rungs.at(1));
     QVERIFY(second != nullptr);

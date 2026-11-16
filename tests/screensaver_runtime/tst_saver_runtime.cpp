@@ -20,7 +20,8 @@ using namespace Services::SettingsClient;
 static void initializeSurfaceResources() { Q_INIT_RESOURCE(saver_surface); }
 namespace {
 QVariantMap values(const QString &options) {
-  return {{"power.screensaverOptions", options}, {"accessibility.reducedMotion", false}, {"accessibility.reducedTransparency", false}};
+  return {{"power.screensaverOptions", options}, {"accessibility.reducedMotion", false}, {"accessibility.reducedTransparency", false},
+          {"fonts.pointSize", 10.0}, {"accessibility.textScale", 1.0}};
 }
 Session::DesktopControls::ScreensaverCatalogEntry entry() {
   Session::DesktopControls::ScreensaverCatalogEntry result; result.token = "example"; result.telemetryRequired = true;

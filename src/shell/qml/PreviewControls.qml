@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Controls
+import QindaQt.Tokens 1.0
 
 Rectangle {
     id: root
@@ -21,7 +22,7 @@ Rectangle {
             Text {
                 text: qsTr("Desktop profile")
                 color: themeCatalog.current.colors?.textMuted ?? "#a9afa9"
-                font.pixelSize: 10
+                font.pointSize: (Tokens.type.caption ?? 8.5) * 0.9
             }
             ComboBox {
                 width: 190
@@ -37,7 +38,7 @@ Rectangle {
             Text {
                 text: qsTr("Theme")
                 color: themeCatalog.current.colors?.textMuted ?? "#a9afa9"
-                font.pixelSize: 10
+                font.pointSize: (Tokens.type.caption ?? 8.5) * 0.9
             }
             ComboBox {
                 width: 150

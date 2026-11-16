@@ -18,6 +18,10 @@ struct PreviewOptions {
     int width = 1280;
     int height = 720;
     bool listOnly = false;
+    // Same inputs the production shell takes from Settings1 fonts.pointSize and
+    // accessibility.textScale (ADR-0458); defaults reproduce the shipped look.
+    double pointSize = 10.0;
+    double textScale = 1.0;
 
     [[nodiscard]] bool capturesScreenshot() const;
 };

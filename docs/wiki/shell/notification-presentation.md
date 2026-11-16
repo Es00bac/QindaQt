@@ -362,6 +362,16 @@ history and an action-bearing card—is enabled. This is compositor keyboard
 evidence, not physical input, screen-reader, or general assistive-technology
 qualification.
 
+## Text size
+
+Popup and center text follow the QST-1 type ramp, and the popup and center
+surface sizes, the card height and its buttons are authored at the default
+10 pt and multiplied by the shell text growth factor
+(`NotificationSurfaceLayoutPlanner::plan(..., textGrowth)`,
+[ADR-0458](../adr/0458-make-shell-text-and-geometry-follow-the-font-preference.md)),
+so a larger font setting grows the cards instead of clipping them. The factor
+is applied before the output clamp: a card never exceeds its output.
+
 ## Qualification boundary
 
 Pure model tests cover baseline-without-replay, new and replacement popups,

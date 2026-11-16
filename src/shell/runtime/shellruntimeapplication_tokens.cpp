@@ -103,6 +103,10 @@ void ShellRuntimeApplication::initializeAppearanceBridge(
     connect(m_appearanceBridge.get(),
             &ShellAppearanceBridge::confirmedPreferencesChanged, this,
             &ShellRuntimeApplication::propagateThemeToSurfaces);
+    // ADR-0458: a confirmed font preference change re-solves panel thickness.
+    connect(m_appearanceBridge.get(),
+            &ShellAppearanceBridge::confirmedPreferencesChanged, this,
+            &ShellRuntimeApplication::refreshTextGrowth);
     connect(&m_themes, &Themes::ThemeCatalog::currentChanged, this,
             &ShellRuntimeApplication::refreshIcons);
     connect(m_appearanceBridge.get(), &ShellAppearanceBridge::confirmedPreferencesChanged,

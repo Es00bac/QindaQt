@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QindaQt.Shell.Icons 1.0 as ShellIcons
 import QindaQt.Controls 1.0 as C
+import QindaQt.Tokens 1.0
 
 // One desktop icon. Extracted from DesktopIconsView so the view keeps its
 // placement and selection logic readable and so the source-shape gate does not
@@ -190,7 +191,7 @@ Rectangle {
         styleColor: "#80000000"
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideMiddle
-        font.pixelSize: 12
+        font.pointSize: (Tokens.type.body ?? 10) * 0.9
         Accessible.ignored: true
     }
     Accessible.role: Accessible.Button

@@ -50,6 +50,14 @@ QImage StatusNotifierIconRenderer::render(const IconPayload &icon, int size) con
     if (!themed.isNull()) {
         return themed;
     }
+    // AGENT-CONTRACT (ADR-0458): an item whose name does not resolve and that
+    // ships no pixmap shows the theme's neutral application icon, never a
+    // boxed letter. The flat fallbackIcon() remains only for a theme that has
+    // not even this one; the applet reads that exact image as "placeholder".
+    const QImage generic = decodeThemeIcon(QStringLiteral("application-x-executable"), target);
+    if (!generic.isNull()) {
+        return generic;
+    }
     return fallbackIcon(target);
 }
 

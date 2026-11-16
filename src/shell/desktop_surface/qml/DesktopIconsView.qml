@@ -2,6 +2,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QindaQt.Tokens 1.0
 
 // Desktop-directory icons: activation, marquee/keyboard multi-selection, drag
 // placement, and selection-scoped file operations (Trash, clipboard cut/copy/
@@ -42,8 +43,11 @@ Item {
         return Number.isNaN(requested) ? 48
              : Math.round(Math.min(128, Math.max(16, requested)))
     }
-    readonly property real tileWidth: Math.max(iconSize + 24, 104)
-    readonly property real tileHeight: iconSize + 40
+    // ADR-0458: the label's room (everything but the icon) grows with the
+    // confirmed text size so a larger label never clips or elides sooner.
+    readonly property real textGrowth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
+    readonly property real tileWidth: Math.max(iconSize + 24, Math.round(104 * textGrowth))
+    readonly property real tileHeight: iconSize + Math.round(40 * textGrowth)
     // Standard icons first (ADR-0282), then the Desktop folder's entries.
     // A place row carries isPlace: true and an id outside the folder's paths.
     property var places: null
