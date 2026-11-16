@@ -46,6 +46,7 @@ target_link_libraries(qindalutris
         QindaQt::QindaLutrisView
         QindaQt::AppShell
         QindaQt::AppShellMenuExport
+        QindaQt::AppTokenSession
         Qt6::DBus
         Qt6::Gui
         Qt6::Quick
@@ -65,7 +66,7 @@ cmake_path(RELATIVE_PATH qindalutris_qmldir
     BASE_DIRECTORY "${qindalutris_bindir}"
     OUTPUT_VARIABLE qindalutris_qml_relative)
 set_target_properties(qindalutris PROPERTIES
-    INSTALL_RPATH "$ORIGIN/${qindalutris_qml_relative}/QindaQt/AppShell")
+    INSTALL_RPATH "$ORIGIN/${qindalutris_qml_relative}/QindaQt/AppShell;$ORIGIN/${qindalutris_qml_relative}/QindaQt/Tokens")
 
 install(TARGETS qindalutris
     RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT QindaLutris)

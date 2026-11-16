@@ -57,7 +57,7 @@ qt_add_qml_module(qindaqt-link
         qml/parts/ServiceNotice.qml
 )
 
-target_link_libraries(qindaqt-link PRIVATE QindaQt::LinkAppView QindaQt::AppShellMenuExport Qt6::DBus Qt6::Gui Qt6::Quick)
+target_link_libraries(qindaqt-link PRIVATE QindaQt::LinkAppView QindaQt::AppShellMenuExport QindaQt::AppTokenSession Qt6::DBus Qt6::Gui Qt6::Quick)
 target_compile_features(qindaqt-link PRIVATE cxx_std_20)
 set_target_properties(qindaqt-link PROPERTIES CXX_EXTENSIONS OFF AUTOUIC OFF)
 qindaqt_enable_warnings(qindaqt-link)
@@ -70,7 +70,7 @@ set(link_app_qmldir "${QT6_INSTALL_QML}")
 cmake_path(ABSOLUTE_PATH link_app_qmldir BASE_DIRECTORY "${CMAKE_INSTALL_PREFIX}" NORMALIZE)
 cmake_path(RELATIVE_PATH link_app_qmldir BASE_DIRECTORY "${link_app_bindir}" OUTPUT_VARIABLE link_app_qml_relative)
 set_target_properties(qindaqt-link PROPERTIES
-    INSTALL_RPATH "$ORIGIN/${link_app_qml_relative}/QindaQt/AppShell")
+    INSTALL_RPATH "$ORIGIN/${link_app_qml_relative}/QindaQt/AppShell;$ORIGIN/${link_app_qml_relative}/QindaQt/Tokens")
 
 install(TARGETS qindaqt-link RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT QindaLinkApp)
 install(FILES org.qindaqt.Link.desktop

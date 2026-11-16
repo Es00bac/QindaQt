@@ -106,3 +106,11 @@ See [ADR-0344](../adr/0344-provide-xdg-menu-for-kwin-application-permissions.md)
 | `qindaqt.settings-streaming-page` | The Screenshots and recording section binding confirmed values |
 | `qindaqt.session-desktop-controls-shortcut-set` | The four new actions, their keys, and never taking the container keys |
 | `desktop.daily-controls.live` | Print in a private nested session produces a decoded capture from the installed tool |
+
+## Follows the desktop theme and text size
+
+This app composes `ApplicationTokenSession` in `main()` and its root QML
+instantiates `QindaQtTheme {}`, so Settings → Appearance (theme, font) and
+Accessibility text scale change its colours and text size live
+([ADR-0460](../adr/0460-publish-qst-tokens-from-every-qindatk-first-party-app.md)).
+Without Settings1 it keeps QindaTK's built-in look.

@@ -6,6 +6,7 @@
 #include <QCommandLineParser>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <qindaqt/app_appearance/application_token_session.h>
 #include <QQuickWindow>
 #include <QTimer>
 
@@ -28,6 +29,10 @@ int main(int argc, char **argv)
     auto setupPort = QindaQt::AndroidManager::createNativeSetupPort();
     QindaQt::AndroidManager::ApplicationController manager(bootstrap.port(), nullptr, 30000, setupPort.get(), bootstrap.error());
     QQmlApplicationEngine engine;
+    // AGENT-CONTRACT (ADR-0460): publish the desktop's QST tokens into this
+    // engine before any QML loads so QindaQtTheme {} follows Settings theme, font
+    // and text scale. Must outlive the engine's windows; never writes settings.
+    QindaQt::AppAppearance::ApplicationTokenSession tokenSession(engine);
     engine.setInitialProperties({{QStringLiteral("manager"), QVariant::fromValue(&manager)}});
     engine.loadFromModule(QStringLiteral("QindaQt.AndroidApplications"), QStringLiteral("Main"));
     if (engine.rootObjects().isEmpty()) return 1;

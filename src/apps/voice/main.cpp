@@ -12,6 +12,7 @@
 #include <QDBusConnection>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <qindaqt/app_appearance/application_token_session.h>
 #include <QQmlContext>
 
 #include <cstdio>
@@ -50,6 +51,10 @@ int main(int argc, char **argv)
     QindaQt::Apps::Voice::VoiceConsoleModel model(client);
 
     QQmlApplicationEngine engine;
+    // AGENT-CONTRACT (ADR-0460): publish the desktop's QST tokens into this
+    // engine before any QML loads so QindaQtTheme {} follows Settings theme, font
+    // and text scale. Must outlive the engine's windows; never writes settings.
+    QindaQt::AppAppearance::ApplicationTokenSession tokenSession(engine);
     // AGENT-GUARD: the singleton is registered before the module is loaded and
     // is owned by this scope, not by QML. Letting QML own it would destroy the
     // model while the client is still delivering a completion.

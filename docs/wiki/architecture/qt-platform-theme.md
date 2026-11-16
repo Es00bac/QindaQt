@@ -64,6 +64,17 @@ Existing [Settings portal](portal-service.md) scheme/accent/contrast exports
 remain available to other toolkits. The QPA adapter supplements that standard
 portal with the full palette/font contract required by Qt applications.
 
+## QindaTK consumers
+
+The platform theme does not reach QindaTK controls, which read `Tk.Theme`
+rather than the application palette and font. QindaTK-based first-party apps
+(System Monitor, QindaLink, QindaLutris, Screenshot, Voice, Viewer, Android
+Applications) therefore publish the same appearance, font and accessibility
+preferences into their own `QindaQt.Tokens` singleton through
+`AppAppearance::ApplicationTokenSession`, and their root QML instantiates
+`QindaQtTheme {}`. See [ADR-0460](../adr/0460-publish-qst-tokens-from-every-qindatk-first-party-app.md).
+Verified by `qindaqt.app-token-session`.
+
 ## Verification
 
 Run `qindaqt.qt-platform-theme`, its `-explicit-style` and `-installed` variants,

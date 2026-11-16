@@ -82,3 +82,11 @@ QindaTK applications and share that dependency.
 
 - [Voice input](../architecture/voice-input.md)
 - [Voice applet](../shell/voice-applet.md)
+
+## Follows the desktop theme and text size
+
+This app composes `ApplicationTokenSession` in `main()` and its root QML
+instantiates `QindaQtTheme {}`, so Settings → Appearance (theme, font) and
+Accessibility text scale change its colours and text size live
+([ADR-0460](../adr/0460-publish-qst-tokens-from-every-qindatk-first-party-app.md)).
+Without Settings1 it keeps QindaTK's built-in look.

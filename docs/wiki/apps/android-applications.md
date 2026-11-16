@@ -259,3 +259,11 @@ Portage component is installed; its four product files match the reviewed image,
 its offscreen startup passes, and the owner confirmed the setup menu/window. The
 current pre-install Session1 process is deliberately not admitted until a fresh
 login. Android app/window/container/audio proof remains beyond this helper.
+
+## Follows the desktop theme and text size
+
+This app composes `ApplicationTokenSession` in `main()` and its root QML
+instantiates `QindaQtTheme {}`, so Settings → Appearance (theme, font) and
+Accessibility text scale change its colours and text size live
+([ADR-0460](../adr/0460-publish-qst-tokens-from-every-qindatk-first-party-app.md)).
+Without Settings1 it keeps QindaTK's built-in look.

@@ -9,6 +9,7 @@
 #include <QGuiApplication>
 #include <QPointer>
 #include <QQmlApplicationEngine>
+#include <qindaqt/app_appearance/application_token_session.h>
 #include <QQmlContext>
 #include <QQuickWindow>
 #include <QTimer>
@@ -49,6 +50,10 @@ int main(int argc, char **argv)
     updateActions();
 
     QQmlApplicationEngine engine;
+    // AGENT-CONTRACT (ADR-0460): publish the desktop's QST tokens into this
+    // engine before any QML loads so QindaQtTheme {} follows Settings theme, font
+    // and text scale. Must outlive the engine's windows; never writes settings.
+    QindaQt::AppAppearance::ApplicationTokenSession tokenSession(engine);
     auto *provider = new QindaQt::Viewer::FrameProvider;
     engine.addImageProvider(QStringLiteral("document"), provider);
     auto *publication = new QindaQt::Viewer::FramePublication(*provider, &engine);

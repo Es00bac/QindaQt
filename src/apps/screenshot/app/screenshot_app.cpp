@@ -25,6 +25,7 @@
 #include <QDBusConnection>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <qindaqt/app_appearance/application_token_session.h>
 #include <QQmlContext>
 #include <QQuickWindow>
 #include <QScreen>
@@ -151,6 +152,7 @@ ScreenshotApp::~ScreenshotApp()
 {
     // AGENT-GUARD: QML holds raw pointers to Private's objects through
     // context properties; the engine must die first.
+    m_tokens.reset();
     m_engine.reset();
 }
 
@@ -188,6 +190,9 @@ bool ScreenshotApp::loadWindow()
     if (m_engine)
         return true;
     m_engine = std::make_unique<QQmlApplicationEngine>();
+    // AGENT-CONTRACT (ADR-0460): publish desktop QST tokens before QML loads so
+    // the QindaQtTheme bridge follows Settings theme, font and text scale.
+    m_tokens = std::make_unique<AppAppearance::ApplicationTokenSession>(*m_engine);
     m_engine->addImageProvider(QStringLiteral("capture"), new CaptureImageProvider(d->frames));
     QQmlContext *context = m_engine->rootContext();
     context->setContextProperty(QStringLiteral("captureFlow"), &d->flow);

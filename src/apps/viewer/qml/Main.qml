@@ -3,10 +3,16 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Dialogs
 import QindaTK as Tk
+import QindaTK.QindaQt
 
 Tk.AppWindow {
     id: window
     objectName: "viewerWindow"
+
+    // AGENT-CONTRACT (ADR-0460): follows the QST tokens that main.cpp's
+    // ApplicationTokenSession publishes; inert until Settings tokens exist.
+    QindaQtTheme { }
+
     width: 960
     height: 680
     minimumWidth: 420

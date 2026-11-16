@@ -75,6 +75,7 @@ target_link_libraries(qindaqt-system-monitor
         QindaQt::SystemMonitorView
         QindaQt::AppShell
         QindaQt::AppShellMenuExport
+        QindaQt::AppTokenSession
         Qt6::Concurrent
         Qt6::DBus
         Qt6::Gui
@@ -97,7 +98,7 @@ cmake_path(RELATIVE_PATH system_monitor_qmldir
     BASE_DIRECTORY "${system_monitor_bindir}"
     OUTPUT_VARIABLE system_monitor_qml_relative)
 set_target_properties(qindaqt-system-monitor PROPERTIES
-    INSTALL_RPATH "$ORIGIN/${system_monitor_qml_relative}/QindaQt/AppShell")
+    INSTALL_RPATH "$ORIGIN/${system_monitor_qml_relative}/QindaQt/AppShell;$ORIGIN/${system_monitor_qml_relative}/QindaQt/Tokens")
 
 install(TARGETS qindaqt-system-monitor
     RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT SystemMonitor)

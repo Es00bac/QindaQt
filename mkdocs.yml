@@ -661,3 +661,4 @@ nav:
       - "0454: Keep QQ_Term assistant suggestions outside the PTY": adr/0454-keep-qqterm-assistant-suggestions-outside-the-pty.md
       - "0455: Add the Qind Qompany option set and a cut-corner chrome vocabulary": adr/0455-add-the-qind-qompany-option-set-and-cut-corner-chrome.md
       - "0457: Chrome typography follows the interface font": adr/0457-chrome-typography-follows-the-interface-font.md
+      - "0460: Publish QST tokens from every QindaTK first-party app": adr/0460-publish-qst-tokens-from-every-qindatk-first-party-app.md
