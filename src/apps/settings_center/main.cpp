@@ -433,8 +433,6 @@ int main(int argc, char **argv) {
 
   AccessibilityServices accessibility(QDBusConnection::sessionBus());
   mirrorTextScaleIntoPreview(accessibility.model, appearanceSettings);
-      });
-  appearanceSettings.setPreviewTextScale(accessibility.model.textScale());
 
   // AGENT-CONTRACT: Initialize the Settings navigation controller with the
   // requested route.
