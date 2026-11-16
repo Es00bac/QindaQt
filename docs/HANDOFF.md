@@ -1,4 +1,4 @@
-## November 16 — why QindaTK apps stayed tiny after r56: three defects, packaged, install pending
+## November 16 — why QindaTK apps stayed tiny after r56: three defects, installed on both hosts
 
 The owner reported System Monitor still microscopic. Three separate defects:
 
@@ -23,10 +23,15 @@ distfiles, delivery list updated: `dev-libs/qindatk-0.1.0-r25`,
 `gui-apps/qindaqt-system-monitor-0.1.0_pre20261116` and
 `gui-apps/qindalink-0.1.0_pre20261116` (both from
 `package/token-session-r56a` `41e349177`, the r56 line plus the repair).
-**Nothing is installed and no recipe has been through an emerge:** the
-owner's time-limited passwordless sudo rule expired at 23:38 MST on the 15th.
-Install on qinda, then qinda-top:
-`qinda-sync packages '=dev-libs/qindatk-0.1.0-r25' '=gui-apps/qindaqt-system-monitor-0.1.0_pre20261116' '=gui-apps/qindalink-0.1.0_pre20261116'`.
+Installed on 2026-11-16: qinda built all three from source through
+`qinda-sync packages` (exit 0); qinda-top took qinda's signed binaries with
+`emerge --oneshot --usepkg --getbinpkg --backtrack=0` (without
+`--backtrack=0` the resolver wandered into unrelated rebuilds and failed).
+`qcheck` passes on both for the three packages. The installed System Monitor
+grabs with the session theme and large text on both hosts (qinda: Manrope
+13 pt; qinda-top: Fira Sans Medium 11 pt at text scale 1.15), and a probe in
+qinda's live session reads `Tk.Theme.font.body` 17 with the installed
+toolkit. Running applications keep the old library until restarted.
 
 Evidence: System Monitor built from `6a4a8661b` against the r25 toolkit
 source grabs with the session theme and 17 px text at a 13 pt setting; the

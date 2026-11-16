@@ -1,13 +1,15 @@
-## November 16 — QindaTK apps stayed tiny after r56: repaired and packaged, install pending
+## November 16 — QindaTK apps stayed tiny after r56: repaired and installed on both hosts
 
 Three defects: unwired QindaTK apps never got the font size (QindaTK D-364,
 ADR-0461); the token session of ADR-0460 never published in installed apps
 (`6a4a8661b`, synchronous singleton lookup); the bridge painted status
 colours black (QindaTK D-365). System Monitor's columns grow with text.
 
-Packaged, not installed (passwordless sudo had expired): overlay `0c3624a`.
-Run `qinda-sync packages '=dev-libs/qindatk-0.1.0-r25' '=gui-apps/qindaqt-system-monitor-0.1.0_pre20261116' '=gui-apps/qindalink-0.1.0_pre20261116'`
-on qinda, then qinda-top.
+Installed on qinda (source) and qinda-top (qinda's binaries) on 2026-11-16
+from overlay `0c3624a`: `dev-libs/qindatk-0.1.0-r25`,
+`gui-apps/qindaqt-system-monitor-0.1.0_pre20261116`,
+`gui-apps/qindalink-0.1.0_pre20261116`. `qcheck` passes on both; the
+installed System Monitor renders the session theme and large text on both.
 
 Open: theme colours for Screenshot, Voice, Viewer and QindaLutris wait for
 the next desktop revision; dashboard panel heights at large text; QindaStudio
