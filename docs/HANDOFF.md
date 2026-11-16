@@ -1,3 +1,57 @@
+## November 15 — QindaTK text follows the desktop font in every app; install pending
+
+After r56 the owner still saw microscopic text in QindaTK apps. Cause: only
+the seven apps wired in ADR-0460 received the font size. About twenty others
+(QQTerm, QindaArchive, QindaCode, QindaFirewall, QindaPortage, QindaSDR,
+QindaStream, QindaLlamaWatch, QQMPV) never published tokens; a probe in the
+live session read the application font at Manrope 13 pt and
+`Tk.Theme.font.body` at 12 px.
+
+QindaTK `18201532` (hub `main`, its decision D-364) sizes the type ramp and
+picks its families from the application font the Qt platform theme
+publishes, in every process that loads the toolkit
+([ADR-0461](wiki/adr/0461-qindatk-text-follows-the-platform-theme-font.md)).
+With that build the same live probe reads body 17 px in Manrope; on a private
+bus with a private Settings1, a change from 13 pt to 18 pt republished body
+24 px in the running process. `tst_system_text` (10 cases) and `tst_theme`
+pass. No container-wm source changed and the desktop package is untouched.
+
+Packaged as `dev-libs/qindatk-0.1.0-r24` (overlay hub `master` `563467d`,
+delivery list updated, archive staged in qinda's distfiles, same ABI sub-slot
+`0/18`). **Not installed on either host:** the owner's time-limited
+passwordless sudo rule expired at 23:38 MST before the emerge. Install with
+`qinda-sync packages '=dev-libs/qindatk-0.1.0-r24'` on qinda, then on
+qinda-top; applications follow the desktop when next started.
+
+Open: QindaStudio's roughly 290 literal `font.pixelSize` values follow
+nothing; unbridged apps still paint QindaTK's own colours; some fixed-width
+fields elide at large text.
+
+## November 15 — text follows the interface font everywhere; desktop r56
+
+Main `4e26c654d` makes shell, window chrome and QindaTK app text follow
+Settings' font family, point size and text scale, and adds interface density
+and Text and size presets
+([ADR-0456](wiki/adr/0456-add-interface-density-and-text-size-presets.md),
+[ADR-0457](wiki/adr/0457-chrome-typography-follows-the-interface-font.md),
+[ADR-0458](wiki/adr/0458-make-shell-text-and-geometry-follow-the-font-preference.md),
+[ADR-0460](wiki/adr/0460-publish-qst-tokens-from-every-qindatk-first-party-app.md)).
+Quick launch grows a name tab out of the bar and lifts the hovered pin on a
+keycap; Qind Qompany dresses the tab as an enamel plate with Barlow label
+tape. The desktop now carries an SDK ABI sub-slot and its library consumers
+depend with `:=`
+([ADR-0459](wiki/adr/0459-version-the-desktop-sdk-abi-with-a-portage-sub-slot.md)),
+after r55's `ThemeSpec` change left removable media in an exit-3 restart loop.
+
+Desktop `r56` is one Portage build of `package/text-wave-r56` (`f2fa8d662`,
+main plus the r55 mapper). qinda built it from source; qinda-top installed the signed binary. Both run it with System Monitor, QindaLink and removable media cut from the same commit, and with QindaOffice and QindaWeb rebuilt against the same layout; both report slot `0/1`, and `qcheck` passes 2769 of 2769 files on qinda-top with no bad file on qinda. Nothing was restarted except the
+stale Settings1 service; both hosts adopt r56 at next login.
+
+Open: a live look at the name tab; QindaStudio on qinda-top is still a pre-r55 build; Android Applications (skipped) needs the token library in its component build; container rows fixed at 28 px;
+`decoration_painter.cpp` decomposition review; the mapper's merge and ADR
+renumber.
+[Exact handoff](../ops/team/messages/20261116T040000Z-claude-text-wave-r56-handoff.md).
+
 ## November 15 — Qind Qompany option set installed as desktop r55
 
 Main `6c0888f1c` adds the Qind Qompany option set

@@ -15,8 +15,9 @@ Tk.Flex {
     property real to: 100
     property var ramp: null
     property int segments: 0
-    property real labelWidth: 56
-    property real valueWidth: 64
+    // Authored at the toolkit's 12 px body; they grow with the text.
+    property real labelWidth: Math.round(56 * Tk.Theme.font.body / 12)
+    property real valueWidth: Math.round(64 * Tk.Theme.font.body / 12)
     property alias trailing: trailingHost.data
 
     align: Tk.Flex.Center

@@ -7,7 +7,6 @@
 
 #include <memory>
 
-class QQmlComponent;
 class QQmlEngine;
 
 namespace QindaQt::DesignTokens {
@@ -33,10 +32,13 @@ class ApplicationAppearanceController;
 // transport. Both borrowed objects must outlive the session; create the session
 // after the engine and destroy it before the engine.
 // Threading: GUI thread only.
-// Errors: construction never fails and never blocks. A missing Settings1, a
-// missing QindaQt.Tokens module, or a rejected theme only record lastError()
-// and leave the last good tokens (or QindaTK's own preset) in place. The
-// session never writes a setting.
+// Errors: construction never fails and never waits on the bus or an event
+// loop. A missing Settings1, a missing QindaQt.Tokens module, or a rejected
+// theme only record lastError() and leave the last good tokens (or QindaTK's
+// own preset) in place. The session never writes a setting.
+// Timing: the constructor loads the QindaQt.Tokens module and publishes the
+// fallback theme before it returns, so the application's root QML sees ready
+// tokens on its first binding pass; Settings1 values follow asynchronously.
 // AGENT-GUARD: the scoped keys are all in schema-v2 today. Do not add a key
 // that is new to the schema to this client: Settings1 rejects a whole snapshot
 // containing an unknown key and every text size would silently stop following.
@@ -74,7 +76,6 @@ private:
   void initialize(Services::SettingsClient::SettingsTransport &transport,
                   QString fallbackThemeId, QStringList themeDirectories);
   void registerTokens();
-  void onComponentStatus();
   void republish();
 
   QQmlEngine &m_engine;
@@ -83,8 +84,7 @@ private:
   std::unique_ptr<Services::SettingsClient::SettingsTransport> m_ownedTransport;
   std::unique_ptr<Services::SettingsClient::SettingsClient> m_client;
   std::unique_ptr<ApplicationAppearanceController> m_controller;
-  std::unique_ptr<QQmlComponent> m_component;
-  std::unique_ptr<QObject> m_registration;
+  // Owned by the engine, which the session's owner keeps alive longer.
   DesignTokens::TokenFacade *m_facade = nullptr;
   QString m_lastError;
   bool m_published = false;

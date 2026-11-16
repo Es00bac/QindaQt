@@ -11,6 +11,10 @@ Parts.MonitorPanel {
     id: panel
 
     property alias filterText: filter.text
+    // AGENT-GUARD: column widths are authored at the toolkit's 12 px body and
+    // must grow with the text; a fixed 68 px PID column elides seven digits
+    // once the desktop font is 13 pt.
+    readonly property real em: Tk.Theme.font.body / 12
     readonly property var selected: table.currentIndex >= 0
                                     ? Processes.get(table.currentIndex) : ({})
 
@@ -97,11 +101,11 @@ Parts.MonitorPanel {
 
             columns: [
                 Tk.TableColumn {
-                    key: "pid"; title: qsTr("PID"); width: 68; minWidth: 44
+                    key: "pid"; title: qsTr("PID"); width: Math.round(68 * panel.em); minWidth: Math.round(44 * panel.em)
                     align: Qt.AlignRight; mono: true; descendingFirst: true
                 },
                 Tk.TableColumn {
-                    key: "name"; title: qsTr("Program"); width: 150; flex: 1; minWidth: 90
+                    key: "name"; title: qsTr("Program"); width: Math.round(150 * panel.em); flex: 1; minWidth: Math.round(90 * panel.em)
                     delegate: Component {
                         Tk.Flex {
                             id: nameCell
@@ -150,11 +154,11 @@ Parts.MonitorPanel {
                     }
                 },
                 Tk.TableColumn {
-                    key: "user"; title: qsTr("User"); width: 76; muted: true
+                    key: "user"; title: qsTr("User"); width: Math.round(76 * panel.em); muted: true
                     visible: panel.width > 460
                 },
                 Tk.TableColumn {
-                    key: "threads"; title: qsTr("Thr"); width: 42
+                    key: "threads"; title: qsTr("Thr"); width: Math.round(42 * panel.em)
                     align: Qt.AlignRight; mono: true; muted: true; descendingFirst: true
                     // AGENT-GUARD: the fixed columns have to fit, or the last
                     // one (CPU%, the column people sort by) is what falls off
@@ -164,18 +168,18 @@ Parts.MonitorPanel {
                     visible: panel.width > 560
                 },
                 Tk.TableColumn {
-                    key: "memory"; title: qsTr("Memory"); width: 80
+                    key: "memory"; title: qsTr("Memory"); width: Math.round(80 * panel.em)
                     align: Qt.AlignRight; mono: true; descendingFirst: true
                     formatter: function(v) { return Facade.bytes(v) }
                 },
                 Tk.TableColumn {
-                    key: "readRate"; title: qsTr("Read"); width: 76
+                    key: "readRate"; title: qsTr("Read"); width: Math.round(76 * panel.em)
                     align: Qt.AlignRight; mono: true; muted: true; descendingFirst: true
                     visible: panel.width > 760
                     formatter: function(v) { return Facade.rate(v) }
                 },
                 Tk.TableColumn {
-                    key: "writeRate"; title: qsTr("Write"); width: 76
+                    key: "writeRate"; title: qsTr("Write"); width: Math.round(76 * panel.em)
                     align: Qt.AlignRight; mono: true; muted: true; descendingFirst: true
                     visible: panel.width > 760
                     formatter: function(v) { return Facade.rate(v) }
@@ -196,7 +200,7 @@ Parts.MonitorPanel {
                     }
                 },
                 Tk.TableColumn {
-                    key: "cpu"; title: qsTr("CPU%"); width: 56; minWidth: 48
+                    key: "cpu"; title: qsTr("CPU%"); width: Math.round(56 * panel.em); minWidth: Math.round(48 * panel.em)
                     align: Qt.AlignRight; mono: true; descendingFirst: true
                     ramp: Tk.Theme.ramp.load; rampFrom: 0; rampTo: 100
                     formatter: function(v) { return Facade.number(v, 1) }

@@ -57,8 +57,13 @@ was `SLOT="0"` and they depended on it with plain `>=` atoms.
   (removable media moved to snapshot `0.1.0_p20261115`, built from main
   `7a9117120`).
 - Separately packaged consumers built from this repository's own source
-  (removable media, System Monitor, QindaLink and similar) must also be cut
-  from a commit whose headers match the installed desktop.
+  (removable media, System Monitor, QindaLink, Android Applications) must also
+  be cut from a commit whose headers match the installed desktop. Since
+  [ADR-0460](0460-publish-qst-tokens-from-every-qindatk-first-party-app.md) the
+  QindaTK apps among them publish QST tokens and are `:=` consumers too.
+- The desktop never pins an exact older consumer in `PDEPEND`; r56 replaced
+  r55's `=…removable-media-0.1.0_p20260930-r3` with a `>=` on the rebuilt
+  snapshot after review.
 - Reviewers of a change to a public header in `src/themes`, `src/design_tokens`
   or `src/app_appearance` check this rule; see
   [Gentoo desktop packaging](../development/gentoo-desktop.md#sdk-abi-sub-slot).
