@@ -156,7 +156,13 @@ Rectangle {
         id: platePresentation
         objectName: "appletChipPlate"
         anchors.fill: parent
-        active: root.plateMode && (builtinContent.selected || hoverHandler.hovered)
+        // Quick launch lifts the hovered pin onto its own keycap and grows a
+        // name tab from the bar (QuickLaunchHover.qml), so its chip takes no
+        // whole-strip hover plate: pointing at one pin must not raise the
+        // strip under the keycap. Every other chip keeps the hover plate.
+        active: root.plateMode
+                && (builtinContent.selected
+                    || (hoverHandler.hovered && root.pluginId !== "quick-launch"))
         // AGENT-GUARD: a file URL, not a type name, so hosts of other themes
         // never resolve QindaQt.Controls just by instantiating a chip.
         source: "AppletChipPlate.qml"
