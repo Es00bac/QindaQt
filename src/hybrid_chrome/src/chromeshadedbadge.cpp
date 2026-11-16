@@ -58,7 +58,12 @@ QString ChromeShadedBadge::resolveLabel(const QString &containerTitle,
 
 QFont ChromeShadedBadge::labelFont()
 {
-    return QFont();
+    return labelFont(ChromeTypeface{});
+}
+
+QFont ChromeShadedBadge::labelFont(const ChromeTypeface &typeface)
+{
+    return typeface.font();
 }
 
 qreal ChromeShadedBadge::labelWidthFor(const QString &label,

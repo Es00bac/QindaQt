@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "qindaqt/decoration_painter/decoration_button_style.h"
 
+#include <QFont>
+#include <QFontMetricsF>
 #include <QtMath>
 
 #include <algorithm>
@@ -140,6 +142,19 @@ bool isDecorationButtonStyle(const QString &name)
 }
 
 qreal decorationTitleHeight(const DecorationChrome &chrome)
+{
+    const qreal authored = decorationAuthoredTitleHeight(chrome);
+    if (chrome.fontPointSize <= 0.0) {
+        return authored;
+    }
+    // AGENT-GUARD (ADR-0457): the geometry, input shape, caption rect, button
+    // centering and shadow all read this one value; growth must stay here or
+    // the painted bar and the reserved border disagree and text clips.
+    const QFontMetricsF metrics(decorationCaptionFont(chrome, QFont()));
+    return std::max(authored, std::ceil(metrics.height() + DecorationTitleFontPadding));
+}
+
+qreal decorationAuthoredTitleHeight(const DecorationChrome &chrome)
 {
     if (chrome.titleHeight > 0.0) {
         return std::max(16.0, chrome.titleHeight);

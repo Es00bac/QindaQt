@@ -89,6 +89,22 @@ void paintTabFrame(QPainter &painter, const QRectF &bounds, qreal titleHeight, q
 
 } // namespace
 
+QFont decorationCaptionFont(const DecorationChrome &chrome, const QFont &fallback)
+{
+    QFont font = fallback;
+    if (chrome.fontPointSize > 0.0) {
+        // AGENT-CONTRACT (ADR-0457): the compositor publishes the confirmed
+        // QindaQt interface font; the point size already includes the text
+        // scale. An empty family keeps the fallback's own.
+        if (!chrome.fontFamily.isEmpty()) {
+            font.setFamily(chrome.fontFamily);
+        }
+        font.setPointSizeF(chrome.fontPointSize);
+    }
+    font.setWeight(captionWeight(chrome));
+    return font;
+}
+
 // ADR-0264: a tab style's title reaches from the left edge past its buttons
 // and caption; every other style spans the whole width. With the buttons
 // moved to the right edge the tab spans the bar, so they stay on it.
@@ -104,8 +120,7 @@ qreal decorationTitleTabWidth(const DecorationChrome &chrome,
     }
     const QRectF caption = decorationCaptionRect(chrome, frame.size,
                                                  layoutDecorationButtons(chrome, frame.size));
-    QFont font = frame.font;
-    font.setWeight(captionWeight(chrome));
+    const QFont font = decorationCaptionFont(chrome, frame.font);
     qreal right = caption.left() + QFontMetricsF(font).horizontalAdvance(frame.caption) + 14.0;
     if (chrome.appIcon && !frame.icon.isNull()) {
         right += captionIconExtent(caption) + 6.0;
@@ -468,14 +483,13 @@ void paintDecorationCaption(QPainter &painter, const DecorationChrome &chrome,
         || (chrome.titleShape.isEmpty() && decorationButtonStyle(chrome.buttonStyle).titleTab);
     int alignment = leftAligned ? static_cast<int>(Qt::AlignLeft | Qt::AlignVCenter)
                                 : static_cast<int>(Qt::AlignCenter);
-    QFont font = frame.font;
+    QFont font = decorationCaptionFont(chrome, frame.font);
     if (chrome.wornLuna() && chrome.titleWorn) {
         // Luna captions carried the era's humanist title face; the family is
         // advisory and falls back through fontconfig when it is not installed.
         // A clean authored bar keeps the theme's own face (ADR-0268).
         font.setFamily(QStringLiteral("Trebuchet MS"));
     }
-    font.setWeight(captionWeight(chrome));
     painter.setFont(font);
     const QFontMetricsF metrics(font);
     QRectF textRect = captionRect;

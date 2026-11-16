@@ -150,6 +150,13 @@ struct DecorationChrome {
     QString cornerStyle;
     QString titleDressing;
     QColor livery;
+    // Chrome typography (ADR-0457): the QindaQt interface font the compositor
+    // projects from fonts.family x fonts.pointSize x accessibility.textScale.
+    // A zero point size means "no confirmed preference yet": the caption keeps
+    // DecorationFrameVisual::font (KDecoration's) and the title bar keeps its
+    // authored height. Defaults are omitted from the published map.
+    QString fontFamily;
+    double fontPointSize = 0.0;
     // The colour theme's accent, carried from the chrome palette so a
     // document with dressing `livery` and no liveryColor can fall back to it.
     // Not published: the compositor derives it from the same palette.
@@ -248,7 +255,17 @@ struct DecorationFrameVisual {
 [[nodiscard]] QMarginsF decorationBorders(bool maximized);
 // The title-bar height the chrome paints and the plugin reserves: the
 // height option, else the button style's own, else DecorationTitleHeight.
+// ADR-0457: grown to hold the chrome font, so larger text never clips.
 [[nodiscard]] qreal decorationTitleHeight(const DecorationChrome &chrome);
+// The title height before typography growth: option, style, or default.
+[[nodiscard]] qreal decorationAuthoredTitleHeight(const DecorationChrome &chrome);
+// Vertical breathing room added to the font's line height (ADR-0457).
+constexpr qreal DecorationTitleFontPadding = 4.0;
+// The caption font: the chrome's published interface font when present, else
+// `fallback` (KDecoration's), always at the theme's caption weight. The Luna
+// family override stays in paintDecorationCaption.
+[[nodiscard]] QFont decorationCaptionFont(const DecorationChrome &chrome,
+                                          const QFont &fallback);
 [[nodiscard]] QMarginsF decorationBorders(const DecorationChrome &chrome, bool maximized);
 [[nodiscard]] QMarginsF decorationResizeOnlyBorders(bool maximized,
                                                     bool containerMember);

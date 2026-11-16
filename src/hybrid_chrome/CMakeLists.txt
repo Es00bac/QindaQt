@@ -27,6 +27,7 @@ target_sources(
             include/qindaqt/hybrid_chrome/chromeidentity.h
             include/qindaqt/hybrid_chrome/chromelayoutengine.h
             include/qindaqt/hybrid_chrome/chromerenderer.h
+            include/qindaqt/hybrid_chrome/chrometypeface.h
             include/qindaqt/hybrid_chrome/chromeshadedbadge.h
             include/qindaqt/hybrid_chrome/chromesplitdeck.h
             include/qindaqt/hybrid_chrome/chrometypes.h

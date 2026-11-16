@@ -4,6 +4,9 @@
 #include "qindaqt/decoration_painter/decoration_painter.h"
 #include "qindaqt/themes/theme_spec.h"
 
+#include <algorithm>
+#include <cmath>
+
 namespace QindaQt::Compositor::KWinIntegration {
 
 HybridChrome::ChromePalette
@@ -68,6 +71,28 @@ QVariantMap decorationPaletteProperties(
              Decoration::DecorationChrome::fromChromePalette(palette, theme),
              theme, document, preferences)
       .toVariantMap();
+}
+
+HybridChrome::ChromeTypeface chromeTypefaceFor(bool confirmed, const QString &family,
+                                               double basePointSize, double textScale)
+{
+    if (!confirmed || !std::isfinite(basePointSize) || !std::isfinite(textScale)) {
+        return {};
+    }
+    // The same bounds AccessibilityInputs::normalized() applies.
+    const double point = std::clamp(basePointSize, 6.0, 72.0) * std::clamp(textScale, 0.5, 3.0);
+    return {family.trimmed(), point};
+}
+
+QVariantMap withChromeTypeface(QVariantMap map, const HybridChrome::ChromeTypeface &typeface)
+{
+    if (typeface.isSet()) {
+        map.insert(QStringLiteral("fontPointSize"), typeface.pointSize);
+        if (!typeface.family.isEmpty()) {
+            map.insert(QStringLiteral("fontFamily"), typeface.family);
+        }
+    }
+    return map;
 }
 
 } // namespace QindaQt::Compositor::KWinIntegration

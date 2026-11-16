@@ -143,7 +143,8 @@ HybridChromePlanBuilder::ShadedLabel HybridChromePlanBuilder::shadedLabel(
         options.containerTitle, foremost);
     return {text,
             HybridChrome::ChromeShadedBadge::labelWidthFor(
-                text, QFontMetricsF(HybridChrome::ChromeShadedBadge::labelFont()))};
+                text, QFontMetricsF(HybridChrome::ChromeShadedBadge::labelFont(
+                    options.style.typeface)))};
 }
 
 HybridChromePlanBuilder::TitleRefresh HybridChromePlanBuilder::refreshTitles(
@@ -278,7 +279,8 @@ std::optional<HybridChrome::ChromeRenderPlan> HybridChromePlanBuilder::build(
         // engine owns no font.
         .containerTitleWidth = HybridChrome::ChromeSplitDeck::titleTextWidth(
             options.containerTitle,
-            QFontMetricsF(HybridChrome::ChromeSplitDeck::titleFont())),
+            QFontMetricsF(HybridChrome::ChromeSplitDeck::titleFont(
+                options.style.typeface))),
         // Badge label fields belong to the shaded branch above only.
         .badgeLabelText = {},
         .badgeLabelWidth = 0.0,

@@ -55,6 +55,8 @@ public:
     // the font the compositor's chrome painter carries (the application
     // default), or the title tab is sized for one font and painted in another.
     [[nodiscard]] static QFont titleFont();
+    // The same font under the published interface typeface (ADR-0457).
+    [[nodiscard]] static QFont titleFont(const ChromeTypeface &typeface);
     // The measured advance the caller passes as containerTitleWidth.
     [[nodiscard]] static qreal titleTextWidth(const QString &title,
                                               const QFontMetricsF &metrics);

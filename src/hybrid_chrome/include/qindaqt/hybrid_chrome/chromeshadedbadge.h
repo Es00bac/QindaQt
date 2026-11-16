@@ -46,6 +46,8 @@ public:
     // paints chrome with must change this too, or the strip will be sized for
     // one font and painted in another.
     [[nodiscard]] static QFont labelFont();
+    // The same font under the published interface typeface (ADR-0457).
+    [[nodiscard]] static QFont labelFont(const ChromeTypeface &typeface);
 
     // The label rect width to reserve for `label`: its measured advance plus
     // the label rect's own 4 px padding on each side, clamped to

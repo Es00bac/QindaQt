@@ -69,6 +69,7 @@ HybridChrome::IconChipRequest chipRequest(const QString &windowId,
                                          const QPointF &anchor,
                                          const QRectF &bounds,
                                          const HybridChrome::ChromePalette &palette,
+                                         const HybridChrome::ChromeTypeface &typeface,
                                          const WorkspacesApps::DesktopApplication *desktopApp)
 {
     const qreal devicePixelRatio = window->output() ? window->output()->scale() : 1.0;
@@ -88,6 +89,7 @@ HybridChrome::IconChipRequest chipRequest(const QString &windowId,
     request.bounds = bounds;
     request.devicePixelRatio = devicePixelRatio;
     request.palette = palette;
+    request.typeface = typeface;
     return request;
 }
 
@@ -215,7 +217,7 @@ bool KWinHybridSession::iconifyWindow(const QString &windowId, QString *error)
     // The chip anchors at the title bar's leading edge: the frame's top-left.
     const auto plan = HybridChrome::ChromeIconChip::layout(
         chipRequest(windowId, window, frame.topLeft(), bounds, m_chromeStyle.palette,
-                    desktopApp ? &*desktopApp : nullptr), error);
+                    m_chromeStyle.typeface, desktopApp ? &*desktopApp : nullptr), error);
     if (!plan) {
         return false;
     }
@@ -319,7 +321,8 @@ bool KWinHybridSession::publishIconChip(const QString &windowId, QString *error)
               applicationId, window->resourceClass()) : std::nullopt;
     const auto plan = HybridChrome::ChromeIconChip::layout(
         chipRequest(windowId, window, record->chipFrame.topLeft(), bounds,
-                    m_chromeStyle.palette, desktopApp ? &*desktopApp : nullptr), error);
+                    m_chromeStyle.palette, m_chromeStyle.typeface,
+                    desktopApp ? &*desktopApp : nullptr), error);
     if (!plan) {
         return false;
     }

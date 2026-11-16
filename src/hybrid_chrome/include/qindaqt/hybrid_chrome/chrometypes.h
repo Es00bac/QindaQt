@@ -2,6 +2,7 @@
 #pragma once
 
 #include "chromeidentity.h"
+#include "chrometypeface.h"
 
 #include <QColor>
 #include <QHash>
@@ -181,6 +182,9 @@ struct ChromeStyle final
     // motionDuration; 0 under reduced motion), ADR-0281.
     ContainerTitleLayout titleLayout = ContainerTitleLayout::Classic;
     int deckMotionMs = 0;
+    // The interface font every row, tab and badge paints and measures with
+    // (ADR-0457); unset keeps the application default font.
+    ChromeTypeface typeface;
 
     // AGENT-CONTRACT: Palette values come from the resolved theme. This
     // factory owns Qinda macOS behavior without duplicating theme color data.
