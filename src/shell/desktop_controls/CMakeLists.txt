@@ -113,6 +113,10 @@ set(QINDAQT_DESKTOP_CONTROLS_QML_FILES
     qml/OverviewTriggerApplet.qml
     qml/PlacesMenuApplet.qml
     qml/QuickLaunchApplet.qml
+    qml/QuickLaunchHover.qml
+    qml/QuickLaunchKeycap.qml
+    qml/QuickLaunchNameTab.qml
+    qml/QuickLaunchTabBody.qml
     qml/ShowDesktopApplet.qml
     qml/StatusLaneRow.qml
     qml/SystemMenuApplet.qml
