@@ -1,31 +1,44 @@
-## November 15 — QindaTK text follows the desktop font in every app; install pending
+## November 16 — why QindaTK apps stayed tiny after r56: three defects, packaged, install pending
 
-After r56 the owner still saw microscopic text in QindaTK apps. Cause: only
-the seven apps wired in ADR-0460 received the font size. About twenty others
-(QQTerm, QindaArchive, QindaCode, QindaFirewall, QindaPortage, QindaSDR,
-QindaStream, QindaLlamaWatch, QQMPV) never published tokens; a probe in the
-live session read the application font at Manrope 13 pt and
-`Tk.Theme.font.body` at 12 px.
+The owner reported System Monitor still microscopic. Three separate defects:
 
-QindaTK `18201532` (hub `main`, its decision D-364) sizes the type ramp and
-picks its families from the application font the Qt platform theme
-publishes, in every process that loads the toolkit
-([ADR-0461](wiki/adr/0461-qindatk-text-follows-the-platform-theme-font.md)).
-With that build the same live probe reads body 17 px in Manrope; on a private
-bus with a private Settings1, a change from 13 pt to 18 pt republished body
-24 px in the running process. `tst_system_text` (10 cases) and `tst_theme`
-pass. No container-wm source changed and the desktop package is untouched.
+1. **Unwired apps.** About twenty QindaTK apps never published tokens.
+   QindaTK now sizes its ramp and picks its families from the platform theme
+   font in every process (QindaTK `18201532`, D-364,
+   [ADR-0461](wiki/adr/0461-qindatk-text-follows-the-platform-theme-font.md)).
+2. **Wired apps.** `ApplicationTokenSession` never published in any installed
+   app. Its registration `QQmlComponent` stayed Loading once the root QML
+   imported the same module from the dynamic plugin (Qt 6.11), so System
+   Monitor, QindaLink, QindaLutris, Screenshot, Voice and Viewer kept the
+   toolkit preset. Main `6a4a8661b` resolves the singleton synchronously;
+   `publishesBeforeTheApplicationLoadsItsRootQml` failed 3/3 before and the
+   suite passes 8/8 after. Same commit: System Monitor's columns and meter
+   labels grow with the text.
+3. **Black status colours.** The QindaTK bridge took `status.*.foreground`
+   (text on the hue, black on dark themes) for success/warning/info. Hidden
+   until (2) worked. QindaTK `cda75b3a` (D-365) takes the hue.
 
-Packaged as `dev-libs/qindatk-0.1.0-r24` (overlay hub `master` `563467d`,
-delivery list updated, archive staged in qinda's distfiles, same ABI sub-slot
-`0/18`). **Not installed on either host:** the owner's time-limited
-passwordless sudo rule expired at 23:38 MST before the emerge. Install with
-`qinda-sync packages '=dev-libs/qindatk-0.1.0-r24'` on qinda, then on
-qinda-top; applications follow the desktop when next started.
+Packaged on overlay hub `master` `0c3624a`, archives staged in qinda's
+distfiles, delivery list updated: `dev-libs/qindatk-0.1.0-r25`,
+`gui-apps/qindaqt-system-monitor-0.1.0_pre20261116` and
+`gui-apps/qindalink-0.1.0_pre20261116` (both from
+`package/token-session-r56a` `41e349177`, the r56 line plus the repair).
+**Nothing is installed and no recipe has been through an emerge:** the
+owner's time-limited passwordless sudo rule expired at 23:38 MST on the 15th.
+Install on qinda, then qinda-top:
+`qinda-sync packages '=dev-libs/qindatk-0.1.0-r25' '=gui-apps/qindaqt-system-monitor-0.1.0_pre20261116' '=gui-apps/qindalink-0.1.0_pre20261116'`.
 
-Open: QindaStudio's roughly 290 literal `font.pixelSize` values follow
-nothing; unbridged apps still paint QindaTK's own colours; some fixed-width
-fields elide at large text.
+Evidence: System Monitor built from `6a4a8661b` against the r25 toolkit
+source grabs with the session theme and 17 px text at a 13 pt setting; the
+installed binary grabs with the 12 px preset. qindatk r25 alone gives every
+QindaTK app the text size.
+
+Open: Screenshot, Voice, Viewer and QindaLutris live in the desktop package
+and get theme colours only with the next desktop revision (text size comes
+with qindatk r25); the dashboard's fixed panel heights clip the last memory
+row at large text; QindaStudio's roughly 290 literal `font.pixelSize` values;
+`NotificationCenterApplet.qml` logs "Tokens is not defined" in the session
+log; QindaOffice logs "no QindaQt tokens published".
 
 ## November 15 — text follows the interface font everywhere; desktop r56
 

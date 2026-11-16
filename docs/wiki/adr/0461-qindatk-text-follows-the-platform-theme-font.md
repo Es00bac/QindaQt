@@ -11,7 +11,9 @@
 [ADR-0460](0460-publish-qst-tokens-from-every-qindatk-first-party-app.md) made
 text size reach a QindaTK application only when that application composes an
 `ApplicationTokenSession` and instantiates the QindaTK bridge. Seven
-applications built from this repository do. About twenty others on the
+applications built from this repository do, and as installed in r56 even
+those published nothing: the session waited on a component that never
+finished loading (repaired in `6a4a8661b`). About twenty others on the
 installed desktop do not, among them QQTerm, QindaArchive, QindaCode,
 QindaFirewall, QindaPortage, QindaSDR, QindaStream, QindaLlamaWatch and QQMPV.
 With the font at 13 pt they kept QindaTK's built-in 12 px
