@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Controls
 import QindaQt.Shell.Icons 1.0 as ShellIcons
+import QindaQt.Tokens 1.0
 
 AbstractButton {
     id: root

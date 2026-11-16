@@ -11,6 +11,10 @@ import QindaQt.Tokens 1.0
 // window (and so its container page); a click anywhere else on the plate
 // activates the container. It is its own focus stop and tooltip target.
 //
+// AGENT-GUARD: `host` is the plate that owns this delegate and is null while
+// the Repeater creates or tears the delegate down; every `host` read here must
+// tolerate null or the shell logs TypeErrors (seen 8x per read in the r56 log).
+//
 // AGENT-CONTRACT: the intent is `activateTaskWindow(taskId, windowId,
 // generationRevision)`; the revision is read from `access` at the gesture.
 T.ToolButton {
@@ -31,32 +35,32 @@ T.ToolButton {
     focusPolicy: Qt.TabFocus
     hoverEnabled: true
     padding: 0
-    enabled: host.enabled && windowId.length > 0
+    enabled: (host?.enabled ?? false) && windowId.length > 0
 
     function activate() {
-        if (enabled)
+        if (enabled && host)
             host.access.activateTaskWindow(host.entry.taskId, windowId,
                                            host.access.generationRevision)
     }
-    onHoveredChanged: host.hoveredMembers += hovered ? 1 : -1
-    Component.onDestruction: if (hovered) host.hoveredMembers -= 1
+    onHoveredChanged: if (host) host.hoveredMembers += hovered ? 1 : -1
+    Component.onDestruction: if (hovered && host) host.hoveredMembers -= 1
     onClicked: activate()
     Accessible.onPressAction: activate()
     Keys.onReturnPressed: activate()
     Keys.onEnterPressed: activate()
-    Keys.onUpPressed: event => step(host.vertical ? -1 : 0, event)
-    Keys.onDownPressed: event => step(host.vertical ? 1 : 0, event)
-    Keys.onLeftPressed: event => step(host.vertical ? 0 : -1, event)
-    Keys.onRightPressed: event => step(host.vertical ? 0 : 1, event)
+    Keys.onUpPressed: event => step((host?.vertical ?? false) ? -1 : 0, event)
+    Keys.onDownPressed: event => step((host?.vertical ?? false) ? 1 : 0, event)
+    Keys.onLeftPressed: event => step((host?.vertical ?? false) ? 0 : -1, event)
+    Keys.onRightPressed: event => step((host?.vertical ?? false) ? 0 : 1, event)
     function step(delta, event) {
         if (delta === 0) {
             event.accepted = false
             return
         }
-        const target = host.memberItem(cell + delta)
-        if (target !== null)
+        const target = host ? host.memberItem(cell + delta) : null
+        if (target)
             target.forceActiveFocus(Qt.TabFocusReason)
-        else if (delta < 0)
+        else if (delta < 0 && host)
             host.forceActiveFocus(Qt.BacktabFocusReason)
         event.accepted = true
     }
@@ -67,7 +71,7 @@ T.ToolButton {
 
     TaskListRosterTip {
         target: member
-        vertical: member.host.vertical
+        vertical: member.host?.vertical ?? false
         wanted: member.hovered && !member.down
         text: member.titleText
     }
@@ -83,7 +87,7 @@ T.ToolButton {
             visible: member.memberActive
             corners: C.ChamferPlate.Issued
             chamfer: 3
-            color: member.host.lifted ? Tokens.bg.base : Tokens.bg.highest
+            color: (member.host?.lifted ?? false) ? Tokens.bg.base : Tokens.bg.highest
         }
         C.ChamferPlate {
             anchors.fill: parent
@@ -109,8 +113,8 @@ T.ToolButton {
         name: String(member.row.iconName ?? "")
         size: member.width
         fallbackText: String(member.row.applicationName ?? "")
-        opacity: (member.row.minimized === true || member.host.rolledUp ? 0.5 : 1.0)
-                 * member.host.urgentAttentionLevel
+        opacity: (member.row.minimized === true || (member.host?.rolledUp ?? false) ? 0.5 : 1.0)
+                 * (member.host?.urgentAttentionLevel ?? 1.0)
         Accessible.ignored: true
     }
 }

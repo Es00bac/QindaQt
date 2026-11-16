@@ -212,6 +212,11 @@ presentation still use `TaskListApplet`.
 
 `qindaqt.task-list-roster-qml` and its companion cover the geometry, the
 states, the clearances and the intents.
+A member delegate's `host` plate is null while its Repeater creates or tears
+the delegate down, so `TaskListRosterMember.qml` reads every `host` property
+with a null guard; the input companion removes and re-adds containers and
+destroys the roster under `QT_FATAL_WARNINGS`, so a QML TypeError there fails
+the row.
 
 ### Text size
 
