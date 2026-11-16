@@ -1,3 +1,21 @@
+## November 16 — desktop r57 and System Monitor r1 installed on both hosts
+
+System Monitor lays out in text units and stacks into one scrolling column
+in small windows (`cf018ec39`); the notification applet imports Tokens and
+roster members tolerate a null host (`23a5e63c0`). Installed on qinda
+(source) and qinda-top (qinda's binaries) on 2026-11-16 from overlay
+`ccca177`: `gui-wm/qindaqt-desktop-0.1.0_pre20261002-r57`,
+`gui-apps/qindaqt-system-monitor-0.1.0_pre20261116-r1`. `qcheck` passes on
+both; installed Viewer, Voice and Screenshot now apply the session theme.
+
+Paused by the owner, not merged or packaged: QindaStudio literal text sizes
+(`work/desktop-text-20261116` `0875283`) and QindaOffice token publication
+(`work/desktop-tokens-20261116` `7836811`).
+
+Open: the preset shows briefly when an app starts before Settings1 answers;
+System Monitor stacked-mode caveats; unwired QindaTK apps keep the toolkit's
+own colours.
+
 ## November 16 — QindaTK apps stayed tiny after r56: repaired and installed on both hosts
 
 Three defects: unwired QindaTK apps never got the font size (QindaTK D-364,
