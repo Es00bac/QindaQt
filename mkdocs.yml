@@ -665,3 +665,4 @@ nav:
       - "0458: Make shell text and geometry follow the font preference": adr/0458-make-shell-text-and-geometry-follow-the-font-preference.md
       - "0459: Version the desktop SDK ABI with a Portage sub-slot": adr/0459-version-the-desktop-sdk-abi-with-a-portage-sub-slot.md
       - "0460: Publish QST tokens from every QindaTK first-party app": adr/0460-publish-qst-tokens-from-every-qindatk-first-party-app.md
+      - "0461: QindaTK text follows the platform theme font": adr/0461-qindatk-text-follows-the-platform-theme-font.md

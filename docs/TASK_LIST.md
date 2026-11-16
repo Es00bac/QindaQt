@@ -1,3 +1,17 @@
+## November 15 — QindaTK text follows the desktop font; qindatk r24 packaged
+
+The font size reached only the seven QindaTK apps wired in ADR-0460; about
+twenty others kept 12 px body text at a 13 pt desktop font. QindaTK
+`18201532` now takes its text size and families from the platform theme's
+application font in every app (ADR-0461, QindaTK D-364): body 17 px at 13 pt,
+and a running app follows a change. Packaged as `dev-libs/qindatk-0.1.0-r24`
+(overlay `563467d`), same ABI sub-slot.
+
+Not installed yet: passwordless sudo had expired. Run
+`qinda-sync packages '=dev-libs/qindatk-0.1.0-r24'` on qinda and qinda-top.
+
+Open: QindaStudio's literal pixel sizes; theme colours for unbridged apps.
+
 ## November 15 — text follows the interface font; desktop r56
 
 Settings' font family, size and text scale now reach every shell surface

@@ -66,14 +66,24 @@ portal with the full palette/font contract required by Qt applications.
 
 ## QindaTK consumers
 
-The platform theme does not reach QindaTK controls, which read `Tk.Theme`
-rather than the application palette and font. QindaTK-based first-party apps
-(System Monitor, QindaLink, QindaLutris, Screenshot, Voice, Viewer, Android
-Applications) therefore publish the same appearance, font and accessibility
-preferences into their own `QindaQt.Tokens` singleton through
+QindaTK controls read `Tk.Theme`, never the application palette.
+
+**Text.** From `dev-libs/qindatk-0.1.0-r24`, QindaTK sizes `Tk.Theme.font`
+from the application font this plugin publishes and takes its families from
+it, in every process that loads the toolkit
+([ADR-0461](../adr/0461-qindatk-text-follows-the-platform-theme-font.md)).
+The plugin's font is therefore a contract with QindaTK: it carries
+`fonts.pointSize` times `accessibility.textScale`, and a font-only change
+must still call `QWindowSystemInterface::handleThemeChange()`.
+
+**Colours, radius, motion and density.** These reach a QindaTK application
+only through tokens. System Monitor, QindaLink, QindaLutris, Screenshot,
+Voice, Viewer and Android Applications publish the same appearance and
+accessibility preferences into their own `QindaQt.Tokens` singleton through
 `AppAppearance::ApplicationTokenSession`, and their root QML instantiates
 `QindaQtTheme {}`. See [ADR-0460](../adr/0460-publish-qst-tokens-from-every-qindatk-first-party-app.md).
-Verified by `qindaqt.app-token-session`.
+Verified by `qindaqt.app-token-session`. A token ramp already carries the
+desktop text size and QindaTK does not scale it again.
 
 ## Verification
 
