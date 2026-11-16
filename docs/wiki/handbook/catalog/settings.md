@@ -2,7 +2,7 @@
 
 > Source snapshot: integrated Settings route registry and `data/settings/schema-v2.json` through accepted notification policy repair `341060fb` (2026-09-24). This is a source-contract inventory, not physical hardware qualification.
 
-All **97 keys** in active schema v2 are listed below. The immutable v1 schema remains at `data/settings/schema-v1.json`; packaged defaults are in `data/settings/profile-defaults/qindaqt.json`. JSON literals preserve type: `"[]"` is a string, while `[]` is a string-list. See [Settings service](../../architecture/settings-service.md) and [Settings1](../../reference/settings1-v1.md) for persistence and transport rules.
+All **98 keys** in active schema v2 are listed below. The immutable v1 schema remains at `data/settings/schema-v1.json`; packaged defaults are in `data/settings/profile-defaults/qindaqt.json`. JSON literals preserve type: `"[]"` is a string, while `[]` is a string-list. See [Settings service](../../architecture/settings-service.md) and [Settings1](../../reference/settings1-v1.md) for persistence and transport rules.
 
 **Active route** means a first-party Settings control and a documented consumer or authority path exist; it does not assert a live physical test. **Active consumer; editor gap** means the value is applied but this base has no verified settings editor. **App-owned** means another named app/shell surface owns the interaction. **Legacy/superseded** remains in schema for compatibility while another authority owns current behavior. **Reserved** is intentionally hidden pending a real consumer. **Missing consumer** has no verified production consumer in this repository; an external package may still use it. Storage alone never proves an effective control.
 
@@ -21,6 +21,7 @@ All **97 keys** in active schema v2 are listed below. The immutable v1 schema re
 | `appearance.blurEnabled` | boolean | `true` | None beyond type | **Missing consumer** — No verified production consumer. |
 | `appearance.animationsEnabled` | boolean | `true` | None beyond type | **Missing consumer** — No verified production consumer. |
 | `appearance.animationDurationMs` | integer | `180` | `{"minimum":0,"maximum":1000}` | **Missing consumer** — No verified production consumer. |
+| `appearance.density` | string | `"standard"` | `{"allowedValues":["compact","standard","comfortable","spacious"]}` | **Active route** — Appearance edits it under Text and size (ADR-0456); applications, the shell and the Qt platform theme read it on their own purpose-scoped client. |
 | `appearance.windowButtonStyle` | string | `"theme"` | `{"allowedValues":["theme","traffic-lights","flat","glyph","gel","bevel","blue-tiles","wide","tab","bold","minimal","pills","dots","outline","chunky"]}` | **Active route** — Appearance owns the visible or confirmed preference boundary. |
 | `appearance.windowButtonSide` | string | `"theme"` | `{"allowedValues":["theme","left","right"]}` | **Active route** — Appearance owns the visible or confirmed preference boundary. |
 | `appearance.windowButtons` | string | `"all"` | `{"allowedValues":["all","minimize-close","close"]}` | **Active route** — Appearance owns the visible or confirmed preference boundary. |

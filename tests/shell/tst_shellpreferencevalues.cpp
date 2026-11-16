@@ -147,6 +147,9 @@ void ShellPreferenceValuesTests::scopedKeysCoverEveryDecodedKey()
         QVERIFY2(keys.contains(key), qPrintable(key));
     }
     QVERIFY(!keys.contains(QStringLiteral("appearance.wallpaperAssignments")));
+    // ADR-0456: density is newer than the rest; an older Settings1 rejects a
+    // snapshot naming it, so it must never join this scope.
+    QVERIFY(!keys.contains(QStringLiteral("appearance.density")));
 }
 
 void ShellPreferenceValuesTests::startupSelectionPrecedence()

@@ -338,6 +338,7 @@ T.ApplicationWindow {
             appearanceSettings: root.appearanceSettings
             windowDecorationSettings: root.windowDecorationSettings
             navigation: root.navigation
+            accessibilitySettings: root.accessibilitySettings
             onCloseRequested: root.close()
             themeWorkbench: root.themeWorkbench
         }

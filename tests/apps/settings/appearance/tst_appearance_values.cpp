@@ -28,12 +28,51 @@ private slots:
     void validationRequiresInstalledThemesAndBounds();
     void scopedKeysMatchSchemaKeys();
     void iconThemeDefaultsAndIdentifiers();
+    void densityDefaultsDecodesAndMatchesSchema();
     void wallpaperChoicesDecodeTolerantlyAndRoundTrip();
     void chromeTokensMatchTheirSchemaDefinitions();
     void titleBarOptionsDecodeStrictlyAndRoundTrip();
     void bundledWallpaperCatalogIsOrderedAndDeduplicated();
     void chromeArrangementTokensDecodeStrictlyAndRoundTrip();
 };
+
+// ADR-0456: density defaults to "standard" (today's layout), decodes only the
+// four tokens, and its schema entry carries the same enum and default.
+void AppearanceValuesTests::densityDefaultsDecodesAndMatchesSchema()
+{
+    auto values = validMap();
+    const QString key = QString(AppearanceKeys::Density);
+    QCOMPARE(values.value(key).toString(), QStringLiteral("standard"));
+    QCOMPARE(AppearanceValues{}.density, QStringLiteral("standard"));
+    for (const QString &token : {QStringLiteral("compact"), QStringLiteral("standard"),
+                                 QStringLiteral("comfortable"), QStringLiteral("spacious")}) {
+        values.insert(key, token);
+        const auto decoded = AppearanceValues::fromVariantMap(values);
+        QVERIFY2(decoded.has_value(), qPrintable(token));
+        QCOMPARE(decoded->density, token);
+        QCOMPARE(decoded->toVariantMap(), values);
+    }
+    values.insert(key, QStringLiteral("gigantic"));
+    QVERIFY(!AppearanceValues::fromVariantMap(values));
+    values.insert(key, 2);
+    QVERIFY(!AppearanceValues::fromVariantMap(values));
+    AppearanceValues bad;
+    bad.density = QStringLiteral("gigantic");
+    QVERIFY(!validateAppearanceDraft(bad, {QStringLiteral("qinda-dark")}).valid);
+
+    QString error;
+    const auto schema = SettingsSchema::fromFile(
+        QStringLiteral(QINDAQT_SOURCE_DIR "/data/settings/schema-v2.json"), nullptr, &error);
+    QVERIFY2(schema.has_value(), qPrintable(error));
+    const auto *definition = schema->definition(key);
+    QVERIFY(definition != nullptr);
+    QVERIFY(definition->type == SettingValueType::String);
+    QCOMPARE(definition->defaultValue.toString(), QStringLiteral("standard"));
+    QCOMPARE(definition->allowedValues,
+             QStringList({QStringLiteral("compact"), QStringLiteral("standard"),
+                          QStringLiteral("comfortable"), QStringLiteral("spacious")}));
+    QVERIFY(AppearanceKeys::scopedKeys().contains(key));
+}
 
 void AppearanceValuesTests::iconThemeDefaultsAndIdentifiers()
 {
@@ -241,11 +280,11 @@ void AppearanceValuesTests::scopedKeysMatchSchemaKeys()
     // list with itself. Every client-scoped key must be defined by the
     // authority that will validate its optimistic commits.
     const auto keys = AppearanceKeys::scopedKeys();
-    // Twelve appearance keys plus the chrome arrangement keys (ADR-0129), the
+    // Thirteen appearance keys (ADR-0456 added density) plus the chrome arrangement keys (ADR-0129), the
     // two decoration document choices (ADR-0207), the two accessibility
     // switches the route offers (ADR-0206), and the per-display/per-desktop
     // wallpaper choices (ADR-0286).
-    QCOMPARE(keys.size(), 12 + QindaQt::Decoration::ChromePreferences::settingsKeys().size()
+    QCOMPARE(keys.size(), 13 + QindaQt::Decoration::ChromePreferences::settingsKeys().size()
                               + QindaQt::Decoration::ChromePreferences::decorationKeys().size()
                               + 2 + 1);
     QCOMPARE(keys.constLast(), QString(AppearanceKeys::WallpaperAssignments));

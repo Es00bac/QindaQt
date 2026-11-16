@@ -10,6 +10,7 @@
 #include "qindaqt/services/settings_protocol/settings_wire_status.h"
 #include "qindaqt/themes/theme_catalog.h"
 
+#include <cmath>
 #include <QColor>
 #include <QQmlComponent>
 #include <QQmlEngine>
@@ -160,6 +161,7 @@ private slots:
     void accessibilityInputsRepublishTokens();
     void appearanceBridgeAppliesConfirmedSnapshots();
     void appearanceBridgeCliThemeLockRetainsAccessibility();
+    void appearanceBridgeDensityRidesItsOwnClient();
     void layoutPreferenceChangeIsSurfacedOnceLatched();
 };
 
@@ -373,6 +375,66 @@ void ShellRuntimeTokenTests::appearanceBridgeAppliesConfirmedSnapshots()
                  .toString(),
              QStringLiteral("Inter"));
     QCOMPARE(publisher.facade()->motion().value(QStringLiteral("base")).toInt(), 160);
+}
+
+void ShellRuntimeTokenTests::appearanceBridgeDensityRidesItsOwnClient()
+{
+    using namespace QindaQt::Services::SettingsClient;
+
+    QindaQt::Themes::ThemeCatalog themes;
+    QString error;
+    QVERIFY2(themes.loadDirectory(
+                 QStringLiteral(QINDAQT_SOURCE_DIR "/data/themes"), &error),
+             qPrintable(error));
+    QVERIFY(themes.selectById(QStringLiteral("qinda-dark")));
+    QQmlEngine engine;
+    engine.addImportPath(QStringLiteral(QINDAQT_QML_BUILD_DIR));
+    QindaQt::Shell::ShellTokenPublisher publisher(engine, themes);
+    QVERIFY2(publisher.start(&error), qPrintable(error));
+    QCOMPARE(publisher.facade()->size().value(QStringLiteral("control")).toDouble(), 40.0);
+
+    BridgeTransport transport;
+    SettingsClient client(transport, QindaQt::Shell::ShellPreferenceValues::scopedKeys(),
+                          {.requestTimeoutMilliseconds = 100,
+                           .debounceMilliseconds = 0,
+                           .retryMilliseconds = {10}});
+    QindaQt::Shell::ShellAppearanceBridge bridge(client, themes, publisher,
+                                                 /*themeLockedByCli=*/false);
+    BridgeTransport densityTransport;
+    SettingsClient densityClient(densityTransport, {QStringLiteral("appearance.density")},
+                                 {.requestTimeoutMilliseconds = 100,
+                                  .debounceMilliseconds = 0,
+                                  .retryMilliseconds = {10}});
+    bridge.followDensity(densityClient);
+
+    QVERIFY(client.start());
+    Q_EMIT transport.ownerChanged(QStringLiteral(":1.50"));
+    QTRY_VERIFY_WITH_TIMEOUT(!transport.requests.isEmpty(), 2'000);
+    auto first = transport.requests.takeFirst();
+    Q_EMIT transport.snapshotReceived(
+        first.token, first.owner,
+        preferenceSnapshot(preferenceValues(), QStringLiteral("epoch-a"), 0));
+    QTRY_COMPARE_WITH_TIMEOUT(
+        themes.current().value(QStringLiteral("id")).toString(),
+        QStringLiteral("qinda-light"), 2'000);
+    // Theme and fonts landed without the density client having answered.
+    QCOMPARE(publisher.facade()->density(), QStringLiteral("standard"));
+
+    QVERIFY(densityClient.start());
+    Q_EMIT densityTransport.ownerChanged(QStringLiteral(":1.50"));
+    QTRY_VERIFY_WITH_TIMEOUT(!densityTransport.requests.isEmpty(), 2'000);
+    auto density = densityTransport.requests.takeFirst();
+    Q_EMIT densityTransport.snapshotReceived(
+        density.token, density.owner,
+        preferenceSnapshot({{QStringLiteral("appearance.density"), QStringLiteral("spacious")}},
+                           QStringLiteral("epoch-a"), 0));
+    QTRY_COMPARE_WITH_TIMEOUT(publisher.facade()->density(), QStringLiteral("spacious"), 2'000);
+    // 12 pt x 2.0 text scale = 24 pt body: 40 x 1.3 x 2.4.
+    QCOMPARE(publisher.facade()->size().value(QStringLiteral("control")).toDouble(),
+             std::round(40.0 * 1.3 * 2.4));
+    // A later theme republication keeps the density.
+    QVERIFY(themes.selectById(QStringLiteral("qinda-dark")));
+    QCOMPARE(publisher.facade()->density(), QStringLiteral("spacious"));
 }
 
 void ShellRuntimeTokenTests::appearanceBridgeCliThemeLockRetainsAccessibility()

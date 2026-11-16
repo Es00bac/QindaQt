@@ -23,6 +23,7 @@ One page covers the appearance preference set stored through Settings1:
 | Themes | A preview window (ADR-0127) painting the previewed theme's real window chrome around Fusion controls, over the draft wallpaper; twenty-seven theme cards that choose the theme, matching light/dark scheme, and authored window/container chrome together, including three Corner Bar color and radius treatments and their dark twins (ADR-0281); **Fine tune this theme** opens the advanced controls described below; the **Translucency** and **Motion** switches; and the palette row naming each QPalette role on hover | `appearance.theme`, `appearance.colorScheme`, chrome keys below, `accessibility.reducedTransparency`, `accessibility.reducedMotion` |
 | Advanced theme details | A catalog of installed native and Aurorae KWin decorations with an explicit **Use decoration** action; a **Window decoration** chooser of decoration documents (ADR-0207) painted by the shared painter; QindaQt-only application-window controls and preview while QindaQt is selected; a **Container decoration** chooser and two-window container preview (ADR-0129, ADR-0160) | KWin `[org.kde.kdecoration2]` `library`/`theme`; Settings1 `appearance.windowDecoration`, `appearance.containerDecoration`, `appearance.windowButtonStyle`, `appearance.windowButtonSide`, `appearance.windowButtons`, `appearance.windowTitleAlignment`, `appearance.containerButtonStyle`, `appearance.containerButtonSide`, `appearance.containerTabOrder`, `appearance.containerButtonGlyphs`, and the ADR-0264 title-bar options `appearance.windowButtonSize`, `appearance.windowButtonSpacing`, `appearance.windowTitleHeight`, `appearance.windowCornerRadius`, `appearance.windowTitleWeight`, `appearance.windowAppIcon`, `appearance.windowRollUpButton`, `appearance.windowTitleDoubleClick`, `appearance.containerButtonSize`, `appearance.containerButtonSpacing`, `appearance.containerTitleDoubleClick`, and the ADR-0281 `appearance.containerTitleLayout` |
 | Wallpaper | A **Show on** scope (all displays or one display from a miniature of the arrangement, and all desktops or one virtual desktop, ADR-0286), bundled previews (any of png/jpg/jpeg/webp/bmp beneath the wallpaper data directories, ADR-0228), native image chooser or local path, scaled/centered/tiled mode, and the list of separate wallpapers | `appearance.wallpaper`, `appearance.wallpaperMode`, `appearance.wallpaperAssignments` |
+| Text and size | One-tap **Text size** presets Small 10 pt, Standard 11 pt, Large 13 pt, Larger 15 pt, Largest 18 pt (each writes the `fonts.pointSize` draft; the 6 to 36 pt slider stays under Fonts), the effective size once Accessibility's text scale applies with a button to that route, live body and caption samples, and an **Interface density** choice (Compact, Standard, Comfortable, Spacious; ADR-0456) | `fonts.pointSize`, `appearance.density` |
 | Fonts | Independent interface and installed fixed-width family pickers with live samples and saved/draft monospace state, size slider (6–36 pt), antialiasing, hinting, and subpixel choices | `fonts.family`, `fonts.monospaceFamily`, `fonts.pointSize`, `fonts.antialiasing`, `fonts.hinting`, `fonts.subpixelOrder` |
 
 Display scale belongs to the separate **Display** route, which owns the live
@@ -382,3 +383,17 @@ icons, and participate in the independent full-width/BeOS decoration choices.
 The Neon global-menu profiles now resolve a real default theme rather than a
 missing id. The theme-format gate checks every shipped profile reference.
 Three matching clean city wallpapers are available in the ordinary gallery.
+
+## Text and size and interface density
+
+[ADR-0456](../adr/0456-add-interface-density-and-text-size-presets.md) adds the
+**Text and size** destination. The presets, the density row and the samples
+are draft edits like every other control; Apply confirms them. The Settings
+window previews the draft density live through its own token facade, and the
+window preview's title font is `fonts.family` at `fonts.pointSize` multiplied
+by the confirmed Accessibility text scale, which the composition root mirrors
+into the model with `setPreviewTextScale` (the model never reads that key
+itself). `appearance.density` is part of this route's scope because the route
+edits it. Every other consumer (applications, the shell, the Qt platform theme)
+reads it on its own purpose-scoped client, so an older Settings1 costs only
+density.

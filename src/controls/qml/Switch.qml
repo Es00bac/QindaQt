@@ -16,7 +16,7 @@ T.Switch {
     rightPadding: Tokens.space["2"]
     topPadding: Tokens.space["2"]
     bottomPadding: Tokens.space["2"]
-    implicitHeight: Math.max(36, (Tokens.touch.minimumTarget ?? 0), implicitContentHeight + topPadding + bottomPadding)
+    implicitHeight: Math.max(Math.round((Tokens.size.control ?? 40) * 0.9), (Tokens.touch.minimumTarget ?? 0), implicitContentHeight + topPadding + bottomPadding)
 
     Accessible.role: Accessible.CheckBox
     Accessible.name: text

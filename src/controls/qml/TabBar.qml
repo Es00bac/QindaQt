@@ -32,7 +32,7 @@ T.TabBar {
     }
 
     background: Item {
-        implicitHeight: 40
+        implicitHeight: Tokens.size.control ?? 40
 
         Rectangle {
             anchors.left: parent.left

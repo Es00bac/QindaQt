@@ -175,6 +175,7 @@ class AppearancePageTests final : public QObject {
 
 private slots:
     void themeCardsRenderSelectAndGate();
+    void textAndSizePresetsWriteThePointSizeAndDensityTheDraft();
     void toggleHandlersForwardAuthoritativeCheckedValues();
     void textEditorsForwardOrdinaryUserInput();
     void actionRowWiresApplyRevertRetryClose();
@@ -293,6 +294,49 @@ void AppearancePageTests::themeCardsRenderSelectAndGate()
     scene.model->publish();
     QVERIFY(!darkCard->isEnabled());
     QVERIFY(!lightCard->isEnabled());
+}
+
+// ADR-0456: each preset tap writes exactly its point size, the density row
+// writes its token, and the page shows the effective size.
+void AppearancePageTests::textAndSizePresetsWriteThePointSizeAndDensityTheDraft()
+{
+    const auto scene = createScene([](StubAppearanceModel &model) {
+        model.installedThemes = QVariantList{};
+        model.draft = defaultDraftMap();
+        makeReady(model, false);
+    });
+    QVERIFY2(scene.root != nullptr, qPrintable(scene.error));
+    QVERIFY(activateDestination(scene, QStringLiteral("textsize")) != nullptr);
+
+    const QList<QPair<QString, double>> presets{{QStringLiteral("10"), 10.0},
+                                                {QStringLiteral("11"), 11.0},
+                                                {QStringLiteral("13"), 13.0},
+                                                {QStringLiteral("15"), 15.0},
+                                                {QStringLiteral("18"), 18.0}};
+    int expected = 0;
+    for (const auto &preset : presets) {
+        auto *button = item(scene.root,
+                            "appearanceTextSizePresets_" + preset.first);
+        QVERIFY2(button != nullptr, qPrintable(preset.first));
+        QVERIFY(QMetaObject::invokeMethod(button, "click"));
+        ++expected;
+        QTRY_COMPARE(scene.model->draftKeys.size(), expected);
+        QCOMPARE(scene.model->draftKeys.constLast(), QStringLiteral("fonts.pointSize"));
+        QCOMPARE(scene.model->draftValues.constLast().toDouble(), preset.second);
+        auto *effective = item(scene.root, "appearanceTextSizeEffective");
+        QVERIFY(effective != nullptr);
+        QTRY_VERIFY(effective->property("text").toString().contains(
+            QStringLiteral("%1.0 pt").arg(preset.first)));
+    }
+
+    auto *spacious = item(scene.root, "appearanceDensityChoices_spacious");
+    QVERIFY(spacious != nullptr);
+    QVERIFY(QMetaObject::invokeMethod(spacious, "click"));
+    QTRY_COMPARE(scene.model->draftKeys.size(), expected + 1);
+    QCOMPARE(scene.model->draftKeys.constLast(), QStringLiteral("appearance.density"));
+    QCOMPARE(scene.model->draftValues.constLast().toString(), QStringLiteral("spacious"));
+    QVERIFY(item(scene.root, "appearanceTextSizeBodySample") != nullptr);
+    QVERIFY(item(scene.root, "appearanceTextSizeCaptionSample") != nullptr);
 }
 
 void AppearancePageTests::toggleHandlersForwardAuthoritativeCheckedValues()

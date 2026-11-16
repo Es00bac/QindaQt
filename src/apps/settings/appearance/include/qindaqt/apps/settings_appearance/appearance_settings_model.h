@@ -185,6 +185,10 @@ public:
     // Starts the per-key optimistic commit sequence for the dirty draft diff.
     Q_INVOKABLE bool applyDraft();
     // Safe transport/authority refresh; never resubmits a write.
+    // Confirmed Accessibility text scale, owned by the Accessibility route and
+    // only mirrored here so the preview shows the size windows will really
+    // use (fonts.pointSize x text scale, ADR-0456). Default 1.0.
+    void setPreviewTextScale(double scale);
     Q_INVOKABLE void retry();
 
     // ADR-0286 draft edits for one scope: `display` is an ADR-0017 stable id
@@ -268,6 +272,7 @@ private:
     UserWallpaperCatalog m_userWallpaperCatalog;
     QStringList m_installedMonospaceFamilies;
     QPointer<DesignTokens::TokenFacade> m_previewFacade;
+    double m_previewTextScale = 1.0;
     QPointer<WallpaperTargetCatalog> m_wallpaperTargets;
     bool m_wallpaperAssignmentsUnreadable = false;
 

@@ -9,7 +9,10 @@
 #include <QObject>
 #include <QStringList>
 
+#include <memory>
+
 namespace QindaQt::Themes { class LiveThemeCatalog; }
+class QDBusConnection;
 
 namespace QindaQt::DesignTokens {
 class TokenFacade;
@@ -19,6 +22,8 @@ class SettingsClient;
 }
 
 namespace QindaQt::AppAppearance {
+
+class DensityPreference;
 
 // Projects the confirmed Settings1 appearance.theme value into one validated
 // theme. The SettingsClient is borrowed and must outlive this GUI-thread
@@ -35,6 +40,7 @@ public:
       Services::SettingsClient::SettingsClient &settings,
       QStringList themeDirectories, QString fallbackThemeId,
       QString explicitThemeOverride = {}, QObject *parent = nullptr);
+  ~ApplicationAppearanceController() override;
 
   [[nodiscard]] const Themes::ThemeSpec &theme() const noexcept {
     return m_theme;
@@ -52,6 +58,14 @@ public:
     return result;
   }
   [[nodiscard]] QString lastError() const { return m_lastError; }
+
+  // Interface density (ADR-0456), read on a separate purpose-scoped client so
+  // an older Settings1 that lacks the key costs only density. Opt-in: call at
+  // most once. The first form owns a session transport and client; the second
+  // borrows a client scoped to exactly {appearance.density} (tests).
+  void followDensity(const QDBusConnection &connection);
+  void followDensity(Services::SettingsClient::SettingsClient &densityClient);
+  [[nodiscard]] QString densityId() const;
 
   // Publishes the current validated theme to a facade owned by the caller's
   // QML engine. Re-call from appearanceChanged for live QML updates.
@@ -80,6 +94,7 @@ private:
   QString m_fontFamily;
   QString m_monoFontFamily;
   Qt::ColorScheme m_platformScheme = Qt::ColorScheme::Unknown;
+  std::unique_ptr<DensityPreference> m_density;
 };
 
 [[nodiscard]] QStringList

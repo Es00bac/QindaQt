@@ -11,6 +11,7 @@
 #include "qindaqt/shell/icons/icon_runtime.h"
 
 #include <QCoreApplication>
+#include <QDBusConnection>
 #include <QDebug>
 
 namespace QindaQt::Shell {
@@ -95,6 +96,7 @@ void ShellRuntimeApplication::initializeAppearanceBridge(
 {
     m_appearanceBridge = std::make_unique<ShellAppearanceBridge>(
         *m_settingsClient, m_themes, *m_tokenPublisher, explicitThemeSelection);
+    m_appearanceBridge->followDensity(QDBusConnection::sessionBus());
     // Confirmed theme/font preference changes reach both token publication
     // (bridge/publisher) and the raw theme maps of existing and future panel
     // and notification surfaces.

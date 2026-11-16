@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
+#include "qindaqt/design_tokens/density.h"
 #include "qindaqt/apps/settings_appearance/appearance_values.h"
 
 #include <QtGlobal>
@@ -55,7 +56,8 @@ QStringList AppearanceKeys::scopedKeys()
                      QLatin1String(FontPointSize),
                      QLatin1String(FontAntialiasing), QLatin1String(FontHinting),
                      QLatin1String(FontSubpixelOrder), QLatin1String(Wallpaper),
-                     QLatin1String(WallpaperMode), QLatin1String(UiScale)};
+                     QLatin1String(WallpaperMode), QLatin1String(UiScale),
+                     QLatin1String(Density)};
     keys.append(Decoration::ChromePreferences::settingsKeys());
     // Decoration document choices (ADR-0207) ride the same appearance scope,
     // followed by the two accessibility switches the route offers.
@@ -252,6 +254,16 @@ AppearanceValues::fromVariantMap(const QVariantMap &values, QString *error)
     }
     decoded.fontSubpixelOrder = *subpixel;
 
+    QString densityToken;
+    if (!requireToken(AppearanceKeys::Density, &densityToken)) {
+        return std::nullopt;
+    }
+    if (!DesignTokens::Density::isKnown(densityToken)) {
+        return fail(QLatin1String(AppearanceKeys::Density),
+                    QStringLiteral("unknown density token '%1'").arg(densityToken));
+    }
+    decoded.density = densityToken;
+
     const QVariant antialiasing =
         values.value(QLatin1String(AppearanceKeys::FontAntialiasing));
     if (antialiasing.metaType().id() != QMetaType::Bool) {
@@ -328,7 +340,8 @@ QVariantMap AppearanceValues::toVariantMap() const
             {QLatin1String(AppearanceKeys::Wallpaper), wallpaper},
             {QLatin1String(AppearanceKeys::WallpaperMode),
              wallpaperModeToken(wallpaperMode)},
-            {QLatin1String(AppearanceKeys::UiScale), uiScale}};
+            {QLatin1String(AppearanceKeys::UiScale), uiScale},
+            {QLatin1String(AppearanceKeys::Density), density}};
     map.insert(chrome.toSettingsValues());
     map.insert(QLatin1String(AppearanceKeys::ReducedTransparency), reducedTransparency);
     map.insert(QLatin1String(AppearanceKeys::ReducedMotion), reducedMotion);
@@ -391,6 +404,9 @@ validateAppearanceDraft(const AppearanceValues &values,
                QStringLiteral("Font size must be between %1 and %2 points")
                    .arg(MinimumFontPointSize)
                    .arg(MaximumFontPointSize));
+    }
+    if (!DesignTokens::Density::isKnown(values.density)) {
+        reject(AppearanceKeys::Density, QStringLiteral("Unknown interface density"));
     }
     if (!qIsFinite(values.uiScale) || values.uiScale < MinimumUiScale
         || values.uiScale > MaximumUiScale) {

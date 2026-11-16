@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
+#include "qindaqt/design_tokens/density.h"
 #include "qindaqt/apps/settings_appearance/appearance_settings_model.h"
 
 #include <algorithm>
@@ -118,6 +119,12 @@ bool AppearanceSettingsModel::setDraftValue(const QString &key,
         const auto mode = wallpaperModeFromToken(value.toString());
         if (!mode.has_value()) return false;
         next.wallpaperMode = *mode;
+    } else if (key == QLatin1String(AppearanceKeys::Density)) {
+        if (value.metaType().id() != QMetaType::QString
+            || !DesignTokens::Density::isKnown(value.toString())) {
+            return false;
+        }
+        next.density = value.toString();
     } else if (key == QLatin1String(AppearanceKeys::UiScale)) {
         if (!requireDouble(&next.uiScale)) return false;
     } else if (Decoration::ChromePreferences::settingsKeys().contains(key)

@@ -28,6 +28,11 @@ struct ShellPreferenceValues final {
 
     [[nodiscard]] bool operator==(const ShellPreferenceValues &) const = default;
 
+    // AGENT-GUARD: `appearance.density` (ADR-0456) is deliberately NOT in this
+    // scope. It is newer than the other keys; Settings1 rejects a whole scoped
+    // snapshot for one unknown key, so it is read on its own client by
+    // ShellAppearanceBridge::followDensity. Adding it here would break theme
+    // and fonts on an older running service.
     // Deterministic Settings1 scope for both the startup read and the live
     // shell settings client.
     [[nodiscard]] static QStringList scopedKeys();

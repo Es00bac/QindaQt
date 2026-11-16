@@ -246,3 +246,16 @@ TabButton and TextField fold `Tokens.touch.minimumTarget` into their
 `implicitHeight` with `Math.max`, so pointer sizes are untouched when the
 value is zero. Compositions and tests set the state through
 `TokenFacade::setTouchState(available, active)`.
+
+## Interface density
+
+Controls take their implicit heights from `Tokens.size` with today's literal as
+the fallback ([ADR-0456](../adr/0456-add-interface-density-and-text-size-presets.md)):
+`Button`, `ComboBox`, `TextField`, `TabButton` and `TabBar` use `size.control`
+(40), `CheckBox` and `TokenSwatch` `size.compactControl` (32), `Switch` and
+`Slider` 0.9 x `size.control` (36), and the `TokenSwatch` chip `size.largeIcon`
+(24). At standard density and a 10 pt body nothing moves; compact, comfortable
+and spacious scale the values by 0.85, 1.15 and 1.3, and a larger body grows
+them by `max(1, body / 10)` so controls never clip their text. The touch minimum
+still wins through `Math.max`. `tests/controls/tst_controls_density.cpp` pins
+the standard heights and the compact, spacious and 20 pt cases.

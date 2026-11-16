@@ -120,6 +120,27 @@ settings values into this struct; the production shell does so from the
 confirmed Settings1 scope named above. That consumer does not authorize a
 settings dependency in the token module.
 
+### Interface density and `Tokens.size`
+
+[ADR-0456](../adr/0456-add-interface-density-and-text-size-presets.md) adds
+interface density without touching the frozen public layouts. `TokenFacade`
+gains `setDensity(id)` (compact, standard, comfortable, spacious; an unknown id
+means standard) and a read-only **`Tokens.size`** map. The facade multiplies the
+`space` grid by 0.85, 1.0, 1.15 or 1.3 and publishes `control` 40,
+`compactControl` 32, `row` 32, `icon` 16 and `largeIcon` 24, each scaled by the
+density factor and by `max(1, body / 10)` and rounded to a whole pixel, so
+standard density at 10 pt reproduces today's literals. The pure functions live
+in `qindaqt/design_tokens/density.h`. Density is facade state like touch mode,
+never an `AccessibilityInputs` field.
+
+**Frozen layouts.** `Themes::ThemeSpec`, `AccessibilityInputs` and any other
+struct or class whose layout is public in `src/design_tokens`, `src/themes` or
+`src/app_appearance` must not gain, lose or reorder a field: separately
+packaged apps link `libqindaqt_tokens_qml.so` and pass these types to
+`TokenFacade::publish`. `tests/design_tokens/tst_density.cpp` pins their sizes
+and offsets as of commit `7a9117120`; add exported functions instead, and bump
+the package ABI before any layout change.
+
 ## QST-1 role table
 
 All dimensions are desktop-logical units; physical-pixel conversion belongs to

@@ -7,7 +7,9 @@
 
 #include "native_palette.h"
 
+#include "qindaqt/design_tokens/density.h"
 #include "qindaqt/design_tokens/token_deriver.h"
+#include "qindaqt/design_tokens/token_facade.h"
 #include "qindaqt/themes/theme_spec.h"
 
 #include <QFileInfo>
@@ -149,8 +151,9 @@ QVariantList AppearanceSettingsModel::previewQtPalette() const
         return {};
     }
     const auto &theme = m_preview.themes().at(m_resolution.themeIndex);
-    const auto native = QtTheme::nativeAppearance(
-        theme, m_preview.accessibilityInputs(m_draft, theme));
+    auto inputs = m_preview.accessibilityInputs(m_draft, theme);
+    inputs.textScale = m_previewTextScale;
+    const auto native = QtTheme::nativeAppearance(theme, inputs);
     if (!native.has_value()) {
         return {};
     }
@@ -265,9 +268,19 @@ QFont AppearanceSettingsModel::previewToolkitFont() const
         font.setFamily(m_draft.fontFamily);
     }
     if (m_draft.fontPointSize > 0.0) {
-        font.setPointSizeF(m_draft.fontPointSize);
+        font.setPointSizeF(m_draft.fontPointSize * m_previewTextScale);
     }
     return font;
+}
+
+void AppearanceSettingsModel::setPreviewTextScale(double scale)
+{
+    if (!qIsFinite(scale) || scale <= 0.0 || qFuzzyCompare(scale, m_previewTextScale)) {
+        return;
+    }
+    m_previewTextScale = scale;
+    publishPreviewTokens();
+    Q_EMIT previewChanged();
 }
 
 QColor AppearanceSettingsModel::previewCanvasColor() const
@@ -326,11 +339,14 @@ void AppearanceSettingsModel::publishPreviewTokens()
     // AGENT-GUARD: Publication must always carry one complete immutable
     // generation derived from the draft; publishing derived roles piecemeal
     // would let controls render a hybrid of two themes.
-    const auto derived = DesignTokens::DesignTokenDeriver::derive(
-        theme, m_preview.accessibilityInputs(m_draft, theme));
+    auto inputs = m_preview.accessibilityInputs(m_draft, theme);
+    inputs.textScale = m_previewTextScale;
+    const auto derived = DesignTokens::DesignTokenDeriver::derive(theme, inputs);
     if (!derived.ok()) {
         return;
     }
+    // ADR-0456: the draft density previews live in this window's own tokens.
+    m_previewFacade->setDensity(m_draft.density);
     QString error;
     if (!m_previewFacade->publish(derived.tokens, &error)) {
         // A refused publication leaves the last confirmed generation intact

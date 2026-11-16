@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include <qindaqt/app_appearance/application_appearance_controller.h>
 
+#include <qindaqt/app_appearance/density_preference.h>
 #include <qindaqt/services/settings_client/settings_client.h>
 #include <qindaqt/themes/live_theme_catalog.h>
 #include <algorithm>
@@ -98,6 +99,8 @@ ApplicationAppearanceController::ApplicationAppearanceController(
   }
   applySnapshot();
 }
+
+ApplicationAppearanceController::~ApplicationAppearanceController() = default;
 
 bool ApplicationAppearanceController::selectTheme(const QString &themeId,
                                                   QString *error) {

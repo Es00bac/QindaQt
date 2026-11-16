@@ -58,6 +58,13 @@ carries the unavailable reason. The first focus target is the High contrast
 switch, or Retry when editing is not admitted. The route was appended after Color, beyond the ten digit-shortcut slots;
 keyboard users reach it from the sidebar or compact tab list.
 
+## Text scale and the Appearance route
+
+The Appearance **Text and size** destination shows the effective text size
+(`fonts.pointSize` x the confirmed `accessibility.textScale`) and links back to
+this route to change the scale; it only mirrors the confirmed value (ADR-0456)
+and never writes it.
+
 ## Verification
 
 ```sh

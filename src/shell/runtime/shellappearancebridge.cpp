@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "shellappearancebridge.h"
 #include "qindaqt/app_appearance/appearance_resolver.h"
+#include "qindaqt/app_appearance/density_preference.h"
+#include "qindaqt/design_tokens/token_facade.h"
 
 #include "../common/shelltokenpublisher.h"
 
@@ -23,6 +25,31 @@ ShellAppearanceBridge::ShellAppearanceBridge(
   connect(&m_settings,
           &Services::SettingsClient::SettingsClient::snapshotChanged, this,
           &ShellAppearanceBridge::applySnapshot);
+}
+
+ShellAppearanceBridge::~ShellAppearanceBridge() = default;
+
+void ShellAppearanceBridge::followDensity(const QDBusConnection &connection) {
+  m_density = std::make_unique<AppAppearance::DensityPreference>(connection);
+  adoptDensity(m_density.get());
+}
+
+void ShellAppearanceBridge::followDensity(
+    Services::SettingsClient::SettingsClient &densityClient) {
+  m_density = std::make_unique<AppAppearance::DensityPreference>(densityClient);
+  adoptDensity(m_density.get());
+}
+
+void ShellAppearanceBridge::adoptDensity(
+    AppAppearance::DensityPreference *preference) {
+  // The facade keeps its density across theme republications, so this only
+  // needs to forward confirmed changes (the facade exists once the shell
+  // has started publishing).
+  const auto apply = [this](const QString &id) {
+    if (auto *facade = m_tokens.facade()) facade->setDensity(id);
+  };
+  connect(preference, &AppAppearance::DensityPreference::densityChanged, this, apply);
+  apply(preference->densityId());
 }
 
 void ShellAppearanceBridge::applySnapshot() {
