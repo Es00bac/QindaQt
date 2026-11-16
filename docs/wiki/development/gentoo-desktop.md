@@ -453,7 +453,7 @@ it was rebuilt.
 | Rule | Where |
 | --- | --- |
 | The desktop ebuild declares `SLOT="0/<sdk-abi>"`; `<sdk-abi>` starts at `1` (the r55 layout) and is bumped only by a binary-interface change to an installed shared library | `gui-wm/qindaqt-desktop` in the overlay |
-| Every package that links one of those libraries depends with `:=`, e.g. `>=gui-wm/qindaqt-desktop-0.1.0_pre20261002-r55:=` | QindaOffice, QindaWeb, QindaStudio, removable media (2026-11-15); add it to any new consumer |
+| Every package that links one of those libraries depends with `:=`, e.g. `>=gui-wm/qindaqt-desktop-0.1.0_pre20261002-r55:=` | QindaOffice, QindaWeb, QindaStudio, removable media; System Monitor, QindaLink and Android Applications since they publish QST tokens (ADR-0460); add it to any new consumer |
 | Packages built from this repository's source (removable media, System Monitor, QindaLink, …) are cut from a commit whose headers match the installed desktop | the package's `QINDAQT_COMMIT` |
 | Prefer a new exported function over a new field in a public struct | code review of `src/themes`, `src/design_tokens`, `src/app_appearance` headers |
 
@@ -465,8 +465,15 @@ nm -D --undefined-only /usr/bin/<program> | c++filt | grep 'TokenFacade::publish
 
 When a desktop revision bumps `<sdk-abi>`, `emerge` schedules the `:=`
 consumers for rebuild itself. Consumers installed before 2026-11-15 carry no
-slot-operator binding until their next rebuild; the four above were rebuilt
+slot-operator binding until their next rebuild; QindaOffice, QindaWeb, QindaStudio and removable media were rebuilt
 that day with `emerge --oneshot --nodeps --usepkg=n --getbinpkg=n --buildpkg=y`.
 Both binary-package switches matter: the binary packages from before r55 have
 the same defect, and with `FEATURES=getbinpkg` in `make.conf` `--usepkg=n`
 alone still installs the binhost's copy (it did for `dev-libs/qindatk`).
+
+Desktop r56 is the first revision with `SLOT="0/1"`. Its `PDEPEND` names
+`>=gui-apps/qindaqt-removable-media-0.1.0_p20261115-r1`, never an exact older
+snapshot: an `=` pin on a pre-r55 build contradicts the `:=` consumers and lets
+a world update downgrade removable media into the exit-3 loop. Its
+`pkg_postinst` reminds the user to stop a resident Settings1 that predates the
+merge, because r56 adds `appearance.density`.
