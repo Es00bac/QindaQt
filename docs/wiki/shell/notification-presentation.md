@@ -372,6 +372,11 @@ surface sizes, the card height and its buttons are authored at the default
 so a larger font setting grows the cards instead of clipping them. The factor
 is applied before the output clamp: a card never exceeds its output.
 
+Every shell QML file that reads the `Tokens.` singleton must import
+`QindaQt.Tokens`; Qt Quick Test only logs the resulting `ReferenceError`, so
+`qindaqt.shell-qml-singleton-imports` scans the shell QML for it and
+`tst_notificationcenterapplet.qml` asserts the center button's implicit size.
+
 ## Qualification boundary
 
 Pure model tests cover baseline-without-replay, new and replacement popups,
