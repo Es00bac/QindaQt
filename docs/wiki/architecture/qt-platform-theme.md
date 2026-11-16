@@ -85,6 +85,15 @@ accessibility preferences into their own `QindaQt.Tokens` singleton through
 Verified by `qindaqt.app-token-session`. A token ramp already carries the
 desktop text size and QindaTK does not scale it again.
 
+The session resolves the Tokens singleton synchronously in its constructor
+(`QQmlEngine::singletonInstance` by module and type name) and publishes the
+fallback theme before the application loads its root QML. It must not go
+through a `QQmlComponent`: as built for r56, a component left loading while
+the root QML imported the same module from its dynamic plugin never
+completed under Qt 6.11, so none of the installed applications published
+anything and all of them kept the toolkit preset.
+`publishesBeforeTheApplicationLoadsItsRootQml` pins the order.
+
 ## Verification
 
 Run `qindaqt.qt-platform-theme`, its `-explicit-style` and `-installed` variants,

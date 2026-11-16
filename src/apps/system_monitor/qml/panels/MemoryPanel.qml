@@ -90,7 +90,7 @@ Parts.MonitorPanel {
 
             Parts.MeterRow {
                 label: qsTr("Used")
-                labelWidth: panel.glyph * 7
+                labelWidth: panel.glyph * 9
                 valueWidth: panel.glyph * 9
                 amount: panel.usedPercent
                 value: Facade.bytes(panel.memory.used)
@@ -98,7 +98,7 @@ Parts.MonitorPanel {
             }
             Parts.MeterRow {
                 label: qsTr("Cached")
-                labelWidth: panel.glyph * 7
+                labelWidth: panel.glyph * 9
                 valueWidth: panel.glyph * 9
                 amount: panel.total > 0 && Facade.known(panel.memory.cached)
                         ? 100 * panel.memory.cached / panel.total : 0
@@ -107,7 +107,7 @@ Parts.MonitorPanel {
             }
             Parts.MeterRow {
                 label: qsTr("Available")
-                labelWidth: panel.glyph * 7
+                labelWidth: panel.glyph * 9
                 valueWidth: panel.glyph * 9
                 amount: panel.total > 0 && Facade.known(panel.memory.available)
                         ? 100 * panel.memory.available / panel.total : 0
@@ -117,7 +117,7 @@ Parts.MonitorPanel {
             Parts.MeterRow {
                 visible: panel.swapTotal > 0
                 label: qsTr("Swap")
-                labelWidth: panel.glyph * 7
+                labelWidth: panel.glyph * 9
                 valueWidth: panel.glyph * 9
                 amount: panel.swapPercent
                 value: Facade.bytes(panel.memory.swapUsed)

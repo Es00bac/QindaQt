@@ -101,7 +101,8 @@ private slots:
   void scopedKeysAreAllInSchemaV2();
   void missingServicePublishesFallbackTokensAndNeverWrites();
   void snapshotPublishesAndFontSizeChangeRepublishes();
-  void missingTokensModuleDoesNotFailTheApp();
+  void publishesBeforeTheApplicationLoadsItsRootQml();
+  void publishesWithoutAnInstalledQmlModule();
   void bridgeFollowsTokensTypeBody();
 };
 
@@ -121,8 +122,7 @@ void ApplicationTokenSessionTest::missingServicePublishesFallbackTokensAndNeverW
   prepare(engine);
   FakeTransport transport(false);
   ApplicationTokenSession session(engine, transport, QStringLiteral("qinda-dark"), themeDirectories());
-  // The component may finish loading on the event loop; startup never blocks on it.
-  QTRY_VERIFY2(session.published(), qPrintable(session.lastError()));
+  QVERIFY2(session.published(), qPrintable(session.lastError()));
   QVERIFY(!session.lastError().isNull() || session.published());
   auto *facade = facadeOf(engine);
   QVERIFY(facade != nullptr);
@@ -138,8 +138,7 @@ void ApplicationTokenSessionTest::snapshotPublishesAndFontSizeChangeRepublishes(
   prepare(engine);
   FakeTransport transport;
   ApplicationTokenSession session(engine, transport, QStringLiteral("qinda-dark"), themeDirectories());
-  // The component may finish loading on the event loop; startup never blocks on it.
-  QTRY_VERIFY2(session.published(), qPrintable(session.lastError()));
+  QVERIFY2(session.published(), qPrintable(session.lastError()));
   auto *facade = facadeOf(engine);
   QVERIFY(facade != nullptr);
   QSignalSpy tokensChanged(facade, &QindaQt::DesignTokens::TokenFacade::tokensChanged);
@@ -159,14 +158,45 @@ void ApplicationTokenSessionTest::snapshotPublishesAndFontSizeChangeRepublishes(
   QCOMPARE(transport.commits, 0);
 }
 
-void ApplicationTokenSessionTest::missingTokensModuleDoesNotFailTheApp() {
+// Every app constructs the session and then loads a root QML that imports
+// QindaQt.Tokens through the QindaTK bridge. With the module in a dynamic
+// plugin, a registration component left loading at that point never
+// completed, so the installed r56 apps published nothing and kept the toolkit
+// preset. Publication must not depend on the event loop.
+void ApplicationTokenSessionTest::publishesBeforeTheApplicationLoadsItsRootQml() {
+  QQmlEngine engine;
+  prepare(engine);
+  FakeTransport transport(false);
+  ApplicationTokenSession session(engine, transport, QStringLiteral("qinda-dark"), themeDirectories());
+  QVERIFY2(session.published(), qPrintable(session.lastError()));
+  QQmlComponent root(&engine);
+  root.setData(R"qml(
+    import QtQuick
+    import QindaQt.Tokens 1.0
+    QtObject { readonly property bool ready: Tokens.ready }
+  )qml", QUrl(QStringLiteral("inline:root-after-session.qml")));
+  // setData() may finish on the type loader's thread; an app's own
+  // QQmlApplicationEngine::load() waits the same way.
+  QTRY_VERIFY2(root.isReady(), qPrintable(root.errorString()));
+  std::unique_ptr<QObject> object(root.create());
+  QVERIFY2(object != nullptr, qPrintable(root.errorString()));
+  // The root's first binding pass already sees published tokens.
+  QVERIFY(object->property("ready").toBool());
+  QCOMPARE(facadeOf(engine)->sourceThemeId(), QStringLiteral("qinda-dark"));
+}
+
+// The session links the module's backing library, whose static registration
+// provides the Tokens type, so publication does not depend on an import path
+// reaching an installed qmldir. (A process without that library cannot build
+// the session at all; the unavailable branch stays as a guard.)
+void ApplicationTokenSessionTest::publishesWithoutAnInstalledQmlModule() {
   QQmlEngine engine;
   engine.setImportPathList({QStringLiteral("/nonexistent-qml-root")});
   FakeTransport transport(false);
   ApplicationTokenSession session(engine, transport, QStringLiteral("qinda-dark"), themeDirectories());
-  QVERIFY(!session.published());
-  QVERIFY(!session.lastError().isEmpty());
+  QVERIFY2(session.published(), qPrintable(session.lastError()));
   QVERIFY(session.controller() != nullptr);
+  QVERIFY(facadeOf(engine)->ready());
 }
 
 void ApplicationTokenSessionTest::bridgeFollowsTokensTypeBody() {
@@ -174,8 +204,7 @@ void ApplicationTokenSessionTest::bridgeFollowsTokensTypeBody() {
   prepare(engine);
   FakeTransport transport;
   ApplicationTokenSession session(engine, transport, QStringLiteral("qinda-dark"), themeDirectories());
-  // The component may finish loading on the event loop; startup never blocks on it.
-  QTRY_VERIFY2(session.published(), qPrintable(session.lastError()));
+  QVERIFY2(session.published(), qPrintable(session.lastError()));
   QQmlComponent component(&engine);
   component.setData(R"qml(
     import QtQuick
@@ -188,7 +217,7 @@ void ApplicationTokenSessionTest::bridgeFollowsTokensTypeBody() {
       readonly property real themeBody: Tk.Theme.font.body
       readonly property real tokenBody: Tokens.type.body
     })qml", QUrl(QStringLiteral("inline:bridge-check.qml")));
-  QVERIFY2(component.isReady(), qPrintable(component.errorString()));
+  QTRY_VERIFY2(component.isReady(), qPrintable(component.errorString()));
   std::unique_ptr<QObject> root(component.create());
   QVERIFY2(root != nullptr, qPrintable(component.errorString()));
   QVERIFY(root->property("applied").toBool());

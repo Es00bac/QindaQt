@@ -7,21 +7,9 @@
 #include <qindaqt/services/settings_client/settings_client.h>
 
 #include <QDBusConnection>
-#include <QQmlComponent>
 #include <QQmlEngine>
 
 namespace QindaQt::AppAppearance {
-
-namespace {
-// AGENT-CONTRACT: importing the module and reading one property is what makes
-// the engine construct the singleton; engine.singletonInstance() alone returns
-// null before any QML has imported QindaQt.Tokens.
-constexpr auto RegistrationSource = R"qml(
-    import QtQuick
-    import QindaQt.Tokens 1.0
-    QtObject { property int revision: Tokens.qstRevision }
-)qml";
-} // namespace
 
 QStringList ApplicationTokenSession::scopedKeys() {
   return {QStringLiteral("appearance.theme"),
@@ -60,11 +48,7 @@ ApplicationTokenSession::ApplicationTokenSession(
   initialize(transport, std::move(fallbackThemeId), std::move(themeDirectories));
 }
 
-ApplicationTokenSession::~ApplicationTokenSession() {
-  // Drop QML objects before the controller so no binding sees a dead facade.
-  m_registration.reset();
-  m_component.reset();
-}
+ApplicationTokenSession::~ApplicationTokenSession() = default;
 
 void ApplicationTokenSession::initialize(
     Services::SettingsClient::SettingsTransport &transport,
@@ -91,37 +75,19 @@ void ApplicationTokenSession::initialize(
   registerTokens();
 }
 
+// AGENT-GUARD: resolve the singleton synchronously, here, and never through a
+// QQmlComponent. A component that imports QindaQt.Tokens from its dynamic
+// plugin can be left Loading by setData(); when the application then loads a
+// root QML importing the same module, Qt 6.11 never completes it and never
+// emits statusChanged. Every installed r56 app published nothing that way and
+// kept the toolkit preset. The uri overload of singletonInstance loads the
+// module itself; it needs no prior import. The engine owns the facade.
 void ApplicationTokenSession::registerTokens() {
-  m_component = std::make_unique<QQmlComponent>(&m_engine);
-  m_component->setData(QByteArray(RegistrationSource),
-                       QUrl(QStringLiteral("inline:qindaqt-application-token-session.qml")));
-  if (m_component->status() == QQmlComponent::Loading) {
-    // Never spin a nested event loop: startup must not block on QML loading.
-    connect(m_component.get(), &QQmlComponent::statusChanged, this,
-            [this] { onComponentStatus(); });
-    return;
-  }
-  onComponentStatus();
-}
-
-void ApplicationTokenSession::onComponentStatus() {
-  if (m_component->status() == QQmlComponent::Loading) {
-    return;
-  }
-  if (!m_component->isReady()) {
-    m_lastError = m_component->errorString().trimmed();
-    qInfo("application tokens: QindaQt.Tokens is unavailable; keeping the toolkit preset");
-    return;
-  }
-  m_registration.reset(m_component->create());
-  if (!m_registration) {
-    m_lastError = m_component->errorString().trimmed();
-    return;
-  }
   m_facade = m_engine.singletonInstance<DesignTokens::TokenFacade *>(
       "QindaQt.Tokens", "Tokens");
   if (m_facade == nullptr) {
-    m_lastError = QStringLiteral("QindaQt.Tokens singleton was not registered");
+    m_lastError = QStringLiteral("QindaQt.Tokens is unavailable");
+    qInfo("application tokens: QindaQt.Tokens is unavailable; keeping the toolkit preset");
     return;
   }
   republish();
