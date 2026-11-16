@@ -1,3 +1,27 @@
+## November 15 — text follows the interface font; desktop r56
+
+Settings' font family, size and text scale now reach every shell surface
+(the type ramp, panels that grow with text), window and container titles,
+and the QindaTK apps, which publish QST tokens through one shared session.
+Appearance gains interface density and Text and size presets. Quick launch
+grows the hovered pin's name as a tab out of the bar and lifts the pin on a
+keycap; Qind Qompany dresses it in enamel, Barlow label tape and its livery
+stripe (ADR-0456, 0457, 0458, 0460). The desktop carries an SDK ABI sub-slot
+so library consumers rebuild when it changes (ADR-0459).
+
+Container-wm `4e26c654d` on hub main; desktop `0.1.0_pre20261002-r56` is one
+build of `package/text-wave-r56` (`f2fa8d662`). 11 touched targets build, 22
+focused rows pass, strict MkDocs passes; an independent recipe review found
+one blocking pin, repaired in overlay `5e325a9`. Installed on qinda from
+source and on qinda-top from the signed binary, with System Monitor,
+QindaLink and removable media from the same commit (overlay `f6714a2`).
+Both hosts adopt at next login.
+
+Open: a live look at the name tab; QindaStudio on qinda-top; the Android
+Applications snapshot (skipped by the owner); container rows fixed at 28 px;
+`decoration_painter.cpp` decomposition.
+[Exact handoff](../ops/team/messages/20261116T040000Z-claude-text-wave-r56-handoff.md).
+
 ## November 15 — Qind Qompany option set, desktop r55
 
 An opt-in appearance for the whole desktop from the owner's game *Qind
