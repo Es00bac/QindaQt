@@ -46,6 +46,11 @@ ApplicationTokenSession::ApplicationTokenSession(QQmlEngine &engine,
           QDBusConnection::sessionBus());
   initialize(*m_ownedTransport, std::move(fallbackThemeId),
              std::move(themeDirectories));
+  // ADR-0456: interface density travels on the controller's own
+  // purpose-scoped client, never on the scope above (an older Settings1
+  // without `appearance.density` must cost only density). The injected test
+  // form leaves it at standard.
+  m_controller->followDensity(QDBusConnection::sessionBus());
 }
 
 ApplicationTokenSession::ApplicationTokenSession(

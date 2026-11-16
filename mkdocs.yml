@@ -663,4 +663,5 @@ nav:
       - "0456: Add interface density, text size presets and the Tokens.size group": adr/0456-add-interface-density-and-text-size-presets.md
       - "0457: Chrome typography follows the interface font": adr/0457-chrome-typography-follows-the-interface-font.md
       - "0458: Make shell text and geometry follow the font preference": adr/0458-make-shell-text-and-geometry-follow-the-font-preference.md
+      - "0459: Version the desktop SDK ABI with a Portage sub-slot": adr/0459-version-the-desktop-sdk-abi-with-a-portage-sub-slot.md
       - "0460: Publish QST tokens from every QindaTK first-party app": adr/0460-publish-qst-tokens-from-every-qindatk-first-party-app.md

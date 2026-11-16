@@ -142,8 +142,9 @@ void DensityTests::facadeDensityBeforePublishAndDefault()
 // against and pass to the shared libqindaqt_tokens_qml.so through
 // TokenFacade::publish. Values are those of base commit 7a9117120. Changing
 // any size or offset breaks every one of those apps at run time (desktop r55
-// did this with one inserted ThemeSpec field) and requires the package ABI
-// bump. Add exported functions instead of fields.
+// did this with one inserted ThemeSpec field) and requires bumping the
+// desktop's SDK ABI sub-slot, SLOT="0/<sdk-abi>" (ADR-0459), so Portage
+// rebuilds the := consumers. Add exported functions instead of fields.
 void DensityTests::frozenLayoutsMatchBase()
 {
     const AccessibilityInputs inputs;

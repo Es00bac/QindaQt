@@ -437,3 +437,36 @@ Remaining misses: Qt's `mocs_compilation.cpp` and `qrc_*.cpp` files `#include` g
 absolute build-directory path, and that text is hashed, so those units miss whenever `<PF>` changes.
 Any header edit also misses every unit that includes it. The measured benefit is stated in the
 handoff, not here.
+
+### SDK ABI sub-slot
+
+The desktop installs shared libraries that other packages compile against and
+call: `libqindaqt_tokens_qml.so` (the `QindaQt.Tokens` module),
+`libqindaqt_app_shell.so` and `libqindaqt_application_window_client.so.1`.
+Their headers pass value types such as `Themes::ThemeSpec` and
+`DesignTokens::AccessibilityInputs` by reference, so a field added in the
+middle of one of them breaks every package built against the old header
+([ADR-0459](../adr/0459-version-the-desktop-sdk-abi-with-a-portage-sub-slot.md)).
+Desktop r55 did exactly that, and removable media exited 3 on every start until
+it was rebuilt.
+
+| Rule | Where |
+| --- | --- |
+| The desktop ebuild declares `SLOT="0/<sdk-abi>"`; `<sdk-abi>` starts at `1` (the r55 layout) and is bumped only by a binary-interface change to an installed shared library | `gui-wm/qindaqt-desktop` in the overlay |
+| Every package that links one of those libraries depends with `:=`, e.g. `>=gui-wm/qindaqt-desktop-0.1.0_pre20261002-r55:=` | QindaOffice, QindaWeb, QindaStudio, removable media (2026-11-15); add it to any new consumer |
+| Packages built from this repository's source (removable media, System Monitor, QindaLink, …) are cut from a commit whose headers match the installed desktop | the package's `QINDAQT_COMMIT` |
+| Prefer a new exported function over a new field in a public struct | code review of `src/themes`, `src/design_tokens`, `src/app_appearance` headers |
+
+To see which installed programs pass `ThemeSpec` into the desktop library:
+
+```
+nm -D --undefined-only /usr/bin/<program> | c++filt | grep 'TokenFacade::publish\|ThemeSpec'
+```
+
+When a desktop revision bumps `<sdk-abi>`, `emerge` schedules the `:=`
+consumers for rebuild itself. Consumers installed before 2026-11-15 carry no
+slot-operator binding until their next rebuild; the four above were rebuilt
+that day with `emerge --oneshot --nodeps --usepkg=n --getbinpkg=n --buildpkg=y`.
+Both binary-package switches matter: the binary packages from before r55 have
+the same defect, and with `FEATURES=getbinpkg` in `make.conf` `--usepkg=n`
+alone still installs the binhost's copy (it did for `dev-libs/qindatk`).
