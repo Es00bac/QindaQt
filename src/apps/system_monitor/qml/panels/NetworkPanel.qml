@@ -60,7 +60,7 @@ Parts.MonitorPanel {
     controls: Tk.ComboBox {
         objectName: "interfaceSelector"
         small: true
-        implicitWidth: Tk.Theme.size.panelMinWidth * 0.55
+        implicitWidth: (Tk.Theme.size.panelMinWidth * Tk.Theme.font.body / 12) * 0.55
         model: {
             const names = []
             for (let i = 0; i < panel.interfaces.length; ++i) {
@@ -89,7 +89,7 @@ Parts.MonitorPanel {
             kind: "rate"
             Tk.Flex.grow: 1
             Tk.Flex.basis: 0
-            Tk.Flex.minHeight: Tk.Theme.size.graphMinHeight * 1.5
+            Tk.Flex.minHeight: (Tk.Theme.size.graphMinHeight * Tk.Theme.font.body / 12) * 1.5
             autoFloor: 65536
             channels: ["net." + panel.current.name + ".rx", "net." + panel.current.name + ".tx"]
             labels: [qsTr("Received"), qsTr("Sent")]

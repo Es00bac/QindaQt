@@ -16,7 +16,7 @@ Item {
     property var temperatures: ({})
 
     readonly property string view: { Prefs.revision; return Prefs.options("cpu.cores").coreView }
-    readonly property real cellMin: Tk.Theme.size.panelMinWidth * 0.85
+    readonly property real cellMin: (Tk.Theme.size.panelMinWidth * Tk.Theme.font.body / 12) * 0.85
     readonly property int columnCount:
         Math.max(1, Math.min(8, Math.min(Math.max(1, grid.cores.length),
                                          Math.floor(grid.width / grid.cellMin))))

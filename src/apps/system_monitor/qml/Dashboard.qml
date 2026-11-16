@@ -22,9 +22,22 @@ Item {
     function share(total, fraction, low, high) {
         return Math.round(Math.max(low, Math.min(high, total * fraction)))
     }
-    readonly property real sideExtent: share(dashboard.width, 0.2, 240, 860)
-    readonly property real topExtent: share(dashboard.height, 0.33, 220, 900)
-    readonly property real bottomExtent: share(dashboard.height, 0.23, 150, 600)
+    // AGENT-NOTE: every floor and ceiling below was authored for the 12 px
+    // reference body and is scaled by `em`, so a panel keeps the same size in
+    // text units whatever the desktop font is. The window itself is judged in
+    // text units too (`stacked`).
+    readonly property real em: Tk.Theme.font.body / 12
+    readonly property real sideExtent: share(dashboard.width, 0.2, 240 * em, 860 * em)
+    readonly property real topExtent: share(dashboard.height, 0.33, 220 * em, 900 * em)
+    readonly property real bottomExtent: share(dashboard.height, 0.23, 150 * em, 600 * em)
+
+    // AGENT-GUARD: the docked arrangement needs about 90 x 48 body units
+    // (1280x720 at 10 pt is 98 x 55 and keeps the dock; 1280x800 at 13 pt is
+    // 75 x 47 and does not). Below that the five-zone dock clips every
+    // panel, so the dashboard becomes one scrolling column instead. Raising
+    // these numbers hides the dock from windows the layout tests pin.
+    readonly property bool stacked: dashboard.width / Tk.Theme.font.body < 90
+                                    || dashboard.height / Tk.Theme.font.body < 48
 
     // AGENT-GUARD: the dock reads a panel's `extent` ONCE, at creation, and
     // the window is rarely at its final size then (it opens at its default
@@ -99,8 +112,17 @@ Item {
     Loader {
         id: hostLoader
         anchors.fill: parent
-        active: dashboard.width > 0 && dashboard.height > 0
+        active: dashboard.width > 0 && dashboard.height > 0 && !dashboard.stacked
         sourceComponent: dockComponent
+    }
+    Loader {
+        id: stackedLoader
+        anchors.fill: parent
+        active: dashboard.width > 0 && dashboard.height > 0 && dashboard.stacked
+        sourceComponent: StackedDashboard {
+            onDetachRequested: function(id) { dashboard.detachRequested(id) }
+            onActionFailed: function(message) { dashboard.actionFailed(message) }
+        }
     }
     Component {
         id: dockComponent
@@ -128,7 +150,7 @@ Item {
                     iconName: "cpu"
                     zone: "top"
                     extent: dashboard.topExtent
-                    minHeight: 140
+                    minHeight: Math.round(140 * dashboard.em)
                     chrome: "compact"
                     padding: 0
                     Panels.CpuPanel {
@@ -143,7 +165,7 @@ Item {
                     zone: "left"
                     order: 0
                     extent: dashboard.sideExtent
-                    minWidth: 220
+                    minWidth: Math.round(220 * dashboard.em)
                     chrome: "compact"
                     padding: 0
                     Panels.MemoryPanel {
@@ -158,7 +180,7 @@ Item {
                     zone: "left"
                     order: 1
                     extent: dashboard.sideExtent
-                    minWidth: 220
+                    minWidth: Math.round(220 * dashboard.em)
                     chrome: "compact"
                     padding: 0
                     Panels.DisksPanel {
@@ -173,7 +195,7 @@ Item {
                     zone: "bottom"
                     order: 0
                     extent: dashboard.bottomExtent
-                    minHeight: 120
+                    minHeight: Math.round(120 * dashboard.em)
                     chrome: "compact"
                     padding: 0
                     Panels.NetworkPanel {
@@ -188,7 +210,7 @@ Item {
                     zone: "right"
                     order: 0
                     extent: dashboard.sideExtent
-                    minWidth: 220
+                    minWidth: Math.round(220 * dashboard.em)
                     chrome: "compact"
                     padding: 0
                     Panels.HardwarePanel {
@@ -203,7 +225,7 @@ Item {
                     zone: "right"
                     order: 1
                     extent: dashboard.sideExtent
-                    minWidth: 220
+                    minWidth: Math.round(220 * dashboard.em)
                     chrome: "compact"
                     padding: 0
                     Panels.SensorsPanel {

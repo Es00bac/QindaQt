@@ -43,6 +43,7 @@ qt_add_qml_module(qindaqt-system-monitor
     QML_FILES
         qml/Main.qml
         qml/Dashboard.qml
+        qml/StackedDashboard.qml
         qml/panels/CpuPanel.qml
         qml/panels/MemoryPanel.qml
         qml/panels/DisksPanel.qml

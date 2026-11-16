@@ -35,7 +35,7 @@ Parts.MonitorPanel {
     }
     onSensorsChanged: panel.refreshStructure()
     Component.onCompleted: panel.refreshStructure()
-    readonly property real cardMin: Tk.Theme.size.panelMinWidth * 1.1
+    readonly property real cardMin: (Tk.Theme.size.panelMinWidth * Tk.Theme.font.body / 12) * 1.1
     // Columns follow the width; a 720p dock gets one or two, a 4K one up to six.
     readonly property int columnCount:
         Math.max(1, Math.min(6, Math.floor(panel.width / panel.cardMin)))

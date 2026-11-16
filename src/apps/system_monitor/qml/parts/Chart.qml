@@ -61,8 +61,8 @@ Item {
              : Facade.number(value, 1)
     }
 
-    implicitWidth: Tk.Theme.size.panelMinWidth
-    implicitHeight: Tk.Theme.size.graphMinHeight
+    implicitWidth: (Tk.Theme.size.panelMinWidth * Tk.Theme.font.body / 12)
+    implicitHeight: (Tk.Theme.size.graphMinHeight * Tk.Theme.font.body / 12)
     clip: true
     Accessible.role: Accessible.Graphic
     Accessible.name: chart.labels.length > 0 ? chart.labels.join(", ") : chart.scope
@@ -122,9 +122,9 @@ Item {
                 required property int index
                 spacing: 3
                 Rectangle {
-                    width: 8
-                    height: 8
-                    radius: 4
+                    width: Math.round(8 * Tk.Theme.font.body / 12)
+                    height: Math.round(8 * Tk.Theme.font.body / 12)
+                    radius: Math.round(4 * Tk.Theme.font.body / 12)
                     anchors.verticalCenter: parent.verticalCenter
                     color: chart.colors.length > 0
                            ? chart.colors[entry.index % chart.colors.length]

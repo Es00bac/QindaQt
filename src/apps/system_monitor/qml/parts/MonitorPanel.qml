@@ -125,7 +125,7 @@ Tk.Panel {
             id: settingsFlex
             // Sized from the theme, not a pixel count, so the popover grows
             // with density and scale factor and still fits a 720p window.
-            width: Tk.Theme.size.panelMinWidth * 1.25
+            width: (Tk.Theme.size.panelMinWidth * Tk.Theme.font.body / 12) * 1.25
             direction: Tk.Flex.Column
             gap: Tk.Theme.space.sm
         }

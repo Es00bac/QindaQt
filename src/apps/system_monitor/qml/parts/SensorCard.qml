@@ -30,7 +30,7 @@ Rectangle {
                    card.peak * 1.25)
     readonly property string unitPref: { Prefs.revision; return Prefs.value("global", "unit") }
 
-    implicitWidth: Tk.Theme.size.panelMinWidth
+    implicitWidth: (Tk.Theme.size.panelMinWidth * Tk.Theme.font.body / 12)
     implicitHeight: body.implicitHeight + Tk.Theme.space.sm * 2
     radius: Tk.Theme.radius.sm
     color: Tk.Theme.color.surface
@@ -90,7 +90,7 @@ Rectangle {
             visible: card.info.display === "trend"
             scope: "sensors.trace"
             kind: "value"
-            implicitHeight: Tk.Theme.size.graphMinHeight * 1.4
+            implicitHeight: (Tk.Theme.size.graphMinHeight * Tk.Theme.font.body / 12) * 1.4
             channels: [card.channel]
             labels: [card.info.shownUnit]
             colors: [card.info.level === 2 ? Tk.Theme.color.danger
@@ -133,7 +133,7 @@ Rectangle {
         anchorItem: card
         placement: "bottom"
         Tk.Flex {
-            width: Tk.Theme.size.panelMinWidth * 1.25
+            width: (Tk.Theme.size.panelMinWidth * Tk.Theme.font.body / 12) * 1.25
             direction: Tk.Flex.Column
             gap: Tk.Theme.space.sm
             Tk.SectionHeader { title: card.sensor.name }

@@ -34,7 +34,7 @@ Tk.Flex {
         objectName: "gpuTrace"
         scope: "gpu.trace"
         Tk.Flex.shrink: 0
-        implicitHeight: Tk.Theme.size.graphMinHeight * 1.5
+        implicitHeight: (Tk.Theme.size.graphMinHeight * Tk.Theme.font.body / 12) * 1.5
         channels: [card.channelPrefix + ".busy", card.channelPrefix + ".vram"]
         labels: [qsTr("Busy"), qsTr("Memory")]
         colors: [Tk.Theme.ramp.load.forValue(70, 0, 100), Tk.Theme.ramp.memory.forValue(60, 0, 100)]
