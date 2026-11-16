@@ -68,6 +68,9 @@ void PlatformTheme::startSettings()
     m_binding = std::make_unique<AppearanceBinding>(m_directories);
     connect(&m_binding->controller, &AppAppearance::ApplicationAppearanceController::appearanceChanged,
             this, &PlatformTheme::updateAppearance);
+    // ADR-0456: density has its own purpose-scoped client so an older
+    // Settings1 that lacks the key costs only density.
+    m_binding->controller.followDensity(QDBusConnection::sessionBus());
     updateAppearance();
     // A missing service is ordinary startup/loss. The public client retries
     // and retains the last confirmed value; this adapter never writes settings.

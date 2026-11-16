@@ -29,6 +29,9 @@ inline constexpr QLatin1String WallpaperMode{"appearance.wallpaperMode"};
 // shared codec in QindaQt::Services::WallpaperAssignments owns its shape).
 inline constexpr QLatin1String WallpaperAssignments{"appearance.wallpaperAssignments"};
 inline constexpr QLatin1String UiScale{"appearance.uiScale"};
+// ADR-0456: compact | standard | comfortable | spacious. Consumers other than
+// this route read it on their own purpose-scoped client.
+inline constexpr QLatin1String Density{"appearance.density"};
 inline constexpr QLatin1String FontFamily{"fonts.family"};
 inline constexpr QLatin1String FontMonospaceFamily{"fonts.monospaceFamily"};
 inline constexpr QLatin1String FontPointSize{"fonts.pointSize"};
@@ -75,6 +78,8 @@ struct AppearanceValues final {
     QString wallpaper;
     WallpaperMode wallpaperMode{WallpaperMode::Scaled};
     double uiScale = 1.0;
+    // ADR-0456 interface density token; "standard" reproduces today's layout.
+    QString density{QStringLiteral("standard")};
     QString fontFamily{QStringLiteral("Noto Sans")};
     QString fontMonospaceFamily{QStringLiteral("Noto Sans Mono")};
     double fontPointSize = 10.0;

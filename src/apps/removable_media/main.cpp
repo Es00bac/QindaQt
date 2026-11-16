@@ -172,6 +172,8 @@ int main(int argc, char **argv) {
     QindaQt::AppAppearance::ApplicationAppearanceController appearance(settingsClient,
         QindaQt::AppAppearance::standardThemeDirectories(parser.value(QStringLiteral("theme-directory"))),
         QStringLiteral("qinda-dark"));
+    // ADR-0456: interface density on its own purpose-scoped settings client.
+    if (!probe) appearance.followDensity(QDBusConnection::sessionBus());
     QQmlApplicationEngine engine;
     addImportPaths(engine);
     QString appearanceError;

@@ -12,7 +12,7 @@ T.Control {
     property string accessibleDescription: ""
 
     implicitWidth: contentItem.implicitWidth + leftPadding + rightPadding
-    implicitHeight: Math.max(32, contentItem.implicitHeight + topPadding + bottomPadding)
+    implicitHeight: Math.max((Tokens.size.compactControl ?? 32), contentItem.implicitHeight + topPadding + bottomPadding)
     leftPadding: Tokens.space["2"]
     rightPadding: Tokens.space["2"]
     topPadding: Tokens.space["2"]
@@ -25,8 +25,8 @@ T.Control {
         spacing: Tokens.space["2"]
 
         Rectangle {
-            implicitWidth: 24
-            implicitHeight: 24
+            implicitWidth: Tokens.size.largeIcon ?? 24
+            implicitHeight: Tokens.size.largeIcon ?? 24
             radius: Tokens.radius.s
             color: control.value
             border.width: Tokens.space["1"] / 2

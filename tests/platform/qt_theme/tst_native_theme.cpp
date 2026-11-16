@@ -31,7 +31,7 @@ public slots:
     QVariantMap GetSnapshot(const QStringList &keys) {
         ++reads;
         const QVariantMap all{{"appearance.theme", theme}, {"appearance.colorScheme", scheme},
-            {"appearance.iconTheme", iconTheme},
+            {"appearance.iconTheme", iconTheme}, {"appearance.density", QStringLiteral("standard")},
             {"fonts.family", QStringLiteral("DejaVu Sans")}, {"fonts.monospaceFamily", QStringLiteral("DejaVu Sans Mono")},
             {"fonts.pointSize", pointSize}, {"accessibility.textScale", 1.0},
             {"accessibility.highContrast", false}, {"accessibility.reducedMotion", false},

@@ -15,7 +15,7 @@ T.Slider {
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
     implicitWidth: 220
-    implicitHeight: 36
+    implicitHeight: Math.round((Tokens.size.control ?? 40) * 0.9)
 
     Accessible.role: Accessible.Slider
     Accessible.name: accessibleName

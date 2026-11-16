@@ -93,6 +93,7 @@ qt_add_qml_module(
         qml/ThemeThumbnailCard.qml
         qml/WindowDecorationChooser.qml
         qml/AppearanceFontSection.qml
+        qml/AppearanceTextSizeSection.qml
         qml/AppearancePage.qml
         qml/AppearanceThemeSection.qml
         qml/ThemeWorkbenchSection.qml
@@ -157,6 +158,7 @@ install(
         qml/ThemeThumbnailCard.qml
         qml/WindowDecorationChooser.qml
         qml/AppearanceFontSection.qml
+        qml/AppearanceTextSizeSection.qml
         qml/AppearancePage.qml
         qml/AppearanceThemeSection.qml
         qml/ThemeWorkbenchSection.qml

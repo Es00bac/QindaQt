@@ -218,6 +218,18 @@ struct AccessibilityServices {
 };
 
 
+// ADR-0456: the Appearance preview mirrors the confirmed Accessibility text
+// scale (it never reads or writes that key itself).
+void mirrorTextScaleIntoPreview(
+    QindaQt::Apps::SettingsAccessibility::AccessibilitySettingsModel &accessibility,
+    QindaQt::Apps::SettingsAppearance::AppearanceSettingsModel &appearance) {
+  QObject::connect(
+      &accessibility,
+      &QindaQt::Apps::SettingsAccessibility::AccessibilitySettingsModel::viewChanged,
+      &appearance, [&] { appearance.setPreviewTextScale(accessibility.textScale()); });
+  appearance.setPreviewTextScale(accessibility.textScale());
+}
+
 // AGENT-CONTRACT: Notifications owns one independent Settings1 transport and
 // one client scoped to DND, quiet-hours, and per-application policy keys. The
 // route's three projections share one owner and token sequence, so an edit
@@ -420,6 +432,9 @@ int main(int argc, char **argv) {
   bluetoothClient.start();
 
   AccessibilityServices accessibility(QDBusConnection::sessionBus());
+  mirrorTextScaleIntoPreview(accessibility.model, appearanceSettings);
+      });
+  appearanceSettings.setPreviewTextScale(accessibility.model.textScale());
 
   // AGENT-CONTRACT: Initialize the Settings navigation controller with the
   // requested route.

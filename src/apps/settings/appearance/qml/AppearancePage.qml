@@ -19,6 +19,7 @@ T.Page {
     required property var appearanceSettings
     property var windowDecorationSettings: null
     property var navigation: null
+    property var accessibilitySettings: null
     signal closeRequested()
 
     readonly property bool editorBusy: appearanceSettings.saving
@@ -175,6 +176,8 @@ T.Page {
                       description: qsTr("Window style, colors, and how applications look") },
                     { id: "wallpaper", title: qsTr("Wallpaper"), icon: "preferences-desktop-wallpaper",
                       description: qsTr("Desktop background picture") },
+                    { id: "textsize", title: qsTr("Text and size"), icon: "preferences-desktop-font",
+                      description: qsTr("Text size presets and interface density") },
                     { id: "fonts", title: qsTr("Fonts"), icon: "preferences-desktop-font",
                       description: qsTr("Interface font, size, and rendering") }
                 ]
@@ -272,6 +275,7 @@ T.Page {
                     width: formViewport.width
                     sourceComponent: root.currentDestination === "themes" ? themesPage
                         : root.currentDestination === "wallpaper" ? wallpaperPage
+                        : root.currentDestination === "textsize" ? textSizePage
                         : fontsPage
                 }
             }
@@ -355,6 +359,15 @@ T.Page {
         AppearanceWallpaperSection {
             appearanceSettings: root.appearanceSettings
             editorBusy: root.editorBusy
+        }
+    }
+    Component {
+        id: textSizePage
+        AppearanceTextSizeSection {
+            appearanceSettings: root.appearanceSettings
+            editorBusy: root.editorBusy
+            navigation: root.navigation
+            accessibilitySettings: root.accessibilitySettings
         }
     }
     Component {

@@ -5,6 +5,8 @@
 
 #include <QObject>
 
+#include <memory>
+
 #include <optional>
 
 namespace QindaQt::Services::SettingsClient {
@@ -14,6 +16,12 @@ class SettingsClient;
 namespace QindaQt::Themes {
 class ThemeCatalog;
 }
+
+namespace QindaQt::AppAppearance {
+class DensityPreference;
+}
+
+class QDBusConnection;
 
 namespace QindaQt::Shell {
 
@@ -38,6 +46,15 @@ public:
                           ShellTokenPublisher &tokens, bool themeLockedByCli,
                           QObject *parent = nullptr);
 
+    ~ShellAppearanceBridge() override;
+
+    // Interface density (ADR-0456) rides its own purpose-scoped client and is
+    // NOT part of ShellPreferenceValues::scopedKeys(): an older Settings1
+    // rejects the unknown key and must cost only density, never theme or
+    // fonts. Opt-in, at most once; the borrowed-client form is for tests.
+    void followDensity(const QDBusConnection &connection);
+    void followDensity(Services::SettingsClient::SettingsClient &densityClient);
+
     [[nodiscard]] const std::optional<ShellPreferenceValues> &lastConfirmed()
         const noexcept
     {
@@ -57,6 +74,7 @@ signals:
 
 private:
     void applySnapshot();
+    void adoptDensity(AppAppearance::DensityPreference *preference);
 
     Services::SettingsClient::SettingsClient &m_settings;
     Themes::ThemeCatalog &m_themes;
@@ -65,6 +83,7 @@ private:
     QString m_lastLayoutProfileId;
     bool m_layoutProfileLatched = false;
     bool m_themeLockedByCli = false;
+    std::unique_ptr<AppAppearance::DensityPreference> m_density;
 };
 
 } // namespace QindaQt::Shell

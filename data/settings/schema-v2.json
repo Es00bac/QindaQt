@@ -74,6 +74,13 @@
       "constraints": { "minimum": 0, "maximum": 1000 }
     },
     {
+      "key": "appearance.density",
+      "domain": "appearance",
+      "type": "string",
+      "default": "standard",
+      "constraints": { "allowedValues": ["compact", "standard", "comfortable", "spacious"] }
+    },
+    {
       "key": "appearance.windowButtonStyle",
       "domain": "appearance",
       "type": "string",

@@ -50,6 +50,9 @@ class TokenFacade final : public QObject {
     // `active` while the last input was a finger, and the sizes controls
     // adopt then (`minimumTarget`, `rowHeight`, `gap`; zero otherwise).
     Q_PROPERTY(QVariantMap touch READ touch NOTIFY touchChanged FINAL)
+    // Control metrics (ADR-0456): control, compactControl, row, icon,
+    // largeIcon in logical pixels, scaled by interface density and text size.
+    Q_PROPERTY(QVariantMap size READ size NOTIFY tokensChanged FINAL)
 
 public:
     explicit TokenFacade(QObject *parent = nullptr);
@@ -77,6 +80,13 @@ public:
     [[nodiscard]] QVariantMap material() const;
     [[nodiscard]] QVariantMap accessibility() const;
     [[nodiscard]] QVariantMap touch() const;
+    [[nodiscard]] QVariantMap size() const;
+    // Interface density (ADR-0456): compact, standard, comfortable or
+    // spacious; unknown ids mean standard. Rescales `space` and `size` and
+    // emits tokensChanged. Added as a method, never as an inputs field, so
+    // the publish() ABI that packaged apps call stays frozen.
+    void setDensity(const QString &densityId);
+    [[nodiscard]] QString density() const { return m_density; }
     // Sets the touch state directly (compositions and tests); the facade
     // otherwise observes the application's input devices and events itself.
     void setTouchState(bool available, bool active);
@@ -109,6 +119,8 @@ private:
     QVariantMap m_all;
     bool m_touchAvailable = false;
     bool m_touchActive = false;
+    // AGENT-GUARD: appended last; private storage only grows at the end.
+    QString m_density = QStringLiteral("standard");
 };
 
 } // namespace QindaQt::DesignTokens

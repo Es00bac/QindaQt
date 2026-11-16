@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include "qindaqt/design_tokens/token_facade.h"
 
+#include "qindaqt/design_tokens/density.h"
 #include "qindaqt/design_tokens/design_tokens.h"
 #include "qindaqt/design_tokens/token_deriver.h"
 
@@ -101,6 +102,25 @@ void TokenFacade::setTouchState(bool available, bool active)
     emit touchChanged();
 }
 
+QVariantMap TokenFacade::size() const { return nestedMap(m_all, QStringLiteral("size")); }
+
+void TokenFacade::setDensity(const QString &densityId)
+{
+    const QString next = Density::normalized(densityId);
+    if (next == m_density) {
+        return;
+    }
+    m_density = next;
+    if (m_tokens == nullptr) {
+        return;
+    }
+    rebuildMaps();
+    if (m_generation < std::numeric_limits<qulonglong>::max()) {
+        ++m_generation;
+    }
+    emit tokensChanged();
+}
+
 bool TokenFacade::ready() const { return m_tokens != nullptr; }
 int TokenFacade::qstRevision() const { return DesignTokens::qstRevision; }
 qulonglong TokenFacade::generation() const { return m_generation; }
@@ -199,6 +219,10 @@ void TokenFacade::rebuildMaps()
                               inputs.reducedTransparency},
                              {QStringLiteral("highContrast"), inputs.highContrast}});
     m_all.insert(QStringLiteral("touch"), touchMap());
+    m_all.insert(QStringLiteral("space"),
+                 Density::scaledSpace(nestedMap(m_all, QStringLiteral("space")), m_density));
+    m_all.insert(QStringLiteral("size"),
+                 Density::sizeMetrics(m_density, m_tokens->typeScale().body));
 }
 
 } // namespace QindaQt::DesignTokens

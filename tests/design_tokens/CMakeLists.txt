@@ -12,6 +12,24 @@ target_compile_definitions(
 qindaqt_enable_warnings(qindaqt_design_token_derivation_tests)
 add_test(NAME qindaqt.design-tokens-derivation COMMAND qindaqt_design_token_derivation_tests)
 
+# Interface density (ADR-0456) and the frozen ThemeSpec/AccessibilityInputs layouts.
+qt_add_executable(qindaqt_design_token_density_tests tst_density.cpp)
+target_link_libraries(
+    qindaqt_design_token_density_tests
+    PRIVATE QindaQt::TokensQml QindaQt::DesignTokens qindaqt_themes Qt6::Gui Qt6::Qml Qt6::Test
+)
+target_compile_definitions(
+    qindaqt_design_token_density_tests
+    PRIVATE QINDAQT_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
+)
+add_dependencies(qindaqt_design_token_density_tests qindaqt_tokens_qmlplugin)
+qindaqt_enable_warnings(qindaqt_design_token_density_tests)
+add_test(NAME qindaqt.design-tokens-density COMMAND qindaqt_design_token_density_tests)
+set_tests_properties(
+    qindaqt.design-tokens-density
+    PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+)
+
 qt_add_executable(qindaqt_design_token_contrast_tests tst_builtin_contrast.cpp)
 target_link_libraries(
     qindaqt_design_token_contrast_tests

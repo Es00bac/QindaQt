@@ -9,6 +9,7 @@ target_sources(
         src/accessibility_inputs.cpp
         src/color_math.cpp
         src/color_math_p.h
+        src/density.cpp
         src/design_tokens.cpp
         src/token_deriver.cpp
     PUBLIC
@@ -16,6 +17,7 @@ target_sources(
         BASE_DIRS include
         FILES
             include/qindaqt/design_tokens/accessibility_inputs.h
+            include/qindaqt/design_tokens/density.h
             include/qindaqt/design_tokens/design_tokens.h
             include/qindaqt/design_tokens/token_deriver.h
 )

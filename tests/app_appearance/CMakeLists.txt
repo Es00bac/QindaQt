@@ -9,3 +9,10 @@ add_test(NAME qindaqt.app-appearance-controller COMMAND tst_application_appearan
 set_tests_properties(qindaqt.app-appearance-controller PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
 )
+qt_add_executable(tst_density_preference tst_density_preference.cpp)
+target_compile_definitions(tst_density_preference PRIVATE QINDAQT_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+target_link_libraries(tst_density_preference PRIVATE QindaQt::AppAppearance QindaQt::TokensQml QindaQt::SettingsProtocol Qt6::Test)
+add_test(NAME qindaqt.app-appearance-density COMMAND tst_density_preference)
+set_tests_properties(qindaqt.app-appearance-density PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+)
