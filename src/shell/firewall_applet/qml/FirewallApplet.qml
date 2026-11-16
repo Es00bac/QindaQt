@@ -195,9 +195,15 @@ Item {
         Accessible.role: Accessible.Button
         Accessible.name: qsTr("Firewall: %1").arg(
             root.available ? access.stateText : qsTr("Background watching is off. Open QindaFirewall to turn it on."))
-        ToolTip.visible: hovered
-        ToolTip.text: root.available ? access.stateText
-                                     : qsTr("Background watching is off. Open QindaFirewall to turn it on.")
+        // AGENT-GUARD: never the attached ToolTip on a panel: it is clamped
+        // into the panel band over this button and takes its clicks.
+        C.PanelToolTip {
+            target: summary
+            vertical: root.vertical
+            wanted: summary.hovered && !details.visible
+            text: root.available ? root.access.stateText
+                                 : qsTr("Background watching is off. Open QindaFirewall to turn it on.")
+        }
 
         function openDetails() {
             if (details.opened) {

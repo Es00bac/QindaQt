@@ -51,6 +51,18 @@ lock-capable scenes on its ext-session-lock surfaces instead. It accepts no
 CLI scene/import-root override. The noninstalled private saver fixture has
 explicit package-root/screenshot/duration switches solely for isolated QA.
 
+Dismissal (`SaverDismissal`, `src/screensaver_runtime/src/saver_dismissal_p.h`)
+is one rule for Preview and the idle path. A key press ends the saver at once.
+A click, touch or wheel ends it only once 800 ms have passed since the first
+frame any covering window **presented**, never since process start; pointer
+motion also needs more than 12 px (Manhattan) of travel from the first
+position seen after that grace. The Lantern presents its first frame about
+2.5 s after launch, so a grace counted from launch had expired before it was
+visible and the first pointer event closed it with exit 0 — Settings showed
+nothing ("Preview does nothing", 2026-11-16). A scene that never reports a
+frame becomes pointer-dismissible after 10 s. Row `qindaqt.saver-dismissal`
+pins the rule.
+
 ## Preferences and telemetry
 
 The existing `power.screensaver` and `power.screensaverMinutes` remain the shared

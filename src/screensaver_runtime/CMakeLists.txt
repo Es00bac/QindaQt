@@ -3,7 +3,7 @@ find_package(Qt6 6.11 REQUIRED COMPONENTS Core Gui Quick Qml Quick3D)
 qt_add_library(qindaqt_screensaver_runtime STATIC)
 add_library(QindaQt::ScreensaverRuntime ALIAS qindaqt_screensaver_runtime)
 target_sources(qindaqt_screensaver_runtime PRIVATE
-    src/saver_configuration.cpp src/frame_clock.cpp src/frame_cadence.cpp src/frame_cadence_p.h src/battery_projection.cpp src/battery_projection_p.h src/display_telemetry.cpp src/saver_environment.cpp
+    src/saver_configuration.cpp src/frame_clock.cpp src/frame_cadence.cpp src/frame_cadence_p.h src/battery_projection.cpp src/battery_projection_p.h src/saver_dismissal.cpp src/saver_dismissal_p.h src/display_telemetry.cpp src/saver_environment.cpp
     PUBLIC FILE_SET HEADERS BASE_DIRS include FILES
     include/qindaqt/screensaver_runtime/saver_configuration.h
     include/qindaqt/screensaver_runtime/frame_clock.h
@@ -19,6 +19,7 @@ qindaqt_enable_warnings(qindaqt_screensaver_runtime)
 install(TARGETS qindaqt_screensaver_runtime EXPORT QindaQtTargets FILE_SET HEADERS
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
 qt_add_executable(qindaqt-screensaver runner/main.cpp)
+target_include_directories(qindaqt-screensaver PRIVATE src)
 target_link_libraries(qindaqt-screensaver PRIVATE QindaQt::ScreensaverRuntime)
 qindaqt_enable_warnings(qindaqt-screensaver)
 install(TARGETS qindaqt-screensaver RUNTIME DESTINATION "${KDE_INSTALL_BINDIR}" COMPONENT Shell)
@@ -37,6 +38,7 @@ endif()
 if(BUILD_TESTING)
     qt_add_executable(qindaqt-private-screensaver runner/main.cpp)
     target_compile_definitions(qindaqt-private-screensaver PRIVATE QINDAQT_PRIVATE_SAVER_FIXTURE)
+    target_include_directories(qindaqt-private-screensaver PRIVATE src)
     target_link_libraries(qindaqt-private-screensaver PRIVATE QindaQt::ScreensaverRuntime)
     qindaqt_enable_warnings(qindaqt-private-screensaver)
 endif()

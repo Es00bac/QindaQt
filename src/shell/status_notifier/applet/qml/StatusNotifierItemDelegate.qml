@@ -18,6 +18,8 @@ T.Control {
     required property var item
     required property var access
     property int iconSize: 22
+    // The strip's orientation; the tooltip opens beside a vertical panel.
+    property bool vertical: false
 
     property var menuState: ({status: "none", revision: "0", entries: []})
 
@@ -170,13 +172,22 @@ T.Control {
         border.color: Tokens.focus.ring
     }
 
-    T.ToolTip.visible: delegateRoot.hovered
-    T.ToolTip.delay: 500
-    T.ToolTip.text: delegateRoot.item
-        ? (delegateRoot.item.title.length > 0
-           ? delegateRoot.item.title
-           : delegateRoot.item.identity)
-        : ""
+    // AGENT-GUARD: never the attached T.ToolTip here. On a panel it is an item
+    // popup clamped into the panel band, so it covered this icon and took its
+    // clicks; PanelToolTip opens its own window outside the band.
+    C.PanelToolTip {
+        id: hoverTip
+        objectName: "statusNotifierItemTooltip"
+        target: delegateRoot
+        vertical: delegateRoot.vertical
+        delay: 500
+        wanted: delegateRoot.hovered && !contextPopup.visible
+        text: delegateRoot.item
+            ? (delegateRoot.item.title.length > 0
+               ? delegateRoot.item.title
+               : delegateRoot.item.identity)
+            : ""
+    }
 
     // AGENT-GUARD: this icon-only control has no interactive content children.
     // Put its input area above the Control background: a negative z value lets

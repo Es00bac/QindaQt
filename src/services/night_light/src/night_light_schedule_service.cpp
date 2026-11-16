@@ -5,10 +5,12 @@
 #include <qindaqt/services/display_client/client.h>
 #include <qindaqt/services/display_protocol/display_types.h>
 
+#include <QDBusConnectionInterface>
 #include <QDBusContext>
 #include <QDBusError>
 #include <QDBusMessage>
 #include <QDBusMetaType>
+#include <QDBusReply>
 #include <QDBusServiceWatcher>
 #include <QDateTime>
 #include <QRandomGenerator>
@@ -260,7 +262,15 @@ ScheduleServiceStart NightLightScheduleService::start(QString *error)
                       .arg(kService, failure.name(), failure.message())
                 : QStringLiteral("could not own %1").arg(kService);
         }
-        return failure.name() == QLatin1String("org.freedesktop.DBus.Error.NameHasOwner")
+        // AGENT-GUARD: Qt reports a name held by another connection as a bare
+        // failure with no D-Bus error (RequestName answers EXISTS as a result
+        // code), so ask the bus for the owner. Reporting Failed for a live
+        // sibling made main() exit 1 and the session supervisor restart this
+        // copy forever beside the D-Bus-activated unit (354 restarts on
+        // qinda, 2026-11-16). Same guard as ResidentPowerService::start.
+        QDBusConnectionInterface *bus = d->connection.interface();
+        const QString owner = bus ? bus->serviceOwner(kService).value() : QString();
+        return !owner.isEmpty()
             ? ScheduleServiceStart::NameAlreadyOwned : ScheduleServiceStart::Failed;
     }
     if (!d->connection.registerObject(kPath, &d->object, QDBusConnection::ExportAllSlots)) {

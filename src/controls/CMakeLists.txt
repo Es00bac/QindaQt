@@ -20,6 +20,7 @@ qt_add_qml_module(
     QML_FILES
         qml/MaterialSurface.qml
         qml/PanelPopup.qml
+        qml/PanelToolTip.qml
         qml/Button.qml
         qml/CheckBox.qml
         qml/ComboBox.qml
