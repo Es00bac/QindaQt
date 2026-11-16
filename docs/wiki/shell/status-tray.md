@@ -117,6 +117,19 @@ marker, emits `changed()`, and the phase recomputes from live state
 (`ready`/`empty`/`loading` with the retained rows); acknowledging a
 non-degraded registry notifies nothing.
 
+### Passive items and the fallback icon
+
+[ADR-0458](../adr/0458-make-shell-text-and-geometry-follow-the-font-preference.md):
+per the StatusNotifierItem specification, items whose descriptor reports
+`Status: Passive` (the KDE Xwayland Video Bridge is the common one) are dropped
+by `StatusNotifierAppletModel::project` before the presentation cap and the
+overflow count, so they draw no button and are not counted as hidden. A tray
+holding only Passive items projects as `Empty`. An item without a descriptor
+has unknown status and is kept. When an item's icon name does not resolve and
+it ships no pixmap, `StatusNotifierIconRenderer` renders the theme's
+`application-x-executable` icon; only a theme without it falls back to the flat
+placeholder the delegate draws as a badge.
+
 ## Capability gating
 
 The manifest requests `status-items.read` and `status-items.activate`

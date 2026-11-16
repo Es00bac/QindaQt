@@ -25,9 +25,17 @@ QtObject {
         "default": "#f6be4a",
         "fg": "#0a1218"
     })
+    // ADR-0458: same ramp as QST-1 (token_deriver.cpp), driven by one
+    // settable base so a test can render the shell at 10 and 15 pt.
+    property real basePointSize: 10
     readonly property var type: ({
         "fontFamily": "Fira Sans",
-        "caption": 8.5
+        "monoFontFamily": "Fira Mono",
+        "caption": basePointSize * 0.85,
+        "body": basePointSize,
+        "subtitle": basePointSize * 1.25,
+        "title": basePointSize * 1.5,
+        "display": basePointSize * 2.0
     })
     readonly property var radius: ({
         "s": 4,

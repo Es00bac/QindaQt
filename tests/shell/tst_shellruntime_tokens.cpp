@@ -12,6 +12,8 @@
 
 #include <cmath>
 #include <QColor>
+#include <QFont>
+#include <QGuiApplication>
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QQmlExtensionPlugin>
@@ -163,6 +165,7 @@ private slots:
     void appearanceBridgeCliThemeLockRetainsAccessibility();
     void appearanceBridgeDensityRidesItsOwnClient();
     void layoutPreferenceChangeIsSurfacedOnceLatched();
+    void applicationFontFollowsTheBodySize();
 };
 
 void ShellRuntimeTokenTests::productionPublisherPrecedesHostedApplet()
@@ -548,6 +551,64 @@ void ShellRuntimeTokenTests::layoutPreferenceChangeIsSurfacedOnceLatched()
             QStringLiteral("epoch-c"), 2));
     QTest::qWait(50);
     QCOMPARE(layoutSpy.count(), 1);
+}
+
+// ADR-0458: text that names no size inherits the application font, which the
+// publisher scales by body / 10 from the size the process started with.
+void ShellRuntimeTokenTests::applicationFontFollowsTheBodySize()
+{
+    QindaQt::Themes::ThemeCatalog themes;
+    QString error;
+    QVERIFY2(themes.loadDirectory(
+                 QStringLiteral(QINDAQT_SOURCE_DIR "/data/themes"), &error),
+             qPrintable(error));
+    QVERIFY(themes.selectById(QStringLiteral("qinda-dark")));
+
+    const QFont original = QGuiApplication::font();
+    const double basePoints = original.pointSizeF();
+    QVERIFY(basePoints > 0.0);
+
+    QQmlEngine engine;
+    engine.addImportPath(QStringLiteral(QINDAQT_QML_BUILD_DIR));
+    QindaQt::Shell::ShellTokenPublisher publisher(engine, themes);
+    QVERIFY2(publisher.start(&error), qPrintable(error));
+    // The shipped 10 pt / 1.0 setting leaves the application font untouched.
+    QCOMPARE(QGuiApplication::font().pointSizeF(), basePoints);
+
+    QQmlComponent component(&engine);
+    component.setData("import QtQuick\nItem { width: 100; height: 40\n"
+                      "Text { objectName: \"unsized\"; text: \"x\" } }",
+                      QUrl(QStringLiteral("inline:unsized-text.qml")));
+    QVERIFY2(component.isReady(), qPrintable(component.errorString()));
+    std::unique_ptr<QObject> object(component.create());
+    auto *root = qobject_cast<QQuickItem *>(object.get());
+    QVERIFY(root != nullptr);
+    QQuickWindow window;
+    root->setParentItem(window.contentItem());
+    auto *text = itemNamed(root, QStringLiteral("unsized"));
+    QVERIFY(text != nullptr);
+    QCOMPARE(text->property("font").value<QFont>().pointSizeF(), basePoints);
+
+    QindaQt::DesignTokens::AccessibilityInputs larger;
+    larger.basePointSize = 15.0;
+    publisher.setAccessibilityInputs(larger);
+    QCOMPARE(QGuiApplication::font().pointSizeF(), basePoints * 1.5);
+    // Already-instantiated unsized Text keeps the font it resolved at creation
+    // (Qt does not re-resolve it); text created afterwards follows. Panel text
+    // that must change live reads Tokens.type instead (ADR-0458).
+    std::unique_ptr<QObject> later(component.create());
+    auto *laterText = itemNamed(qobject_cast<QQuickItem *>(later.get()), QStringLiteral("unsized"));
+    QVERIFY(laterText != nullptr);
+    QCOMPARE(laterText->property("font").value<QFont>().pointSizeF(), basePoints * 1.5);
+
+    QindaQt::DesignTokens::AccessibilityInputs scaled;
+    scaled.textScale = 1.5;
+    publisher.setAccessibilityInputs(scaled);
+    QCOMPARE(QGuiApplication::font().pointSizeF(), basePoints * 1.5);
+
+    publisher.setAccessibilityInputs({});
+    QCOMPARE(QGuiApplication::font().pointSizeF(), basePoints);
+    QGuiApplication::setFont(original);
 }
 
 QTEST_MAIN(ShellRuntimeTokenTests)

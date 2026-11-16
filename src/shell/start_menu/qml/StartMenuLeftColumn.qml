@@ -300,7 +300,7 @@ ColumnLayout {
                 ShellIcons.Icon {
                     anchors.verticalCenter: parent.verticalCenter
                     name: row.modelData.iconName
-                    size: 20
+                    size: Math.round(20 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
                     fallbackText: row.modelData.displayText
                     Accessible.ignored: true
                 }

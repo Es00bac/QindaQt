@@ -18,6 +18,7 @@ class SaverConfiguration final : public QObject {
   Q_PROPERTY(bool busy READ busy NOTIFY changed)
   Q_PROPERTY(bool reducedMotion READ reducedMotion NOTIFY changed)
   Q_PROPERTY(bool reducedTransparency READ reducedTransparency NOTIFY changed)
+  Q_PROPERTY(double textGrowth READ textGrowth NOTIFY changed)
   Q_PROPERTY(QString errorText READ errorText NOTIFY changed)
 public:
   static QStringList scopedKeys();
@@ -31,6 +32,9 @@ public:
   bool busy() const;
   bool reducedMotion() const;
   bool reducedTransparency() const;
+  // ADR-0458: max(1, fonts.pointSize * accessibility.textScale / 10), the
+  // factor the shell grows its own geometry by. 1.0 until confirmed.
+  double textGrowth() const;
   QString errorText() const;
   Q_INVOKABLE bool setValue(const QString &key, const QVariant &value);
   Q_INVOKABLE bool restoreDefaults();

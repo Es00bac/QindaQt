@@ -13,6 +13,7 @@ private slots:
     void preservesPreferredSizesAcrossReferenceOutputs();
     void clampsToHighDpiLogicalGeometry();
     void plansHeaderOnlyFeedbackWithoutPopups();
+    void growsWithTextSize();
     void rejectsOutputsThatCannotPresentUsableControls();
 };
 
@@ -52,6 +53,27 @@ void NotificationSurfaceLayoutTests::clampsToHighDpiLogicalGeometry()
     QVERIFY2(compact.ok(), qPrintable(compact.error));
     QCOMPARE(compact.layout->popupSize, QSize(384, 284));
     QCOMPARE(compact.layout->centerSize, QSize(384, 284));
+}
+
+void NotificationSurfaceLayoutTests::growsWithTextSize()
+{
+    // ADR-0458: 15 pt is a 1.5 growth; the default (1.0) is the identity.
+    const auto grown = ShellSurface::NotificationSurfaceLayoutPlanner::plan(
+        {1'920, 1'080}, {0, 16, 16, 0}, {0, 16, 16, 0}, 3, 1.5);
+    QVERIFY2(grown.ok(), qPrintable(grown.error));
+    QCOMPARE(grown.layout->popupSize, QSize(600, 57 + 3 * 219));
+    QCOMPARE(grown.layout->centerSize, QSize(660, 960));
+    const auto neutral = ShellSurface::NotificationSurfaceLayoutPlanner::plan(
+        {1'920, 1'080}, {0, 16, 16, 0}, {0, 16, 16, 0}, 3, 1.0);
+    QCOMPARE(neutral.layout->popupSize, QSize(400, 476));
+    // Never larger than the output allows.
+    const auto clamped = ShellSurface::NotificationSurfaceLayoutPlanner::plan(
+        {960, 540}, {0, 16, 16, 0}, {0, 16, 16, 0}, 3, 3.0);
+    QVERIFY2(clamped.ok() || !clamped.error.isEmpty(), "plan must answer");
+    if (clamped.ok()) {
+        QVERIFY(clamped.layout->popupSize.width() <= 960);
+        QVERIFY(clamped.layout->popupSize.height() <= 540 - 16);
+    }
 }
 
 void NotificationSurfaceLayoutTests::plansHeaderOnlyFeedbackWithoutPopups()

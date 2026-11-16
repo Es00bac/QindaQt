@@ -285,3 +285,10 @@ retains its pure public boundary. Existing first-party skins and layouts remain
 unchanged. The desktop defaults to built-in Qt Fusion rendering for standard
 controls, preserves explicit toolkit overrides, and never writes KDE appearance
 configuration ([ADR-0115](../adr/0115-share-appearance-through-qt-platform-theme.md)).
+
+## Shell consumer note
+
+The shell reads the ramp for every text size and derives one geometry growth
+factor, `max(1, Tokens.type.body / 10)`, for the containers that hold text
+([ADR-0458](../adr/0458-make-shell-text-and-geometry-follow-the-font-preference.md)).
+The shell's application font is scaled by `body / 10` so unsized text follows.

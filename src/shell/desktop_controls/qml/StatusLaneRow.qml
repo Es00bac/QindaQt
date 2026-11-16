@@ -54,7 +54,7 @@ ColumnLayout {
         ShellIcons.Icon {
             objectName: "statusLaneIcon"
             name: String(lane.laneRow.iconName)
-            size: 18
+            size: Math.round(18 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
             color: lane.available ? Tokens.fg.default : Tokens.fg.muted
             symbolic: true
             fallbackText: String(lane.laneRow.label)

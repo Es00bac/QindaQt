@@ -62,7 +62,7 @@ Item {
                 visible: !root.vertical && root.available && root.access.deviceCount > 0
                 text: root.available ? String(root.access.onCount) : ""
                 color: Tokens.fg.default
-                font.pixelSize: 11
+                font.pointSize: (Tokens.type.caption ?? 8.5)
                 textFormat: Text.PlainText
                 Accessible.ignored: true
             }

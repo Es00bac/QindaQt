@@ -25,18 +25,21 @@ Item {
     readonly property color inkColor: darkPlate ? Tokens.fg.default : Tokens.bg.raised
     // Tokens.type.caption is a point size; the shell's logical unit is 96 dpi.
     readonly property int captionPixels: Math.round(Tokens.type.caption * 96 / 72)
-    readonly property real padding: 10
-    readonly property real gap: dateText.length > 0 ? 8 : 0
+    // ADR-0458: the tape grows with the text, like the panel that holds it.
+    readonly property real growth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
+    readonly property real tapeHeight: Math.round(20 * growth)
+    readonly property real padding: Math.round(10 * growth)
+    readonly property real gap: dateText.length > 0 ? Math.round(8 * growth) : 0
 
     implicitWidth: Math.ceil(padding * 2 + dateLabel.implicitWidth + gap + timeLabel.implicitWidth)
-    implicitHeight: 20
+    implicitHeight: tapeHeight
 
     C.LabelTape {
         id: tape
         objectName: "clockTapeBody"
         anchors.verticalCenter: parent.verticalCenter
         width: root.implicitWidth
-        height: 20
+        height: root.tapeHeight
         color: root.tapeColor
         edgeColor: Qt.alpha(root.inkColor, 0.18)
         notch: 3

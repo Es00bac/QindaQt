@@ -70,6 +70,14 @@ int ShellPreviewApplication::run()
                     << "QindaQt shell preview token publication failed:" << message;
                 QCoreApplication::exit(4);
             });
+    {
+        // The production shell feeds these from confirmed Settings1 values;
+        // the preview takes them from the command line (ADR-0458).
+        DesignTokens::AccessibilityInputs inputs;
+        inputs.basePointSize = options.pointSize;
+        inputs.textScale = options.textScale;
+        m_tokenPublisher->setAccessibilityInputs(inputs);
+    }
     if (!m_tokenPublisher->start(&error)) {
         qCritical().noquote()
             << "QindaQt shell preview token publication failed:" << error;

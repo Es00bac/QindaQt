@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Templates as T
 import QindaQt.Shell.Icons 1.0 as ShellIcons
+import QindaQt.Tokens 1.0
 
 // XFCE-style Applications popup: the launcher's sections rendered as a
 // scrollable window popup, opened from the desktop with the configured
@@ -22,8 +23,10 @@ T.Popup {
     popupType: T.Popup.Window
     objectName: "desktopApplicationsMenu"
     closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside
-    width: 320
-    height: Math.min(480, list.contentHeight + topPadding + bottomPadding)
+    // ADR-0458: authored at the default 10 pt, grown with the text size.
+    readonly property real growth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
+    width: Math.round(320 * growth)
+    height: Math.min(Math.round(480 * growth), list.contentHeight + topPadding + bottomPadding)
     padding: 4
     // Wayland uses the 1x1 positioner parent supplied by DesktopSurface as
     // the xdg anchor. Local popup offsets stay zero on every platform.
@@ -63,7 +66,7 @@ T.Popup {
                 leftPadding: 8
                 text: root.sectionTitle(sectionColumn.modelData.identity)
                 color: "#9feeeeee"
-                font.pixelSize: 11
+                font.pointSize: (Tokens.type.caption ?? 8.5)
                 font.capitalization: Font.SmallCaps
             }
 
@@ -79,7 +82,7 @@ T.Popup {
                     // The delegate binds before the Repeater parents it;
                     // guard the null parent or every row logs a TypeError.
                     width: parent ? parent.width : 0
-                    height: 32
+                    height: Math.round(32 * root.growth)
                     text: String(appRow.modelData.displayText)
 
                     function activate() {
@@ -101,13 +104,13 @@ T.Popup {
                         ShellIcons.Icon {
                             anchors.verticalCenter: parent.verticalCenter
                             name: String(appRow.modelData.iconName)
-                            size: 20
+                            size: Math.round(20 * root.growth)
                             fallbackText: String(appRow.modelData.displayText)
                             Accessible.ignored: true
                         }
                         T.Label {
                             anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - parent.spacing - 20
+                            width: parent.width - parent.spacing - Math.round(20 * root.growth)
                             text: String(appRow.modelData.displayText)
                             color: "#ffeeeeee"
                             elide: Text.ElideRight

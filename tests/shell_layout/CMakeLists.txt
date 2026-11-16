@@ -44,3 +44,17 @@ add_test(
     NAME qindaqt.shell-layout-validation
     COMMAND qindaqt_panel_layout_validation_tests
 )
+
+qt_add_executable(
+    qindaqt_panel_text_growth_tests
+    tst_panel_text_growth.cpp
+)
+target_link_libraries(
+    qindaqt_panel_text_growth_tests
+    PRIVATE QindaQt::ShellLayout Qt6::Test
+)
+qindaqt_enable_warnings(qindaqt_panel_text_growth_tests)
+add_test(
+    NAME qindaqt.shell-layout-text-growth
+    COMMAND qindaqt_panel_text_growth_tests
+)

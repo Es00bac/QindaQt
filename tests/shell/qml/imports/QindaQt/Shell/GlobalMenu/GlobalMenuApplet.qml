@@ -11,6 +11,7 @@ Item {
     required property var access
     required property var theme
     property bool vertical: false
+    property real textPointSize: 9
 
     objectName: "globalMenuApplet"
     implicitWidth: 64

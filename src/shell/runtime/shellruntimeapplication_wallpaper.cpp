@@ -7,6 +7,7 @@
 
 #include "qindaqt/profiles/profile_catalog.h"
 #include "qindaqt/services/settings_client/settings_client.h"
+#include "qindaqt/shell_layout/panel_text_growth.h"
 
 #include <QDBusConnection>
 
@@ -53,7 +54,9 @@ void ShellRuntimeApplication::initializeWallpaper()
     if (profileIndex >= 0
         && profileIndex < m_profiles.profiles().size()) {
         for (const Profiles::PanelSpec &panel :
-             m_profiles.profiles().at(profileIndex).panels) {
+             ShellLayout::PanelTextGrowth::apply(
+                 m_profiles.profiles().at(profileIndex).panels,
+                 panelTextGrowth())) {
             if (panel.edge == Profiles::Edge::Top) {
                 topInset = std::max(topInset, panel.thickness);
             } else if (panel.edge == Profiles::Edge::Right) {

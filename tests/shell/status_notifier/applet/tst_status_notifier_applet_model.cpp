@@ -65,6 +65,7 @@ private slots:
     void presentationCapIsTruthful();
     void missingDescriptorFailsClosed();
     void projectionIsDeterministic();
+    void passiveItemsAreHidden();
     void menuFlatteningPresentsStructure();
     void menuDepthCapTruncatesHostileChains();
     void menuDefenseDropsHostileEntries();
@@ -257,6 +258,39 @@ void StatusNotifierAppletModelTests::projectionIsDeterministic()
     const auto first = StatusNotifierAppletModel::project(presentation, descriptors, true);
     const auto second = StatusNotifierAppletModel::project(presentation, descriptors, true);
     QCOMPARE(first, second);
+}
+
+// ADR-0458: the SNI spec hides Passive items (the KDE Xwayland Video Bridge
+// is the live example). They draw no row and do not count as overflow.
+void StatusNotifierAppletModelTests::passiveItemsAreHidden()
+{
+    TrayPresentation presentation;
+    presentation.state = PresentationState::Ready;
+    presentation.items = {
+        makeItem(QStringLiteral("org.kde.xwaylandvideobridge"), QStringLiteral(":1.40"),
+                 QStringLiteral("/StatusNotifierItem"), 31),
+        makeItem(QStringLiteral("org.qindaqt.live"), QStringLiteral(":1.41"),
+                 QStringLiteral("/StatusNotifierItem"), 32),
+    };
+    const QList<ItemDescriptor> descriptors = {
+        makeDescriptor(QStringLiteral("org.kde.xwaylandvideobridge"),
+                       QStringLiteral("Xwayland Video Bridge"), ItemStatus::Passive),
+        makeDescriptor(QStringLiteral("org.qindaqt.live"), QStringLiteral("Live"),
+                       ItemStatus::Active),
+    };
+    const auto projection = StatusNotifierAppletModel::project(presentation, descriptors, true);
+    QCOMPARE(projection.phase, AppletPhase::Ready);
+    QCOMPARE(projection.rows.size(), 1);
+    QCOMPARE(projection.rows.constFirst().identity, QStringLiteral("org.qindaqt.live"));
+    QCOMPARE(projection.presentedCount, 1);
+    QCOMPARE(projection.overflowCount, 0);
+
+    // A tray holding only Passive items reads as empty, not as a blank Ready.
+    presentation.items.removeLast();
+    const auto onlyPassive =
+        StatusNotifierAppletModel::project(presentation, descriptors, true);
+    QCOMPARE(onlyPassive.phase, AppletPhase::Empty);
+    QVERIFY(onlyPassive.rows.isEmpty());
 }
 
 void StatusNotifierAppletModelTests::menuFlatteningPresentsStructure()

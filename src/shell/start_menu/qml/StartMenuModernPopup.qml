@@ -72,8 +72,10 @@ C.PanelPopup {
     signal logOffRequested()
 
     objectName: "startMenuModernPopup"
-    width: 520
-    height: Math.min(640, panelColumn.implicitHeight + padding * 2)
+    // ADR-0458: authored at the default 10 pt; grows with the text size.
+    readonly property real growth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
+    width: Math.round(520 * growth)
+    height: Math.min(Math.round(640 * growth), panelColumn.implicitHeight + padding * 2)
     padding: Tokens.space["3"]
 
     onOpened: Qt.callLater(function() {
@@ -209,7 +211,7 @@ C.PanelPopup {
                     ShellIcons.Icon {
                         Layout.alignment: Qt.AlignHCenter
                         name: String(tile.modelData.iconName ?? "")
-                        size: 40
+                        size: Math.round(40 * popup.growth)
                         fallbackText: String(tile.modelData.displayText ?? "")
                         Accessible.ignored: true
                     }

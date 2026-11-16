@@ -216,6 +216,7 @@ void StatusNotifierAppletControllerTests::overflowTruthPassesThrough()
                                  identity, QStringLiteral("active")));
         ItemDescriptor descriptor;
         descriptor.identity = identity;
+        descriptor.status = ItemStatus::Active; // Passive items are hidden (ADR-0458)
         source.m_descriptors.append(descriptor);
         source.m_generations[QStringLiteral(":1.%1").arg(100 + i)] = quint64(50 + i);
     }

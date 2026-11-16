@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
+import QindaQt.Tokens 1.0
 
 Text {
     id: root
@@ -19,7 +20,7 @@ Text {
     text: statusText
     color: hasError ? (colors.danger ?? "#f07c76")
                     : (colors.textMuted ?? "#a9afa9")
-    font.pixelSize: 11
+    font.pointSize: (Tokens.type.caption ?? 8.5)
     elide: Text.ElideRight
     textFormat: Text.PlainText
     Accessible.role: hasError ? Accessible.AlertMessage : Accessible.StaticText

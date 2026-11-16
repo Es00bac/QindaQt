@@ -4,6 +4,7 @@
 #include <qindaqt/services/settings_client/settings_client.h>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <algorithm>
 #include <cmath>
 namespace QindaQt::Screensaver {
 using namespace Services::SettingsClient;
@@ -31,10 +32,12 @@ public:
   QVariantMap values;
   QString error;
   bool editor = false, available = false, reducedMotion = true, reducedTransparency = true;
+  double textGrowth = 1.0;
 };
 QStringList SaverConfiguration::scopedKeys() {
   return {QString::fromLatin1(OptionsKey), QStringLiteral("accessibility.reducedMotion"),
-          QStringLiteral("accessibility.reducedTransparency")};
+          QStringLiteral("accessibility.reducedTransparency"),
+          QStringLiteral("fonts.pointSize"), QStringLiteral("accessibility.textScale")};
 }
 SaverConfiguration::SaverConfiguration(SettingsClient &settings, bool editor, QObject *parent)
     : QObject(parent), d(std::make_unique<Private>(settings, editor)) {
@@ -52,6 +55,7 @@ void SaverConfiguration::reconcile() {
   const auto &snapshot = d->settings.snapshot();
   d->available = false; d->document = {}; d->error.clear();
   d->reducedMotion = d->reducedTransparency = true;
+  d->textGrowth = 1.0;
   if (d->settings.state() == ClientState::Ready && snapshot && snapshot->owner == d->settings.currentOwner() &&
       !snapshot->epoch.isEmpty()) {
     const auto raw = snapshot->values.value(QString::fromLatin1(OptionsKey));
@@ -66,6 +70,11 @@ void SaverConfiguration::reconcile() {
     }
     d->reducedMotion = snapshot->values.value("accessibility.reducedMotion", true).toBool();
     d->reducedTransparency = snapshot->values.value("accessibility.reducedTransparency", true).toBool();
+    // AGENT-CONTRACT (ADR-0458): same formula as ShellLayout::PanelTextGrowth
+    // (this library does not link shell_layout); body = pointSize * textScale.
+    const double body = snapshot->values.value("fonts.pointSize", 10.0).toDouble() *
+        snapshot->values.value("accessibility.textScale", 1.0).toDouble();
+    if (std::isfinite(body) && body > 0.0) d->textGrowth = std::clamp(body / 10.0, 1.0, 6.0);
     if (!d->available) d->error = tr("Saved screensaver options could not be decoded.");
   }
   d->values.clear();
@@ -89,6 +98,7 @@ bool SaverConfiguration::available() const { return d->available; }
 bool SaverConfiguration::busy() const { return d->writer.busy(); }
 bool SaverConfiguration::reducedMotion() const { return d->reducedMotion; }
 bool SaverConfiguration::reducedTransparency() const { return d->reducedTransparency; }
+double SaverConfiguration::textGrowth() const { return d->textGrowth; }
 QString SaverConfiguration::errorText() const { return d->writer.error().isEmpty() ? d->error : d->writer.error(); }
 bool SaverConfiguration::setValue(const QString &key, const QVariant &value) {
   if (!d->editor || !d->available || d->entry.token.isEmpty()) return false;

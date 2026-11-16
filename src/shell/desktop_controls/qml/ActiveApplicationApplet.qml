@@ -110,7 +110,7 @@ Item {
             ShellIcons.Icon {
                 objectName: "activeApplicationIcon"
                 name: root.named ? String(root.access.iconName) : "preferences-system-windows"
-                size: Math.max(0, Math.min(18, root.height - Tokens.space["2"]))
+                size: Math.max(0, Math.min(Math.round(18 * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)), root.height - Tokens.space["2"]))
                 color: root.named ? Tokens.fg.default : Tokens.fg.muted
                 symbolic: !root.named
                 fallbackText: root.named ? root.applicationName : qsTr("Desktop")

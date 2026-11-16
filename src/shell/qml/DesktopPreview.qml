@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Controls
 import QindaQt.Shell
+import QindaQt.Tokens 1.0
 
 Item {
     id: root
@@ -42,7 +43,10 @@ Item {
 
         PanelSurface {
             required property var modelData
+            required property int index
             panel: modelData
+            allPanels: root.profile.panels ?? []
+            precedingPanels: (root.profile.panels ?? []).slice(0, index)
             theme: root.theme
             desktopWidth: root.width
             desktopHeight: root.height
@@ -63,7 +67,7 @@ Item {
             anchors.centerIn: parent
             text: qsTr("Activities overview · Search applications and workspaces")
             color: root.colors.text ?? "white"
-            font.pixelSize: 22
+            font.pointSize: (Tokens.type.body ?? 10) * 1.65
         }
     }
 }

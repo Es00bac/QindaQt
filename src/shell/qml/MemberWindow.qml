@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
+import QindaQt.Tokens 1.0
 
 Rectangle {
     id: root
@@ -17,7 +18,7 @@ Rectangle {
     Rectangle {
         id: memberHeader
         width: parent.width
-        height: 30
+        height: Math.round(30 * Math.max(1, (Tokens.type.body ?? 10) / 10))
         color: root.colors.surfaceRaised ?? "#2c312e"
         border.color: root.colors.border ?? "#3c433f"
 
@@ -27,7 +28,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: root.title
             color: root.colors.text ?? "white"
-            font.pixelSize: 11
+            font.pointSize: (Tokens.type.caption ?? 8.5)
         }
 
         Text {
@@ -47,7 +48,7 @@ Rectangle {
         text: root.glyph + "\n\n" + root.detail
         color: root.colors.text ?? "white"
         font.family: root.terminal ? root.theme.monoFontFamily : root.theme.fontFamily
-        font.pixelSize: root.terminal ? 13 : 16
+        font.pointSize: root.terminal ? (Tokens.type.body ?? 10) * 0.975 : (Tokens.type.subtitle ?? 12.5)
         wrapMode: Text.Wrap
     }
 }

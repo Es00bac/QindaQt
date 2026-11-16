@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
+import QindaQt.Tokens 1.0
 
 Item {
     id: root
@@ -35,7 +36,7 @@ Item {
                     text: modelData
                     color: index === 0 ? root.colors.accentText ?? "#10201b"
                                        : root.colors.textMuted ?? "#a9afa9"
-                    font.pixelSize: 11
+                    font.pointSize: (Tokens.type.caption ?? 8.5)
                 }
             }
         }

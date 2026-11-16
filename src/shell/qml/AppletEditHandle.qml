@@ -63,7 +63,7 @@ Item {
             anchors.centerIn: parent
             text: "☰"
             color: Tokens.ready ? Tokens.fg.default : "#dddddd"
-            font.pixelSize: Math.max(8, Math.min(14, parent.height - 6))
+            font.pixelSize: Math.max(8, Math.min(Math.round(14 * Math.max(1, (Tokens.type.body ?? 10) / 10)), parent.height - 6))
             Accessible.ignored: true
         }
     }

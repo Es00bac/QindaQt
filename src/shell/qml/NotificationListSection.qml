@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 pragma ComponentBehavior: Bound
 import QtQuick
+import QindaQt.Tokens 1.0
 
 Item {
     id: root
@@ -21,7 +22,7 @@ Item {
         anchors.top: parent.top
         text: root.heading
         color: root.colors.textMuted ?? "#a9afa9"
-        font.pixelSize: 12
+        font.pointSize: (Tokens.type.body ?? 10) * 0.9
         font.bold: true
         textFormat: Text.PlainText
     }

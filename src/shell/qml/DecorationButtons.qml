@@ -52,7 +52,8 @@ Item {
                     visible: root.glyphsVisible
                     text: modelData.glyph
                     color: root.trafficLights ? "#3A302D" : root.colors.textMuted ?? "#a9afa9"
-                    font.pixelSize: root.trafficLights ? 8 : 13
+                    // The glyph scales with its button (13-14 px), not with the text size.
+                    font.pixelSize: Math.round(parent.width * (root.trafficLights ? 0.62 : 0.93))
                     font.bold: root.trafficLights
                 }
             }

@@ -24,8 +24,8 @@ AbstractButton {
     readonly property bool showsLunaIcon: luna && !doNotDisturbShown
 
     objectName: "notificationCenterApplet"
-    implicitWidth: vertical ? 40 : 36
-    implicitHeight: vertical ? 40 : 28
+    implicitWidth: Math.round((vertical ? 40 : 36) * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
+    implicitHeight: Math.round((vertical ? 40 : 28) * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
     enabled: available
     checkable: false
     focusPolicy: Qt.TabFocus
@@ -63,7 +63,7 @@ AbstractButton {
                    : !root.available ? (root.colors.textMuted ?? "#a9afa9")
                    : root.down ? (root.colors.accentText ?? "#10201b")
                    : (root.colors.text ?? "white")
-            font.pixelSize: root.vertical ? 17 : 15
+            font.pointSize: (Tokens.type.body ?? 10) * (root.vertical ? 1.275 : 1.125)
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             textFormat: Text.PlainText
@@ -74,7 +74,7 @@ AbstractButton {
             anchors.centerIn: parent
             visible: root.showsLunaIcon
             name: "notifications"
-            size: root.vertical ? 20 : 16
+            size: Math.round((root.vertical ? 20 : 16) * Math.max(1.0, (Tokens.type.body ?? 10) / 10.0))
             color: "white"
             symbolic: true
             opacity: root.available ? 1.0 : 0.5

@@ -5,6 +5,8 @@ Item {
     id: root
     property var environment: null
     readonly property var config: environment ? environment.configuration : null
+    // ADR-0458: confirmed text size factor; 1 until a snapshot is confirmed.
+    readonly property real growth: config && typeof config.textGrowth === "number" ? config.textGrowth : 1
     readonly property real elapsed: environment ? environment.clock.seconds : 0
     readonly property var readings: environment ? ("readings" in environment ? environment.readings : environment.telemetry.readings) : ({})
     readonly property var instrumentMount: sceneLoader.status === Loader.Ready && sceneLoader.item
@@ -58,16 +60,17 @@ Item {
         sampleAgeMilliseconds: root.environment && typeof root.environment.telemetry.sampleAgeMilliseconds==="number" ? root.environment.telemetry.sampleAgeMilliseconds : -1
         display: typeof saverDisplay !== "undefined" ? saverDisplay.readings : ({})
         compact: root.config && root.config.values.hudDensity === "compact"
+        textGrowth: root.growth
         anchors.left: parent.left
         anchors.bottom: embedded ? undefined : parent.bottom
         anchors.top: embedded ? parent.top : undefined
         anchors.margins: embedded ? 0 : Math.max(20, Math.min(root.width, root.height) * 0.035)
-        width: embedded ? parent.width : Math.min(510, root.width - 40)
+        width: embedded ? parent.width : Math.min(Math.round(510 * textGrowth), root.width - 40)
     }
     Text {
         anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 28
         text: root.environment ? root.environment.title.toUpperCase() : ""
-        font.family: "monospace"; font.pixelSize: 11; font.letterSpacing: 3
+        font.family: "monospace"; font.pixelSize: Math.round(11 * root.growth); font.letterSpacing: 3
         color: "#c3e9e7"; opacity: 0.8; style: Text.Outline; styleColor: "#151d29"
         visible: !root.sceneTelemetry
     }

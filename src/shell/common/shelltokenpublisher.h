@@ -3,6 +3,7 @@
 
 #include "qindaqt/design_tokens/accessibility_inputs.h"
 
+#include <QFont>
 #include <QObject>
 #include <QString>
 
@@ -55,11 +56,19 @@ signals:
 
 private:
     [[nodiscard]] bool publishSelected(QString *error);
+    // AGENT-CONTRACT (ADR-0458): text that names no size (plain Label/Text,
+    // Menu and MenuItem, Button) inherits the application font. Scale that
+    // font by body / 10 from the size the process started with, so the
+    // shipped 10 pt / 1.0 setting leaves it untouched and every larger
+    // setting grows every unsized string in step with the Tokens.type ramp.
+    void applyApplicationFont();
 
     QQmlEngine &m_engine;
     Themes::ThemeCatalog &m_themes;
     DesignTokens::AccessibilityInputs m_accessibilityInputs;
     QString m_fontFamilyOverride;
+    QFont m_baseApplicationFont;
+    bool m_hasBaseApplicationFont = false;
     DesignTokens::TokenFacade *m_facade = nullptr;
 };
 

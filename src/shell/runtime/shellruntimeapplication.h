@@ -176,6 +176,11 @@ private:
     void propagateThemeToSurfaces();
     void attachOutputSignals(QScreen *screen);
     void scheduleOutputReconcile();
+    // ADR-0458: the text growth factor of the confirmed font preference (the
+    // startup read until the bridge confirms one). Panels are solved at
+    // authored thickness times this; the notes inset follows it too.
+    [[nodiscard]] double panelTextGrowth() const;
+    void refreshTextGrowth();
     // Live layout adoption: reloads the profile catalog and reconciles the
     // surface set when the saved selection or the user-store copy changes.
     // An empty preferred id adopts content only (keep the selection).
@@ -325,6 +330,9 @@ private:
     std::unique_ptr<KGlobalAccelShortcutRegistrar> m_globalShortcutRegistrar;
     std::unique_ptr<NotificationCenterShortcut> m_notificationCenterShortcut;
     QTimer m_outputDebounce;
+    // Growth the current panel surface set was solved with; a confirmed font
+    // change that moves it triggers one reconcile (refreshTextGrowth()).
+    double m_appliedTextGrowth = 1.0;
     QTimer m_windowActionsRetry;
     // Catalog directories captured at startup for live layout adoption; the
     // user store participates last, so Apply's saved copy wins on reload.

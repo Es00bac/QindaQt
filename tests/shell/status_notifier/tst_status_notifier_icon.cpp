@@ -93,6 +93,7 @@ private slots:
     void renderFallsBackToHicolor();
     void renderUsesDirectRootHitAsLastResort();
     void renderFallbackIsDeterministicAndRefusesTraversal();
+    void unresolvedNameRendersTheNeutralApplicationIcon();
     void renderIgnoresUndecodableThemeFiles();
     void locatorRejectsEscapingThemeDirectories();
     void rendererBoundsThemeAndFallbackImages();
@@ -246,6 +247,31 @@ void StatusNotifierIconTests::renderFallbackIsDeterministicAndRefusesTraversal()
     IconPayload absolute;
     absolute.iconName = QStringLiteral("/etc/passwd");
     QCOMPARE(renderer.render(absolute, 24), first);
+}
+
+// ADR-0458: an unresolvable name with no pixmap shows the theme's neutral
+// application icon rather than the flat boxed placeholder.
+void StatusNotifierIconTests::unresolvedNameRendersTheNeutralApplicationIcon()
+{
+    QString error;
+    // The root is itself the theme, as in renderResolvesThemedIconsByNearestSize.
+    const QString root = fixtureRoot(QStringLiteral("neutral"));
+    QVERIFY2(writeFile(root + QStringLiteral("/index.theme"),
+                       "[Icon Theme]\nName=QindaQtTest\nDirectories=32x32/apps\n\n"
+                       "[32x32/apps]\nSize=32\n",
+                       &error)
+                 && writeImage(root + QStringLiteral("/32x32/apps"),
+                               QStringLiteral("application-x-executable"), QSize(32, 32),
+                               QColor(1, 2, 3), &error),
+             qPrintable(error));
+
+    StatusNotifierIconRenderer renderer({root});
+    IconPayload icon;
+    icon.iconName = QStringLiteral("xwaylandvideobridge");
+    const QImage rendered = renderer.render(icon, 32);
+    QCOMPARE(rendered.size(), QSize(32, 32));
+    QVERIFY(rendered != StatusNotifierIconRenderer::fallbackIcon(32));
+    QCOMPARE(rendered.pixelColor(5, 5), QColor(1, 2, 3));
 }
 
 void StatusNotifierIconTests::renderIgnoresUndecodableThemeFiles()

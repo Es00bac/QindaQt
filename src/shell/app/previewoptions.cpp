@@ -2,6 +2,8 @@
 #include "previewoptions.h"
 #include "capturegeometry.h"
 
+#include "qindaqt/design_tokens/accessibility_inputs.h"
+
 #include <QCommandLineParser>
 #include <QCoreApplication>
 
@@ -41,6 +43,14 @@ PreviewOptionsResult parsePreviewOptions(QCoreApplication &application)
          QStringLiteral("Preview window height in logical pixels."),
          QStringLiteral("pixels"),
          QStringLiteral("720")},
+        {QStringLiteral("point-size"),
+         QStringLiteral("Base font size in points (fonts.pointSize), 6 to 72."),
+         QStringLiteral("pt"),
+         QStringLiteral("10")},
+        {QStringLiteral("text-scale"),
+         QStringLiteral("Text scale (accessibility.textScale), 0.5 to 3."),
+         QStringLiteral("x"),
+         QStringLiteral("1")},
         {QStringLiteral("screenshot"),
          QStringLiteral("Render one deterministic frame to a PNG and exit."),
          QStringLiteral("path")},
@@ -56,7 +66,21 @@ PreviewOptionsResult parsePreviewOptions(QCoreApplication &application)
         return {{}, QStringLiteral("Preview dimensions must be integers of at least 640x480 logical pixels, at most 16384 per axis and 67108864 total")};
     }
 
+    bool pointSizeIsValid = false;
+    bool textScaleIsValid = false;
+    const double pointSize = parser.value(QStringLiteral("point-size")).toDouble(&pointSizeIsValid);
+    const double textScale = parser.value(QStringLiteral("text-scale")).toDouble(&textScaleIsValid);
+    if (!pointSizeIsValid || !textScaleIsValid
+        || pointSize < DesignTokens::AccessibilityInputs::minimumBasePointSize
+        || pointSize > DesignTokens::AccessibilityInputs::maximumBasePointSize
+        || textScale < DesignTokens::AccessibilityInputs::minimumTextScale
+        || textScale > DesignTokens::AccessibilityInputs::maximumTextScale) {
+        return {{}, QStringLiteral("--point-size must be 6 to 72 and --text-scale 0.5 to 3")};
+    }
+
     PreviewOptions options;
+    options.pointSize = pointSize;
+    options.textScale = textScale;
     options.profileId = parser.value(QStringLiteral("profile"));
     options.themeId = parser.value(QStringLiteral("theme"));
     options.profileDirectory = parser.value(QStringLiteral("profile-dir"));

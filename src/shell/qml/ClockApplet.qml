@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
+import QindaQt.Tokens 1.0
 
 Item {
     id: root
@@ -74,7 +75,9 @@ Item {
         // rendering"). An outline or bold face at 11 px fills the counters
         // and left the digits illegible on the tray well.
         color: root.luna ? "white" : (root.colors.text ?? "white")
-        font.pixelSize: root.vertical ? 9 : 11
+        // ADR-0458: follows fonts.pointSize x accessibility.textScale; the
+        // default 10 pt keeps today's 11 px (9 px on a vertical panel).
+        font.pointSize: root.vertical ? (Tokens.type.caption ?? 8.5) * 0.8 : (Tokens.type.caption ?? 8.5)
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         wrapMode: Text.NoWrap

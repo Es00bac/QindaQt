@@ -302,7 +302,7 @@ bool NotificationWindowController::createWindows(QScreen &screen, QString *error
     }
     const auto layout = ShellSurface::NotificationSurfaceLayoutPlanner::plan(
         screen.geometry().size(), PopupMargins, CenterMargins,
-        m_presentation.popupCount());
+        m_presentation.popupCount(), m_textGrowth);
     if (!layout.ok()) {
         setError(error, layout.error);
         return false;
@@ -324,7 +324,8 @@ bool NotificationWindowController::resizeWindows(QScreen &screen, int popupCount
                                                   QString *error)
 {
     const auto layout = ShellSurface::NotificationSurfaceLayoutPlanner::plan(
-        screen.geometry().size(), PopupMargins, CenterMargins, popupCount);
+        screen.geometry().size(), PopupMargins, CenterMargins, popupCount,
+        m_textGrowth);
     if (!layout.ok()) {
         setError(error, layout.error);
         return false;
