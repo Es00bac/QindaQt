@@ -99,6 +99,11 @@ ends and its end zone begins. Applet chips have no background at rest, a cut
 plate under the pointer, and a striped, lifted plate while their popup is
 open. A panel's translucency quick setting has no effect on a plate.
 
+A pin in a quick-launch strip on a plate panel grows on a lifted keycap with the
+accent stripe, and the bar grows an enamel name tab beside it, cut on its outer
+corners, stitched at the joint and carrying the name on label tape
+([Quick launch hover](desktop-controls.md#quick-launch-hover)).
+
 ## Presentations
 
 | Applet | Setting | What it shows |

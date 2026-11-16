@@ -180,6 +180,62 @@ publications, the revision read at gesture time) and
 republish and a spinner on another window, and retires when its own row
 changes). New search surfaces must call `present()` and `dismiss()`.
 
+## Quick launch hover
+
+In a panel (not a dock) the pin under the pointer grows and the bar grows a
+name tab beside it. A dock keeps its Gaussian zoom and tooltip.
+
+- **Icon.** The pin's icon scales to about 1.6x (never past the strip's cross
+  extent less 4 px), centred on its own slot and painted above its neighbours.
+  The slot, hit targets and neighbours do not move (the dock zoom's
+  `AGENT-GUARD`). 120 ms; instant under reduced motion. The panel icon cap is
+  `min(20 x growth, cross extent - padding)` with
+  `growth = max(1, Tokens.type.body / 10)`, so icons grow with the text size
+  preference. A pin that is pressed or dragged, or any open menu, stack or
+  prompt, ends the bloom and the tab.
+- **Tab.** One shared `QuickLaunchNameTab` window per strip, created when a pin
+  is first pointed at and destroyed 0.5 s after the pointer leaves the pins
+  ([ADR-0396](../adr/0396-create-per-tile-popups-on-demand-and-release-their-windows.md)).
+  It is a `Qt.ToolTip` child of the panel window, non-focusing,
+  non-grabbing and transparent for input, so it never takes the hover that
+  keeps it open or blocks clicks beneath it, and it changes neither the
+  panel's exclusive zone nor its input mask. It sits flush against the
+  panel's inner edge, overlapping the panel by its 1 px divider, and extends
+  away from the screen edge: right of a left panel, left of a right panel,
+  below a top panel, above a bottom panel. It appears without a delay and
+  slides to a neighbouring pin in 80 ms (instant under reduced motion); a 40 ms
+  grace after the pointer leaves one pin keeps the window up for the next.
+  The window spans the strip and the tab slides inside it, so the compositor
+  never repositions a popup mid-slide. The name is `Tokens.type.body`, one
+  line, elided past 320 px, and the tab is at least as thick as the tile slot.
+- **Look.** `QuickLaunchTabBody` has two dressings of one shape. In a plate
+  theme (`cornerStyle: chamfer`, [Qind Qompany](qind-qompany.md)) the tab is
+  an opaque `bg.raised` enamel plate continuous with the roster plate: its two
+  outer corners are cut at 45 degrees, it carries the fine inset line, three
+  stitches (`StitchSeam`) mark the joint where it meets the bar, and the name
+  is printed in capitals on dark label tape (`LabelTape`) in the signage face
+  (`Barlow` when installed, otherwise the theme face; the `ClockTape` rule).
+  The hovered icon sits on a lifted keycap (`QuickLaunchKeycap`: lifted face,
+  heavier bottom edge, fine inset line, accent livery stripe on its left
+  edge), so the state is a stripe, a lifted fill and a line, not color alone.
+  A round theme gets the panel material, rounded outer corners and the name in
+  plain body weight, with the pointer wash hugging the grown icon.
+- **Panel facts.** The strip is not handed its panel's edge or the theme's
+  plate mode. `QuickLaunchHover` reads `panel.edge`, `plateMode` and
+  `materialTranslucent` from the hosting `PanelContent` (found by walking
+  parents), and `panelEdge` / `plateMode` on the applet override them for
+  tests and other hosts. Plumbing them through `AppletChip` instead is the
+  cleaner follow-up if the panel files are free.
+
+Focused rows: `qindaqt.quick-launch-hover` (`tst_quick_launch_hover`: only the
+pointer pin blooms with higher `z` and unchanged layout; the tab opens on the
+correct side for all four edges in a plate and a round theme, follows the pointer
+to a neighbour without hiding, hides on leave and press; dock mode opens no
+tab; reduced motion has zero durations; the size preference grows the name
+and the icon cap; long names elide). With `QINDAQT_REVIEW_DIR` set it writes the
+review PNGs for Qind Qompany, its Seawall twin and a round theme at 10 pt and
+15 pt.
+
 ## Popup windows
 
 Dock tile tooltips are `Popup.Window` popups, and a `Popup.Window` keeps its

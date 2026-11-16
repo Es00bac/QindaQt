@@ -58,9 +58,13 @@ Item {
                                  && String(row.entryId) !== fileManagerEntry)
         : access.rows
     readonly property bool showRows: ready && rows.length > 0
+    // The panel icon cap follows the text size: panels grow with it, so a
+    // 20 px icon would shrink relative to its bar at larger sizes.
+    readonly property real textGrowth: Tokens.ready ? Math.max(1.0, Tokens.type.body / 10) : 1.0
     readonly property int iconExtent: dockMode
         ? Math.min(40, Math.max(16, resolvedDockTileSize - 8))
-                                               : Math.max(0, Math.min(20, (vertical ? width : height) - Tokens.space["2"]))
+                                               : Math.max(0, Math.min(Math.round(20 * textGrowth),
+                                                                      (vertical ? width : height) - Tokens.space["2"]))
     readonly property int tileExtent: dockMode ? resolvedDockTileSize
                                                : iconExtent + Tokens.space["2"] * 2
     readonly property real slotExtent: tileExtent + Tokens.space["1"]
@@ -84,6 +88,28 @@ Item {
         Math.max(0, (dockMode ? iconExtent
                               : Math.min(40, Math.max(16, resolvedDockTileSize - 8)))
                    - resolvedDockTileSize / 2) + 3
+
+    // Panel-mode hover (the pin bloom and the name tab); see
+    // QuickLaunchHover.qml. Dock mode leaves it disabled.
+    property string panelEdge: ""
+    property bool plateMode: false
+    readonly property int crossExtent: vertical ? width : height
+
+    QuickLaunchHover {
+        id: hover
+        strip: root
+        active: !root.dockMode && root.showRows
+        panelEdge: root.panelEdge
+        plateMode: root.plateMode
+        vertical: root.vertical
+        iconExtent: root.iconExtent
+        slotExtent: root.slotExtent
+        crossExtent: root.crossExtent
+        reducedMotion: root.reducedMotion
+        suppressed: gestures.dragFrom >= 0 || itemMenu.visible || stackPopup.visible
+                    || promptPopup.visible || feedbackPopup.visible
+        tileAt: root.tileAt
+    }
 
     // AGENT-NOTE: an empty dock is a zero-size chip yet must take its first
     // drop, so its drop area is a square reaching one tile each way from
@@ -299,6 +325,13 @@ Item {
                 luna: root.luna
                 launchEnabled: root.ready && Boolean(root.access.launchGranted)
                 zoomScale: root.dockZoomFor(x + width / 2)
+                grown: hover.bloomsAt(index) && !down && !dragHeld
+                growTarget: hover.growTarget
+                keycapMax: hover.keycapMax
+                plateStyle: hover.plateStyle
+                growDuration: hover.growDuration
+                onHoveredChanged: hover.pinHover(index, hovered)
+                onDownChanged: hover.pinPress(index, down)
                 mainShift: gestures.shiftFor(index)
                 dragHeld: index === gestures.dragFrom
                 mergeTarget: index === gestures.hoverTarget

@@ -25,6 +25,10 @@ tile, like the launcher's stale pins. The launcher's Pinned section, the start
 menu's pinned grid, and application tiles all list the dock's applications,
 group members included.
 
+On a panel (not a dock) pointing at a pin grows its icon and extends the bar
+with a tab that names the application; see
+[Desktop controls](desktop-controls.md#quick-launch-hover).
+
 ## Permanent ends
 
 A quick-launch instance can show a slice of the dock, chosen by its profile

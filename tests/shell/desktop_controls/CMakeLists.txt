@@ -180,6 +180,10 @@ endforeach()
 qindaqt_add_desktop_controls_qml_test(qindaqt_desktop_controls_qml_dock_tests
     tst_desktop_controls_qml_dock.cpp qindaqt.desktop-controls-offscreen-dock)
 
+# Panel-mode quick-launch hover: the pin bloom and the name tab.
+qindaqt_add_desktop_controls_qml_test(qindaqt_quick_launch_hover_tests
+    tst_quick_launch_hover.cpp qindaqt.quick-launch-hover)
+
 add_test(
     NAME qindaqt.desktop-controls-boundary
     COMMAND "${CMAKE_COMMAND}"
