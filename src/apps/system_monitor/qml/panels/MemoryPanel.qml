@@ -53,7 +53,7 @@ Parts.MonitorPanel {
 
         Tk.Flex {
             Tk.Flex.shrink: 0
-            implicitHeight: Math.max(Tk.Theme.size.graphMinHeight * 1.5, panel.height * 0.35)
+            implicitHeight: Math.max((Tk.Theme.size.graphMinHeight * Tk.Theme.font.body / 12) * 1.5, panel.height * 0.35)
             gap: Tk.Theme.space.md
 
             Parts.ValueDisplay {

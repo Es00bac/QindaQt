@@ -19,6 +19,7 @@ class TaskListRosterInputQmlTests final : public QObject {
 private slots:
   void windowAndMemberAndContainerClicksUseRevision();
   void keyboardActivatesAndArrowsMoveFocus();
+  void memberDelegatesSurviveRemovalAndTeardownWithoutErrors();
 };
 
 void TaskListRosterInputQmlTests::windowAndMemberAndContainerClicksUseRevision() {
@@ -88,6 +89,52 @@ void TaskListRosterInputQmlTests::keyboardActivatesAndArrowsMoveFocus() {
   QTest::keyClick(rig.window.get(), Qt::Key_Return);
   QTRY_COMPARE(rig.calls(), QStringList{QStringLiteral("activateTaskWindow:g3,g3-m2,7")});
   QCOMPARE(members.at(1)->property("titleText").toString(), QStringLiteral("Member 2"));
+}
+
+// AGENT-GUARD: a member delegate's `host` is null while its Repeater creates
+// or tears it down; the r56 shell logged `Cannot read property 'enabled' /
+// 'vertical' / 'lifted' / 'rolledUp' of null` from this path. The registered
+// task-list test rows run with QT_FATAL_WARNINGS=1, so any QML TypeError in
+// the removal or destruction below aborts the row.
+void TaskListRosterInputQmlTests::memberDelegatesSurviveRemovalAndTeardownWithoutErrors() {
+  const Entries e = reviewColumn();
+  Rig rig;
+  QVERIFY2(rig.start({48, 640}, true, QStringLiteral("qinda-dark.json"), e.rows,
+                     e.windows),
+           qPrintable(rig.error));
+  QTRY_VERIFY(plateFor(rig.roster, QStringLiteral("g9")) != nullptr);
+  // Drop every container (and so every member delegate), then bring them back.
+  QVariantList flat;
+  flat << e.rows.at(0);
+  rig.facade->setProperty("entryRows", flat);
+  QTRY_VERIFY(plateFor(rig.roster, QStringLiteral("g9")) == nullptr);
+  rig.facade->setProperty("entryRows", e.rows);
+  QTRY_VERIFY(plateFor(rig.roster, QStringLiteral("g9")) != nullptr);
+  // Null the host of a live member the way delegate creation/teardown does;
+  // the bindings re-evaluate and must not raise TypeErrors. A message handler
+  // (not QT_FATAL_WARNINGS, which does not reliably abort on QML binding
+  // errors) counts them.
+  QQuickItem *g3 = plateFor(rig.roster, QStringLiteral("g3"));
+  QVERIFY(g3 != nullptr);
+  const auto members = itemsNamed(g3, QStringLiteral("taskListRosterMember"));
+  QVERIFY(!members.isEmpty());
+  static int qmlErrors = 0;
+  qmlErrors = 0;
+  const auto previous = qInstallMessageHandler(
+      [](QtMsgType, const QMessageLogContext &, const QString &message) {
+        if (message.contains(QLatin1String("TypeError"))
+            || message.contains(QLatin1String("ReferenceError")))
+          ++qmlErrors;
+      });
+  for (QQuickItem *member : members)
+    member->setProperty("host", QVariant::fromValue<QObject *>(nullptr));
+  QTest::qWait(20);
+  // Tear the whole roster down with live member delegates.
+  rig.rosterOwner.reset();
+  rig.roster = nullptr;
+  QTest::qWait(20);
+  qInstallMessageHandler(previous);
+  QCOMPARE(qmlErrors, 0);
 }
 
 QTEST_MAIN(TaskListRosterInputQmlTests)

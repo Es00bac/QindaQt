@@ -1,16 +1,19 @@
-## November 15 — QindaTK text follows the desktop font; qindatk r24 packaged
+## November 16 — QindaTK apps stayed tiny after r56: repaired and installed on both hosts
 
-The font size reached only the seven QindaTK apps wired in ADR-0460; about
-twenty others kept 12 px body text at a 13 pt desktop font. QindaTK
-`18201532` now takes its text size and families from the platform theme's
-application font in every app (ADR-0461, QindaTK D-364): body 17 px at 13 pt,
-and a running app follows a change. Packaged as `dev-libs/qindatk-0.1.0-r24`
-(overlay `563467d`), same ABI sub-slot.
+Three defects: unwired QindaTK apps never got the font size (QindaTK D-364,
+ADR-0461); the token session of ADR-0460 never published in installed apps
+(`6a4a8661b`, synchronous singleton lookup); the bridge painted status
+colours black (QindaTK D-365). System Monitor's columns grow with text.
 
-Not installed yet: passwordless sudo had expired. Run
-`qinda-sync packages '=dev-libs/qindatk-0.1.0-r24'` on qinda and qinda-top.
+Installed on qinda (source) and qinda-top (qinda's binaries) on 2026-11-16
+from overlay `0c3624a`: `dev-libs/qindatk-0.1.0-r25`,
+`gui-apps/qindaqt-system-monitor-0.1.0_pre20261116`,
+`gui-apps/qindalink-0.1.0_pre20261116`. `qcheck` passes on both; the
+installed System Monitor renders the session theme and large text on both.
 
-Open: QindaStudio's literal pixel sizes; theme colours for unbridged apps.
+Open: theme colours for Screenshot, Voice, Viewer and QindaLutris wait for
+the next desktop revision; dashboard panel heights at large text; QindaStudio
+literal sizes; the notification applet's missing Tokens import.
 
 ## November 15 — text follows the interface font; desktop r56
 

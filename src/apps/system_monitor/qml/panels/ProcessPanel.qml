@@ -46,7 +46,7 @@ Parts.MonitorPanel {
             id: filter
             objectName: "processFilter"
             small: true
-            implicitWidth: 150
+            implicitWidth: Math.round(150 * panel.em)
             placeholderText: qsTr("Filter")
             tooltip: qsTr("Match on name, command, user or PID")
             onTextChanged: Processes.filterText = text
@@ -155,7 +155,7 @@ Parts.MonitorPanel {
                 },
                 Tk.TableColumn {
                     key: "user"; title: qsTr("User"); width: Math.round(76 * panel.em); muted: true
-                    visible: panel.width > 460
+                    visible: panel.width > Math.round(460 * panel.em)
                 },
                 Tk.TableColumn {
                     key: "threads"; title: qsTr("Thr"); width: Math.round(42 * panel.em)
@@ -165,7 +165,7 @@ Parts.MonitorPanel {
                     // the right edge. Thread count and the I/O rates are the
                     // ones that answer a narrower question, so they are the
                     // ones that go when the panel is not wide enough.
-                    visible: panel.width > 560
+                    visible: panel.width > Math.round(560 * panel.em)
                 },
                 Tk.TableColumn {
                     key: "memory"; title: qsTr("Memory"); width: Math.round(80 * panel.em)
@@ -173,21 +173,21 @@ Parts.MonitorPanel {
                     formatter: function(v) { return Facade.bytes(v) }
                 },
                 Tk.TableColumn {
-                    key: "readRate"; title: qsTr("Read"); width: Math.round(76 * panel.em)
+                    key: "readRate"; title: qsTr("Read"); width: Math.round(96 * panel.em)
                     align: Qt.AlignRight; mono: true; muted: true; descendingFirst: true
-                    visible: panel.width > 760
+                    visible: panel.width > Math.round(760 * panel.em)
                     formatter: function(v) { return Facade.rate(v) }
                 },
                 Tk.TableColumn {
-                    key: "writeRate"; title: qsTr("Write"); width: Math.round(76 * panel.em)
+                    key: "writeRate"; title: qsTr("Write"); width: Math.round(96 * panel.em)
                     align: Qt.AlignRight; mono: true; muted: true; descendingFirst: true
-                    visible: panel.width > 760
+                    visible: panel.width > Math.round(760 * panel.em)
                     formatter: function(v) { return Facade.rate(v) }
                 },
                 Tk.TableColumn {
                     key: "cpuHistory"; title: ""; width: 54
                     sortable: false; resizable: false
-                    visible: panel.width > 620
+                    visible: panel.width > Math.round(620 * panel.em)
                     delegate: Component {
                         Tk.Sparkline {
                             anchors.verticalCenter: parent.verticalCenter

@@ -25,6 +25,8 @@ endfunction()
 
 qindaqt_system_monitor_dashboard_test(qindaqt_system_monitor_dashboard_layout_tests
     tst_dashboard_layout.cpp)
+qindaqt_system_monitor_dashboard_test(qindaqt_system_monitor_dashboard_large_text_tests
+    tst_dashboard_large_text.cpp)
 qindaqt_system_monitor_dashboard_test(qindaqt_system_monitor_chart_rendering_tests
     tst_chart_rendering.cpp)
 
@@ -42,4 +44,9 @@ add_test(NAME qindaqt.system-monitor-chart-rendering
     COMMAND qindaqt_system_monitor_chart_rendering_tests)
 set_tests_properties(qindaqt.system-monitor-chart-rendering
     PROPERTIES LABELS "system-monitor;charts" TIMEOUT 60
+               ENVIRONMENT "${_offscreen}")
+add_test(NAME qindaqt.system-monitor-dashboard-large-text
+    COMMAND qindaqt_system_monitor_dashboard_large_text_tests)
+set_tests_properties(qindaqt.system-monitor-dashboard-large-text
+    PROPERTIES LABELS "system-monitor;layout" TIMEOUT 60
                ENVIRONMENT "${_offscreen}")

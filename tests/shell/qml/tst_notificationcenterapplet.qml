@@ -155,6 +155,20 @@ Item {
             compare(glyph.text, "◉");
         }
 
+        // Guards the missing `import QindaQt.Tokens` of desktop r56: a
+        // ReferenceError in the Tokens-based size bindings leaves the implicit
+        // size at 0 (and only logs), so assert the sizes are real.
+        function test_implicitSizeComesFromTheTokenRamp() {
+            const applet = createTemporaryObject(appletComponent, testRoot);
+            verify(applet !== null);
+            verify(applet.implicitWidth >= 36);
+            verify(applet.implicitHeight >= 28);
+            const tall = createTemporaryObject(appletComponent, testRoot,
+                                               { "vertical": true });
+            verify(tall.implicitWidth >= 40);
+            verify(tall.implicitHeight >= 40);
+        }
+
         function test_nullAccessIsDisabled() {
             const applet = createTemporaryObject(
                                appletComponent, testRoot, { "access": null });

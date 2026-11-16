@@ -25,6 +25,13 @@ set_tests_properties(qindaqt.shell-native-notification-lock PROPERTIES
 add_subdirectory(link_focus_relay)
 
 add_test(
+    NAME qindaqt.shell-qml-singleton-imports
+    COMMAND ${CMAKE_COMMAND}
+        -DQINDAQT_SOURCE_DIR=${PROJECT_SOURCE_DIR}
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/verify_qml_singleton_imports.cmake
+)
+
+add_test(
     NAME qindaqt.shell-icon-coverage
     COMMAND ${CMAKE_COMMAND}
         -DQINDAQT_SOURCE_DIR=${PROJECT_SOURCE_DIR}

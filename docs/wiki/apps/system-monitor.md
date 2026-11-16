@@ -138,6 +138,21 @@ rows (memory and storage at 720p) scrolls vertically instead of squeezing
 rows together. If you have moved or resized a panel, your arrangement wins;
 the window-size fitting applies only to panels still at their default size.
 
+### Large desktop text
+
+The window is judged in text units (window size divided by the desktop body
+font size), because 1280 px is 98 body-widths at 10 pt but only 53 at 18 pt.
+Panel size floors, the core and sensor column widths, chart minimums, process
+table column widths and its column-hiding breakpoints are all authored for the
+12 px reference body and scale with `Tk.Theme.font.body / 12`. When the window
+is under about 90 x 48 body units the dock is replaced by one scrolling column
+of framed panels (`StackedDashboard.qml`): every panel stays whole and the
+column scrolls. 1280x720 at 10 pt and 2560x1440 at 18 pt keep the dock;
+1280x800 at 13 pt and 1920x1080 at 18 pt stack. Dock drag, hide and persisted
+layout apply only to the docked arrangement; **Layout -> Reset** does nothing
+while stacked. Single-panel windows (`--panel`) are unaffected: they were
+already one panel that scrolls.
+
 ## Managing processes
 
 Select a process to see its command line, resource use, thread count, nice

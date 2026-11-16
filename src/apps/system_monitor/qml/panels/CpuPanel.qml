@@ -81,7 +81,7 @@ Parts.MonitorPanel {
         Tk.Flex {
             Tk.Flex.grow: 1
             Tk.Flex.basis: 0
-            Tk.Flex.minHeight: Tk.Theme.size.graphMinHeight * 1.5
+            Tk.Flex.minHeight: (Tk.Theme.size.graphMinHeight * Tk.Theme.font.body / 12) * 1.5
             gap: Tk.Theme.space.md
             align: Tk.Flex.Stretch
 

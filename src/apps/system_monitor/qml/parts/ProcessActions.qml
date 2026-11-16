@@ -43,7 +43,7 @@ Tk.Flex {
     Tk.NumberField {
         objectName: "niceField"
         small: true
-        implicitWidth: 64
+        implicitWidth: Math.round(64 * Tk.Theme.font.body / 12)
         from: -20
         to: 19
         stepSize: 1

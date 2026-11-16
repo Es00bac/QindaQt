@@ -70,7 +70,7 @@ Item {
             direction: Tk.Flex.Column
             gap: 0
             implicitHeight: Tk.Theme.size.row * 1.6
-            implicitWidth: Tk.Theme.size.panelMinWidth * 0.4
+            implicitWidth: (Tk.Theme.size.panelMinWidth * Tk.Theme.font.body / 12) * 0.4
             Tk.Caption {
                 text: display.label
                 visible: display.label.length > 0
@@ -91,7 +91,7 @@ Item {
             align: Tk.Flex.Center
             gap: Tk.Theme.space.sm
             implicitHeight: Tk.Theme.size.controlSm
-            implicitWidth: Tk.Theme.size.panelMinWidth * 0.8
+            implicitWidth: (Tk.Theme.size.panelMinWidth * Tk.Theme.font.body / 12) * 0.8
             Tk.Mono {
                 text: display.label
                 visible: display.label.length > 0
@@ -99,7 +99,7 @@ Item {
                 elide: Text.ElideRight
                 Tk.Flex.shrink: 1
                 Tk.Flex.minWidth: 0
-                Tk.Flex.maxWidth: display.labelWidth > 0 ? display.labelWidth : Tk.Theme.size.panelMinWidth * 0.5
+                Tk.Flex.maxWidth: display.labelWidth > 0 ? display.labelWidth : (Tk.Theme.size.panelMinWidth * Tk.Theme.font.body / 12) * 0.5
             }
             Tk.Meter {
                 Tk.Flex.grow: 1
@@ -159,7 +159,7 @@ Item {
             align: Tk.Flex.Center
             gap: Tk.Theme.space.sm
             implicitHeight: Tk.Theme.size.row * 1.5
-            implicitWidth: Tk.Theme.size.panelMinWidth * 0.8
+            implicitWidth: (Tk.Theme.size.panelMinWidth * Tk.Theme.font.body / 12) * 0.8
             Tk.Mono {
                 text: display.label
                 visible: display.label.length > 0

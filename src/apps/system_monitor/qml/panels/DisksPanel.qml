@@ -91,7 +91,7 @@ Parts.MonitorPanel {
                 width: parent.width
                 // A share of the panel, so the graph is taller on a 4K
                 // display and keeps a floor on a 720p one.
-                implicitHeight: Math.max(Tk.Theme.size.graphMinHeight * 1.5, panel.height * 0.25)
+                implicitHeight: Math.max((Tk.Theme.size.graphMinHeight * Tk.Theme.font.body / 12) * 1.5, panel.height * 0.25)
                 autoFloor: 65536
                 channels: ["disk.read", "disk.write"]
                 labels: [qsTr("Read"), qsTr("Write")]
@@ -115,8 +115,8 @@ Parts.MonitorPanel {
 
                     width: parent.width
                     label: fs.modelData.path
-                    labelWidth: panel.glyph * 12
-                    valueWidth: panel.glyph * 14
+                    labelWidth: panel.glyph * 15
+                    valueWidth: panel.glyph * 16
                     amount: fs.used
                     // The figure is what is LEFT, because that is the number
                     // a full disk makes you want; the bar already shows used.
