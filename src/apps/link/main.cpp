@@ -26,6 +26,7 @@
 #include <QtQml/QQmlApplicationEngine>
 #include <QtQml/QQmlContext>
 #include <QtQuick/QQuickWindow>
+#include <qindaqt/app_appearance/application_token_session.h>
 
 #include <cstdio>
 #include <cstring>
@@ -119,6 +120,10 @@ int main(int argc, char **argv)
     }
 
     QQmlApplicationEngine qml;
+    // AGENT-CONTRACT (ADR-0460): publish the desktop's QST tokens into this
+    // engine before any QML loads so QindaQtTheme {} follows Settings theme, font
+    // and text scale. Must outlive the engine's windows; never writes settings.
+    QindaQt::AppAppearance::ApplicationTokenSession tokenSession(qml);
     qml.rootContext()->setContextProperty(QStringLiteral("initialPage"), options.page);
     qml.rootContext()->setContextProperty(QStringLiteral("coordinator"), &coordinator);
     qml.loadFromModule(uri, options.mode == Mode::Reply ? "ReplyWindow" : "Main");

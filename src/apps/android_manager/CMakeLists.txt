@@ -30,8 +30,18 @@ qt_add_qml_module(qindaqt-android-applications
     URI QindaQt.AndroidApplications VERSION 1.0 RESOURCE_PREFIX /qt/qml
     QML_FILES qml/Main.qml)
 target_link_libraries(qindaqt-android-applications PRIVATE QindaQt::AndroidManager
-    qindaqt_android_manager_native_setup QindaQt::AndroidNativeBootstrap QindaTK::qindatk Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2)
+    qindaqt_android_manager_native_setup QindaQt::AndroidNativeBootstrap QindaQt::AppTokenSession QindaTK::qindatk Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2)
 qindaqt_enable_warnings(qindaqt-android-applications)
+
+# AGENT-CONTRACT (ADR-0460): the token session links the Tokens backing
+# library, which is installed in the QML tree outside the system library path.
+set(android_bindir "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}")
+set(android_qmldir "${QT6_INSTALL_QML}")
+cmake_path(ABSOLUTE_PATH android_qmldir BASE_DIRECTORY "${CMAKE_INSTALL_PREFIX}" NORMALIZE)
+cmake_path(RELATIVE_PATH android_qmldir BASE_DIRECTORY "${android_bindir}"
+    OUTPUT_VARIABLE android_qml_relative)
+set_target_properties(qindaqt-android-applications PROPERTIES
+    INSTALL_RPATH "$ORIGIN/${android_qml_relative}/QindaQt/Tokens")
 
 install(TARGETS qindaqt-android-applications RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT AndroidApplications)
 # AGENT-CONTRACT: visible setup is only for the focused Portage component

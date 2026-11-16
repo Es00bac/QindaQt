@@ -32,7 +32,7 @@ target_include_directories(qindaqt_screenshot_support PUBLIC
 # (ADR-0201); the clipboard goes through the clipboard service's own
 # data-control adapter (ADR-0289).
 target_link_libraries(qindaqt_screenshot_support PUBLIC
-    QindaQt::CompositorCapture QindaQt::ScreenshotPreferences QindaQt::StreamingPreferences QindaQt::ObsClient
+    QindaQt::AppTokenSession QindaQt::CompositorCapture QindaQt::ScreenshotPreferences QindaQt::StreamingPreferences QindaQt::ObsClient
     QindaQt::ShellObsApplet QindaQt::ClipboardWaylandAdapter
     Qt6::Core Qt6::Gui Qt6::DBus Qt6::Quick)
 target_compile_features(qindaqt_screenshot_support PUBLIC cxx_std_20)

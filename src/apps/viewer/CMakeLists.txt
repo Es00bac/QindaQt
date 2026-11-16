@@ -20,7 +20,7 @@ qt_add_qml_module(qindaqt-viewer
     URI QindaQt.Viewer VERSION 1.0 RESOURCE_PREFIX /qt/qml
     QML_FILES qml/Main.qml qml/ViewerMenuBar.qml qml/ViewerTextDialog.qml)
 target_link_libraries(qindaqt-viewer PRIVATE qindaqt_viewer_support
-    QindaTK::qindatk QindaQt::AppShell QindaQt::AppShellMenuExport
+    QindaTK::qindatk QindaQt::AppShell QindaQt::AppShellMenuExport QindaQt::AppTokenSession
     Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::DBus)
 qindaqt_enable_warnings(qindaqt-viewer)
 
@@ -32,7 +32,7 @@ cmake_path(ABSOLUTE_PATH viewer_qmldir BASE_DIRECTORY "${CMAKE_INSTALL_PREFIX}" 
 cmake_path(RELATIVE_PATH viewer_qmldir BASE_DIRECTORY "${viewer_bindir}"
     OUTPUT_VARIABLE viewer_qml_relative)
 set_target_properties(qindaqt-viewer PROPERTIES
-    INSTALL_RPATH "$ORIGIN/${viewer_qml_relative}/QindaQt/AppShell;$ORIGIN/${viewer_qml_relative}/QindaQt/Controls")
+    INSTALL_RPATH "$ORIGIN/${viewer_qml_relative}/QindaQt/AppShell;$ORIGIN/${viewer_qml_relative}/QindaQt/Tokens;$ORIGIN/${viewer_qml_relative}/QindaQt/Controls")
 install(TARGETS qindaqt-viewer RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT Viewer)
 install(FILES org.qindaqt.Viewer.desktop
     DESTINATION "${CMAKE_INSTALL_DATADIR}/applications" COMPONENT Viewer)

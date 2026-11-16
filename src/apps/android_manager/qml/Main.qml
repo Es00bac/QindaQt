@@ -3,10 +3,16 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QindaTK as Tk
+import QindaTK.QindaQt
 
 Tk.AppWindow {
     id: window
     objectName: "androidApplicationsWindow"
+
+    // AGENT-CONTRACT (ADR-0460): follows the QST tokens that main.cpp's
+    // ApplicationTokenSession publishes; inert until Settings tokens exist.
+    QindaQtTheme { }
+
     required property var manager
     width: 780
     height: 620

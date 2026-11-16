@@ -238,3 +238,11 @@ AMD readings follow the driver's
 NVIDIA readings use NVML when it is already installed with the driver.
 Installing System Monitor does not install or change a graphics driver.
 Intel engine utilization is not currently collected.
+
+## Follows the desktop theme and text size
+
+This app composes `ApplicationTokenSession` in `main()` and its root QML
+instantiates `QindaQtTheme {}`, so Settings → Appearance (theme, font) and
+Accessibility text scale change its colours and text size live
+([ADR-0460](../adr/0460-publish-qst-tokens-from-every-qindatk-first-party-app.md)).
+Without Settings1 it keeps QindaTK's built-in look.

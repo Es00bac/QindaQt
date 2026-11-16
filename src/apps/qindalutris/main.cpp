@@ -15,6 +15,7 @@
 #include <QGuiApplication>
 #include <QIcon>
 #include <QQmlApplicationEngine>
+#include <qindaqt/app_appearance/application_token_session.h>
 #include <QQmlContext>
 
 #include <qindaqt/app_shell/application_coordinator.h>
@@ -118,6 +119,10 @@ int main(int argc, char **argv) {
   qmlRegisterSingletonInstance("QindaQt.QindaLutris", 1, 0, "CompatInfo", &compatInfo);
 
   QQmlApplicationEngine qml;
+  // AGENT-CONTRACT (ADR-0460): publish the desktop's QST tokens into this
+  // engine before any QML loads so QindaQtTheme {} follows Settings theme, font
+  // and text scale. Must outlive the engine's windows; never writes settings.
+  QindaQt::AppAppearance::ApplicationTokenSession tokenSession(qml);
   // AGENT-GUARD: addImageProvider takes ownership; the provider must outlive
   // the engine exactly once, so it is heap-allocated and never stack-owned.
   qml.addImageProvider(QStringLiteral("gameicon"), new GameIconProvider(&library));

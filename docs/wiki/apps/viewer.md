@@ -165,3 +165,11 @@ text/find source is a candidate until its exact native and independent review
 gates pass; authored fixtures alone do not qualify the installed application. The offscreen checks do not claim physical-display or
 assistive-technology qualification. QindaTK's existing theme is used directly;
 there is no viewer-specific theme or token derivation.
+
+## Follows the desktop theme and text size
+
+This app composes `ApplicationTokenSession` in `main()` and its root QML
+instantiates `QindaQtTheme {}`, so Settings → Appearance (theme, font) and
+Accessibility text scale change its colours and text size live
+([ADR-0460](../adr/0460-publish-qst-tokens-from-every-qindatk-first-party-app.md)).
+Without Settings1 it keeps QindaTK's built-in look.
