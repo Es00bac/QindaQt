@@ -39,6 +39,13 @@ public:
   [[nodiscard]] virtual Resolution
   resolve(const Target &target, const ContextSnapshot &snapshot) const = 0;
   [[nodiscard]] virtual QStringList capabilities() const = 0;
+  // Read-only, bounded snapshot of windows/containers/tabs for the provider's
+  // command interpreter (ADR-0462). Runs on the scene thread; the returned
+  // value owns all data and holds no native handles. Must not mutate the scene
+  // or create ids. Empty object means "nothing to describe". Non-pure so
+  // fakes that predate DescribeScene keep compiling. Fields: wiki
+  // window-management-commands.md "Scene description".
+  [[nodiscard]] virtual QJsonObject describe() const { return {}; }
 };
 class Executor {
 public:
@@ -63,6 +70,11 @@ public:
   [[nodiscard]] Result begin(const QString &uniqueOwner);
   [[nodiscard]] Result submit(const QString &uniqueOwner,
                               const QString &contextId, const QByteArray &wire);
+  // Admission matches begin() (unique owner, authority, lock, rate limit) but
+  // creates and consumes no context. Returns the wire reply: only
+  // version/status/message when rejected, else version/status/message plus the
+  // scene's own fields. AGENT-GUARD: never read the scene before admission.
+  [[nodiscard]] QByteArray describe(const QString &uniqueOwner);
   [[nodiscard]] Result cancel(const QString &uniqueOwner,
                               const QString &contextId);
   void invalidate() noexcept;

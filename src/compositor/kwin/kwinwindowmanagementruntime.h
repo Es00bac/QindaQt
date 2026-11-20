@@ -19,6 +19,9 @@ public:
   resolve(const WindowManagement::Target &target,
           const WindowManagement::ContextSnapshot &snapshot) const override;
   QStringList capabilities() const override;
+  // Bounded read-only scene listing (ADR-0462); see
+  // kwinwindowmanagementscene.cpp. Native windows never leave the adapter.
+  QJsonObject describe() const override;
   WindowManagement::Result
   execute(const WindowManagement::Command &command,
           const WindowManagement::ResolvedTarget &target) override;

@@ -228,6 +228,43 @@ Result KWinHybridSession::executeWindowManagementCommand(
         command.arguments.value(QStringLiteral("enabled")).toBool());
     accepted = true;
     break;
+  case Operation::RenameTab: {
+    if (!grouped) {
+      return {Status::Unavailable,
+              QStringLiteral("only tabs in a container can be renamed"),
+              {},
+              {},
+              {},
+              {}};
+    }
+    if (m_memberPolicy && !m_memberPolicy->focusStates().isEmpty())
+      break;
+    QString pageId;
+    if (command.arguments.contains(QStringLiteral("index"))) {
+      const auto index = command.arguments.value(QStringLiteral("index")).toInt();
+      if (index >= 1 && index <= container->pages().size())
+        pageId = container->pages()[index - 1].id();
+    } else if (command.target.kind != Target::Kind::Container) {
+      for (const auto &page : container->pages())
+        if (page.root().findWindow(target.windowId))
+          pageId = page.id();
+    } else {
+      pageId = container->activePageId();
+    }
+    if (pageId.isEmpty()) {
+      error = QStringLiteral("the requested tab does not exist");
+      break;
+    }
+    // AGENT-NOTE: RenamePage is an ordinary topology mutation, so the name
+    // persists and paints exactly like other page state (ADR-0462).
+    const auto result = m_runtime->renamePage(
+        containerId, pageId,
+        command.arguments.value(QStringLiteral("name")).toString());
+    accepted = result.topologyChanged() ||
+               result.status == HybridRuntimeStatus::NoChange;
+    error = result.message;
+    break;
+  }
   case Operation::Detach:
   case Operation::NextTab:
   case Operation::PreviousTab:

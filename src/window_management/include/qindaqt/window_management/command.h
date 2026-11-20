@@ -12,6 +12,8 @@ enum class Operation {
     Focus, Raise, Minimize, Restore, Close, Shade, Unshade, Iconify, Uniconify,
     Maximize, Fullscreen, Rename, Color, Place, Detach, GroupTab, GroupTile,
     NextTab, PreviousTab, ActivateTab, ReorderTab, ResizeSplit, Launch,
+    // AGENT-GUARD: append only; ordinals index OperationNames in command_codec.cpp.
+    RenameTab,
 };
 enum class Status {
     Accepted, Dispatched, Ambiguous, Stale, Invalid, Denied, Unavailable,

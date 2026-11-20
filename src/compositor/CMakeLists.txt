@@ -421,6 +421,7 @@ if(QINDAQT_BUILD_KWIN_PLUGIN)
             kwin/kwinhybridapplicationplacement.cpp
             kwin/kwinwindowmanagementruntime.h
             kwin/kwinwindowmanagementruntime.cpp
+            kwin/kwinwindowmanagementscene.cpp
             kwin/kwinwindowmanagementservice.h
             kwin/kwinwindowmanagementservice.cpp
             kwin/kwinhybridwindowmanagement.cpp

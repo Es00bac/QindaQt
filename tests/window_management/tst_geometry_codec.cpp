@@ -57,6 +57,25 @@ private Q_SLOTS:
         QVERIFY(decodeCommand(request("launch",{{"desktopEntryId","firefox.desktop"},{"placement","tab"},{"containerName","Research"}})));
         QVERIFY(decodeCommand(request("rename",{{"name",QString::fromUtf8("Research 🦊")}})));
     }
+    void decodesRenameTab()
+    {
+        const auto plain=decodeCommand(request("rename-tab",{{"name",QString::fromUtf8("Coding 🦊")}}));
+        QVERIFY(plain);
+        QCOMPARE(plain->operation,Operation::RenameTab);
+        QCOMPARE(plain->arguments.value("name").toString(),QString::fromUtf8("Coding 🦊"));
+        QCOMPARE(operationName(Operation::RenameTab),QStringLiteral("rename-tab"));
+        QCOMPARE(operationName(Operation::Launch),QStringLiteral("launch"));
+        QVERIFY(decodeCommand(request("rename-tab",{{"name","Docs"},{"index",3}})));
+        QVERIFY(!decodeCommand(request("rename-tab")));
+        QVERIFY(!decodeCommand(request("rename-tab",{{"index",2}})));
+        QVERIFY(!decodeCommand(request("rename-tab",{{"name","  "}})));
+        QVERIFY(!decodeCommand(request("rename-tab",{{"name",QString(129,'x')}})));
+        QVERIFY(!decodeCommand(request("rename-tab",{{"name","Docs"},{"index",0}})));
+        QVERIFY(!decodeCommand(request("rename-tab",{{"name","Docs"},{"index",257}})));
+        QVERIFY(!decodeCommand(request("rename-tab",{{"name","Docs"},{"index",1.5}})));
+        QVERIFY(!decodeCommand(request("rename-tab",{{"name","Docs"},{"index","1"}})));
+        QVERIFY(!decodeCommand(request("rename-tab",{{"name","Docs"},{"extra",true}})));
+    }
     void refusesMalformedAndUnsafeRequests()
     {
         QVERIFY(!decodeCommand(QByteArray(MaximumRequestBytes+1,'x')));

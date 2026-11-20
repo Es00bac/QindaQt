@@ -263,7 +263,7 @@ shared boundary. The compositor source publishes 20 qualified operations with
 private native checks at normal and actual 150% scale. Gabbee candidate
 `31147a55`, integrated as `eadb8995`, passes manager private-bus/offscreen 88 tests
 and 20 subtests, including late-reply and owner-replacement retirement. Grouping,
-correlated app launch and installed-session qualification remain open. This extension does not dispatch dictation or modify Voice1 capture
+correlated app launch and installed-session qualification remain open. The enabled provider may also read a bounded, read-only `DescribeScene` listing of windows, containers and tab names under the same authority ([ADR-0462](../adr/0462-describe-the-scene-to-the-voice-command-provider.md)) and rename tabs, so its command interpreter can name exact targets. This extension does not dispatch dictation or modify Voice1 capture
 methods, and unsupported/refused management is not typed as fallback text.
 
 ## Secure provider credential configuration

@@ -8,6 +8,7 @@
 #include <QDBusPendingReply>
 #include <QEventLoop>
 #include <QJsonArray>
+#include <QProcess>
 #include <QJsonDocument>
 #include <QScreen>
 #include <QSignalSpy>
@@ -16,10 +17,12 @@
 #include <QWidget>
 #include <QWindow>
 #include <cstdio>
+#include <functional>
 #include <qindaqt/application_window_management/client.h>
 #include <qindaqt/services/settings_protocol/settings_wire_contract.h>
 #include <qindaqt/services/settings_protocol/settings_wire_status.h>
 #include <qindaqt/window_management/qt_command_endpoint.h>
+#include "native_probe_scene.h"
 using namespace QindaQt;
 using namespace WindowManagement;
 class Consent final : public QObject {
@@ -56,7 +59,7 @@ Q_SIGNALS:
   Q_SCRIPTABLE void SettingsChanged(const QString &epoch, quint64 revision,
                                     const QStringList &keys);
 };
-class NativeCommands final : public QObject {
+class NativeCommands final : public QObject, public SceneHarness {
   Q_OBJECT
   Consent consent;
   QWidget panel, first, second;
@@ -93,7 +96,8 @@ class NativeCommands final : public QObject {
     }
     return QJsonDocument::fromJson(reply.value()).object();
   }
-  QJsonObject commandCall(const QString &method, QVariantList args = {}) {
+public:
+  QJsonObject commandCall(const QString &method, QVariantList args = {}) override {
     return invoke(bus, QString::fromLatin1(CommandObjectPath),
                   QString::fromLatin1(CommandInterface), method, args);
   }
@@ -101,7 +105,7 @@ class NativeCommands final : public QObject {
     return invoke(bus, "/org/qindaqt/Compositor", "org.qindaqt.Compositor1",
                   method);
   }
-  QJsonObject window(const QString &title) {
+  QJsonObject window(const QString &title) override {
     for (const auto &entry : control("Windows").value("windows").toArray()) {
       const auto row = entry.toObject();
       if (row.value("title").toString() == title)
@@ -135,7 +139,7 @@ class NativeCommands final : public QObject {
            qAbs(actual.bottom() - expected.bottom()) <= tolerance;
   }
   QJsonObject submit(const QString &op, QJsonObject args = {},
-                     QJsonObject target = {}) {
+                     QJsonObject target = {}) override {
     QTest::qWait(350); // Two admissions per command, below eight/second.
     const auto capture = commandCall("BeginCommand");
     if (capture.value("status") != "accepted")
@@ -149,6 +153,7 @@ class NativeCommands final : public QObject {
                        {capture.value("contextId").toString(),
                         QJsonDocument(request).toJson(QJsonDocument::Compact)});
   }
+  void setConsent(bool value) override { consent.setEnabled(value); }
 private Q_SLOTS:
   void initTestCase() {
     QVERIFY(bus.isConnected());
@@ -453,6 +458,11 @@ private Q_SLOTS:
         rectangle(window(third.windowTitle()).value("geometry")).bottom());
     namedTarget = leaf(firstId);
   }
+  void describeSceneAndRenameTab() {
+    runSceneChecks(*this, {first.windowTitle(), second.windowTitle(),
+                           QStringLiteral("Native command third")});
+    QVERIFY(!QTest::currentTestFailed());
+  }
   void optOutRevokesPriorCapture() {
     QTest::qWait(350);
     const auto capture = commandCall("BeginCommand");
@@ -485,5 +495,17 @@ private Q_SLOTS:
     bus.unregisterService("org.qindaqt.Voice1");
   }
 };
-QTEST_MAIN(NativeCommands)
+int main(int argc, char **argv) {
+  QApplication app(argc, argv);
+  if (argc == 3 && QString::fromLatin1(argv[1]) == "--window-helper") {
+    QWidget helper;
+    helper.setWindowTitle(QString::fromLocal8Bit(argv[2]));
+    helper.resize(480, 320);
+    helper.show();
+    QTimer::singleShot(120000, &app, &QCoreApplication::quit);
+    return app.exec();
+  }
+  NativeCommands probe;
+  return QTest::qExec(&probe, argc, argv);
+}
 #include "native_probe.moc"

@@ -163,7 +163,8 @@ QStringList KWinWindowManagementRuntime::capabilities() const {
           QStringLiteral("detach"),       QStringLiteral("next-tab"),
           QStringLiteral("previous-tab"), QStringLiteral("activate-tab"),
           QStringLiteral("reorder-tab"),  QStringLiteral("resize-split"),
-          QStringLiteral("group-tab"),    QStringLiteral("group-tile")};
+          QStringLiteral("group-tab"),    QStringLiteral("group-tile"),
+          QStringLiteral("rename-tab")};
 }
 Result KWinWindowManagementRuntime::execute(const Command &command,
                                             const ResolvedTarget &target) {
