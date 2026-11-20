@@ -12,7 +12,8 @@ constexpr std::array OperationNames{
     "focus", "raise", "minimize", "restore", "close", "shade", "unshade",
     "iconify", "uniconify", "maximize", "fullscreen", "rename", "color",
     "place", "detach", "group-tab", "group-tile", "next-tab", "previous-tab",
-    "activate-tab", "reorder-tab", "resize-split", "launch"};
+    "activate-tab", "reorder-tab", "resize-split", "launch",
+    "rename-tab"};
 constexpr std::array StatusNames{
     "accepted", "dispatched", "ambiguous", "stale", "invalid", "denied",
     "unavailable", "cancelled", "resource-limit"};
@@ -78,6 +79,9 @@ bool arguments(Operation op, const QJsonObject &a)
         return a.size() == 1 && a.value("enabled").isBool();
     case Operation::Rename:
         return a.size() == 1 && text(a.value("name"), 128);
+    case Operation::RenameTab:
+        return fields(a, {"name", "index"}) && text(a.value("name"), 128)
+            && (!a.contains("index") || number(a.value("index"), 1, 256, true));
     case Operation::Color:
         return a.size() == 1 && a.value("value").isString()
             && QRegularExpression(QStringLiteral("^#[0-9a-fA-F]{6}$")).match(a.value("value").toString()).hasMatch();

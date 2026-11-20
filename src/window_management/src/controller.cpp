@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
+#include <QJsonDocument>
 #include <QUuid>
 #include <chrono>
 #include <qindaqt/window_management/controller.h>
@@ -76,6 +77,29 @@ Result Controller::begin(const QString &owner) {
   m_contexts.insert(id, {owner, *snapshot, now + 60'000});
   return {Status::Accepted,     {}, {}, id, snapshot->windowId,
           snapshot->containerId};
+}
+QByteArray Controller::describe(const QString &owner) {
+  const auto deny = [](Status status, QString message) {
+    return encodeResult(rejected(status, std::move(message)));
+  };
+  if (owner.isEmpty() || !owner.startsWith(u':') ||
+      !m_authority.authorized(owner))
+    return deny(Status::Denied,
+                QStringLiteral("caller is not an enabled command provider"));
+  if (m_authority.locked()) {
+    invalidate();
+    return deny(Status::Denied, QStringLiteral("session is locked"));
+  }
+  const auto now = m_clock();
+  expire(now);
+  if (!admit(owner, now))
+    return deny(Status::ResourceLimit,
+                QStringLiteral("command request rate exceeded"));
+  auto wire = m_scene.describe();
+  wire.insert(QStringLiteral("version"), 1);
+  wire.insert(QStringLiteral("status"), statusName(Status::Accepted));
+  wire.insert(QStringLiteral("message"), QString{});
+  return QJsonDocument(wire).toJson(QJsonDocument::Compact);
 }
 Result Controller::submit(const QString &owner, const QString &id,
                           const QByteArray &wire) {

@@ -19,6 +19,8 @@ public Q_SLOTS:
   Q_SCRIPTABLE QByteArray ExecuteCommand(const QString &contextId,
                                          const QByteArray &request);
   Q_SCRIPTABLE QByteArray CancelCommand(const QString &contextId);
+  // Read-only bounded scene listing; creates no command context.
+  Q_SCRIPTABLE QByteArray DescribeScene();
 
 private:
   QString caller() const;

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #include <qindaqt/window_management/controller.h>
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QTest>
 using namespace QindaQt::WindowManagement;
 namespace {
@@ -18,6 +20,8 @@ struct World final : Scene {
     bool current(const ContextSnapshot &) const override { return fresh; }
     Resolution resolve(const Target &,const ContextSnapshot &) const override { ++resolutions;return resolution; }
     QStringList capabilities() const override { return {"focus","maximize"}; }
+    mutable int descriptions=0;
+    QJsonObject describe() const override { ++descriptions;return {{"windows",QJsonArray{"w1"}},{"truncated",false}}; }
 };
 struct Apply final : Executor {
     int calls=0;
@@ -77,6 +81,49 @@ private Q_SLOTS:
         f.permit.screenLocked=false;
         QCOMPARE(f.controller.submit(f.permit.owner,id,Focus).status,Status::Stale);
         QCOMPARE(f.apply.calls,0);
+    }
+    void describeChecksAuthorityBeforeReadingScene()
+    {
+        Fixture f;
+        const auto status=[&](const QString &o){return QJsonDocument::fromJson(f.controller.describe(o)).object();};
+        f.permit.enabled=false;
+        auto denied=status(f.permit.owner);
+        QCOMPARE(denied.value("status").toString(),QStringLiteral("denied"));
+        f.permit.enabled=true;
+        QCOMPARE(status("").value("status").toString(),QStringLiteral("denied"));
+        f.permit.owner="1.10";
+        QCOMPARE(status("1.10").value("status").toString(),QStringLiteral("denied"));
+        f.permit.owner=":1.10";
+        f.permit.screenLocked=true;
+        denied=status(f.permit.owner);
+        QCOMPARE(denied.value("status").toString(),QStringLiteral("denied"));
+        QCOMPARE(denied.keys().size(),3);
+        QVERIFY(!denied.contains("windows"));
+        QCOMPARE(f.world.descriptions,0);
+    }
+    void describePassesSceneThroughWithoutContexts()
+    {
+        Fixture f;
+        const auto first=f.begin();QVERIFY(!first.isEmpty());
+        const auto reply=QJsonDocument::fromJson(f.controller.describe(f.permit.owner)).object();
+        QCOMPARE(reply.value("version").toInt(),1);
+        QCOMPARE(reply.value("status").toString(),QStringLiteral("accepted"));
+        QCOMPARE(reply.value("message").toString(),QString());
+        QCOMPARE(reply.value("windows").toArray().size(),1);
+        QCOMPARE(f.world.descriptions,1);
+        QCOMPARE(f.world.captures,1);
+        // The earlier context was neither consumed nor replaced.
+        QCOMPARE(f.controller.submit(f.permit.owner,first,Focus).status,Status::Accepted);
+    }
+    void describeIsRateLimited()
+    {
+        Fixture f;
+        for(int i=0;i<8;++i)
+            QCOMPARE(QJsonDocument::fromJson(f.controller.describe(f.permit.owner)).object().value("status").toString(),QStringLiteral("accepted"));
+        const auto limited=QJsonDocument::fromJson(f.controller.describe(f.permit.owner)).object();
+        QCOMPARE(limited.value("status").toString(),QStringLiteral("resource-limit"));
+        QVERIFY(!limited.contains("windows"));
+        QCOMPARE(f.world.descriptions,8);
     }
     void ambiguityDoesNotMutateOrReplay()
     {
