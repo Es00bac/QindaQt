@@ -25,6 +25,8 @@ version, status and message. Ids stay server-issued and are the same ids
 operation (appended after `launch`, existing ordinals unchanged) so a spoken tab
 name can be applied once the interpreter can see page indices.
 
+Each window row also carries its exported `com.canonical.dbusmenu` service and path (validated, else empty) because the provider needs that address to offer commands such as "File > Save As" by voice; the address is already discoverable by any session-bus client, so this discloses nothing new.
+
 Window titles are already visible to that provider through KWin scripting, so
 this adds no new disclosure class. The listing is a point-in-time snapshot with
 no subscription; stale ids fail through the existing stale/unavailable results.

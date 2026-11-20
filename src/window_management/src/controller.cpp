@@ -96,6 +96,9 @@ QByteArray Controller::describe(const QString &owner) {
     return deny(Status::ResourceLimit,
                 QStringLiteral("command request rate exceeded"));
   auto wire = m_scene.describe();
+  if (wire.isEmpty())
+    return deny(Status::Unavailable,
+                QStringLiteral("window-management scene is unavailable"));
   wire.insert(QStringLiteral("version"), 1);
   wire.insert(QStringLiteral("status"), statusName(Status::Accepted));
   wire.insert(QStringLiteral("message"), QString{});

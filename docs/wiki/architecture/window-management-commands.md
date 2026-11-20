@@ -106,19 +106,31 @@ only version, status and message. The reply is compact JSON:
 ```json
 {"version":1,"status":"accepted","message":"","activeWindowId":"","activeContainerId":"",
  "windows":[{"id":"","title":"","appId":"","containerId":"","output":"DP-1","active":false,
-             "minimized":false,"fullscreen":false,"region":[0,0,1,1]}],
+             "minimized":false,"fullscreen":false,"region":[0,0,1,1],
+             "menuService":"","menuPath":""}],
  "containers":[{"id":"","name":"","renamed":false,"shaded":false,"activeTab":1,
-                "tabs":[{"index":1,"name":"","windowIds":[""]}]}],
+                "tabs":[{"index":1,"name":"","renamed":false,"windowIds":[""]}]}],
  "truncated":false}
 ```
 
 Windows are live normal windows with the same server-issued `id` that
 `target.id` accepts; the voice provider's own surfaces are omitted. `region` is
-the frame normalized to the output's maximize area, clamped to [0,1] and rounded
-to three decimals. `name` of a container is the painted display name and
+clamped to [0,1] and rounded to three decimals. For an independent window it is
+the window frame normalized to its output's maximize area; for a grouped window
+it is the container's outer frame normalized to the work area `place` uses (the
+frame a `place` on it would set), because a member's own frame is stale on
+inactive pages and shaded containers. `menuService` and `menuPath` are the
+window's exported `com.canonical.dbusmenu` address, both empty when none is
+exported or the values are not a valid bus name/object path (255 characters at
+most). The active window and container are always listed first so the caps never
+drop them. Strings have control characters replaced by one space, bidi/format
+characters removed and space runs collapsed. An empty scene (session not ready)
+replies `unavailable`. `name` of a container is the painted display name and
 `renamed` reports a user override; tab `index` is the one-based value
-`activate-tab` and `rename-tab` take, and tab names are the titles the chrome
-paints. Bounds: 64 windows, 32 containers, 32 tabs per container, 32 window ids
+`activate-tab` and `rename-tab` take, and a tab's `name` is the title the chrome
+paints. An unrenamed tab's name is a stable identity label (for example "Tab 3"),
+not its position; `renamed` says whether the user set it, and clients must
+address tabs by `index`. Bounds: 64 windows, 32 containers, 32 tabs per container, 32 window ids
 per tab, strings cut to 128 UTF-16 units without control characters, reply under
 64 KiB; `truncated` is true if anything was cut. The listing is a snapshot with
 no subscription. `rename-tab` uses the ordinary topology `RenamePage` mutation,

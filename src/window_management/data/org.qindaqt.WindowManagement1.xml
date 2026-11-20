@@ -4,5 +4,6 @@
     <method name="BeginCommand"><arg name="result" type="ay" direction="out"/></method>
     <method name="ExecuteCommand"><arg name="contextId" type="s" direction="in"/><arg name="request" type="ay" direction="in"/><arg name="result" type="ay" direction="out"/></method>
     <method name="CancelCommand"><arg name="contextId" type="s" direction="in"/><arg name="result" type="ay" direction="out"/></method>
+    <method name="DescribeScene"><arg name="result" type="ay" direction="out"/></method>
   </interface>
 </node>

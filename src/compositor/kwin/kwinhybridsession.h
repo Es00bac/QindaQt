@@ -159,6 +159,10 @@ public:
     [[nodiscard]] HybridChromePlanBuilder::ShadedLabel shadedBadgeLabel(
         const QString &containerId) const;
     [[nodiscard]] QJsonArray publicContainers() const;
+    // The maximize area `place` uses for this container; empty when unknown.
+    [[nodiscard]] QRect containerWorkArea(const QString &containerId) const {
+        return ready() ? workArea(containerId) : QRect{};
+    }
     [[nodiscard]] QVector<TaskContainerIdentity> taskIdentityPlans() const;
     [[nodiscard]] std::optional<QJsonObject>
     publicSnapshot(const QString &containerId) const;

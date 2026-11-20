@@ -20,8 +20,8 @@ struct World final : Scene {
     bool current(const ContextSnapshot &) const override { return fresh; }
     Resolution resolve(const Target &,const ContextSnapshot &) const override { ++resolutions;return resolution; }
     QStringList capabilities() const override { return {"focus","maximize"}; }
-    mutable int descriptions=0;
-    QJsonObject describe() const override { ++descriptions;return {{"windows",QJsonArray{"w1"}},{"truncated",false}}; }
+    mutable int descriptions=0; bool emptyScene=false;
+    QJsonObject describe() const override { ++descriptions;if(emptyScene) return {};return {{"windows",QJsonArray{"w1"}},{"truncated",false}}; }
 };
 struct Apply final : Executor {
     int calls=0;
@@ -114,6 +114,14 @@ private Q_SLOTS:
         QCOMPARE(f.world.captures,1);
         // The earlier context was neither consumed nor replaced.
         QCOMPARE(f.controller.submit(f.permit.owner,first,Focus).status,Status::Accepted);
+    }
+    void describeReportsUnavailableForEmptyScene()
+    {
+        Fixture f;f.world.emptyScene=true;
+        const auto reply=QJsonDocument::fromJson(f.controller.describe(f.permit.owner)).object();
+        QCOMPARE(reply.value("status").toString(),QStringLiteral("unavailable"));
+        QVERIFY(!reply.value("message").toString().isEmpty());
+        QCOMPARE(reply.keys().size(),3);
     }
     void describeIsRateLimited()
     {
