@@ -651,6 +651,7 @@ When the process-local runtime is constructed, `Capabilities` includes a
 | `iconifiedWindowCount` | JSON integer | Independent windows currently rolled up to their icon chips ([ADR-0203](../adr/0203-an-ordinary-window-rolls-up-to-its-icon.md)) |
 | `visibleIconChipCount` | JSON integer | Chips whose scene item is visible and attached to a live `WindowItem` (a minimized iconified window shows none) |
 | `iconifiedWindows` | JSON array | One object per iconified window: `windowId`, `chipFrame` and `restoreFrame` (`x`, `y`, `width`, `height` in global logical pixels), and `chipVisible` |
+| `titleReveal` | JSON object | The auto-hidden maximized title bar currently dropped over its content ([ADR-0463](../adr/0463-auto-hide-maximized-title-bars.md)). `kind` is `"window"`, `"container"` or empty when nothing is presented; then `id` (the window or container), `progress` (0 to 1), the bar's `x`, `y`, `width`, `height` in global logical pixels, and `sceneItemVisible`. A window bar also reports `titleHeight`, `imageWidth`, `imageHeight` and `paintedInkFraction`, the share of sampled pixels in the bar's rows the decoration painted non-transparent |
 
 This object is an operational snapshot taken synchronously with
 `Capabilities`; it emits no dedicated change signal and does not expose

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "chrometitlereveal.h"
 #include "hybridgroupcontext.h"
 #include "hybridchromepointerrouter.h"
 #include "kwininteractiontargetresolver.h"
@@ -40,6 +41,10 @@ public:
     // compares equal. Needed when paint inputs outside the plan's comparable
     // values changed (a new ChromeStyle::buttonPainter).
     virtual void invalidateRendering() noexcept {}
+    // ADR-0463: where the shared title row of an auto-hidden maximized
+    // container is painted. Paint only; the default suits overlays (test
+    // doubles) that never hide a row.
+    virtual void setTitleReveal(const ChromeTitleReveal &reveal) { Q_UNUSED(reveal) }
     // Reparents scene chrome to the member that owns the group's topmost stack
     // slot. Implementations must reject dead/unpaintable anchors.
     [[nodiscard]] virtual bool setStackingAnchor(const QString &windowId,
@@ -118,6 +123,19 @@ public:
                                     QString *error = nullptr);
     // See ChromeOverlay::invalidateRendering(); applies to every overlay.
     void invalidateRendering() noexcept;
+    // ADR-0463: where this container's title row is painted and addressed
+    // while its maximized title bar is auto-hidden. The placement owner sets
+    // the offset (zero ends auto-hide and forgets the progress); the reveal
+    // coordinator sets how far the row has dropped. Both repaint the overlay,
+    // outlive plan updates, are dropped with the container, and ignore an
+    // unknown container. Every hit test below reads the value, so input
+    // follows the row as it drops.
+    void setTitleHiddenOffset(const QString &containerId, qreal hiddenOffset);
+    void setTitleRevealProgress(const QString &containerId, qreal progress);
+    [[nodiscard]] ChromeTitleReveal titleReveal(const QString &containerId) const;
+    // The global rectangle the dropped row occupies; empty unless the
+    // container's title row is auto-hidden. Cheap: copies no plan.
+    [[nodiscard]] QRectF titleRevealBand(const QString &containerId) const;
 
     [[nodiscard]] HybridInput::HitTarget hitTestChrome(
         const QPointF &position) const override;
@@ -191,10 +209,14 @@ private:
         std::unique_ptr<ChromeOverlay> overlay;
         HybridChrome::ChromeRenderPlan plan;
         QMap<QString, QString> tabRepresentatives;
+        ChromeTitleReveal reveal;
     };
 
+    // `planPosition`, when given, receives the plan coordinate the hit was
+    // resolved at (see chromeTitleRevealPlanPosition()).
     [[nodiscard]] std::optional<ChromePointerHit> pointerHitAt(
-        const QPointF &position) const;
+        const QPointF &position, QPointF *planPosition = nullptr) const;
+    void applyTitleReveal(const QString &containerId, const ChromeTitleReveal &reveal);
     void applyPointerHover();
 
     std::unique_ptr<ChromeOverlayFactory> m_ownedFactory;

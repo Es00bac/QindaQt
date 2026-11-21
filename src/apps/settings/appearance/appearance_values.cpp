@@ -62,6 +62,8 @@ QStringList AppearanceKeys::scopedKeys()
     // Decoration document choices (ADR-0207) ride the same appearance scope,
     // followed by the two accessibility switches the route offers.
     keys.append(Decoration::ChromePreferences::decorationKeys());
+    // ADR-0463: whether maximized title bars auto-hide.
+    keys.append(Decoration::ChromePreferences::maximizedTitleKeys());
     keys.append(QLatin1String(ReducedTransparency));
     keys.append(QLatin1String(ReducedMotion));
     // ADR-0286 last, so an Apply writes the everywhere wallpaper before the
@@ -304,6 +306,13 @@ AppearanceValues::fromVariantMap(const QVariantMap &values, QString *error)
         if (value.metaType().id() != QMetaType::QString
             || !decoded.chrome.setToken(key, value.toString())) {
             return fail(key, QStringLiteral("expected \"theme\" or a decoration document id"));
+        }
+    }
+    for (const QString &key : Decoration::ChromePreferences::maximizedTitleKeys()) {
+        const QVariant value = values.value(key);
+        if (value.metaType().id() != QMetaType::QString
+            || !decoded.chrome.setToken(key, value.toString())) {
+            return fail(key, QStringLiteral("expected \"shown\" or \"auto-hide\""));
         }
     }
     for (const auto &[key, member] :

@@ -21,6 +21,7 @@
 #include <QPointer>
 #include <QTimer>
 
+#include <algorithm>
 #include <cmath>
 #include <utility>
 
@@ -78,6 +79,15 @@ public:
         m_raster.invalidate();
     }
 
+    void setTitleReveal(const ChromeTitleReveal &reveal) override
+    {
+        if (m_reveal == reveal) {
+            return;
+        }
+        m_reveal = reveal;
+        updateItems();
+    }
+
     bool setStackingAnchor(const QString &windowId, QString *error) override
     {
         auto *window = m_registry.window(windowId);
@@ -113,6 +123,7 @@ public:
             }
             m_pushedBodyKey = 0;
             m_pushedBandKey = 0;
+            m_pushedBandCrop = 0;
         } else {
             m_item->setParentItem(windowItem);
         }
@@ -222,8 +233,11 @@ private:
         const QImage &band = m_raster.band();
         const bool renderable = m_visible && m_anchor && !body.isNull();
         m_item->setVisible(renderable);
+        // ADR-0463: an auto-hidden title row is painted only while it drops.
+        const bool bandShown = renderable && !band.isNull()
+            && (!m_reveal.autoHidden() || m_reveal.shownRows() > 0.0);
         if (m_bandItem) {
-            m_bandItem->setVisible(renderable && !band.isNull());
+            m_bandItem->setVisible(bandShown);
         }
         if (!renderable) {
             return;
@@ -234,13 +248,29 @@ private:
         }
         m_item->setSize(m_raster.bodyLogicalSize());
         m_item->setPosition(m_globalGeometry.topLeft() - m_anchor->pos());
-        if (m_bandItem && !band.isNull()) {
-            if (band.cacheKey() != m_pushedBandKey) {
-                m_bandItem->setImage(band);
+        if (m_bandItem && bandShown) {
+            // ADR-0463: a dropping row slides out from under the top of the
+            // content. The rows still above that line are cropped away
+            // instead of painted there, because what lies above is a panel,
+            // another output, or nothing at all.
+            const QSizeF bandSize = m_raster.bandLogicalSize();
+            const qreal cropped = m_reveal.autoHidden()
+                ? m_reveal.hiddenOffset - m_reveal.shownRows() : 0.0;
+            const int cropRows = bandSize.height() > 0.0
+                ? std::clamp(qRound(cropped * band.height() / bandSize.height()), 0,
+                             band.height() - 1)
+                : 0;
+            if (band.cacheKey() != m_pushedBandKey || cropRows != m_pushedBandCrop) {
+                m_bandItem->setImage(cropRows > 0
+                                         ? band.copy(0, cropRows, band.width(),
+                                                     band.height() - cropRows)
+                                         : band);
                 m_pushedBandKey = band.cacheKey();
+                m_pushedBandCrop = cropRows;
             }
-            m_bandItem->setPosition(QPointF(0.0, 0.0));
-            m_bandItem->setSize(m_raster.bandLogicalSize());
+            m_bandItem->setPosition(
+                QPointF(0.0, m_reveal.autoHidden() ? m_reveal.hiddenOffset : 0.0));
+            m_bandItem->setSize(QSizeF(bandSize.width(), bandSize.height() - cropped));
         }
     }
 
@@ -257,6 +287,8 @@ private:
     std::unique_ptr<KWin::ImageItem> m_bandItem;
     qint64 m_pushedBodyKey = 0;
     qint64 m_pushedBandKey = 0;
+    int m_pushedBandCrop = 0;
+    ChromeTitleReveal m_reveal;
     QPointer<KWin::Window> m_anchor;
     QString m_anchorId;
     bool m_visible = false;

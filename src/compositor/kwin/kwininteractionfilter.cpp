@@ -4,6 +4,7 @@
 #include "hybridchromepointerrouter.h"
 #include "hybridiconchiprouter.h"
 #include "minimizedgatherpager.h"
+#include "titleoverlayinput.h"
 
 #include "qindaqt/hybrid_input/containerchords.h"
 
@@ -273,12 +274,15 @@ bool KWinInteractionFilter::pointerMotion(KWin::PointerMotionEvent *event)
     if (!event || pointerOwnedByPenOrTouch()) {
         return false;
     }
-    return routeMotion({
-        .position = event->position,
-        .changedButton = Qt::NoButton,
-        .buttons = event->buttons,
-        .modifiers = event->modifiers,
-    });
+    if (routeMotion({
+            .position = event->position,
+            .changedButton = Qt::NoButton,
+            .buttons = event->buttons,
+            .modifiers = event->modifiers,
+        })) {
+        return true;
+    }
+    return m_titleOverlay && m_titleOverlay->pointerMotion(event);
 }
 
 bool KWinInteractionFilter::routeMotion(const HybridInput::PointerEvent &normalized)
@@ -303,12 +307,15 @@ bool KWinInteractionFilter::pointerButton(KWin::PointerButtonEvent *event)
     if (!event || pointerOwnedByPenOrTouch()) {
         return false;
     }
-    return routeButton({
-        .position = event->position,
-        .changedButton = event->button,
-        .buttons = event->buttons,
-        .modifiers = event->modifiers,
-    }, event->state == KWin::PointerButtonState::Pressed);
+    if (routeButton({
+            .position = event->position,
+            .changedButton = event->button,
+            .buttons = event->buttons,
+            .modifiers = event->modifiers,
+        }, event->state == KWin::PointerButtonState::Pressed)) {
+        return true;
+    }
+    return m_titleOverlay && m_titleOverlay->pointerButton(event);
 }
 
 bool KWinInteractionFilter::routeButton(const HybridInput::PointerEvent &normalized,
@@ -355,6 +362,16 @@ bool KWinInteractionFilter::routeButton(const HybridInput::PointerEvent &normali
 }
 
 bool KWinInteractionFilter::pointerAxis(KWin::PointerAxisEvent *event)
+{
+    if (routeAxis(event)) {
+        return true;
+    }
+    // ADR-0463: a wheel left over a dropped title bar must not scroll the
+    // client underneath it.
+    return event && m_titleOverlay && m_titleOverlay->pointerAxis(event);
+}
+
+bool KWinInteractionFilter::routeAxis(KWin::PointerAxisEvent *event)
 {
     // ADR-0131: wheel roll-up over shared chrome and member handlebars. KWin
     // reports a wheel turned away from the user as a negative vertical delta

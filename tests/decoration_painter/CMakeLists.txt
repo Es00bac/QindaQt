@@ -70,6 +70,15 @@ set_tests_properties(
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
 )
 
+# The two maximized title-bar options (ADR-0463).
+qt_add_executable(qindaqt_maximized_title_options_tests tst_maximized_title_options.cpp)
+target_link_libraries(
+    qindaqt_maximized_title_options_tests
+    PRIVATE QindaQt::DecorationPainter Qt6::Gui Qt6::Test
+)
+qindaqt_enable_warnings(qindaqt_maximized_title_options_tests)
+add_test(NAME qindaqt.maximized-title-options COMMAND qindaqt_maximized_title_options_tests)
+
 qt_add_executable(qindaqt_decoration_shapes_tests tst_decoration_shapes.cpp)
 target_compile_definitions(qindaqt_decoration_shapes_tests PRIVATE QINDAQT_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 target_link_libraries(qindaqt_decoration_shapes_tests PRIVATE QindaQt::DecorationPainter Qt6::Gui Qt6::Test)

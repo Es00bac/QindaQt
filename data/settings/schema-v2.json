@@ -244,6 +244,20 @@
       "constraints": { "nonEmpty": true }
     },
     {
+      "key": "appearance.windowMaximizedTitleBar",
+      "domain": "appearance",
+      "type": "string",
+      "default": "shown",
+      "constraints": { "allowedValues": ["shown", "auto-hide"] }
+    },
+    {
+      "key": "appearance.containerMaximizedTitleBar",
+      "domain": "appearance",
+      "type": "string",
+      "default": "shown",
+      "constraints": { "allowedValues": ["shown", "auto-hide"] }
+    },
+    {
       "key": "fonts.family",
       "domain": "fonts",
       "type": "string",

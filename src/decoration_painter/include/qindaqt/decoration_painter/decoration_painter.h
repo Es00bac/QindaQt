@@ -138,6 +138,10 @@ struct DecorationChrome {
     // maximize, roll-up, or minimize, which the decoration runs itself. The
     // theme may author it (ADR-0268); the Appearance option overrides.
     QString titleDoubleClick;
+    // ADR-0463: a maximized window gives its title rows to the content; the
+    // compositor paints the bar over the content on demand. Published only
+    // when true.
+    bool maximizedTitleAutoHide = false;
     // Theme-authored (ADR-0268). minimizeRollsUp puts the roll-up control in
     // minimize's place, so minimizing iconifies to the desktop; titleWorn
     // false paints an authored title bar clean, without the ADR-0124 wear.

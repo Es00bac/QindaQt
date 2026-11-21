@@ -46,6 +46,12 @@ inline constexpr QLatin1String ContainerTitleDoubleClick{"appearance.containerTi
 // Container title row arrangement (ADR-0281).
 inline constexpr QLatin1String ContainerTitleLayout{"appearance.containerTitleLayout"};
 inline constexpr QLatin1String WindowTitleShape{"appearance.windowTitleShape"};
+// Maximized title bars (ADR-0463): "shown" or "auto-hide". Like the document
+// ids they ride their own purpose-scoped client and are never added to
+// settingsKeys(), so an older resident Settings1 costs only this option.
+inline constexpr QLatin1String WindowMaximizedTitleBar{"appearance.windowMaximizedTitleBar"};
+inline constexpr QLatin1String ContainerMaximizedTitleBar{
+    "appearance.containerMaximizedTitleBar"};
 } // namespace ChromePreferenceKeys
 
 // The user's arrangement for application window decorations and container
@@ -83,10 +89,26 @@ struct ChromePreferences {
     // "classic" and "split-deck" override it.
     QString containerTitleLayout = QStringLiteral("theme");
     QString windowTitleShape = QStringLiteral("theme");
+    // ADR-0463: "shown" keeps a maximized title bar where it always was;
+    // "auto-hide" gives its rows to the content and drops the bar down over
+    // the content while the pointer is at the top of the screen. Behaviour,
+    // not look: choosing a theme never resets these two.
+    QString windowMaximizedTitleBar = QStringLiteral("shown");
+    QString containerMaximizedTitleBar = QStringLiteral("shown");
 
     [[nodiscard]] static QStringList settingsKeys();
     // The two decoration-document keys, scoped separately (see above).
     [[nodiscard]] static QStringList decorationKeys();
+    // The two maximized-title keys (ADR-0463), scoped separately too.
+    [[nodiscard]] static QStringList maximizedTitleKeys();
+    [[nodiscard]] bool windowTitleAutoHides() const
+    {
+        return windowMaximizedTitleBar == QLatin1String("auto-hide");
+    }
+    [[nodiscard]] bool containerTitleAutoHides() const
+    {
+        return containerMaximizedTitleBar == QLatin1String("auto-hide");
+    }
     // Allowed tokens for one key, default first; empty for an unknown key.
     [[nodiscard]] static QStringList tokens(const QString &key);
     // Tolerant: a missing, mistyped, or unknown value keeps its default.

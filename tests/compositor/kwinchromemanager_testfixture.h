@@ -24,6 +24,9 @@ struct OverlayRecord final
     bool visible = false;
     QString anchorId;
     HybridChrome::ChromeHitTarget hoveredTarget;
+    // ADR-0463: the last title-row placement the manager handed over.
+    ChromeTitleReveal reveal;
+    int revealCount = 0;
     std::function<void()> closing;
 };
 
@@ -44,6 +47,11 @@ public:
     void setPointerHoverTarget(HybridChrome::ChromeHitTarget target) override
     {
         m_record->hoveredTarget = std::move(target);
+    }
+    void setTitleReveal(const ChromeTitleReveal &reveal) override
+    {
+        m_record->reveal = reveal;
+        ++m_record->revealCount;
     }
     bool setStackingAnchor(const QString &windowId, QString *error) override
     {

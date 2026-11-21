@@ -611,6 +611,7 @@ if(QINDAQT_DBUS_RUN_SESSION AND QINDAQT_KWIN_WAYLAND AND QINDAQT_XDPYINFO AND QI
         include("${CMAKE_CURRENT_SOURCE_DIR}/touch_chrome/TouchChromeTests.cmake")
         include("${CMAKE_CURRENT_SOURCE_DIR}/iconify_visibility/IconifyVisibilityTests.cmake")
         include("${CMAKE_CURRENT_SOURCE_DIR}/gathered_visibility/GatheredVisibilityTests.cmake")
+        include("${CMAKE_CURRENT_SOURCE_DIR}/title_autohide/TitleAutoHideTests.cmake")
         include("${CMAKE_CURRENT_SOURCE_DIR}/touch_osk/TouchOskTests.cmake")
         include("${CMAKE_CURRENT_SOURCE_DIR}/touch_edges/TouchEdgesTests.cmake")
         include("${CMAKE_CURRENT_SOURCE_DIR}/window_management/DockingChordNestedTests.cmake")

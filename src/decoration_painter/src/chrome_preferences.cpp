@@ -92,11 +92,32 @@ const QList<PreferenceField> &preferenceFields()
     return fields;
 }
 
+// ADR-0463. A list of its own, so settingsKeys() -- the arrangement scope a
+// running compositor already subscribes -- never grows a key an older
+// Settings1 would reject the whole snapshot for.
+const QList<PreferenceField> &maximizedTitleFields()
+{
+    static const QList<PreferenceField> fields = [] {
+        // AGENT-CONTRACT: mirrors the allowedValues of the same two keys in
+        // data/settings/schema-v2.json, default first.
+        const QStringList modes{QStringLiteral("shown"), QStringLiteral("auto-hide")};
+        return QList<PreferenceField>{
+            {ChromePreferenceKeys::WindowMaximizedTitleBar,
+             &ChromePreferences::windowMaximizedTitleBar, modes},
+            {ChromePreferenceKeys::ContainerMaximizedTitleBar,
+             &ChromePreferences::containerMaximizedTitleBar, modes},
+        };
+    }();
+    return fields;
+}
+
 const PreferenceField *findField(const QString &key)
 {
-    for (const auto &field : preferenceFields()) {
-        if (key == field.key) {
-            return &field;
+    for (const auto *fields : {&preferenceFields(), &maximizedTitleFields()}) {
+        for (const auto &field : *fields) {
+            if (key == field.key) {
+                return &field;
+            }
         }
     }
     return nullptr;
@@ -136,6 +157,15 @@ QStringList ChromePreferences::decorationKeys()
             QString(ChromePreferenceKeys::ContainerDecoration)};
 }
 
+QStringList ChromePreferences::maximizedTitleKeys()
+{
+    QStringList keys;
+    for (const auto &field : maximizedTitleFields()) {
+        keys.append(QString(field.key));
+    }
+    return keys;
+}
+
 QStringList ChromePreferences::tokens(const QString &key)
 {
     const auto *field = findField(key);
@@ -145,11 +175,13 @@ QStringList ChromePreferences::tokens(const QString &key)
 ChromePreferences ChromePreferences::fromSettingsValues(const QVariantMap &values)
 {
     ChromePreferences preferences;
-    for (const auto &field : preferenceFields()) {
-        const auto value = values.value(QString(field.key));
-        if (value.metaType().id() == QMetaType::QString
-            && field.tokens.contains(value.toString())) {
-            preferences.*field.member = value.toString();
+    for (const auto *fields : {&preferenceFields(), &maximizedTitleFields()}) {
+        for (const auto &field : *fields) {
+            const auto value = values.value(QString(field.key));
+            if (value.metaType().id() == QMetaType::QString
+                && field.tokens.contains(value.toString())) {
+                preferences.*field.member = value.toString();
+            }
         }
     }
     for (const auto &[key, member] :
@@ -167,8 +199,10 @@ ChromePreferences ChromePreferences::fromSettingsValues(const QVariantMap &value
 QVariantMap ChromePreferences::toSettingsValues() const
 {
     QVariantMap values;
-    for (const auto &field : preferenceFields()) {
-        values.insert(QString(field.key), this->*field.member);
+    for (const auto *fields : {&preferenceFields(), &maximizedTitleFields()}) {
+        for (const auto &field : *fields) {
+            values.insert(QString(field.key), this->*field.member);
+        }
     }
     values.insert(QString(ChromePreferenceKeys::WindowDecoration), windowDecoration);
     values.insert(QString(ChromePreferenceKeys::ContainerDecoration), containerDecoration);
@@ -257,6 +291,7 @@ DecorationChrome applyWindowPreferences(DecorationChrome chrome,
     if (preferences.windowTitleDoubleClick != QLatin1String("theme")) {
         chrome.titleDoubleClick = preferences.windowTitleDoubleClick;
     }
+    chrome.maximizedTitleAutoHide = preferences.windowTitleAutoHides();
     return chrome;
 }
 

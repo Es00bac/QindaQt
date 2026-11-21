@@ -44,6 +44,17 @@ public:
     return m_containerStyle;
   }
   [[nodiscard]] QVariantMap qmlPalette() const { return m_qmlPalette; }
+  // ADR-0463: whether maximized containers auto-hide their shared title row.
+  // (Windows learn their own option through the decoration palette map.)
+  [[nodiscard]] bool containerTitleAutoHide() const {
+    return m_preferences.containerTitleAutoHides();
+  }
+  [[nodiscard]] bool windowTitleAutoHide() const {
+    return m_preferences.windowTitleAutoHides();
+  }
+  // How long an auto-hidden title bar takes to drop, in milliseconds; 0 under
+  // reduced motion.
+  [[nodiscard]] int titleRevealMotionMs() const { return m_titleRevealMotionMs; }
 
 Q_SIGNALS:
   // ADR-0264: a QindaQt decoration's roll-up button or roll-up title
@@ -52,6 +63,8 @@ Q_SIGNALS:
   void paletteChanged(const QindaQt::HybridChrome::ChromePalette &palette);
   void nativePaletteChanged(const QPalette &palette);
   void containerStyleChanged(const QindaQt::HybridChrome::ChromeStyle &style);
+  // Emitted with every publication; receivers compare for themselves.
+  void titleAutoHideChanged(bool windows, bool containers, int motionMs);
   void qmlPaletteChanged();
 
 private Q_SLOTS:
@@ -61,6 +74,7 @@ private:
   void publish();
   void refreshPreferences();
   void refreshDecorationPreferences();
+  void refreshMaximizedTitlePreferences();
   void observeWindow(const QString &windowId);
   void publishWindow(const QString &windowId);
 
@@ -76,6 +90,13 @@ private:
   std::unique_ptr<Services::SettingsClient::QtSettingsTransport>
       m_decorationTransport;
   std::unique_ptr<Services::SettingsClient::SettingsClient> m_decorationSettings;
+  // The maximized title-bar options (ADR-0463) ride a fourth purpose-scoped
+  // client for the same reason: an older Settings1 costs only this option.
+  std::unique_ptr<Services::SettingsClient::QtSettingsTransport>
+      m_maximizedTitleTransport;
+  std::unique_ptr<Services::SettingsClient::SettingsClient>
+      m_maximizedTitleSettings;
+  int m_titleRevealMotionMs = 130;
   QVector<Themes::DecorationThemeSpec> m_decorations;
   Decoration::ChromePreferences m_preferences;
   HybridChrome::ChromeStyle m_containerStyle =

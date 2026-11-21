@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "kwinmemberpolicy.h"
 
+#include "kwinchromemanager.h"
 #include "kwinhybridscene.h"
 #include "kwinmemberpolicyplatform.h"
 #include "managedwindowregistry.h"
@@ -130,6 +131,11 @@ bool KWinMemberPolicyManager::synchronize(const Hybrid::WindowTopology &topology
         MemberGroupBaseline group;
         group.containerId = containerId;
         group.outerFrame = layout->outerFrame;
+        // ADR-0463: a maximized container whose title row is auto-hidden
+        // starts that row above the maximize area. A member presented alone
+        // fills what is visible, never the rows under the panel.
+        group.outerFrame.setTop(group.outerFrame.top()
+                                + m_chrome.titleReveal(containerId).hiddenOffset);
         QStringList activeIds;
         if (const auto *page = container->page(container->activePageId())) {
             collectWindowIds(page->root(), &activeIds);

@@ -126,7 +126,10 @@ std::optional<QRectF> KWinHybridSession::dockTargetFrame(
                 return QRectF(member->windowFrame);
             }
         }
-        return QRectF(layout->outerFrame);
+        // ADR-0463: preview the visible frame, not a hidden title row.
+        return QRectF(layout->outerFrame).adjusted(
+            0.0, m_placement ? m_placement->maximizedTitleOffset(target.containerId) : 0.0,
+            0.0, 0.0);
     }
     const auto frame = m_registry.targetFrame(target.memberId);
     return frame.isValid() ? std::optional<QRectF>(frame) : std::nullopt;

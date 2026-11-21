@@ -704,6 +704,7 @@ if(TARGET qindaqt_kwin_input_adapter)
 
     include("${CMAKE_CURRENT_LIST_DIR}/ContainerShadeTests.cmake")
     include("${CMAKE_CURRENT_LIST_DIR}/ContainerMaximizeTests.cmake")
+    include("${CMAKE_CURRENT_LIST_DIR}/TitleAutoHideTests.cmake")
     include("${CMAKE_CURRENT_LIST_DIR}/SemanticWindowManagementTests.cmake")
 
     qt_add_executable(
