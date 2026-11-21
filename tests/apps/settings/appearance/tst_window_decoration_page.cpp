@@ -202,6 +202,11 @@ void WindowDecorationPageTests::offersEveryButtonStyleAndTitleBarOption()
         // ADR-0281: the container title row arrangement.
         {QStringLiteral("appearanceContainerTitleLayout_split-deck"),
          QStringLiteral("appearance.containerTitleLayout")},
+        // ADR-0463: both chrome sets can auto-hide their maximized title bar.
+        {QStringLiteral("appearanceWindowMaximizedTitleBar_auto-hide"),
+         QStringLiteral("appearance.windowMaximizedTitleBar")},
+        {QStringLiteral("appearanceContainerMaximizedTitleBar_auto-hide"),
+         QStringLiteral("appearance.containerMaximizedTitleBar")},
     };
     for (const auto &[objectName, key] : rows) {
         QQuickItem *choice = nullptr;

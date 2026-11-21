@@ -22,7 +22,21 @@ void QindaDecoration::updateGeometry()
     // A window's title follows its button style and height option (ADR-0264).
     const qreal titleHeight = member ? DecorationMemberHandleHeight
                                      : decorationTitleHeight(chrome);
-    setBorders(maximized ? QMarginsF(0.0, titleHeight, 0.0, 0.0)
+    // AGENT-CONTRACT (ADR-0463): a maximized window whose title bar is
+    // auto-hidden reserves no border, so the client fills the maximize area.
+    // The compositor (KWinWindowTitleOverlay) reads qindaqtTitleOverlayHeight
+    // to know the bar it must paint over the client by calling paint(), and
+    // sets qindaqtTitleOverlayRevealed while that bar is shown. KWin itself
+    // neither paints nor routes input to a decoration without borders.
+    const bool overlay = maximized && !member && chrome.maximizedTitleAutoHide;
+    const bool overlayRevealed = overlay && property("qindaqtTitleOverlayRevealed").toBool();
+    const QVariant overlayHeight = overlay ? QVariant(titleHeight) : QVariant();
+    if (property("qindaqtTitleOverlayHeight") != overlayHeight) {
+        // Before setBorders(): its bordersChanged is what the compositor
+        // observes, and this value must already be current then.
+        setProperty("qindaqtTitleOverlayHeight", overlayHeight);
+    }
+    setBorders(maximized ? QMarginsF(0.0, overlay ? 0.0 : titleHeight, 0.0, 0.0)
                          : QMarginsF(1.0, titleHeight, 1.0, 1.0));
     setResizeOnlyBorders(decorationResizeOnlyBorders(maximized, member));
     setBorderRadius(KDecoration3::BorderRadius(
@@ -31,7 +45,7 @@ void QindaDecoration::updateGeometry()
                            : decorationFrameRadius(chrome, false)));
     // A translucent title material asks the compositor to blur what shows
     // through it (ADR-0207); opaque documents keep an empty region.
-    setBlurRegion(!member && chrome.titleBlur && chrome.titleOpacity < 1.0
+    setBlurRegion(!member && !overlay && chrome.titleBlur && chrome.titleOpacity < 1.0
                       ? QRegion(QRect(0, 0, qRound(size().width()), qRound(titleHeight)))
                       : QRegion());
 
@@ -87,8 +101,13 @@ void QindaDecoration::updateGeometry()
     const auto frame = frameState();
     const qreal tabWidth = decorationTitleTabWidth(chrome, frame);
     setProperty("qindaqtTransparentDecorationRegion",
-                decorationTransparentTitleRegion(chrome, frame));
-    setTitleBar(QRectF(0.0, 0.0, tabWidth, titleHeight));
+                overlay ? QRegion() : decorationTransparentTitleRegion(chrome, frame));
+    // AGENT-GUARD (ADR-0463): a hidden bar has no title rectangle. The
+    // compositor's wheel roll-up and touch pick-up read titleBar(); leaving
+    // it in place would let a wheel over the client's own top rows roll the
+    // window up.
+    setTitleBar(overlay && !overlayRevealed ? QRectF()
+                                             : QRectF(0.0, 0.0, tabWidth, titleHeight));
 
     // Button geometry comes from the shared painter's layout so the preview
     // and the live decoration place every cluster identically (ADR-0129).

@@ -459,6 +459,15 @@ if(QINDAQT_BUILD_KWIN_PLUGIN)
             kwin/kwinhybridmodifierchords.cpp
             kwin/kwiniconchippresenter.cpp
             kwin/kwiniconchippresenter.h
+            kwin/chrometitlereveal.h
+            kwin/titlerevealpolicy.cpp
+            kwin/titlerevealpolicy.h
+            kwin/titleoverlayinput.h
+            kwin/kwinwindowtitleoverlay.cpp
+            kwin/kwinwindowtitleoverlay.h
+            kwin/kwinmaximizedtitlereveal.cpp
+            kwin/kwinmaximizedtitlereveal.h
+            kwin/kwinhybridtitlereveal.cpp
             kwin/kwiniconifyplatform.cpp
             kwin/kwiniconifyplatform.h
             kwin/kwinmemberpolicy.cpp

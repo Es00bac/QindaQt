@@ -152,6 +152,8 @@ QJsonObject KWinHybridSession::diagnostics() const
             {QStringLiteral("iconifiedWindowCount"), int(iconifiedWindowCount())},
             {QStringLiteral("visibleIconChipCount"), int(visibleIconChipCount())},
             {QStringLiteral("iconifiedWindows"), iconifiedWindowsJson()},
+            // ADR-0463: the auto-hidden title bar currently dropped, if any.
+            {QStringLiteral("titleReveal"), titleRevealDiagnostics()},
             {QStringLiteral("lastGroupStackingFailure"),
              m_lastGroupStackingFailure}};
 }

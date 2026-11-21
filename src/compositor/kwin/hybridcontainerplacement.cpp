@@ -362,6 +362,7 @@ DirectInteractionResult HybridContainerPlacementController::handleResize(
         // ADR-0282: resizing leaves maximize in place (chrome hides the resize
         // border while maximized, so this is the keyboard resize): the
         // gesture starts from the maximized frame, and Cancel re-maximizes.
+        const int hiddenTitleRows = maximizedTitleOffset(containerId);
         const auto restoreFrame = m_maximizeRestoreFrames.take(containerId);
         const auto fraction=m_maximizeFractions.take(containerId);
         if (beginDrag(m_resizeDrags, containerId, intent.source.edges, &error)) {
@@ -369,6 +370,10 @@ DirectInteractionResult HybridContainerPlacementController::handleResize(
                 auto &drag = m_resizeDrags[containerId];
                 drag.resumeMaximizeRestore = restoreFrame;
                 drag.resumeMaximizeFraction = fraction;
+                // ADR-0463: leaving maximize brings the hidden title row back
+                // into the work area. `applied` keeps the committed frame, so
+                // the first Update or the Commit reflows even at zero delta.
+                drag.baseline.setTop(drag.baseline.top() + hiddenTitleRows);
             }
             return DirectInteractionResult::handled();
         }

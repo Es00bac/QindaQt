@@ -88,6 +88,14 @@ void SettingsSchemaTests::validatesTypesBoundsAndEnums()
     for (const auto &shape : {QStringLiteral("theme"), QStringLiteral("full-width"), QStringLiteral("tab")})
         QVERIFY(schema->validateValue(QStringLiteral("appearance.windowTitleShape"), shape).isValid());
     QVERIFY(!schema->validateValue(QStringLiteral("appearance.windowTitleShape"), QStringLiteral("arbitrary-shape")).isValid());
+    // ADR-0463: both maximized title-bar options take exactly two tokens.
+    for (const auto &key : {QStringLiteral("appearance.windowMaximizedTitleBar"),
+                            QStringLiteral("appearance.containerMaximizedTitleBar")}) {
+        QVERIFY(schema->validateValue(key, QStringLiteral("shown")).isValid());
+        QVERIFY(schema->validateValue(key, QStringLiteral("auto-hide")).isValid());
+        QVERIFY(!schema->validateValue(key, QStringLiteral("hidden")).isValid());
+        QCOMPARE(schema->definition(key)->defaultValue.toString(), QStringLiteral("shown"));
+    }
     QVERIFY(!schema->validateValue(QStringLiteral("unknown.key"), true).isValid());
 }
 

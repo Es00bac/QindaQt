@@ -99,6 +99,11 @@ bool QindaDecoration::event(QEvent *event)
             // (ADR-0131), which changes its buttons as well as its geometry.
             reconcileButtons();
             updateGeometry();
+        } else if (change->propertyName()
+                   == QByteArrayLiteral("qindaqtTitleOverlayRevealed")) {
+            // ADR-0463: the compositor dropped the hidden bar or put it away;
+            // only then is there a title to drag, wheel or double-click.
+            updateGeometry();
         } else if (change->propertyName() == QByteArrayLiteral("qindaqtMemberIdentity")) {
             // Container identity emphasis is paint-only (ADR-0139): the
             // member frame, buttons, and geometry never change with it.
@@ -153,9 +158,12 @@ void QindaDecoration::paint(QPainter *painter, const QRectF &repaintArea)
     const qreal captionRight = m_rightButtons
         ? m_rightButtons->pos().x() - 10.0
         : size().width() - 18.0;
+    // An auto-hidden bar reserves no border (ADR-0463), so its caption takes
+    // the height the bar is painted with.
     const QRectF captionRect(captionLeft, 0.0,
                              qMax(0.0, captionRight - captionLeft),
-                             borderTop());
+                             frame.maximized && chrome.maximizedTitleAutoHide
+                                 ? decorationTitleHeight(chrome) : borderTop());
     paintDecorationCaption(*painter, chrome, frame, captionRect);
     painter->restore();
 }

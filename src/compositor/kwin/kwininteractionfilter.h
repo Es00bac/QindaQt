@@ -38,6 +38,7 @@ struct TouchUpEvent;
 namespace QindaQt::Compositor::KWinIntegration {
 
 class HybridChromePointerRouter;
+class TitleOverlayInput;
 struct ChromePointerDecision;
 class HybridIconChipRouter;
 class MinimizedGatherPagerRouter;
@@ -144,6 +145,11 @@ public:
     void setIconifyHooks(IconifyInputHooks hooks);
     void setModifierChordHooks(ModifierChordHooks hooks);
     void setTouchPickupHooks(TouchPickupHooks hooks);
+    // ADR-0463: the mouse input of an auto-hidden title bar dropped over a
+    // maximized window. It is offered each mouse event no router above
+    // claimed, so container chrome, icon chips and the modifier chords keep
+    // their precedence. Borrowed; pass null before it is destroyed.
+    void setTitleOverlayInput(TitleOverlayInput *input) noexcept { m_titleOverlay = input; }
     [[nodiscard]] bool beginKeyboardDock(const HybridInput::HitTarget &source);
     [[nodiscard]] bool beginKeyboardMove(const HybridInput::HitTarget &source);
     [[nodiscard]] bool beginKeyboardDividerResize(
@@ -168,6 +174,7 @@ private:
     [[nodiscard]] bool pointerMotion(KWin::PointerMotionEvent *event);
     [[nodiscard]] bool pointerButton(KWin::PointerButtonEvent *event);
     [[nodiscard]] bool pointerAxis(KWin::PointerAxisEvent *event);
+    [[nodiscard]] bool routeAxis(KWin::PointerAxisEvent *event);
     [[nodiscard]] bool keyboardKey(KWin::KeyboardKeyEvent *event);
     void hideOnScreenKeyboardForHardwareKey(KWin::KeyboardKeyEvent *event);
     // Touch over shared chrome (ADR-0193): the first finger stands in for
@@ -247,6 +254,7 @@ private:
     bool m_penIsLastPointer = false;
     HybridInput::WheelRollChord m_wheelRoll;
     TouchPickupHooks m_touchPickupHooks;
+    TitleOverlayInput *m_titleOverlay = nullptr;
     HybridInput::TouchTitlePickup m_titlePickup;
     QTimer m_titlePickupTimer;
     bool m_titlePickupTimerConnected = false;

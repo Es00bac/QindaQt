@@ -1,3 +1,50 @@
+## November 20 — voice commands: scene listing, tab rename and Gabbee's interpreter installed on both hosts
+
+The owner asked for the Gabbee command key to take ordinary phrasing: rename
+the active container or tab, name and recall windows, place windows by
+compass direction, put a window into a named container and tab, open and
+switch applications, use application menus, open folders, change volume and
+brightness.
+
+What landed here (`main` `593ba9530`):
+
+- `b19336b77` merges `work/voice-scene`: `DescribeScene` on
+  `org.qindaqt.WindowManagement1` ([ADR-0462](wiki/adr/0462-describe-the-scene-to-the-voice-command-provider.md))
+  and the `rename-tab` operation. Admission is the same as `BeginCommand`;
+  the listing is bounded (64 windows, 32 containers, 60 KiB), lists the
+  subject first, sanitises titles, and carries each window's exported menu
+  address. An independent review returned accept-with-nits; `931731f52`
+  repairs them. The private headless native probe passes 8 of 8 Qt checks at
+  normal and actual 150% scale, including the new `describeSceneAndRenameTab`.
+- `593ba9530` documents the provider-side interpreter in
+  [Voice input](wiki/architecture/voice-input.md).
+
+What landed in Gabbee (`2701fd4`, its own repository and `docs/voice-assistant.md`):
+an offline grammar plus a model-backed interpreter (the signed-in Codex CLI
+through a tool-less `codex app-server`, or the Claude API) that returns a
+typed plan Gabbee validates against what was spoken and executes. 655 tests
+pass there. An independent review rejected the first candidate (a model
+reply could reach `busctl` as an option; the Codex thread inherited the
+user's tools; the hotkey capture was spent after the broker replaced it) and
+accepted the repair.
+
+Package cut: `package/voice-assistant-r58` `2fecc50e4` = main joined with the
+r57 line (which carries the controller picture mapper main does not), overlay
+`1cc26c1`. qinda: `emerge --oneshot --buildpkg=y --usepkg=n` exit 0 for
+desktop r58, `emerge --buildpkg=y` exit 0 for Gabbee and `dev-python/anthropic`.
+qinda-top: `emerge --oneshot --usepkg --getbinpkg --backtrack=0` exit 0 for
+both. `qcheck` passes on both hosts (2770 and 378 files) and the installed
+plugin carries the new operation. `qinda-sync` without atoms stops on qinda-top because
+`qindaqt-kwin-6.6.6_p1-r8.tar.gz` is not published in qinda's distfiles; that
+predates this work and is still open. Both voice providers were restarted and
+report `reasonCode ok`; `GABBEE_ASSISTANT=1` is set in the owner's Gabbee
+environment file on both hosts (backups beside it).
+
+Not done: no spoken command has been run end to end in an installed session
+(the microphone was not opened); the compositor plugin with `DescribeScene`
+is on disk and loads at the next login; the Claude API provider has not met
+the real API; `place` cannot move a window to another output.
+
 ## November 16 — desktop r57 and System Monitor r1 installed on both hosts; Studio and Office paused
 
 Second text wave, after the three defects below. Two lanes merged to main:

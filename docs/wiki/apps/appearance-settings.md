@@ -112,7 +112,13 @@ Chunky, Keycaps, or the theme's own). Each is a row of data for the one style pa
 so the window preview, the container preview and the desktop draw the same
 buttons. Under the arrangement rows, **Button size**, **Button spacing** and
 **Double-click** appear for both sets, and windows add **Title bar** height,
-**Corners**, **Title weight**, **App icon** and a **Roll-up button**. The
+**Corners**, **Title weight**, **App icon** and a **Roll-up button**. Both
+sets also have **When maximized**
+([ADR-0463](../adr/0463-auto-hide-maximized-title-bars.md)): **Always show**
+keeps the bar where it is, and **Auto-hide** gives a maximized window or
+container the bar's rows and drops the bar down over the content while the
+pointer rests at the top of the screen. It is behaviour rather than look, so
+choosing a theme does not reset it. The
 window roll-up button and a roll-up double-click roll the window up to its
 icon ([ADR-0203](../adr/0203-an-ordinary-window-rolls-up-to-its-icon.md));
 maximize and minimize are the window manager's own actions. The window

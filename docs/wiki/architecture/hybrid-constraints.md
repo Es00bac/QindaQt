@@ -113,7 +113,10 @@ Current group-wide controls have these semantics:
 - **Maximize** saves the current outer frame in process memory and reflows the
   complete group to KWin's maximize work area. **Restore** reflows to that saved
   frame. Failure preserves whichever side of the transition was previously
-  valid.
+  valid. When maximized title rows auto-hide
+  ([ADR-0463](../adr/0463-auto-hide-maximized-title-bars.md)) the frame of a
+  full maximize starts `maximizedTitleOffset()` rows above the work area; the
+  content insets do not change, so the members then fill the area exactly.
 - **Shade** never reflows or resizes any member's real frame. It tracks an
   independent "strip" frame at the container's current position, with width
   derived from the badge controls and tab count (never exceeding the former

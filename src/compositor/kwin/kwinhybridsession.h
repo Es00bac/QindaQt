@@ -71,6 +71,7 @@ class KWinHybridSceneFactory;
 class KWinSemanticWindowPlacement;
 class KWinHybridGroupStacking;
 class KWinIconChipPresenter;
+class KWinMaximizedTitleReveal;
 class KWinMinimizedGatherPager;
 class MinimizedGatherPagerRouter;
 struct MinimizedPagerHit;
@@ -180,6 +181,12 @@ public:
     // Container chrome arrangement plus palette (ADR-0129).
     void setChromeStyle(const HybridChrome::ChromeStyle &style);
     void setNativePalette(const QPalette &palette);
+    // ADR-0463: whether maximized windows and maximized containers hide
+    // their title bar until the pointer reaches the top of the screen, and
+    // how long a bar takes to drop, in milliseconds; 0 is instant. Windows
+    // hide their own bar through the decoration; the flag here only lets the
+    // reveal coordinator stay idle while neither option is on.
+    void setTitleAutoHide(bool windows, bool containers, int motionMs);
     void showSavedWorkspaces(const QString &containerId);
 
     // Idempotent. Restores every Hybrid-owned client before destroying scene,
@@ -352,6 +359,12 @@ private:
     void changeActiveMinimizedGatherPage(int delta);
     void handleMinimizedPagerHit(const MinimizedPagerHit &hit);
     void releaseIconChipSceneItems() noexcept;
+    // ADR-0463 (kwinhybridtitlereveal.cpp).
+    void initializeTitleReveal();
+    void shutdownTitleReveal() noexcept;
+    void releaseTitleRevealSceneItems() noexcept;
+    void synchronizeTitleReveal();
+    [[nodiscard]] QJsonObject titleRevealDiagnostics() const;
     void restoreIconifiedForShutdown();
     [[nodiscard]] QRectF iconChipBounds(const QString &windowId) const;
     void minimizeContainer(const QString &containerId);
@@ -433,6 +446,8 @@ private:
     std::unique_ptr<HybridIconifyController> m_iconify;
     std::unique_ptr<HybridIconChipRouter> m_iconChipRouter;
     std::unique_ptr<KWinIconChipPresenter> m_iconChips;
+    std::unique_ptr<KWinMaximizedTitleReveal> m_titleReveal;
+    bool m_containerTitleAutoHide = false;
     std::unique_ptr<KWinMinimizedGatherPager> m_minimizedGatherPager;
     // AGENT-GUARD: reconciled by every synchronizeChrome(); early forgets go
     // through m_containerLedger->forget(), never the stores directly.

@@ -33,6 +33,10 @@ bool AppearanceSettingsModel::selectTheme(const QString &themeId)
     // newly selected card preview one frame yet apply another. The theme's
     // decoration document and authored button layout must win together.
     next.chrome = Decoration::ChromePreferences{};
+    // ADR-0463: auto-hiding a maximized title bar is how the desktop behaves,
+    // not how a theme looks, so choosing a theme leaves it alone.
+    next.chrome.windowMaximizedTitleBar = m_draft.chrome.windowMaximizedTitleBar;
+    next.chrome.containerMaximizedTitleBar = m_draft.chrome.containerMaximizedTitleBar;
     if (next == m_draft) {
         return true;
     }
@@ -128,7 +132,8 @@ bool AppearanceSettingsModel::setDraftValue(const QString &key,
     } else if (key == QLatin1String(AppearanceKeys::UiScale)) {
         if (!requireDouble(&next.uiScale)) return false;
     } else if (Decoration::ChromePreferences::settingsKeys().contains(key)
-               || Decoration::ChromePreferences::decorationKeys().contains(key)) {
+               || Decoration::ChromePreferences::decorationKeys().contains(key)
+               || Decoration::ChromePreferences::maximizedTitleKeys().contains(key)) {
         if (value.metaType().id() != QMetaType::QString
             || !next.chrome.setToken(key, value.toString())) {
             return false;

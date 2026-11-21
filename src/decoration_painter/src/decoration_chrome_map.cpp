@@ -90,6 +90,8 @@ DecorationChrome DecorationChrome::fromVariantMap(const QVariantMap &map)
     chrome.titleWeight = static_cast<int>(number("titleWeight", 0.0, 900.0, 0.0));
     chrome.appIcon = map.value(QStringLiteral("appIcon")).toBool();
     chrome.rollUpButton = map.value(QStringLiteral("rollUpButton")).toBool();
+    chrome.maximizedTitleAutoHide =
+        map.value(QStringLiteral("maximizedTitleAutoHide")).toBool();
     chrome.titleDoubleClick = token("titleDoubleClick",
                                     {QStringLiteral("maximize"), QStringLiteral("roll-up"),
                                      QStringLiteral("minimize")},
@@ -196,6 +198,9 @@ QVariantMap DecorationChrome::toVariantMap() const
     }
     if (!titleDoubleClick.isEmpty()) {
         map.insert(QStringLiteral("titleDoubleClick"), titleDoubleClick);
+    }
+    if (maximizedTitleAutoHide) {
+        map.insert(QStringLiteral("maximizedTitleAutoHide"), true);
     }
     // Theme-authored behaviour and finish (ADR-0268), omitted at defaults.
     if (minimizeRollsUp) {

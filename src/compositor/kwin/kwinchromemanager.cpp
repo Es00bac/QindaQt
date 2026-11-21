@@ -268,7 +268,7 @@ bool KWinChromeManager::updateFromSnapshot(const Hybrid::WindowTopology &snapsho
         staged->second->setRenderPlan(preparedEntry.plan);
         m_entries.emplace(containerId,
                           Entry{std::move(staged->second), std::move(preparedEntry.plan),
-                                std::move(preparedEntry.tabRepresentatives)});
+                                std::move(preparedEntry.tabRepresentatives), {}});
     }
 
     QStringList removedIds;

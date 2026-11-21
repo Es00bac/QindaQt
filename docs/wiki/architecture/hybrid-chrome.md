@@ -501,6 +501,96 @@ dropping to zero:
   chrome pointer router, dock/task-list window actions) chooses `RaiseOnly`
   for a shaded container and the ordinary activating behavior otherwise.
 
+## Auto-hidden maximized title bars
+
+Both chrome sets have a **When maximized** option
+([ADR-0463](../adr/0463-auto-hide-maximized-title-bars.md)):
+`appearance.windowMaximizedTitleBar` and
+`appearance.containerMaximizedTitleBar`, each `shown` or `auto-hide`. With
+`auto-hide` a maximized window or container gives its title rows to the
+content, and the bar drops down over the content, never above it, while the
+pointer rests at the top of the screen. Nothing is resized or moved when it
+appears.
+
+| Piece | Owns |
+| --- | --- |
+| `TitleRevealPolicy` | When a bar is shown. Pure: pointer positions, a candidate and a clock in; the next deadline out |
+| `KWinMaximizedTitleReveal` | The pointer (a KWin input spy), finding the candidate under it, the slide, and at most one presented bar |
+| `KWinWindowTitleOverlay` | An ordinary window's bar: paints the window's own decoration into a scene image and forwards its mouse input |
+| `ChromeTitleReveal` | Where a container's row is painted and addressed while hidden; read by the scene overlay and by `KWinChromeManager` |
+| `HybridContainerPlacementController::maximizedTitleOffset()` | The rows a fully maximized container's outer frame starts above its maximize area |
+
+**Trigger and timing.** A hidden bar's trigger zone is its window's column
+from the top of the output down through the first two rows of the place the
+bar drops into: the panel above the window, or the screen edge when there is
+none. Resting there for 140 ms drops the bar; merely crossing it does not, so
+a pointer on its way to the application's own top row shows nothing. The bar
+stays while the pointer is in the zone or on the bar (plus six rows of
+slack), lingers 320 ms after it leaves, and is dismissed at once by a press
+elsewhere. A press that began on the bar holds it. A bar never drops while a
+button is down: that motion is a drag someone else owns, such as a text
+selection reaching the top edge. The slide takes 130 ms and
+is instant under `accessibility.reducedMotion`. A pointer more than 160 px
+from the top of its output is in no zone and costs no stack walk.
+
+**An ordinary window.** `QindaDecoration` in auto-hide mode reserves no
+border, so the client fills the maximize area. KWin neither paints nor routes
+input to a decoration without borders, so the compositor does both:
+
+- the decoration publishes the bar's height as `qindaqtTitleOverlayHeight`
+  and still lays out a full title bar in its top rows;
+- `KWinWindowTitleOverlay` calls the decoration's `paint()` into an image
+  that is a child of the window's `WindowItem` (z 1, like container chrome),
+  with a six-row shadow beneath, cropped so the bar slides out from under its
+  top edge rather than being painted above the window;
+- it sets `qindaqtTitleOverlayRevealed` on the decoration while the bar is
+  shown. Only then does the decoration expose a title rectangle, so the wheel
+  roll-up and touch pick-up, which read `titleBar()`, leave the client's own
+  top rows alone while the bar is hidden;
+- `KWinInteractionFilter` offers the overlay each mouse event no QindaQt
+  router claimed. The overlay takes it only on the painted bar and only where
+  its window is the input owner, and forwards it to the decoration and to
+  KWin's title handling the way KWin's own decoration filter does.
+
+The dropped bar is therefore the window's real title bar: buttons, context
+menu, double-click, drag out of maximize and wheel roll-up behave as they do
+on a bar with borders. A panel that slides in over the bar's place (an
+auto-hidden top panel) pushes the bar below it; while shown the bar never
+moves back up, so it cannot slip from under the pointer.
+
+**A container.** The layout metric is unchanged. A fully maximized
+container's outer frame starts 29 px (the row and its border) above its
+maximize area, so its members fill the area and the row's published plan
+geometry lies above it, unpainted. The session copies
+`maximizedTitleOffset()` into the chrome manager on every chrome
+synchronization. While the row drops, the scene overlay paints the title band
+`hiddenOffset * progress` lower, cropped at the top of the content, and
+`KWinChromeManager::pointerHitAt()` maps positions through
+`chromeTitleRevealPlanPosition()`: the plan's own location above the content
+matches nothing, and the rows painted over the content match the row. Hover,
+clicks, tab drags, the group menu and the wheel therefore follow the row
+without any of them knowing it moved.
+
+Leaving that state puts the row back inside the area: a title drag restores
+under the dropped row, a resize starts from the area, a roll-up places its
+strip inside the area, and an inset (fractional) maximize never hides its
+row. Changing the option re-fits every maximized container at once. A member
+presented alone (member focus) fills the visible frame, and the dock preview
+outlines it, not the hidden rows above the area.
+
+**Limits.** Only QindaQt's server decoration takes part; client-decorated
+windows draw their own header. The pointer cursor over a dropped bar is the
+one the client under it last set. A touch-only session has no gesture for the
+bar yet. Accessibility rectangles of a hidden container row report the plan
+geometry above the work area.
+
+`compositor.title-reveal-policy` covers the timing,
+`compositor.hybrid-container-title-autohide` the placement,
+`compositor.chrome-title-reveal` the container hit mapping,
+`qindaqt.maximized-title-options` the preference model, and the nested
+`compositor.title-autohide.*` rows the whole journey with real clients; see
+the [testing harness](../development/testing-harness.md#auto-hidden-title-bar-proof).
+
 ## Contained window handlebar and wheel roll-up
 
 Container members draw a 14 px handlebar instead of a full native title bar:
