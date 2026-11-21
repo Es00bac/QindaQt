@@ -281,12 +281,14 @@ void AppearanceValuesTests::scopedKeysMatchSchemaKeys()
     // authority that will validate its optimistic commits.
     const auto keys = AppearanceKeys::scopedKeys();
     // Thirteen appearance keys (ADR-0456 added density) plus the chrome arrangement keys (ADR-0129), the
-    // two decoration document choices (ADR-0207), the two accessibility
-    // switches the route offers (ADR-0206), and the per-display/per-desktop
-    // wallpaper choices (ADR-0286).
+    // two decoration document choices (ADR-0207), the two maximized title-bar
+    // options (ADR-0463), the two accessibility switches the route offers
+    // (ADR-0206), and the per-display/per-desktop wallpaper choices (ADR-0286).
     QCOMPARE(keys.size(), 13 + QindaQt::Decoration::ChromePreferences::settingsKeys().size()
                               + QindaQt::Decoration::ChromePreferences::decorationKeys().size()
+                              + QindaQt::Decoration::ChromePreferences::maximizedTitleKeys().size()
                               + 2 + 1);
+    QCOMPARE(QindaQt::Decoration::ChromePreferences::maximizedTitleKeys().size(), 2);
     QCOMPARE(keys.constLast(), QString(AppearanceKeys::WallpaperAssignments));
     const auto *choices = schema->definition(QString(AppearanceKeys::WallpaperAssignments));
     QVERIFY(choices != nullptr);

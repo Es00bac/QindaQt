@@ -65,9 +65,14 @@ bool HybridContainerPlacementController::shade(
     // the label minimum. The session resizes the strip to the measured label
     // immediately afterwards through resizeShadeStrip(), and again whenever a
     // title changes while rolled up.
+    // ADR-0463: a maximized container whose title row is hidden above the
+    // maximize area rolls up to a strip inside that area, never to one under
+    // the panel. Read before the strip exists: a shaded container has none.
+    const QPoint stripOrigin = current->outerFrame.topLeft()
+        + QPoint(0, maximizedTitleOffset(containerId));
     m_shadeStripFrames.insert(
         containerId,
-        QRect(current->outerFrame.topLeft(),
+        QRect(stripOrigin,
               QSize(HybridShadeStripGeometry::stripWidth(
                         tabCount, current->outerFrame,
                         HybridChrome::ChromeShadedBadge::LabelMinimumWidth),

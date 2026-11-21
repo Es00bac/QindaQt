@@ -91,7 +91,11 @@ never iconified; see [Hybrid container chrome](hybrid-chrome.md)
   Maximize is left by acting on the frame: a title drag restores the container
   under the pointer and keeps moving (Cancel re-maximizes), a resize starts from
   the maximized frame, and a maximized container rolls up and unrolls into the
-  current maximize area. A placement Begin supersedes a gesture whose end was
+  current maximize area. With the **When maximized: Auto-hide** option a fully
+  maximized container's outer frame starts its title row's height above the
+  maximize area, so the members fill the area and the row drops down over them
+  while the pointer rests at the top of the screen
+  ([ADR-0463](../adr/0463-auto-hide-maximized-title-bars.md)). A placement Begin supersedes a gesture whose end was
   lost, a refused Commit is delivered as Cancel, and a native move of a member
   that did not detach is cancelled so no member ever moves alone.
 - The window-management modifier (the docking chord without Shift, Meta by

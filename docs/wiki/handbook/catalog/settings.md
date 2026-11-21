@@ -44,6 +44,8 @@ All **98 keys** in active schema v2 are listed below. The immutable v1 schema re
 | `appearance.containerTitleLayout` | string | `"theme"` | `{"allowedValues":["theme","classic","split-deck"]}` | **Active route** — Appearance owns the visible or confirmed preference boundary. |
 | `appearance.windowDecoration` | string | `"theme"` | `{"nonEmpty":true}` | **Active route** — Appearance owns the visible or confirmed preference boundary. |
 | `appearance.containerDecoration` | string | `"theme"` | `{"nonEmpty":true}` | **Active route** — Appearance owns the visible or confirmed preference boundary. |
+| `appearance.windowMaximizedTitleBar` | string | `"shown"` | `{"allowedValues":["shown","auto-hide"]}` | **Active route** — Appearance offers it as **When maximized**; the compositor reads it through its own purpose-scoped client ([ADR-0463](../../adr/0463-auto-hide-maximized-title-bars.md)). |
+| `appearance.containerMaximizedTitleBar` | string | `"shown"` | `{"allowedValues":["shown","auto-hide"]}` | **Active route** — the same option for a maximized container's shared title row (ADR-0463). |
 
 ## fonts
 

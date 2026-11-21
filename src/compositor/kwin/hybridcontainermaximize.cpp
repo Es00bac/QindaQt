@@ -49,8 +49,35 @@ namespace {
 std::optional<QRect> HybridContainerPlacementController::maximizedFrame(
     const QString &containerId) const
 {
-    return WindowManagement::regionalFrame(m_workArea ? m_workArea(containerId) : QRect{},
-        WindowManagement::insetRegion(m_maximizeFractions.value(containerId,1.0)));
+    return maximizedFrameFor(containerId, m_maximizeFractions.value(containerId, 1.0));
+}
+
+std::optional<QRect> HybridContainerPlacementController::maximizedFrameFor(
+    const QString &containerId, double fraction) const
+{
+    auto frame = WindowManagement::regionalFrame(
+        m_workArea ? m_workArea(containerId) : QRect{},
+        WindowManagement::insetRegion(fraction));
+    // AGENT-GUARD (ADR-0463): only a full maximize hides its title row. An
+    // inset maximize floats inside the work area, where rows above the frame
+    // would be an unreachable title in plain sight rather than a hidden one.
+    if (frame && fraction == 1.0 && m_maximizedTitleOffset > 0) {
+        frame->setTop(frame->top() - m_maximizedTitleOffset);
+    }
+    return frame;
+}
+
+void HybridContainerPlacementController::setMaximizedTitleOffset(int offset) noexcept
+{
+    m_maximizedTitleOffset = std::max(0, offset);
+}
+
+int HybridContainerPlacementController::maximizedTitleOffset(
+    const QString &containerId) const noexcept
+{
+    return m_maximizedTitleOffset > 0 && isMaximized(containerId) && !isShaded(containerId)
+            && m_maximizeFractions.value(containerId, 1.0) == 1.0
+        ? m_maximizedTitleOffset : 0;
 }
 
 bool HybridContainerPlacementController::maximize(
@@ -62,8 +89,7 @@ bool HybridContainerPlacementController::maximize(
 bool HybridContainerPlacementController::maximizeFraction(
     const QString &containerId, double fraction, QString *error)
 {
-    const auto target=WindowManagement::regionalFrame(
-        m_workArea ? m_workArea(containerId) : QRect{},WindowManagement::insetRegion(fraction));
+    const auto target=maximizedFrameFor(containerId,fraction);
     const auto current=m_layout ? m_layout(containerId) : std::nullopt;
     if(!target || !current || isShaded(containerId)
         || m_moveDrags.contains(containerId) || m_resizeDrags.contains(containerId)) {
@@ -182,8 +208,12 @@ DirectInteractionResult HybridContainerPlacementController::beginMaximizedMove(
     // then could not be moved -- nor rolled up -- by any pointer gesture,
     // which users read as a container that had stopped working (ADR-0282).
     const QRect maximized = current->outerFrame;
+    // ADR-0463: with the title row hidden above the maximize area the press
+    // landed on the row dropped down over the content, so the restored row
+    // starts where that one is painted, not at the frame's own top.
     const QRect baseline = restoredFrameUnderPress(
-        maximized, restoreFrame.size(), intent.position - intent.delta);
+        maximized.adjusted(0, maximizedTitleOffset(containerId), 0, 0),
+        restoreFrame.size(), intent.position - intent.delta);
     const QRect applied = baseline.translated(qRound(intent.delta.x()),
                                               qRound(intent.delta.y()));
     m_moveDrags.remove(containerId);

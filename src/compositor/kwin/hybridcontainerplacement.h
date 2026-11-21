@@ -117,6 +117,18 @@ public:
     [[nodiscard]] bool gestureRefused(const QString &containerId) const noexcept;
     [[nodiscard]] bool isMaximized(const QString &containerId) const noexcept;
 
+    // ADR-0463: auto-hidden maximized title rows. With a positive offset (the
+    // rows the shared title row and its border reserve above the content) a
+    // fully maximized container's outer frame starts that far above its
+    // maximize area, so its members fill the whole area and the row lies
+    // above it, unpainted, until the compositor drops it down over the
+    // content. Zero, the default, keeps the row inside the area. The caller
+    // re-fits the containers already maximized with refreshMaximizedAreas().
+    void setMaximizedTitleOffset(int offset) noexcept;
+    // The offset in force for this container right now: zero unless it is
+    // fully maximized (fraction 1.0) and not rolled up.
+    [[nodiscard]] int maximizedTitleOffset(const QString &containerId) const noexcept;
+
     // Rolls the container up to a compact, still-visible, still-movable badge
     // at the frame's current position with a metric/tab-derived width. Unlike maximize/restore,
     // shading never reflows or resizes any member window: the real committed
@@ -193,6 +205,8 @@ private:
     [[nodiscard]] DirectInteractionResult cancelMaximizedDrag(
         const QString &containerId, const FrameDrag &drag);
     [[nodiscard]] std::optional<QRect> maximizedFrame(const QString &containerId) const;
+    [[nodiscard]] std::optional<QRect> maximizedFrameFor(const QString &containerId,
+                                                         double fraction) const;
     [[nodiscard]] static QRect resizedFrame(const FrameDrag &drag,
                                             const QPointF &delta,
                                             const std::optional<double> &pinnedContentRatio);
@@ -207,6 +221,7 @@ private:
     QHash<QString, FrameDrag> m_resizeDrags;
     QHash<QString, QRect> m_maximizeRestoreFrames;
     QHash<QString, double> m_maximizeFractions;
+    int m_maximizedTitleOffset = 0;
     // AGENT-GUARD: containers whose Begin was refused (maximized, shaded).
     // The interaction controller keeps sending Update for the rest of the
     // gesture, and re-reporting "has no active baseline" once per pointer

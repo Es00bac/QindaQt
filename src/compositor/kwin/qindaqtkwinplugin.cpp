@@ -98,6 +98,11 @@ QindaQtKWinPlugin::QindaQtKWinPlugin()
             m_hybridSession.get(), &KWinHybridSession::setChromeStyle);
     connect(m_chromeAppearance.get(), &KWinChromeAppearance::nativePaletteChanged,
             m_hybridSession.get(), &KWinHybridSession::setNativePalette);
+    // ADR-0463: auto-hidden maximized title bars.
+    m_hybridSession->setTitleAutoHide(m_chromeAppearance->containerTitleAutoHide(),
+                                      m_chromeAppearance->titleRevealMotionMs());
+    connect(m_chromeAppearance.get(), &KWinChromeAppearance::titleAutoHideChanged,
+            m_hybridSession.get(), &KWinHybridSession::setTitleAutoHide);
     // ADR-0264: the decoration's roll-up button and title double-click use
     // the compositor's existing roll-up to the icon (ADR-0203).
     connect(m_chromeAppearance.get(), &KWinChromeAppearance::windowRollUpRequested,

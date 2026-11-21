@@ -2645,6 +2645,60 @@ Not covered by these rows, and not claimed:
 See [ADR-0099](../adr/0099-shade-whole-containers-by-hiding-member-content.md)
 and [Hybrid container chrome](../architecture/hybrid-chrome.md).
 
+## Auto-hidden title bar proof
+
+Auto-hidden maximized title bars
+([ADR-0463](../adr/0463-auto-hide-maximized-title-bars.md)) are proved at
+four levels.
+
+- `compositor.title-reveal-policy` (8 functions) drives `TitleRevealPolicy`
+  with a scripted clock: the dwell, a crossing that shows nothing, staying on
+  the bar, the linger, a press elsewhere, a held press, a changed candidate,
+  and a bar whose rectangles move.
+- `compositor.hybrid-container-title-autohide` (6 functions) uses the
+  placement fixture: a full maximize starts the row above the area, an inset
+  maximize does not, changing the option re-fits, and a title drag, a resize
+  and a roll-up each bring the row back inside the area.
+- `compositor.chrome-title-reveal` (6 functions) runs `KWinChromeManager`
+  with a fake overlay: a hidden row is not addressable where its plan lies, a
+  dropped row is addressed where it is painted, a partly dropped row by its
+  visible rows, and the overlay receives each placement once.
+- `qindaqt.maximized-title-options` (4 functions) pins the two keys' own
+  scope, strict tokens and the one flag a window's chrome map publishes;
+  `qindaqt.settings-schema`, `qindaqt.appearance-values` and
+  `qindaqt.appearance-window-decoration-page` cover the schema and the route.
+
+The nested `compositor.title-autohide.{window,container}.*` rows run the
+journey in a private virtual session with real GTK clients, the development
+input device and a real resident Settings1 on the private bus, so the option
+travels the production path. Evidence is written under
+`sv/evidence/title-autohide-<flow>-<scenario>/`.
+
+Every verdict that has to hold comes from real input, geometry and
+diagnostics, not from pixels:
+
+- a fixture client logs each press in its own surface coordinates. A press
+  200 px down the screen lands 200 px down a client that owns the title rows,
+  and one bar-height less down a client under a title bar, which says where
+  the client's surface starts without a capture;
+- a press on a dropped bar reaches no client;
+- the dropped bar's own gestures act on the window or container:
+  double-click restores, a drag pulls it out of maximize, the wheel rolls it
+  up;
+- `hybrid.titleReveal` reports the presented bar, its rectangle, whether its
+  scene image is visible and, for a window, `paintedInkFraction`.
+
+Pixels are compared as well when the compositor grants a capture. On
+qindaqt-kwin it does not: the fork is non-dumpable
+([ADR-0385](../adr/0385-keep-the-compositor-non-dumpable-without-lowering-session-core-limits.md)),
+which blocks the swapchain read the shade rows use, and its capture authority
+refuses `ScreenShot2` in a session without the capture broker. The rows then
+record `pixelCaptures: unavailable` and claim no pixel verdict. For the same
+reason they cannot read `/proc/<compositor>/maps`; the verdicts are the
+plugin load proof, because an installed plugin pair without ADR-0463 ignores
+the option. That the bar's pixels reach the screen is therefore still a
+live-session check.
+
 ## Iconified window proof
 
 `HybridIconifyController`, `HybridIconChipRouter`, and `ChromeIconChip` are

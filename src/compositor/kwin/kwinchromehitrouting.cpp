@@ -9,7 +9,7 @@
 
 namespace QindaQt::Compositor::KWinIntegration {
 std::optional<ChromePointerHit> KWinChromeManager::pointerHitAt(
-    const QPointF &position) const
+    const QPointF &position, QPointF *planPosition) const
 {
     for (auto iterator = m_stackingOrder.crbegin();
          iterator != m_stackingOrder.crend(); ++iterator) {
@@ -25,13 +25,23 @@ std::optional<ChromePointerHit> KWinChromeManager::pointerHitAt(
             // must not leave a global input region over the desktop.
             continue;
         }
+        // ADR-0463: an auto-hidden title row is addressed where it is
+        // painted, and not at all where its plan geometry lies.
+        const auto mapped = chromeTitleRevealPlanPosition(
+            found->second.plan, found->second.reveal, position);
+        if (!mapped) {
+            continue;
+        }
         const auto target = HybridChrome::ChromeHitTester::hitTest(
-            found->second.plan, position);
+            found->second.plan, *mapped);
         // A frame hides chrome below it, except through a split-deck gap
         // (ADR-0281), which belongs to whatever lies underneath.
         if (target.isInteractive()
-            || (found->second.plan.outerFrame.contains(position)
-                && !HybridChrome::ChromeSplitDeck::inGap(found->second.plan, position))) {
+            || (found->second.plan.outerFrame.contains(*mapped)
+                && !HybridChrome::ChromeSplitDeck::inGap(found->second.plan, *mapped))) {
+            if (planPosition) {
+                *planPosition = *mapped;
+            }
             return ChromePointerHit{*iterator, target};
         }
     }
@@ -41,7 +51,8 @@ std::optional<ChromePointerHit> KWinChromeManager::pointerHitAt(
 std::optional<ChromePointerHit> KWinChromeManager::pointerTargetAt(
     const QPointF &position) const
 {
-    auto hit = pointerHitAt(position);
+    QPointF planPosition = position;
+    auto hit = pointerHitAt(position, &planPosition);
     if (!hit) {
         return std::nullopt;
     }
@@ -50,7 +61,9 @@ std::optional<ChromePointerHit> KWinChromeManager::pointerTargetAt(
         return std::nullopt;
     }
     for (const auto &member : found->second.plan.members) {
-        if (member.titleDragRect.contains(position)) {
+        // The plan position, so a title row dropped down over a member's
+        // handlebar (ADR-0463) owns those pixels while it is shown.
+        if (member.titleDragRect.contains(planPosition)) {
             // ChromeHitTester deliberately gives enlarged dividers precedence
             // for semantic target discovery. Ordinary compositor input has an
             // additional platform rule: native KDecoration owns every member
@@ -241,6 +254,47 @@ bool KWinChromeManager::setStackingAnchor(const QString &containerId,
         Q_EMIT overlayVisibilityChanged(containerId, visible);
     }
     return anchored;
+}
+
+void KWinChromeManager::applyTitleReveal(const QString &containerId,
+                                         const ChromeTitleReveal &reveal)
+{
+    const auto found = m_entries.find(containerId);
+    if (found == m_entries.end() || found->second.reveal == reveal) {
+        return;
+    }
+    found->second.reveal = reveal;
+    found->second.overlay->setTitleReveal(reveal);
+}
+
+void KWinChromeManager::setTitleHiddenOffset(const QString &containerId, qreal hiddenOffset)
+{
+    auto reveal = titleReveal(containerId);
+    reveal.hiddenOffset = std::max<qreal>(0.0, hiddenOffset);
+    if (!reveal.autoHidden()) {
+        reveal.progress = 0.0;
+    }
+    applyTitleReveal(containerId, reveal);
+}
+
+void KWinChromeManager::setTitleRevealProgress(const QString &containerId, qreal progress)
+{
+    auto reveal = titleReveal(containerId);
+    reveal.progress = reveal.autoHidden() ? std::clamp<qreal>(progress, 0.0, 1.0) : 0.0;
+    applyTitleReveal(containerId, reveal);
+}
+
+QRectF KWinChromeManager::titleRevealBand(const QString &containerId) const
+{
+    const auto found = m_entries.find(containerId);
+    return found == m_entries.end()
+        ? QRectF{} : chromeTitleRevealBand(found->second.plan, found->second.reveal);
+}
+
+ChromeTitleReveal KWinChromeManager::titleReveal(const QString &containerId) const
+{
+    const auto found = m_entries.find(containerId);
+    return found == m_entries.end() ? ChromeTitleReveal{} : found->second.reveal;
 }
 
 void KWinChromeManager::setOverlayVisible(const QString &containerId,

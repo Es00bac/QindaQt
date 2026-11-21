@@ -144,6 +144,23 @@ ColumnLayout {
         }
     }
 
+    // ADR-0463. Both chrome sets have it; the keys are
+    // appearance.windowMaximizedTitleBar and appearance.containerMaximizedTitleBar.
+    ChromeChoice {
+        label: qsTr("When maximized")
+        settings: root.appearanceSettings
+        canEdit: root.editable
+        settingsKey: root.keyPrefix + "MaximizedTitleBar"
+        choiceObjectName: root.objectPrefix + "MaximizedTitleBar"
+        hint: root.windows
+            ? qsTr("Auto-hide gives a maximized window the title bar's space. Move the pointer to the top of the screen and the bar drops down over the window.")
+            : qsTr("Auto-hide gives a maximized container the container bar's space. Move the pointer to the top of the screen and the bar drops down over the windows.")
+        choices: [
+            { token: "shown", label: qsTr("Always show") },
+            { token: "auto-hide", label: qsTr("Auto-hide") }
+        ]
+    }
+
     ChromeChoice {
         label: qsTr("Double-click")
         settings: root.appearanceSettings

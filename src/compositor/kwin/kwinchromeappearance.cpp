@@ -72,6 +72,15 @@ KWinChromeAppearance::KWinChromeAppearance(ManagedWindowRegistry &registry,
   connect(m_decorationSettings.get(),
           &Services::SettingsClient::SettingsClient::snapshotChanged, this,
           &KWinChromeAppearance::refreshDecorationPreferences);
+  m_maximizedTitleTransport =
+      std::make_unique<Services::SettingsClient::QtSettingsTransport>(bus);
+  m_maximizedTitleSettings =
+      std::make_unique<Services::SettingsClient::SettingsClient>(
+          *m_maximizedTitleTransport,
+          Decoration::ChromePreferences::maximizedTitleKeys());
+  connect(m_maximizedTitleSettings.get(),
+          &Services::SettingsClient::SettingsClient::snapshotChanged, this,
+          &KWinChromeAppearance::refreshMaximizedTitlePreferences);
   connect(&m_registry, &ManagedWindowRegistry::managedWindowAdded, this,
           &KWinChromeAppearance::observeWindow);
   for (const auto &id : m_registry.windowIds())
@@ -88,6 +97,10 @@ KWinChromeAppearance::KWinChromeAppearance(ManagedWindowRegistry &registry,
   if (!m_decorationSettings->start(&error))
     qWarning("QindaQt decoration pairing could not start Settings1: %s",
              qPrintable(error));
+  error.clear();
+  if (!m_maximizedTitleSettings->start(&error))
+    qWarning("QindaQt maximized title option could not start Settings1: %s",
+             qPrintable(error));
   publish();
 }
 
@@ -98,9 +111,12 @@ void KWinChromeAppearance::refreshPreferences() {
   auto next = snapshot
       ? Decoration::ChromePreferences::fromSettingsValues(snapshot->values)
       : Decoration::ChromePreferences{};
-  // The arrangement snapshot never carries the pairing keys; keep them.
+  // The arrangement snapshot never carries the pairing keys or the
+  // maximized-title keys; keep them.
   next.windowDecoration = m_preferences.windowDecoration;
   next.containerDecoration = m_preferences.containerDecoration;
+  next.windowMaximizedTitleBar = m_preferences.windowMaximizedTitleBar;
+  next.containerMaximizedTitleBar = m_preferences.containerMaximizedTitleBar;
   if (next == m_preferences)
     return;
   m_preferences = next;
@@ -117,6 +133,20 @@ void KWinChromeAppearance::refreshDecorationPreferences() {
     return;
   m_preferences.windowDecoration = pairing.windowDecoration;
   m_preferences.containerDecoration = pairing.containerDecoration;
+  publish();
+}
+
+void KWinChromeAppearance::refreshMaximizedTitlePreferences() {
+  const auto &snapshot = m_maximizedTitleSettings->snapshot();
+  const auto titles = snapshot
+      ? Decoration::ChromePreferences::fromSettingsValues(snapshot->values)
+      : Decoration::ChromePreferences{};
+  if (titles.windowMaximizedTitleBar == m_preferences.windowMaximizedTitleBar &&
+      titles.containerMaximizedTitleBar ==
+          m_preferences.containerMaximizedTitleBar)
+    return;
+  m_preferences.windowMaximizedTitleBar = titles.windowMaximizedTitleBar;
+  m_preferences.containerMaximizedTitleBar = titles.containerMaximizedTitleBar;
   publish();
 }
 
@@ -138,6 +168,9 @@ void KWinChromeAppearance::publish() {
   // unless the user asked for reduced motion.
   if (m_appearance->accessibilityInputs().reducedMotion)
     m_containerStyle.deckMotionMs = 0;
+  // ADR-0463: a dropping title bar is a short fixed slide, stilled the same.
+  m_titleRevealMotionMs =
+      m_appearance->accessibilityInputs().reducedMotion ? 0 : 130;
   // ADR-0457: window titles and container rows paint with the confirmed
   // QindaQt interface font; before the first snapshot the typeface is unset
   // and KDecoration's font / the application default stay in charge.
@@ -160,6 +193,7 @@ void KWinChromeAppearance::publish() {
     publishWindow(id);
   Q_EMIT paletteChanged(m_palette);
   Q_EMIT containerStyleChanged(m_containerStyle);
+  Q_EMIT titleAutoHideChanged(containerTitleAutoHide(), m_titleRevealMotionMs);
   Q_EMIT nativePaletteChanged(m_nativePalette);
   Q_EMIT qmlPaletteChanged();
 }

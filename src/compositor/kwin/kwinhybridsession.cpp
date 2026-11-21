@@ -30,6 +30,7 @@
 #include "kwinhybridshutdown.h"
 #include "kwinhybridgroupstacking.h"
 #include "kwiniconchippresenter.h"
+#include "kwinmaximizedtitlereveal.h"
 #include "minimizedgatherpager.h"
 #include "kwininteractionfilter.h"
 #include "kwininteractiontargetresolver.h"
@@ -250,6 +251,7 @@ KWinHybridSession::KWinHybridSession(ManagedWindowRegistry &registry, QObject *p
         });
     initializeIconifyInput();
     initializeModifierChordInput();
+    initializeTitleReveal();
     applyWindowManagementConfig();
     if (KWin::options) {
         connect(KWin::options, &KWin::Options::configChanged, this,
@@ -302,8 +304,10 @@ void KWinHybridSession::initializeChromeSceneLifecycle()
             // publication is intentionally empty, then clear its stale roots.
             QScopedValueRollback<bool> synchronizing(m_synchronizingChrome, true);
             invalidateChromePublication();
-            // Chip images are children of member WindowItems too (ADR-0203).
+            // Chip images are children of member WindowItems too (ADR-0203),
+            // and so is a dropped window title bar (ADR-0463).
             releaseIconChipSceneItems();
+            releaseTitleRevealSceneItems();
         },
         [this] { synchronizeChrome(); },
         compositor && compositor->isActive());
@@ -358,6 +362,7 @@ void KWinHybridSession::shutdown() noexcept
     if (m_inputFilter) {
         m_inputFilter->cancel();
     }
+    shutdownTitleReveal();
     m_inputFilter.reset();
     if (m_dockPreview) {
         m_dockPreview->clear();
@@ -535,6 +540,7 @@ void KWinHybridSession::synchronizeChrome()
         invalidateChromePublication();
         return;
     }
+    synchronizeTitleReveal();
     if (m_groupContext) {
         m_groupContext->synchronize(m_runtime->topology());
     }
