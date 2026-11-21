@@ -193,7 +193,8 @@ void KWinChromeAppearance::publish() {
     publishWindow(id);
   Q_EMIT paletteChanged(m_palette);
   Q_EMIT containerStyleChanged(m_containerStyle);
-  Q_EMIT titleAutoHideChanged(containerTitleAutoHide(), m_titleRevealMotionMs);
+  Q_EMIT titleAutoHideChanged(windowTitleAutoHide(), containerTitleAutoHide(),
+                              m_titleRevealMotionMs);
   Q_EMIT nativePaletteChanged(m_nativePalette);
   Q_EMIT qmlPaletteChanged();
 }

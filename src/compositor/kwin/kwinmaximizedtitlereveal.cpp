@@ -16,6 +16,7 @@
 #include <QUuid>
 
 #include <algorithm>
+#include <utility>
 
 namespace QindaQt::Compositor::KWinIntegration {
 namespace {
@@ -74,14 +75,19 @@ public:
     void pointerMotion(KWin::PointerMotionEvent *event) override
     {
         if (event) {
-            m_owner.pointerMoved(event->position);
+            m_owner.pointerMoved(event->position, event->buttons);
         }
     }
 
     void pointerButton(KWin::PointerButtonEvent *event) override
     {
-        if (event && event->state == KWin::PointerButtonState::Pressed) {
+        if (!event) {
+            return;
+        }
+        if (event->state == KWin::PointerButtonState::Pressed) {
             m_owner.pointerPressed(event->position);
+        } else {
+            m_owner.pointerReleased(event->buttons);
         }
     }
 
@@ -276,21 +282,50 @@ std::optional<TitleRevealCandidate> KWinMaximizedTitleReveal::refreshed(
     return current && current->sameTarget(candidate) ? current : std::nullopt;
 }
 
-void KWinMaximizedTitleReveal::pointerMoved(const QPointF &position)
+void KWinMaximizedTitleReveal::pointerMoved(const QPointF &position, Qt::MouseButtons buttons)
 {
     m_pointer = position;
+    // With both options off and nothing on screen there is nothing to find.
+    if (!m_windowsAutoHide && !m_containersAutoHide && !m_presented
+        && m_policy.phase() == TitleRevealPolicy::Phase::Hidden) {
+        return;
+    }
     m_windowOverlay->pointerAt(position);
     std::optional<TitleRevealCandidate> candidate;
     if (const auto shown = m_policy.shown()) {
-        // The shown bar's rectangles can move under it (a panel slid in).
+        // The shown bar's rectangles can move under it (a panel slid in), and
+        // its window can stop qualifying with no signal reaching us (it was
+        // minimized, or moved to another desktop).
         if (const auto current = refreshed(*shown)) {
             m_policy.updateShown(*current);
+        } else {
+            m_deadline.stop();
+            m_policy.reset();
         }
-    } else {
+    }
+    // AGENT-GUARD: never arm while a button is down. That motion is a drag
+    // someone owns (a text selection reaching the top edge), and a bar
+    // dropping under it would take the rest of the drag away from its owner.
+    if (!m_policy.shown() && buttons == Qt::NoButton) {
         candidate = candidateAt(position);
     }
     arm(m_policy.pointerMoved(position, candidate, now()));
     synchronize();
+}
+
+void KWinMaximizedTitleReveal::pointerReleased(Qt::MouseButtons buttons)
+{
+    if (buttons != Qt::NoButton || !m_windowOverlay->held()) {
+        return;
+    }
+    // Queued: this spy runs before the filter that normally forwards the
+    // release to the bar. Only a release nobody forwarded (a popup grab
+    // swallowed it) still finds the press held afterwards.
+    QMetaObject::invokeMethod(this, [this] {
+        if (KWin::input() && KWin::input()->qtButtonStates() == Qt::NoButton) {
+            m_windowOverlay->releaseLostPress();
+        }
+    }, Qt::QueuedConnection);
 }
 
 void KWinMaximizedTitleReveal::pointerPressed(const QPointF &position)
@@ -326,7 +361,12 @@ void KWinMaximizedTitleReveal::revalidate()
             m_policy.updateShown(*current);
         }
     }
-    if (m_presented && !refreshed(*m_presented)) {
+    if (m_presented
+        && (!refreshed(*m_presented)
+            || (m_presented->kind == TitleRevealCandidate::Kind::Window
+                && m_windowOverlay->stale()))) {
+        // A replaced decoration qualifies again at once; drop the image made
+        // from the old one and let the policy present the new one.
         dropPresentation();
     }
     synchronize();
@@ -424,17 +464,21 @@ void KWinMaximizedTitleReveal::applyProgress()
 void KWinMaximizedTitleReveal::dropPresentation()
 {
     m_slide.stop();
-    if (m_presented) {
-        if (m_presented->kind == TitleRevealCandidate::Kind::Window) {
-            m_windowOverlay->hide();
-        } else {
-            m_chrome.setTitleRevealProgress(m_presented->id, 0.0);
-        }
-    }
-    m_presented.reset();
+    // AGENT-GUARD: cleared before hide(). hide() reports heldChanged, whose
+    // handler synchronizes; with the old presentation still recorded it
+    // would act on a bar that is half torn down.
+    const auto presented = std::exchange(m_presented, std::nullopt);
     m_progress = 0.0;
     m_slideFrom = 0.0;
     m_slideGoal = 0.0;
+    if (!presented) {
+        return;
+    }
+    if (presented->kind == TitleRevealCandidate::Kind::Window) {
+        m_windowOverlay->hide();
+    } else {
+        m_chrome.setTitleRevealProgress(presented->id, 0.0);
+    }
 }
 
 } // namespace QindaQt::Compositor::KWinIntegration

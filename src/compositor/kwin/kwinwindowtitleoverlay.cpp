@@ -257,6 +257,23 @@ void KWinWindowTitleOverlay::setPressedButtons(Qt::MouseButtons buttons)
     }
 }
 
+bool KWinWindowTitleOverlay::stale() const
+{
+    return m_window && (!m_decoration || m_window->decoration() != m_decoration);
+}
+
+void KWinWindowTitleOverlay::releaseLostPress()
+{
+    if (!held()) {
+        return;
+    }
+    const bool left = m_pressedButtons.testFlag(Qt::LeftButton);
+    setPressedButtons(Qt::NoButton);
+    if (left && m_window && !m_window->isDeleted() && !movedByKWin(m_window)) {
+        m_window->processDecorationButtonRelease(Qt::LeftButton);
+    }
+}
+
 void KWinWindowTitleOverlay::pointerAt(const QPointF &position)
 {
     if (m_hovered && !held() && !ownsPointerAt(position)) {
@@ -283,7 +300,10 @@ bool KWinWindowTitleOverlay::pointerMotion(KWin::PointerMotionEvent *event)
         // The release went elsewhere (a grab, a finished native move).
         setPressedButtons(Qt::NoButton);
     }
-    if (!held() && !ownsPointerAt(event->position)) {
+    // AGENT-GUARD: a button held since a press elsewhere is a drag the
+    // client (a text selection, a drag-and-drop) or another router owns.
+    // Taking its motion here would stall that drag over the bar.
+    if (!held() && (event->buttons != Qt::NoButton || !ownsPointerAt(event->position))) {
         setHovered(false);
         return false;
     }
@@ -335,7 +355,8 @@ bool KWinWindowTitleOverlay::pointerButton(KWin::PointerButtonEvent *event)
 
 bool KWinWindowTitleOverlay::pointerAxis(KWin::PointerAxisEvent *event)
 {
-    if (!event || !ownsPointerAt(event->position)) {
+    if (!event || (event->buttons != Qt::NoButton && !held())
+        || !ownsPointerAt(event->position)) {
         return false;
     }
     const QPointF local = decorationPosition(event->position);

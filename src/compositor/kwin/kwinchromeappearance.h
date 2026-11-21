@@ -49,6 +49,9 @@ public:
   [[nodiscard]] bool containerTitleAutoHide() const {
     return m_preferences.containerTitleAutoHides();
   }
+  [[nodiscard]] bool windowTitleAutoHide() const {
+    return m_preferences.windowTitleAutoHides();
+  }
   // How long an auto-hidden title bar takes to drop, in milliseconds; 0 under
   // reduced motion.
   [[nodiscard]] int titleRevealMotionMs() const { return m_titleRevealMotionMs; }
@@ -61,7 +64,7 @@ Q_SIGNALS:
   void nativePaletteChanged(const QPalette &palette);
   void containerStyleChanged(const QindaQt::HybridChrome::ChromeStyle &style);
   // Emitted with every publication; receivers compare for themselves.
-  void titleAutoHideChanged(bool containers, int motionMs);
+  void titleAutoHideChanged(bool windows, bool containers, int motionMs);
   void qmlPaletteChanged();
 
 private Q_SLOTS:

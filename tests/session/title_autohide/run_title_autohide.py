@@ -50,7 +50,7 @@ from run_shade_visibility import capability_free_kwin  # noqa: E402
 from run_touch_chrome import _start_settings_service  # noqa: E402
 
 SKIP_CODE = 77
-MINIMUM_VERDICTS = {"window": 22, "container": 18}
+MINIMUM_VERDICTS = {"window": 23, "container": 18}
 
 
 def parse_arguments() -> argparse.Namespace:

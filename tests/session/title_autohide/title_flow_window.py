@@ -23,7 +23,7 @@ from __future__ import annotations
 import time
 
 from iconify_control import WHEEL_AWAY, iconified_windows, wait_iconified, wheel
-from shade_control import rect, wait_for
+from shade_control import button, pointer, rect, wait_for
 from shade_fixtures import MEMBER_A_COLOUR
 from shade_framebuffer import pixel_matches
 from title_control import (WINDOW_KEY, commit, double_click, fills_output, onto_bar, park,
@@ -106,6 +106,20 @@ def run(session: TitleSession) -> None:
     session.pointer.move(mid, 300)
     time.sleep(0.5)
     session.verdict("quickCrossingShowsNothing", not session.title_reveal().get("kind"))
+
+    # A drag that began in the client and rests at the top edge is the
+    # client's (a text selection): no bar may drop under a held button.
+    control.inject([pointer(mid, 300)])
+    time.sleep(0.05)
+    control.inject([button("left", True)])
+    session.pointer.move(mid, 0.0)
+    time.sleep(0.7)
+    during_drag = session.title_reveal().get("kind")
+    control.inject([button("left", False)])
+    time.sleep(0.3)
+    session.verdict("clientDragToTheTopDropsNothing", not during_drag)
+    session.pointer.move(mid, 300)
+    time.sleep(0.6)
 
     # Resting against the top of the screen drops the bar over the client.
     rest_at_top(session, mid)

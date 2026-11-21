@@ -61,10 +61,12 @@ void KWinHybridSession::releaseTitleRevealSceneItems() noexcept
     }
 }
 
-void KWinHybridSession::setTitleAutoHide(bool containers, int motionMs)
+void KWinHybridSession::setTitleAutoHide(bool windows, bool containers, int motionMs)
 {
     if (m_titleReveal) {
         m_titleReveal->setMotionDuration(motionMs);
+        m_titleReveal->setWindowsAutoHide(windows);
+        m_titleReveal->setContainersAutoHide(containers);
     }
     if (m_containerTitleAutoHide == containers) {
         return;

@@ -74,6 +74,12 @@ public:
     // The pointer is at `position` whether or not a filter delivered the
     // motion (a popup grab swallows it): ends hover once it left the bar.
     void pointerAt(const QPointF &position);
+    // The presented window replaced its decoration; the image and the
+    // forwarded input belong to one that no longer exists.
+    [[nodiscard]] bool stale() const;
+    // Every button is up, yet a press this class forwarded was never
+    // released through it (a popup grab swallowed the release).
+    void releaseLostPress();
     // Diagnostics only: whether the scene item is visible and how much of the
     // bar's rows the decoration actually painted (`paintedInkFraction`, the
     // share of sampled pixels that are not transparent). A nested row reads

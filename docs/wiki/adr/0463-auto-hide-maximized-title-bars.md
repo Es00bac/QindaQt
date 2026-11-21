@@ -38,7 +38,8 @@ edge. A pointer that rests in the zone for 140 ms drops the bar; one that only
 crosses it does not, so travelling to the application's own top row shows
 nothing. The bar stays while the pointer is in the zone or on the bar, lingers
 320 ms after it leaves, and is dismissed at once by a press elsewhere. A press
-that began on the bar holds it. The slide is 130 ms, instant under reduced
+that began on the bar holds it, and no bar drops while a button is down, so a
+drag that reaches the top edge keeps its owner. The slide is 130 ms, instant under reduced
 motion. `KWinMaximizedTitleReveal` watches the pointer through a KWin input
 spy, so it sees motion a filter consumed and never consumes anything itself,
 and presents at most one bar.
@@ -85,6 +86,8 @@ maximize never hides its row.
   yet; the task list, shortcuts and the window menu still reach every action.
 - Accessibility rectangles of a hidden container row report the plan
   geometry above the work area.
+- A dropped window bar forwards presses, motion and the wheel, but not the
+  modifier-click window commands KWin's own decoration filter also runs.
 - `Compositor1` `Capabilities` gains the diagnostics object `hybrid.titleReveal`.
 
 ## Rejected alternatives

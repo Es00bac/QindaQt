@@ -527,7 +527,9 @@ none. Resting there for 140 ms drops the bar; merely crossing it does not, so
 a pointer on its way to the application's own top row shows nothing. The bar
 stays while the pointer is in the zone or on the bar (plus six rows of
 slack), lingers 320 ms after it leaves, and is dismissed at once by a press
-elsewhere. A press that began on the bar holds it. The slide takes 130 ms and
+elsewhere. A press that began on the bar holds it. A bar never drops while a
+button is down: that motion is a drag someone else owns, such as a text
+selection reaching the top edge. The slide takes 130 ms and
 is instant under `accessibility.reducedMotion`. A pointer more than 160 px
 from the top of its output is in no zone and costs no stack walk.
 
@@ -572,7 +574,9 @@ without any of them knowing it moved.
 Leaving that state puts the row back inside the area: a title drag restores
 under the dropped row, a resize starts from the area, a roll-up places its
 strip inside the area, and an inset (fractional) maximize never hides its
-row. Changing the option re-fits every maximized container at once.
+row. Changing the option re-fits every maximized container at once. A member
+presented alone (member focus) fills the visible frame, and the dock preview
+outlines it, not the hidden rows above the area.
 
 **Limits.** Only QindaQt's server decoration takes part; client-decorated
 windows draw their own header. The pointer cursor over a dropped bar is the

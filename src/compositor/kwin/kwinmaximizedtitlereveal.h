@@ -58,6 +58,9 @@ public:
     // pointer path never looks a window's container up: that lookup builds a
     // window id per stacked window on every motion event near the top edge.
     void setContainersAutoHide(bool enabled) noexcept { m_containersAutoHide = enabled; }
+    // Whether windows can have a hidden bar. With both options off the
+    // pointer path does nothing at all once no bar is presented.
+    void setWindowsAutoHide(bool enabled) noexcept { m_windowsAutoHide = enabled; }
     // Must run before KWin tears the scene down (the bar image is a child of
     // a WindowItem). Whatever was presented is put away.
     void releaseSceneItems() noexcept;
@@ -78,8 +81,9 @@ public Q_SLOTS:
 private:
     class Spy;
 
-    void pointerMoved(const QPointF &position);
+    void pointerMoved(const QPointF &position, Qt::MouseButtons buttons);
     void pointerPressed(const QPointF &position);
+    void pointerReleased(Qt::MouseButtons buttons);
     [[nodiscard]] std::optional<TitleRevealCandidate> candidateAt(const QPointF &position) const;
     [[nodiscard]] std::optional<TitleRevealCandidate> candidateFor(
         KWin::Window *window, const QRectF &output) const;
@@ -112,6 +116,7 @@ private:
     qreal m_slideGoal = 0.0;
     int m_motionMs = 130;
     bool m_containersAutoHide = false;
+    bool m_windowsAutoHide = false;
 };
 
 } // namespace QindaQt::Compositor::KWinIntegration

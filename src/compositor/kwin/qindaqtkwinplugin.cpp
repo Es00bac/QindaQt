@@ -99,7 +99,8 @@ QindaQtKWinPlugin::QindaQtKWinPlugin()
     connect(m_chromeAppearance.get(), &KWinChromeAppearance::nativePaletteChanged,
             m_hybridSession.get(), &KWinHybridSession::setNativePalette);
     // ADR-0463: auto-hidden maximized title bars.
-    m_hybridSession->setTitleAutoHide(m_chromeAppearance->containerTitleAutoHide(),
+    m_hybridSession->setTitleAutoHide(m_chromeAppearance->windowTitleAutoHide(),
+                                      m_chromeAppearance->containerTitleAutoHide(),
                                       m_chromeAppearance->titleRevealMotionMs());
     connect(m_chromeAppearance.get(), &KWinChromeAppearance::titleAutoHideChanged,
             m_hybridSession.get(), &KWinHybridSession::setTitleAutoHide);

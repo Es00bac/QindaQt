@@ -181,10 +181,12 @@ public:
     // Container chrome arrangement plus palette (ADR-0129).
     void setChromeStyle(const HybridChrome::ChromeStyle &style);
     void setNativePalette(const QPalette &palette);
-    // ADR-0463: whether a maximized container hides its shared title row
-    // until the pointer reaches the top of the screen, and how long a title
-    // bar (a window's too) takes to drop, in milliseconds; 0 is instant.
-    void setTitleAutoHide(bool containers, int motionMs);
+    // ADR-0463: whether maximized windows and maximized containers hide
+    // their title bar until the pointer reaches the top of the screen, and
+    // how long a bar takes to drop, in milliseconds; 0 is instant. Windows
+    // hide their own bar through the decoration; the flag here only lets the
+    // reveal coordinator stay idle while neither option is on.
+    void setTitleAutoHide(bool windows, bool containers, int motionMs);
     void showSavedWorkspaces(const QString &containerId);
 
     // Idempotent. Restores every Hybrid-owned client before destroying scene,
