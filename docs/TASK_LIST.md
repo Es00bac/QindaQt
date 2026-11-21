@@ -1,3 +1,19 @@
+## November 20 — voice commands: desktop r58 and Gabbee 0.1.0_p20261120 on both hosts
+
+`org.qindaqt.WindowManagement1` gains the read-only `DescribeScene` method
+(ADR-0462) and the `rename-tab` operation (`b19336b77`, 23 operations).
+Gabbee `2701fd4` adds an optional command interpreter that uses them: ordinary
+phrasing, compass placement, named tabs and containers, spoken window names,
+application menus, folders, volume, brightness and media. Installed on qinda
+(source) and qinda-top (qinda's binaries) on 2026-11-20 from overlay
+`1cc26c1`: `gui-wm/qindaqt-desktop-0.1.0_pre20261002-r58`
+(`package/voice-assistant-r58` `2fecc50e4`, which also carries the bug sweep
+merged after r57) and `app-accessibility/gabbee-0.1.0_p20261120`. The
+compositor plugin is adopted at the next login; until then the interpreter
+works without containers, tabs and menus. Open: a spoken end-to-end run in an
+installed session, the Claude API provider against the real API, moving a
+window to another output.
+
 ## November 16 — desktop r57 and System Monitor r1 installed on both hosts
 
 System Monitor lays out in text units and stacks into one scrolling column
