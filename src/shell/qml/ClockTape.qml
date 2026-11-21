@@ -24,7 +24,9 @@ Item {
     readonly property color tapeColor: darkPlate ? Tokens.bg.base : Tokens.fg.default
     readonly property color inkColor: darkPlate ? Tokens.fg.default : Tokens.bg.raised
     // Tokens.type.caption is a point size; the shell's logical unit is 96 dpi.
-    readonly property int captionPixels: Math.round(Tokens.type.caption * 96 / 72)
+    // Before the theme publishes, Tokens.type.caption is undefined and the
+    // rounded NaN became pixelSize 0 ("QFont::setPixelSize: Pixel size <= 0").
+    readonly property int captionPixels: Math.max(1, Math.round((Tokens.type.caption ?? 8.5) * 96 / 72))
     // ADR-0458: the tape grows with the text, like the panel that holds it.
     readonly property real growth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
     readonly property real tapeHeight: Math.round(20 * growth)

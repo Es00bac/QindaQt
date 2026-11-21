@@ -504,6 +504,12 @@ keyboard identities: Activate and context menu carry the keyboard routes from
 `PresentationTexts`, and secondary activation is recorded truthfully as
 pointer-only until a designed keyboard route exists.
 
+Hovering an item shows its title (falling back to its identity) after 500 ms
+in a `PanelToolTip` window outside the panel band — below a top panel, beside
+a side panel — so the tip never covers the icon or takes its clicks. No tip
+shows while the item's context menu is open, and an idle tray owns no tip
+window. See [Panel popup placement](panel-popup-placement.md#panel-tooltips).
+
 ## Verification
 
 The module's full hostile coverage is selected with:

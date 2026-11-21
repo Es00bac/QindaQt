@@ -1,32 +1,48 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "saver_dismissal_p.h"
 #include <qindaqt/screensaver_runtime/saver_environment.h>
 #include <qindaqt/session/desktop_controls/screensaver_catalog.h>
 #include <QCommandLineParser>
 #include <QElapsedTimer>
 #include <QGuiApplication>
 #include <QKeyEvent>
+#include <QMouseEvent>
 #include <QQmlContext>
 #include <QQuickView>
 #include <QScreen>
 #include <QTimer>
 #include <memory>
+#include <optional>
 #include <vector>
 using namespace QindaQt;
 namespace {
+// Event filter on every covering window; the decision is SaverDismissal's.
 class DismissInput final : public QObject {
 public:
-  DismissInput() { sinceStart.start(); }
+  // GUI thread. The first call starts the grace; later calls change nothing.
+  void framePresented() { if (!shown.isValid()) shown.start(); }
   bool eventFilter(QObject *, QEvent *event) override {
-    if (event->type() == QEvent::KeyPress || (sinceStart.elapsed() > 800 &&
-        (event->type() == QEvent::MouseButtonPress || event->type() == QEvent::TouchBegin ||
-         event->type() == QEvent::MouseMove))) {
-      QCoreApplication::quit(); return true;
+    using Input = Screensaver::Detail::SaverDismissal::Input;
+    std::optional<Input> input;
+    QPointF position;
+    switch (event->type()) {
+    case QEvent::KeyPress: input = Input::Key; break;
+    case QEvent::MouseButtonPress: case QEvent::TouchBegin: case QEvent::Wheel:
+      input = Input::Press; break;
+    case QEvent::MouseMove:
+      input = Input::Motion; position = static_cast<QMouseEvent *>(event)->globalPosition(); break;
+    default: return false;
     }
-    return false;
+    if (!policy.dismisses(*input, shown.isValid() ? shown.elapsed() : -1, position)) return false;
+    QCoreApplication::quit(); return true;
   }
 private:
-  QElapsedTimer sinceStart;
+  QElapsedTimer shown;
+  Screensaver::Detail::SaverDismissal policy;
 };
+// A scene that never reports a presented frame still becomes dismissible by
+// pointer after this long; keys work throughout.
+constexpr int UnpresentedFallbackMilliseconds = 10'000;
 }
 int main(int argc, char **argv) {
   QGuiApplication app(argc, argv);
@@ -72,11 +88,19 @@ int main(int argc, char **argv) {
     if (allScreens) {
       view->setFlags(Qt::Window | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
       view->setCursor(Qt::BlankCursor); view->installEventFilter(&dismiss);
+      // frameSwapped comes from the render thread; the queued, single-shot
+      // connection runs framePresented on the GUI thread exactly once.
+      QObject::connect(view.get(), &QQuickWindow::frameSwapped, &dismiss,
+                       [&dismiss] { dismiss.framePresented(); },
+                       static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection));
       view->setGeometry(screen->geometry()); view->showFullScreen();
     } else { view->resize(1280, 720); view->setTitle(entry->name); view->show(); }
     views.push_back(std::move(view));
   };
-  if (allScreens) for (auto *screen : app.screens()) addScreen(screen);
+  if (allScreens) {
+    QTimer::singleShot(UnpresentedFallbackMilliseconds, &dismiss, [&dismiss] { dismiss.framePresented(); });
+    for (auto *screen : app.screens()) addScreen(screen);
+  }
   else addScreen(app.primaryScreen());
   QObject::connect(&app, &QGuiApplication::screenAdded, &app, addScreen);
   QObject::connect(&app, &QGuiApplication::screenRemoved, &app, [&](QScreen *screen) {

@@ -26,7 +26,12 @@ constructing session bus connection. Display1 stable output IDs are resolved
 to current compositor UUIDs in each frame; ambiguous or unavailable mappings
 produce a fail-neutral frame so an opted-out display never receives a tint. When already started by D-Bus activation, a supervised sibling
 exits successfully after observing that the service name is owned. Both paths
-share one owner and teardown behavior.
+share one owner and teardown behavior. The owner is read from the bus after a
+refused registration, because Qt reports RequestName's EXISTS reply as a bare
+failure with no D-Bus error. Before that check the sibling reported a generic
+failure, exited 1 after five tries, and the supervisor restarted it without end
+(354 restarts beside the activated unit on qinda, 2026-11-16); row
+`qindaqt.night-light-schedule-service` pins the clean stop.
 
 D-Bus activation runs it in its own systemd user unit,
 `qindaqt-night-light-service.service` (`SystemdService=` in the activation

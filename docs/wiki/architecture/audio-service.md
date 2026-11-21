@@ -116,7 +116,11 @@ wait is bounded; if the prior owner remains, the session logs the failure and
 continues so an audio lifecycle fault cannot block the desktop. The unit keeps
 its existing D-Bus activation boundary on QindaQt's private session bus
 (ADR-0170). The D-Bus-activated `qindaqt-audio-service` owns
-`org.qindaqt.Audio1`; upstream WirePlumber remains the policy manager. Audio1
+`org.qindaqt.Audio1`; upstream WirePlumber remains the policy manager. A
+second copy that finds the name held by a live owner reports
+`NameAlreadyOwned` and exits 0 so `Restart=on-failure` settles; the owner is
+read from the bus because Qt reports RequestName's EXISTS reply without a
+D-Bus error (row `qindaqt.audio-service-name-ownership`). Audio1
 does not replace WirePlumber policy or install PipeWire configuration.
 Its VBAN worker does capture, transport, and receive user-enabled stereo audio
 through the graph as described below.

@@ -5,6 +5,7 @@
 #include <qindaqt/platform/service_watchdog/bus_loss_exit.h>
 
 #include <QCoreApplication>
+#include <QDBusConnectionInterface>
 #include <QDir>
 #include <QFileInfo>
 #include <QStandardPaths>
@@ -66,6 +67,23 @@ int main(int argc, char **argv)
                                     QDir(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation))
                                         .filePath(QStringLiteral("kscreenlockerrc")));
     const auto started = service.start();
+    // AGENT-GUARD: a live sibling already serving Settings1 is not a failure
+    // of this process. Exit status 3 here would have the unit's
+    // Restart=on-failure (StartLimitIntervalSec=0) retry a start that fails
+    // the same way for as long as the sibling lives. NameOwnershipConflict
+    // also covers an invalid name, so the bus is asked for a real owner.
+    if (started.status == SettingsServiceStartStatus::NameOwnershipConflict) {
+        const QString owner = sessionBus.interface()
+            ? sessionBus.interface()->serviceOwner(QStringLiteral("org.qindaqt.Settings1")).value()
+            : QString();
+        if (!owner.isEmpty()) {
+            std::fprintf(stderr,
+                         "qindaqt-settings-service: org.qindaqt.Settings1 is already served by %s; "
+                         "this copy stops\n",
+                         qPrintable(owner));
+            return 0;
+        }
+    }
     if (!started.ok()) {
         std::fprintf(stderr, "qindaqt-settings-service: %s: %s\n",
                      qPrintable(settingsServiceStartStatusName(started.status)),

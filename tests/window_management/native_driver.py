@@ -9,9 +9,9 @@ from shade_control import connect
 def main():
     output=Path(os.environ["COMMAND_NATIVE_OUTPUT"]);control=connect()
     with (output/"probe.log").open("w") as log:
-        child_env=dict(os.environ);child_env["QT_FATAL_WARNINGS"]="1"
+        child_env=dict(os.environ);child_env["QT_FATAL_WARNINGS"]="1";child_env.pop("QT_DEBUG_PLUGINS",None)
         child=subprocess.Popen([os.environ["COMMAND_NATIVE_PROBE"]],env=child_env,stdout=log,stderr=subprocess.STDOUT)
-        evidence={"snapshots":[],"mappedLibraries":sorted({line.split()[-1] for line in Path(f"/proc/{os.getppid()}/maps").read_text().splitlines() if "qindaqt_compositor.so" in line})}
+        evidence={"snapshots":[],"compositorPid":os.getppid()}
         deadline=time.monotonic()+65
         try:
             while child.poll() is None and time.monotonic()<deadline:

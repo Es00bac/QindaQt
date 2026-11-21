@@ -224,8 +224,14 @@ Item {
         text: ""
         Accessible.role: Accessible.Button
         Accessible.name: qsTr("QindaLink: %1").arg(root.tooltipText)
-        ToolTip.visible: hovered
-        ToolTip.text: root.tooltipText
+        // AGENT-GUARD: never the attached ToolTip on a panel: it is clamped
+        // into the panel band over this button and takes its clicks.
+        C.PanelToolTip {
+            target: summary
+            vertical: root.vertical
+            wanted: summary.hovered && !details.visible
+            text: root.tooltipText
+        }
 
         function openDetails() {
             if (details.opened) {

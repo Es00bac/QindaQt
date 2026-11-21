@@ -22,6 +22,12 @@ to the lost bus lineage. A replacement bus therefore activates a fresh process
 with a fresh owner and epoch. This process policy prevents unreachable resident
 services from accumulating after daemon replacement.
 
+A process that cannot take the name because a live owner already serves
+`org.qindaqt.Settings1` prints that owner and exits 0, not 3: the unit's
+`Restart=on-failure` with `StartLimitIntervalSec=0` would otherwise retry it
+for as long as the owner lives. Bus loss still ends with status 75. Row
+`qindaqt.settings-service-bus-loss-status` pins both statuses.
+
 ## Schema and resolution
 
 The active persisted schema is v2. Immutable

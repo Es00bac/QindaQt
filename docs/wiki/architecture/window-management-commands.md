@@ -38,12 +38,13 @@ It is distinct from development control and is not enabled by a development flag
 | `BeginCommand` | none | JSON bytes containing version, status, contextId, captured windowId/containerId and currently implemented capabilities |
 | `ExecuteCommand` | contextId string, request JSON bytes | versioned status, message and optional bounded ambiguity candidates |
 | `CancelCommand` | contextId string | versioned cancellation/stale result |
+| `DescribeScene` | none | JSON bytes with version, status, message and, when accepted, the bounded [scene description](#scene-description); creates no context |
 
 The live Voice1 unique owner must also have a current-owner, exact boolean true
 confirmation of Settings1 `services.voiceInput`. A caller-supplied PID or provider
 claim is not authority. The compositor must revoke before a later re-enable can
 revive capture. This first transport admits the voice provider only. Shell operations retain
-their existing panel-role credential join. The source endpoint publishes22 operations, including atomic `group-tab` and
+their existing panel-role credential join. The source endpoint publishes 23 operations, including atomic `group-tab` and
 `group-tile`. Correlated `launch` execution remains pending and is omitted from
 capability replies. No deployed capability claim is made.
 
@@ -66,6 +67,7 @@ invalid Unicode/control text and out-of-bounds numeric values are rejected.
 | maximize | optional fraction from 0.1 to 1; default 0.9, full maximize 1 |
 | fullscreen | required boolean enabled |
 | rename, color | name up to 128 characters; color value in #RRGGBB form |
+| rename-tab | name 1 to 128 characters, optional one-based `index` from 1 to 256 (default: the page holding the target window, or the active page for a container target); only a window inside a container is valid |
 | place | region array [x, y, width, height] inside normalized usable output |
 | detach, next-tab, previous-tab | none |
 | group-tab | destination target |
@@ -93,6 +95,49 @@ selection, rather than limiting commands to a fixed list of example sentences.
 See [Voice input](voice-input.md), [Hybrid topology](hybrid-topology.md) and
 [Module boundaries](module-boundaries.md).
 
+## Scene description
+
+`DescribeScene` ([ADR-0462](../adr/0462-describe-the-scene-to-the-voice-command-provider.md))
+gives the voice interpreter a read-only snapshot. Admission is identical to
+`BeginCommand` (unique `:`-owner accepted by `Authority`, lock denial, per-owner
+rate limit) but no context is created or consumed; denied or limited replies carry
+only version, status and message. The reply is compact JSON:
+
+```json
+{"version":1,"status":"accepted","message":"","activeWindowId":"","activeContainerId":"",
+ "windows":[{"id":"","title":"","appId":"","containerId":"","output":"DP-1","active":false,
+             "minimized":false,"fullscreen":false,"region":[0,0,1,1],
+             "menuService":"","menuPath":""}],
+ "containers":[{"id":"","name":"","renamed":false,"shaded":false,"activeTab":1,
+                "tabs":[{"index":1,"name":"","renamed":false,"windowIds":[""]}]}],
+ "truncated":false}
+```
+
+Windows are live normal windows with the same server-issued `id` that
+`target.id` accepts; the voice provider's own surfaces are omitted. `region` is
+clamped to [0,1] and rounded to three decimals. For an independent window it is
+the window frame normalized to its output's maximize area; for a grouped window
+it is the container's outer frame normalized to the work area `place` uses (the
+frame a `place` on it would set), because a member's own frame is stale on
+inactive pages and shaded containers. `menuService` and `menuPath` are the
+window's exported `com.canonical.dbusmenu` address, both empty when none is
+exported or the values are not a valid bus name/object path (255 characters at
+most). The active window and container are always listed first so the caps never
+drop them. Strings have control characters replaced by one space, bidi/format
+characters removed and space runs collapsed. An empty scene (session not ready)
+replies `unavailable`. `name` of a container is the painted display name and
+`renamed` reports a user override; tab `index` is the one-based value
+`activate-tab` and `rename-tab` take, and a tab's `name` is the title the chrome
+paints. An unrenamed tab's name is a stable identity label (for example "Tab 3"),
+not its position; `renamed` says whether the user set it, and clients must
+address tabs by `index`. Bounds: 64 windows, 32 containers, 32 tabs per container, 32 window ids
+per tab, strings cut to 128 UTF-16 units without control characters, reply under
+64 KiB; `truncated` is true if anything was cut. The listing is a snapshot with
+no subscription. `rename-tab` uses the ordinary topology `RenamePage` mutation,
+so a tab name persists with the container topology; no separate persistence was
+added. Native `Window` objects stay inside the KWin adapter
+(`kwinwindowmanagementscene.cpp`).
+
 ## Focused evidence and remaining gates
 
 `qindaqt.window-management-geometry_codec` verifies top-panel/negative-origin
@@ -100,9 +145,9 @@ inset geometry, thirds/quadrants and malformed/unsafe requests.
 `qindaqt.window-management-context_controller` verifies authority before lookup,
 single use, owner/context replacement, expiry, lock revocation, stale subjects,
 ambiguity without mutation, unsupported capabilities, cancellation and floods.
-Those rows, the real private-bus `qindaqt.window-management-qt_endpoint`
+Those rows, now extended with `rename-tab` decoding, `describe` admission/no-context/rate-limit rows and a private-bus `DescribeScene` owner/consent/lock row (8/12/3 Qt checks), the real private-bus `qindaqt.window-management-qt_endpoint`
 owner/consent/replacement/lock scenarios, `compositor.semantic-fractional-maximize`
-and six affected placement/preference/bridge rows pass with fatal Qt warnings. Private native scenarios pass six Qt checks per normal/actual-150% run, with 59 read-only scene snapshots each: ordinary raise/maximize/restore and thirds, original geometry after three repeated inset/fullscreen round trips, grouped rename/color/maximize/shade/restore/tab traversal/detachment, temporary icon/minimize restore, stale resize rejection and consent revocation. Actual DPR is asserted by the Qt client. Gabbee command-hotkey source is integrated (31147a55/eadb8995, manager88 tests and20 subtests). Grouping qualification below extends the compositor source to22 operations; correlated launch and installed-session qualification remain open.
+and six affected placement/preference/bridge rows pass with fatal Qt warnings. Private native scenarios pass six Qt checks per normal/actual-150% run, with 59 read-only scene snapshots each: ordinary raise/maximize/restore and thirds, original geometry after three repeated inset/fullscreen round trips, grouped rename/color/maximize/shade/restore/tab traversal/detachment, temporary icon/minimize restore, stale resize rejection and consent revocation. Actual DPR is asserted by the Qt client. Gabbee command-hotkey source is integrated (31147a55/eadb8995, manager88 tests and20 subtests). Grouping qualification below extends the compositor source to 23 operations (including `rename-tab`); correlated launch and installed-session qualification remain open.
 
 An empty desktop can capture a context for a named target or independent app launch. Current-window operations still require a live normal subject at resolution; foreground changes after capture revoke that context. The platform scene currentness check scopes topology/geometry to the captured subject so mapping a provider-owned command popup does not invalidate its own hotkey.
 
@@ -144,3 +189,5 @@ with74/73 read-only snapshots, covering new tabs, same-group tile/extraction,
 group-to-solo, insertion into a group, directional ratio geometry, exact addressed
 focus and unchanged topology after whole-container refusal. Full installed
 voice/application-launch and physical hardware qualification remain open.
+
+The private native probe now also runs `describeSceneAndRenameTab` (second translation unit `native_probe_scene.cpp`) in a headless virtual compositor, with the build-tree `qindaqt_compositor.so` confirmed loaded from Qt's library-load trace. The probe owns the synthetic Voice1 name, so its own widgets are provider surfaces and are verified absent; three helper processes (same binary, `--window-helper`) supply the listed windows. It checks: every helper window listed once with the id a `BeginCommand` capture reports, `activeWindowId` equal to the captured window, regions within [0,1] and within 0.02 of a prior `place`, `menuService`/`menuPath` present, `group-tab` producing a two-tab container with one-based indices and `renamed:false`, `rename-tab` by window target and by container target with `index`, an out-of-range `index` and an independent window both refused without change, `activate-tab` by the reported index, and `denied` without a `windows` key after consent revocation. Results: normal scale (`single-1080p`) 8 Qt checks passed, 110 snapshots; actual 150% (`single-1080p-150`) 8 passed, 111 snapshots; each `"passed": true`. The runner reads Qt's loader trace instead of the compositor's `/proc` maps, which a non-dumpable process hides from its child under `ptrace_scope=1`. Still not run: the installed session, the real Gabbee provider and physical hardware.

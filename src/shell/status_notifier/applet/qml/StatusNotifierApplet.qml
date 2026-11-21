@@ -241,6 +241,7 @@ Item {
                     item: modelData
                     access: root.access
                     iconSize: root.hasAccess ? access.iconSize : root.iconPixels
+                    vertical: root.vertical
                 }
             }
 
@@ -268,6 +269,7 @@ Item {
                     item: modelData
                     access: root.access
                     iconSize: root.hasAccess ? access.iconSize : root.iconPixels
+                    vertical: root.vertical
                 }
             }
 

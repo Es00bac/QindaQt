@@ -171,6 +171,17 @@ add_test(NAME qindaqt.audio-console-send-public COMMAND qindaqt_audio_console_se
 set_tests_properties(qindaqt.audio-console-send-public PROPERTIES
     LABELS "audio;service;private-bus" TIMEOUT 20 RUN_SERIAL TRUE)
 
+# A duplicate Audio1 beside a live sibling reports NameAlreadyOwned, so the
+# process exits 0 instead of looping through Restart=on-failure.
+qt_add_executable(qindaqt_audio_service_name_ownership_tests tst_audio_service_name_ownership.cpp
+    support/fake_audio_backend.h)
+target_link_libraries(qindaqt_audio_service_name_ownership_tests PRIVATE
+    QindaQt::AudioService Qt6::DBus Qt6::Test)
+qindaqt_enable_warnings(qindaqt_audio_service_name_ownership_tests)
+add_test(NAME qindaqt.audio-service-name-ownership COMMAND qindaqt_audio_service_name_ownership_tests)
+set_tests_properties(qindaqt.audio-service-name-ownership PROPERTIES
+    LABELS "audio;service;private-bus" TIMEOUT 20)
+
 # The existing operation regression stays old-API-compatible; the separate
 # declaration contract uses the new stage fields and pure codec/coordinator.
 foreach(row IN ITEMS gain_republication gain_declaration)

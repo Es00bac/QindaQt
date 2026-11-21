@@ -25,5 +25,8 @@ QByteArray QtCommandEndpoint::ExecuteCommand(const QString &contextId,
 QByteArray QtCommandEndpoint::CancelCommand(const QString &contextId) {
   return encodeResult(m_controller.cancel(caller(), contextId));
 }
+QByteArray QtCommandEndpoint::DescribeScene() {
+  return m_controller.describe(caller());
+}
 void QtCommandEndpoint::invalidate() noexcept { m_controller.invalidate(); }
 } // namespace QindaQt::WindowManagement

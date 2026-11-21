@@ -667,3 +667,4 @@ nav:
       - "0460: Publish QST tokens from every QindaTK first-party app": adr/0460-publish-qst-tokens-from-every-qindatk-first-party-app.md
       - "0455: Map controller controls from device pictures": adr/0455-map-controller-controls-from-device-pictures.md
       - "0461: QindaTK text follows the platform theme font": adr/0461-qindatk-text-follows-the-platform-theme-font.md
+      - "0462: Describe the scene to the voice command provider": adr/0462-describe-the-scene-to-the-voice-command-provider.md

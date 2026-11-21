@@ -263,8 +263,41 @@ shared boundary. The compositor source publishes 20 qualified operations with
 private native checks at normal and actual 150% scale. Gabbee candidate
 `31147a55`, integrated as `eadb8995`, passes manager private-bus/offscreen 88 tests
 and 20 subtests, including late-reply and owner-replacement retirement. Grouping,
-correlated app launch and installed-session qualification remain open. This extension does not dispatch dictation or modify Voice1 capture
+correlated app launch and installed-session qualification remain open. The enabled provider may also read a bounded, read-only `DescribeScene` listing of windows, containers and tab names under the same authority ([ADR-0462](../adr/0462-describe-the-scene-to-the-voice-command-provider.md)) and rename tabs, so its command interpreter can name exact targets. This extension does not dispatch dictation or modify Voice1 capture
 methods, and unsupported/refused management is not typed as fallback text.
+
+## Flexible spoken commands in the provider
+
+Gabbee can interpret ordinary phrasing on the command shortcut ("put this in
+Bob's container in the coding terminal tab on the right", "file, save as",
+"open downloads"). That interpreter is the provider's own and is off unless
+the user enables it there: an offline grammar handles obvious phrases, and a
+model reached through the user's signed-in Codex CLI or the Claude API returns
+a typed plan that Gabbee validates and executes. QindaQt's part is unchanged
+in kind and bounded by this page and
+[Native semantic commands](window-management-commands.md):
+
+- The provider reads `DescribeScene` ([ADR-0462](../adr/0462-describe-the-scene-to-the-voice-command-provider.md))
+  to address windows, containers and tabs, and to find the focused window's
+  exported `com.canonical.dbusmenu` address for menu items.
+- A multi-step spoken command uses one single-use context per request. The
+  hotkey's own capture is spent, with a `current` target, on the first request
+  aimed at the captured window, so the foreground-currentness check still
+  guards "this window"; later requests name their subject by `id`.
+- No transcript or model output reaches the compositor: only the typed
+  requests the codec already validates. Volume, brightness, files, application
+  launch and menu activation never pass through `WindowManagement1`; the
+  provider uses PipeWire, Display1 or logind, the desktop's file opener,
+  installed desktop entries and the application's own menu export.
+- When the interpreter is enabled, the command transcript and window titles
+  leave the machine for the chosen model provider. That is a provider
+  setting, not `services.voiceInput`; the desktop opt-in gates the endpoint
+  either way.
+
+A single window has no user-settable name in the container model, so a spoken
+window name ("call this window Bob") is kept by the provider against the
+session-scoped window id and is not painted. Containers and tabs are renamed
+in the model through `rename` and `rename-tab`.
 
 ## Secure provider credential configuration
 

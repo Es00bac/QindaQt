@@ -169,8 +169,12 @@ private:
     return failure(MutationError::Changed,
                    QStringLiteral("A source folder changed before it could be copied"));
   }
+  // AGENT-GUARD: create the folder writable by its owner and apply the
+  // source's own mode with the fchmod below, after the children. A 0555 or
+  // 0500 source created with its final mode refused its own children with
+  // EACCES and left a partial copy (Duplicate, Copy, cross-volume Move).
   if (::mkdirat(destinationParent, destinationName.constData(),
-                opened.st_mode & 07777) != 0) {
+                (opened.st_mode & 07777) | S_IRWXU) != 0) {
     return failure(errorForErrno(errno),
                    QStringLiteral("A destination folder could not be created"));
   }

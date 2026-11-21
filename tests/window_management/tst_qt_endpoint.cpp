@@ -67,6 +67,11 @@ struct World final : Scene, Executor {
   QStringList capabilities() const override {
     return {QStringLiteral("focus")};
   }
+  int descriptions = 0;
+  QJsonObject describe() const override {
+    const_cast<World *>(this)->descriptions++;
+    return {{QStringLiteral("activeWindowId"), QStringLiteral("window-a")}};
+  }
   Result execute(const Command &, const ResolvedTarget &target) override {
     ++mutations;
     return {Status::Accepted, {}, {}, {}, target.windowId, target.containerId};
@@ -173,6 +178,29 @@ private Q_SLOTS:
                  .toString(),
              QStringLiteral("stale"));
     QCOMPARE(f.world.mutations, 1);
+  }
+  void describeSceneNeedsOwnerAndConsent() {
+    Fixture f;
+    QTRY_COMPARE(f.transport.reads.size(), 1);
+    // Consent not yet confirmed.
+    auto reply = f.call(f.provider, "DescribeScene");
+    QCOMPARE(reply.value("status").toString(), QStringLiteral("denied"));
+    QVERIFY(!reply.contains("activeWindowId"));
+    f.transport.answer(true);
+    reply = f.call(f.stranger, "DescribeScene");
+    QCOMPARE(reply.value("status").toString(), QStringLiteral("denied"));
+    QVERIFY(!reply.contains("activeWindowId"));
+    QCOMPARE(f.world.descriptions, 0);
+    reply = f.call(f.provider, "DescribeScene");
+    QCOMPARE(reply.value("status").toString(), QStringLiteral("accepted"));
+    QCOMPARE(reply.value("version").toInt(), 1);
+    QCOMPARE(reply.value("activeWindowId").toString(),
+             QStringLiteral("window-a"));
+    QCOMPARE(f.world.descriptions, 1);
+    f.screenLocked = true;
+    QCOMPARE(f.call(f.provider, "DescribeScene").value("status").toString(),
+             QStringLiteral("denied"));
+    QCOMPARE(f.world.descriptions, 1);
   }
   void ownerLossAndPreferenceLossRevoke() {
     Fixture f;

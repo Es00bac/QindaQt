@@ -304,5 +304,72 @@ Item {
             tryCompare(popup, "opened", false)
             compare(fakeAccess.clearFeedbackCalls, 0)
         }
+
+        // The attached tooltip was an item popup clamped into the panel band,
+        // over the icon, where it took the icon's clicks. The tray tooltip is
+        // its own window placed past the icon's panel-facing edge.
+        function hoverTipFor(properties) {
+            fakeAccess.itemRows = [makeRow(":1.42")]
+            fakeAccess.itemCount = 1
+            fakeAccess.presentedCount = 1
+            var applet = createTemporaryObject(appletComponent, testRoot, properties)
+            verify(applet !== null)
+            var delegate = findChild(applet, "statusNotifierItemDelegate")
+            verify(delegate !== null)
+            tryVerify(() => delegate.visible && delegate.width > 0)
+            var hoverTip = findChild(delegate, "statusNotifierItemTooltip")
+            verify(hoverTip !== null)
+            // An idle tray owns no tooltip window (ADR-0396).
+            compare(hoverTip.tip, null)
+            mouseMove(delegate, delegate.width / 2, delegate.height / 2)
+            tryVerify(() => hoverTip.tip !== null && hoverTip.tip.opened, 3000)
+            compare(hoverTip.tip.popupType, Popup.Window)
+            compare(hoverTip.tip.text, "Item :1.42")
+            return {applet: applet, delegate: delegate, hoverTip: hoverTip,
+                    control: delegate.mapToItem(null, 0, 0)}
+        }
+
+        function test_tooltipOpensBelowAHorizontalStrip() {
+            var fixture = hoverTipFor({})
+            var hoverTip = fixture.hoverTip
+            compare(hoverTip.resolvedPanelEdge, "top")
+            verify(hoverTip.origin.y >= fixture.control.y + fixture.delegate.height)
+            fuzzyCompare(hoverTip.origin.x + hoverTip.tip.implicitWidth / 2,
+                         fixture.control.x + fixture.delegate.width / 2, 1)
+            // Leaving closes the window and then releases it.
+            mouseMove(fixture.applet, fixture.applet.width + 40, fixture.applet.height + 40)
+            tryCompare(hoverTip, "tip", null)
+        }
+
+        function test_tooltipOpensBesideAVerticalStrip() {
+            var fixture = hoverTipFor({vertical: true})
+            var hoverTip = fixture.hoverTip
+            compare(fixture.delegate.vertical, true)
+            compare(hoverTip.resolvedPanelEdge, "left")
+            verify(hoverTip.origin.x >= fixture.control.x + fixture.delegate.width)
+        }
+
+        function test_tooltipStaysClosedWhileTheMenuIsOpen() {
+            var fixture = hoverTipFor({})
+            var menu = findChild(fixture.delegate, "statusNotifierContextPopup")
+            verify(menu !== null)
+            menu.open()
+            tryCompare(fixture.hoverTip, "tip", null)
+            menu.close()
+        }
+
+        function test_tooltipPlacementOnEveryPanelEdge() {
+            var fixture = hoverTipFor({})
+            var hoverTip = fixture.hoverTip
+            // A 30x30 control at (100, 0) with an 80x20 tip and a 4 px gap.
+            var at = Qt.point(100, 0)
+            compare(hoverTip.originFor(at, 30, 30, 80, 20, "top", 4), Qt.point(75, 34))
+            compare(hoverTip.originFor(at, 30, 30, 80, 20, "bottom", 4), Qt.point(75, -24))
+            compare(hoverTip.originFor(at, 30, 30, 80, 20, "left", 4), Qt.point(134, 5))
+            compare(hoverTip.originFor(at, 30, 30, 80, 20, "right", 4), Qt.point(16, 5))
+            // The positioner cell never leaves a 400x30 panel surface.
+            compare(hoverTip.positionerCellFor(Qt.point(75, -24), 400, 30), Qt.point(74, 0))
+            compare(hoverTip.positionerCellFor(Qt.point(75, 34), 400, 30), Qt.point(74, 29))
+        }
     }
 }

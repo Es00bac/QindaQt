@@ -1,3 +1,54 @@
+## November 16 — desktop r57 and System Monitor r1 installed on both hosts; Studio and Office paused
+
+Second text wave, after the three defects below. Two lanes merged to main:
+
+- `cf018ec39` System Monitor lays out in text units. Below about 90 by 48
+  body units the dashboard becomes one scrolling column
+  (`StackedDashboard.qml`); `tst_dashboard_large_text` covers it.
+- `23a5e63c0` `NotificationCenterApplet.qml` imports `QindaQt.Tokens` (72
+  "Tokens is not defined" errors per session, implicit size 0) and
+  `TaskListRosterMember.qml` tolerates a null `host`. New ctest
+  `qindaqt.shell-qml-singleton-imports`.
+
+Packaged from `package/text-wave2-r57` `926fc84c9` (the r56 line plus main
+`23a5e63c0`), overlay hub `master` `ccca177`, recipes accepted by a separate
+reviewer: `gui-wm/qindaqt-desktop-0.1.0_pre20261002-r57` and
+`gui-apps/qindaqt-system-monitor-0.1.0_pre20261116-r1`. Installed on
+2026-11-16: qinda from source through `qinda-sync packages` (exit 0, about
+three hours under a load of 30 to 60), qinda-top from qinda's binaries with
+`emerge --oneshot --usepkg --getbinpkg --backtrack=0` (exit 0). `qcheck`
+passes on both (2769 and 14 files).
+
+Evidence from the installed binaries: System Monitor grabs with the session
+theme and large text on both hosts, docked at 1920x1080 and stacked at
+1280x720 (qinda) and 1366x768 (qinda-top). Under gdb in a private session,
+installed `qindaqt-viewer`, `qindaqt-voice` and `qindaqt-screenshot` each
+reach `QindaTK::Theme::applyQst`, which no r56 desktop app did. The shell
+and compositor parts take effect at the next login; running applications
+keep the old library until restarted.
+
+Known behaviour, not a regression: an app that starts before Settings1
+answers shows the toolkit preset (small text, graphite colours) until the
+answer arrives, then adopts the theme. One cold start on qinda-top under a
+load of 33 grabbed at 2.5 s showed it; freezing a private Settings1 for 4 s
+reproduces it and the 10 s grab is correct.
+
+Paused at the owner's request, nothing merged, packaged or installed:
+
+- QindaStudio literal text sizes: hub branch `work/desktop-text-20261116`
+  `0875283` (WIP on `e57dcfa`), worktree
+  `~/work_SPaC3/worktrees/QindaStudio-desktop-text`. Built; focused tests and
+  18 pt recaptures have no result. Needs a new version, not a revision.
+- QindaOffice token publication: hub branch `work/desktop-tokens-20261116`
+  `7836811` on the installed commit `c3bfcbf`, worktree
+  `~/work_SPaC3/worktrees/QindaOffice-desktop-tokens` (3.7 GB `build-tokens/`
+  kept). The worker saw `TokenFacade::publish` and `Theme::applyQst` hit in
+  `qindanote`; test run and grabs unfinished.
+
+Open: System Monitor's docked side panels scroll, Layout > Reset does
+nothing in stacked mode and the stacked boundary has no hysteresis; unwired
+QindaTK apps follow the text but keep the toolkit's own colours.
+
 ## November 16 — why QindaTK apps stayed tiny after r56: three defects, installed on both hosts
 
 The owner reported System Monitor still microscopic. Three separate defects:
@@ -38,7 +89,7 @@ source grabs with the session theme and 17 px text at a 13 pt setting; the
 installed binary grabs with the 12 px preset. qindatk r25 alone gives every
 QindaTK app the text size.
 
-Open: Screenshot, Voice, Viewer and QindaLutris live in the desktop package
+Open at the time (the desktop items below landed in r57, see above): Screenshot, Voice, Viewer and QindaLutris live in the desktop package
 and get theme colours only with the next desktop revision (text size comes
 with qindatk r25); the dashboard's fixed panel heights clip the last memory
 row at large text; QindaStudio's roughly 290 literal `font.pixelSize` values;
