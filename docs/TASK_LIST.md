@@ -1,3 +1,15 @@
+## November 22 — dropped container title rows: desktop r60 on both hosts
+
+A maximized container's auto-hidden title row now hangs from the top of the
+screen when it drops (ADR-0464, `175a82ba2`): no frame edge across the
+split-deck gap and no member focus cue below the row. Installed on qinda
+(source) and qinda-top (qinda's binary) on 2026-11-22 from overlay `18960ba`:
+`gui-wm/qindaqt-desktop-0.1.0_pre20261002-r60` (`package/dropped-title-r60`
+`04647dc3d`). Takes effect at the next login. Open:
+
+- [ ] Look at a dropped Corner Bar row and a classic row in an installed
+  session after the next login.
+
 ## November 20 — auto-hidden maximized title bars: desktop r59 on both hosts
 
 Settings → Appearance gains **When maximized** for windows and for containers

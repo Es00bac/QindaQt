@@ -1,3 +1,44 @@
+## November 22 — dropped container title rows hang from the top; desktop r60 installed on both hosts
+
+The owner reported that a maximized container's auto-hidden title row looked
+wrong when it dropped, most of all with the BeOS-style (Corner Bar) themes: a
+line hung below the row across the gap between the name tab and the deck.
+
+Cause: the overlay showed the attached title band, which carries four spill
+rows of the frame body (the body's top edge across the gap, the 3 px
+focused-member cue, a side-edge stub), and the row's corners were rounded
+toward the screen edge.
+
+What landed (`main` `175a82ba2`, merge of `fix/dropdown-title-edge-20261122`
+`bd1db18e2`, [ADR-0464](wiki/adr/0464-dropped-title-rows-hang-from-the-top.md)):
+`ChromeRenderer` paints a `DroppedFromTop` placement as the attached row turned
+upside down. A split-deck row's pieces hang from a rail along the top, and
+nothing is painted below the row. The overlay raster renders only its band that
+way while the row is auto-hidden; the body, hit testing and the reveal timing
+are unchanged.
+
+Evidence: `hybrid-chrome.*` (7 rows, including the new
+`hybrid-chrome.droppedrow`) and `compositor.chrome-overlay-raster` pass, 8 of 8;
+renders of the real renderer and raster checked by eye (Marigold split deck
+focused and unfocused, cut corners, classic), with the attached render
+byte-identical to the pre-change one; `tools/validate-docs` and
+`mkdocs build --strict` pass.
+
+Package cut: `package/dropped-title-r60` `04647dc3d` = main joined with the r59
+line (made with `git merge-tree`; no conflicts). Archive
+`git archive --prefix=QindaQt/ 04647dc3d | gzip -n`, which reproduces the r59
+Manifest row byte for byte with r59's commit. Overlay `7453e0a` (ebuild,
+Manifest) and `18960ba` (delivery pin), hub only. qinda: `qinda-sync packages`
+with the exact atom, exit 0; the prepare-only plan was the one package.
+qinda-top: the `qinda-sync` plan wandered into the held Qt 6.11.3 update, so it
+took qinda's signed binary with
+`emerge --oneshot --noreplace --usepkgonly --getbinpkg --backtrack=0`, exit 0,
+after a pretend that showed only this package. `qcheck` passes on both hosts
+(2770 files), and both installed compositor plugins carry the new placement.
+
+Not done: nobody has seen the dropped row on a screen yet. The running sessions
+keep their current compositor plugin until the next login.
+
 ## November 20 — maximized title bars can auto-hide; desktop r59 installed on both hosts
 
 The owner asked for an option, for windows and for containers, that hides the
