@@ -2335,7 +2335,14 @@ ctest --test-dir build/release \
   and member titles repaint nothing; tab titles, hover and split-deck glide
   frames repaint only the band; band over body equals a full repaint exactly
   and a single whole-frame paint within one antialiasing step, at scales 1,
-  1.25, 1.5 and 2, translucent, split-deck and rolled-up styles.
+  1.25, 1.5 and 2, translucent, split-deck and rolled-up styles. A dropped
+  title-row placement (ADR-0464) repaints only the band, paints nothing below
+  the row, survives a title change and `clear()`, and returning to `Attached`
+  restores the exact attached stack.
+- `hybrid-chrome.droppedrow`: the renderer's dropped placement (ADR-0464). A
+  split-deck row hangs from a top rail across the gap, both rows flip their
+  corners and paint nothing below the row, a focused member changes nothing,
+  and a rolled-up strip ignores the placement.
 - `compositor.title-change-budget`: one title at 10 Hz for 10 simulated seconds
   through the production components. After: 41 caption deliveries,
   `WindowsChanged`, task-fact samples and `TaskListSnapshotChanged` each, 0

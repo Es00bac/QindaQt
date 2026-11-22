@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-11-20
 - Supersedes: None
+- Amended by: [ADR-0464](0464-dropped-title-rows-hang-from-the-top.md) (a dropped container row is painted hanging from the top of the screen)
 
 ## Context
 

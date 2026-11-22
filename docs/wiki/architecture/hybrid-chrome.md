@@ -571,6 +571,17 @@ matches nothing, and the rows painted over the content match the row. Hover,
 clicks, tab drags, the group menu and the wheel therefore follow the row
 without any of them knowing it moved.
 
+The dropped row is painted hanging from the top of the screen, not standing
+on a frame ([ADR-0464](../adr/0464-dropped-title-rows-hang-from-the-top.md)).
+While the row is auto-hidden the overlay renders its band with
+`ChromeTitleRowPlacement::DroppedFromTop`, and the body stays `Attached`. The
+renderer flips the row's outline about its middle, so rounded or cut corners
+face the content and the square edge faces the screen edge. A split-deck row
+gets a rail one frame line thick along the top, across the gap, in place of
+the body's top edge. Nothing is painted below a dropped row: no body edge
+across the gap, no focused-member cue, no dividers. Buttons, names and cards
+keep their plan geometry, and the rail, like the gap, takes no input.
+
 Leaving that state puts the row back inside the area: a title drag restores
 under the dropped row, a resize starts from the area, a roll-up places its
 strip inside the area, and an inset (fractional) maximize never hides its
