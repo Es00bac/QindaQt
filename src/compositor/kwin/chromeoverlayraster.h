@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "qindaqt/hybrid_chrome/chromerenderer.h"
 #include "qindaqt/hybrid_chrome/chrometypes.h"
 
 #include <QImage>
@@ -21,6 +22,9 @@ namespace QindaQt::Compositor::KWinIntegration {
 // anything else repaints both. Stacked at the same origin, band over body,
 // the result is identical whichever repaint produced it, and matches one full
 // ChromeRenderer::paint() to within one antialiasing step on wide strokes.
+// That holds for the Attached title-row placement; a DroppedFromTop band is
+// the row hanging from the top of the screen (ADR-0464) and is shown apart
+// from the body, never stacked on it.
 //
 // Pure value object: no KWin, no timers. Images are replaced, never painted
 // in place, so a consumer holding the previous image (a KWin ImageItem) keeps
@@ -51,6 +55,14 @@ public:
     // `plan` must already be localized (outer frame at the origin).
     Repaint setPlan(HybridChrome::ChromeRenderPlan plan);
     Repaint setPaintState(const HybridChrome::ChromePaintState &state);
+    // Where the band shows the title row (ADR-0464). The body is always
+    // rendered Attached, so a change repaints the band alone. It describes
+    // the overlay's reveal state rather than a plan, so clear() keeps it.
+    Repaint setTitleRowPlacement(HybridChrome::ChromeTitleRowPlacement placement);
+    [[nodiscard]] HybridChrome::ChromeTitleRowPlacement titleRowPlacement() const noexcept
+    {
+        return m_placement;
+    }
     // The next setPlan() or setPaintState() repaints both images even when
     // nothing compares different (for example, after a button-painter swap).
     void invalidate() noexcept;
@@ -79,6 +91,8 @@ private:
 
     HybridChrome::ChromeRenderPlan m_plan;
     HybridChrome::ChromePaintState m_state;
+    HybridChrome::ChromeTitleRowPlacement m_placement =
+        HybridChrome::ChromeTitleRowPlacement::Attached;
     QImage m_body;
     QImage m_band;
     QSize m_physicalSize;

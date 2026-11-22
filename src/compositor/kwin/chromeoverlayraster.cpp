@@ -75,6 +75,20 @@ ChromeOverlayRaster::Repaint ChromeOverlayRaster::setPaintState(
     return repaintFor(rowGeometryInsideBand(m_plan));
 }
 
+ChromeOverlayRaster::Repaint ChromeOverlayRaster::setTitleRowPlacement(
+    HybridChrome::ChromeTitleRowPlacement placement)
+{
+    if (m_placement == placement) {
+        return Repaint::None;
+    }
+    m_placement = placement;
+    if (!m_hasPlan) {
+        return Repaint::None;
+    }
+    // Only the band depends on the placement, wherever the row geometry is.
+    return repaintFor(true);
+}
+
 void ChromeOverlayRaster::invalidate() noexcept
 {
     m_invalidated = true;
@@ -197,7 +211,7 @@ QImage ChromeOverlayRaster::paintBand() const
     // The same paint call as a full render into a shorter device; rows below
     // the band are discarded by the device bounds.
     QPainter painter(&band);
-    HybridChrome::ChromeRenderer::paint(painter, m_plan, m_state);
+    HybridChrome::ChromeRenderer::paint(painter, m_plan, m_state, m_placement);
     painter.end();
     return band;
 }

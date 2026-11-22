@@ -10,6 +10,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QPen>
+#include <QTransform>
 
 #include <algorithm>
 
@@ -164,15 +165,51 @@ void paintMaterialRows(QPainter &painter, const ChromeRenderPlan &plan, qreal fr
     }
 }
 
+qreal identityFrameThickness(const ChromeRenderPlan &plan)
+{
+    return plan.containerFocused && !plan.shaded ? std::max(plan.borderHairline * 3.0, 3.0)
+                                                 : std::max(plan.borderHairline * 2.0, 2.0);
+}
+
+// The rows a title row dropped from the top of the screen occupies: the outer
+// frame's top border and the row itself (ADR-0463 hides exactly these).
+QRectF droppedRowSpan(const ChromeRenderPlan &plan)
+{
+    return {plan.outerFrame.left(), plan.outerFrame.top(), plan.outerFrame.width(),
+            plan.outerTitleBar.bottom() - plan.outerFrame.top()};
+}
+
+// ADR-0464: the outline of a dropped row is the attached outline's part above
+// the body turned upside down about the middle of `row`, so the rounded or cut
+// corners face the content and the square edge faces the screen edge. A
+// split-deck row also gets a rail one frame line thick along the top: it takes
+// the place of the body's top edge, which joined the two pieces across the
+// gap while the row stood on the frame.
+QPainterPath droppedRowOutline(const QPainterPath &attached, const QRectF &row, bool splitDeck,
+                               qreal railHeight)
+{
+    QPainterPath region;
+    region.addRect(row);
+    const QTransform flip(1.0, 0.0, 0.0, -1.0, 0.0, row.top() + row.bottom());
+    QPainterPath outline = flip.map(attached.intersected(region));
+    if (splitDeck) {
+        QPainterPath rail;
+        rail.addRect(QRectF(row.left(), row.top(), row.width(),
+                            std::min(railHeight, row.height())));
+        outline = outline.united(rail);
+    }
+    return outline.simplified();
+}
+
 // Identity frame, focus glow, title-row stripe, and the keyboard selection
 // chip (ADR-0139). Called after the row content so the stripe stays crisp.
+// A dropped row's top corners are square (ADR-0464), so its stripe runs the
+// full width of each painted piece.
 void paintIdentityFrame(QPainter &painter, const ChromeRenderPlan &plan,
-                        const QPainterPath &framePath)
+                        const QPainterPath &framePath, bool dropped)
 {
     painter.setBrush(Qt::NoBrush);
-    const qreal frameThickness = plan.containerFocused && !plan.shaded
-        ? std::max(plan.borderHairline * 3.0, 3.0)
-        : std::max(plan.borderHairline * 2.0, 2.0);
+    const qreal frameThickness = identityFrameThickness(plan);
     // The material's border strength scales the identity frame's alpha
     // (ADR-0207); 1.0 keeps the shipped frame.
     QColor frameColor = plan.containerFocused || plan.shaded
@@ -193,7 +230,7 @@ void paintIdentityFrame(QPainter &painter, const ChromeRenderPlan &plan,
         painter.setRenderHint(QPainter::Antialiasing, false);
         painter.setPen(Qt::NoPen);
         painter.setBrush(plan.identity.border);
-        const qreal radius = plan.metrics.cornerRadius;
+        const qreal radius = dropped ? 0.0 : plan.metrics.cornerRadius;
         const QRectF stripe(plan.outerTitleBar.left() + radius, plan.outerTitleBar.top(),
                             plan.outerTitleBar.width() - radius * 2.0,
                             std::min(3.0, plan.outerTitleBar.height()));
@@ -253,12 +290,95 @@ void paintControls(QPainter &painter, const ChromeRenderPlan &plan,
     }
 }
 
+// The outline the renderer fills, clips to and strokes.
+QPainterPath frameOutline(const ChromeRenderPlan &plan, qreal frameRadius, bool splitDeck,
+                          bool dropped)
+{
+    QPainterPath framePath;
+    if (splitDeck) {
+        framePath = ChromeSplitDeck::silhouette(plan, frameRadius);
+    } else if (plan.style.material.cutCorners && !plan.shaded) {
+        framePath = Chamfer::classicFrame(plan, frameRadius);
+    } else {
+        framePath.addRoundedRect(plan.outerFrame, frameRadius, frameRadius);
+    }
+    if (dropped) {
+        // AGENT-GUARD: every paint of a dropped row is clipped to this outline
+        // or skipped, which is what keeps the rows below it untouched. A new
+        // unclipped paint step must check `dropped`.
+        framePath = droppedRowOutline(framePath, droppedRowSpan(plan), splitDeck,
+                                      identityFrameThickness(plan));
+    }
+    return framePath;
+}
+
+// Dividers, the identity frame and the focused-member cue: the strokes that
+// ride on the frame and member edges, painted after the row content.
+void paintFrameEdges(QPainter &painter, const ChromeRenderPlan &plan,
+                     const QPainterPath &framePath, const QPainterPath &paintClip,
+                     bool splitDeck, bool dropped)
+{
+    painter.setClipping(false);
+    // Divider visuals intentionally bridge the transparent native-window
+    // holes. They are the shared seam between adjacent members, not a fill
+    // over either member's decoration or client surface. They separate
+    // members below the row, so a dropped row has none.
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(plan.style.palette.accent);
+    if (!dropped) {
+        for (const auto &divider : plan.dividers) {
+            painter.drawRect(divider.visualRect);
+        }
+    }
+    if (splitDeck || dropped) {
+        // Elsewhere the image edge clips the outer half of the frame stroke
+        // and glow; the gap, and the content under a dropped row, need the
+        // same clip or they would be painted into.
+        painter.setClipPath(framePath);
+    }
+    paintIdentityFrame(painter, plan, framePath, dropped);
+    painter.setClipping(false);
+    if (dropped) {
+        // The focused member cue rings a member, and no member is under a
+        // dropped row: the content it hangs over is the member itself.
+        return;
+    }
+
+    // AGENT-CONTRACT: A focused member cue is clipped to the paintable side
+    // of its native frame. This keeps client content and KDecoration pixels
+    // transparent while still identifying one tiled member when titles are
+    // hidden or visually compressed.
+    for (const auto &member : plan.members) {
+        if (!member.focused) {
+            continue;
+        }
+        const qreal ring = std::max(plan.borderHairline * 3.0, 3.0);
+        QPainterPath ringPath;
+        ringPath.addRect(member.windowRect.adjusted(-ring, -ring, ring, ring));
+        QPainterPath nativeFrame;
+        nativeFrame.addRect(member.windowRect);
+        painter.setPen(Qt::NoPen);
+        painter.fillPath(ringPath.subtracted(nativeFrame).intersected(paintClip),
+                         plan.identity.border);
+    }
+}
+
 } // namespace
 
 void ChromeRenderer::paint(QPainter &painter,
                            const ChromeRenderPlan &plan,
                            const ChromePaintState &state)
 {
+    paint(painter, plan, state, ChromeTitleRowPlacement::Attached);
+}
+
+void ChromeRenderer::paint(QPainter &painter,
+                           const ChromeRenderPlan &plan,
+                           const ChromePaintState &state,
+                           ChromeTitleRowPlacement placement)
+{
+    // A rolled-up container has no body for its row to leave.
+    const bool dropped = placement == ChromeTitleRowPlacement::DroppedFromTop && !plan.shaded;
     painter.save();
     // ADR-0457: every row, tab and badge below reads painter.font(); the plan's
     // typeface is the same one the caller measured titles and labels with.
@@ -269,7 +389,7 @@ void ChromeRenderer::paint(QPainter &painter,
     // reflow. Clear with Source before painting so pixels that become member
     // holes cannot retain an opaque surface from the previous plan.
     painter.setCompositionMode(QPainter::CompositionMode_Source);
-    painter.fillRect(plan.outerFrame, Qt::transparent);
+    painter.fillRect(dropped ? droppedRowSpan(plan) : plan.outerFrame, Qt::transparent);
     painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
     painter.setRenderHint(QPainter::Antialiasing, true);
     // Theming v2 material (ADR-0207): the surface carries the document's
@@ -283,14 +403,7 @@ void ChromeRenderer::paint(QPainter &painter,
     // outline.
     const bool splitDeck = !plan.shaded
         && plan.style.titleLayout == ContainerTitleLayout::SplitDeck;
-    QPainterPath framePath;
-    if (splitDeck) {
-        framePath = ChromeSplitDeck::silhouette(plan, frameRadius);
-    } else if (material.cutCorners && !plan.shaded) {
-        framePath = Chamfer::classicFrame(plan, frameRadius);
-    } else {
-        framePath.addRoundedRect(plan.outerFrame, frameRadius, frameRadius);
-    }
+    const QPainterPath framePath = frameOutline(plan, frameRadius, splitDeck, dropped);
     QPainterPath paintClip = framePath;
     for (const auto &member : plan.members) {
         QPainterPath nativeWindow;
@@ -394,40 +507,7 @@ void ChromeRenderer::paint(QPainter &painter,
     }
     paintControls(painter, plan, state);
 
-    painter.setClipping(false);
-    // Divider visuals intentionally bridge the transparent native-window
-    // holes. They are the shared seam between adjacent members, not a fill
-    // over either member's decoration or client surface.
-    painter.setPen(Qt::NoPen);
-    painter.setBrush(plan.style.palette.accent);
-    for (const auto &divider : plan.dividers) {
-        painter.drawRect(divider.visualRect);
-    }
-    if (splitDeck) {
-        // Elsewhere the image edge clips the outer half of the frame stroke
-        // and glow; the gap needs the same clip or they would paint into it.
-        painter.setClipPath(framePath);
-    }
-    paintIdentityFrame(painter, plan, framePath);
-    painter.setClipping(false);
-
-    // AGENT-CONTRACT: A focused member cue is clipped to the paintable side
-    // of its native frame. This keeps client content and KDecoration pixels
-    // transparent while still identifying one tiled member when titles are
-    // hidden or visually compressed.
-    for (const auto &member : plan.members) {
-        if (!member.focused) {
-            continue;
-        }
-        const qreal ring = std::max(plan.borderHairline * 3.0, 3.0);
-        QPainterPath ringPath;
-        ringPath.addRect(member.windowRect.adjusted(-ring, -ring, ring, ring));
-        QPainterPath nativeFrame;
-        nativeFrame.addRect(member.windowRect);
-        painter.setPen(Qt::NoPen);
-        painter.fillPath(ringPath.subtracted(nativeFrame).intersected(paintClip),
-                         plan.identity.border);
-    }
+    paintFrameEdges(painter, plan, framePath, paintClip, splitDeck, dropped);
     painter.restore();
 }
 
