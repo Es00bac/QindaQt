@@ -1,3 +1,52 @@
+## November 20 — maximized title bars can auto-hide; desktop r59 installed on both hosts
+
+The owner asked for an option, for windows and for containers, that hides the
+title bar while maximized and drops it down from the top of the screen, over
+the content rather than above it, when the pointer goes there.
+
+What landed (`main` `215269488`, merge of `feat/maximized-title-autohide`,
+[ADR-0463](wiki/adr/0463-auto-hide-maximized-title-bars.md)):
+
+- Settings → Appearance has **When maximized** (Always show / Auto-hide) for
+  windows and for containers. Keys `appearance.windowMaximizedTitleBar` and
+  `appearance.containerMaximizedTitleBar`; both default to `shown`.
+- A window in auto-hide mode reserves no decoration border; the compositor
+  paints the decoration's own title bar over the client's top rows and
+  forwards its input, so buttons, double-click, drag out of maximize, the
+  window menu and wheel roll-up are the real ones.
+- A fully maximized container's outer frame starts its title row's height
+  above the work area; the row is painted and hit-tested lower while it drops.
+- The bar drops after the pointer rests 140 ms at the top of the screen (the
+  panel above the window, or the screen edge), stays while the pointer is on
+  it, leaves 320 ms after, and never drops while a button is held.
+- `c404a5082` was reviewed read-only by an independent session
+  (accept-with-nits); `0cb59690e` repairs both P2 findings (member focus
+  placement, a drag reaching the top edge) and five P3 ones.
+
+Evidence: 32 focused unit rows; the nested `compositor.title-autohide.*`
+rows with real GTK clients and a real Settings1 on the private bus (window
+24 verdicts at 1080p, also 1440p at 125%; container 18 verdicts);
+`tools/validate-docs` and `mkdocs build --strict`.
+
+Package cut: `package/maximized-title-r59` `5b54a78a5` = main joined with
+the r58 line, overlay `d2a8978`. qinda: `qinda-sync packages` with the exact
+atom, source build exit 0 in about 33 minutes. qinda-top:
+`emerge --oneshot --usepkg --getbinpkg --backtrack=0` exit 0 from qinda's
+signed binary (`qinda-sync` there still wanders into the pending Qt 6.11.3
+update). `qcheck` passes on both hosts (2770 files on qinda), both installed
+plugins carry the new contract strings, the resident `qindaqt-settings-service`
+was restarted on both and returns the two keys, and the installed Appearance
+page loads offscreen without a QML error.
+
+Not done: nobody has seen the dropped bar on a screen. Private sessions on
+this fork cannot be captured (non-dumpable, and `ScreenShot2` is refused), so
+the nested rows judge real input, geometry and the `hybrid.titleReveal`
+diagnostics instead. The running sessions still use the r58 compositor and
+decoration plugins: the option takes effect at the next login. Touch has no
+gesture for the bar, the cursor over a dropped bar is the client's, and the
+member-focus placement repair has no test. The overlay commits were pushed to
+the local hub only, not to GitHub.
+
 ## November 20 — voice commands: scene listing, tab rename and Gabbee's interpreter installed on both hosts
 
 The owner asked for the Gabbee command key to take ordinary phrasing: rename

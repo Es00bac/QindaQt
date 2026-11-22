@@ -18,7 +18,7 @@ endif()
 
 find_package(Qt6 6.11 REQUIRED COMPONENTS Test)
 
-foreach(test_name IN ITEMS layout hittest renderer splitdeck chamfer typeface)
+foreach(test_name IN ITEMS layout hittest renderer splitdeck chamfer typeface droppedrow)
     qt_add_executable(qindaqt_hybrid_chrome_${test_name}_tests tst_${test_name}.cpp)
     target_link_libraries(
         qindaqt_hybrid_chrome_${test_name}_tests
@@ -46,6 +46,7 @@ endforeach()
 
 set_tests_properties(
     hybrid-chrome.renderer hybrid-chrome.splitdeck hybrid-chrome.chamfer hybrid-chrome.typeface
+    hybrid-chrome.droppedrow
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
 )
 

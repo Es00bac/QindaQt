@@ -669,3 +669,4 @@ nav:
       - "0461: QindaTK text follows the platform theme font": adr/0461-qindatk-text-follows-the-platform-theme-font.md
       - "0462: Describe the scene to the voice command provider": adr/0462-describe-the-scene-to-the-voice-command-provider.md
       - "0463: Auto-hide maximized title bars": adr/0463-auto-hide-maximized-title-bars.md
+      - "0464: Dropped container title rows hang from the top of the screen": adr/0464-dropped-title-rows-hang-from-the-top.md

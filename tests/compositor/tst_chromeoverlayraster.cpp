@@ -193,6 +193,7 @@ private Q_SLOTS:
     void tabTitleChangeRepaintsOnlyTheBand_data();
     void tabTitleChangeRepaintsOnlyTheBand();
     void hoverRepaintsOnlyTheBand();
+    void droppedPlacementRepaintsOnlyTheBand();
     void deckGlideFramesRepaintOnlyTheBand();
     void geometryChangeRepaintsTheWholeFrame();
     void invalidateForcesOneFullRepaint();
@@ -346,6 +347,65 @@ void ChromeOverlayRasterTest::hoverRepaintsOnlyTheBand()
     QCOMPARE(raster.setPaintState(hovered), ChromeOverlayRaster::Repaint::None);
     QCOMPARE(raster.setPaintState({}), ChromeOverlayRaster::Repaint::Band);
     QCOMPARE(stacked(raster), freshlyStacked(plan, {}));
+}
+
+void ChromeOverlayRasterTest::droppedPlacementRepaintsOnlyTheBand()
+{
+    // ADR-0464: the overlay paints an auto-hidden row's band dropped from the
+    // top of the screen. Only the band changes; the body and every attached
+    // repaint path stay as they were.
+    using HybridChrome::ChromeTitleRowPlacement;
+    auto style = HybridChrome::ChromeStyle::standard(HybridChrome::ButtonSide::Left);
+    style.titleLayout = HybridChrome::ContainerTitleLayout::SplitDeck;
+    const auto plan = makePlan({.ratio = 1.25, .style = style});
+    const auto belowRowIsTransparent = [&plan](const QImage &band) {
+        const int rowBottom = qCeil(plan.outerTitleBar.bottom() * plan.devicePixelRatio);
+        for (int row = rowBottom; row < band.height(); ++row) {
+            const uchar *line = band.constScanLine(row);
+            for (qsizetype byte = 0; byte < band.bytesPerLine(); ++byte) {
+                if (line[byte] != 0) {
+                    return false;
+                }
+            }
+        }
+        return rowBottom < band.height();
+    };
+
+    ChromeOverlayRaster raster;
+    QCOMPARE(raster.setTitleRowPlacement(ChromeTitleRowPlacement::Attached),
+             ChromeOverlayRaster::Repaint::None);
+    raster.setPlan(plan);
+    const qint64 bodyKey = raster.body().cacheKey();
+    const QImage attachedBand = raster.band();
+    QVERIFY(!belowRowIsTransparent(attachedBand));
+
+    QCOMPARE(raster.setTitleRowPlacement(ChromeTitleRowPlacement::DroppedFromTop),
+             ChromeOverlayRaster::Repaint::Band);
+    QCOMPARE(raster.body().cacheKey(), bodyKey);
+    QCOMPARE(raster.band().size(), attachedBand.size());
+    QVERIFY(raster.band() != attachedBand);
+    QVERIFY(belowRowIsTransparent(raster.band()));
+    QVERIFY(bodyBandRowsAreTransparent(raster));
+    QCOMPARE(raster.setTitleRowPlacement(ChromeTitleRowPlacement::DroppedFromTop),
+             ChromeOverlayRaster::Repaint::None);
+
+    // A title change while dropped stays dropped.
+    auto titled = plan;
+    titled.tabs[0].title = QStringLiteral("⠙ Claude Code");
+    QCOMPARE(raster.setPlan(titled), ChromeOverlayRaster::Repaint::Band);
+    QVERIFY(belowRowIsTransparent(raster.band()));
+
+    // Back on the frame, the stack is exactly an attached raster's again.
+    QCOMPARE(raster.setTitleRowPlacement(ChromeTitleRowPlacement::Attached),
+             ChromeOverlayRaster::Repaint::Band);
+    QCOMPARE(stacked(raster), freshlyStacked(titled, {}));
+
+    // The placement is the overlay's reveal state, not the plan's.
+    (void)raster.setTitleRowPlacement(ChromeTitleRowPlacement::DroppedFromTop);
+    raster.clear();
+    QCOMPARE(raster.titleRowPlacement(), ChromeTitleRowPlacement::DroppedFromTop);
+    raster.setPlan(plan);
+    QVERIFY(belowRowIsTransparent(raster.band()));
 }
 
 void ChromeOverlayRasterTest::deckGlideFramesRepaintOnlyTheBand()

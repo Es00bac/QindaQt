@@ -1,3 +1,19 @@
+## November 20 — auto-hidden maximized title bars: desktop r59 on both hosts
+
+Settings → Appearance gains **When maximized** for windows and for containers
+(ADR-0463, `215269488`): with Auto-hide a maximized window or container gives
+its title rows to the content and the bar drops down over the content while
+the pointer rests at the top of the screen. Installed on qinda (source) and
+qinda-top (qinda's binary) on 2026-11-20 from overlay `d2a8978`:
+`gui-wm/qindaqt-desktop-0.1.0_pre20261002-r59` (`package/maximized-title-r59`
+`5b54a78a5`). The option takes effect at the next login. Open:
+
+- [ ] Look at the dropped bar in an installed session after the next login,
+  for a window and for a container, with and without a top panel.
+- [ ] A touch gesture for the bar.
+- [ ] The existing nested pixel rows and this one still lack a capture path
+  on the non-dumpable fork.
+
 ## November 20 — voice commands: desktop r58 and Gabbee 0.1.0_p20261120 on both hosts
 
 `org.qindaqt.WindowManagement1` gains the read-only `DescribeScene` method

@@ -85,6 +85,12 @@ public:
             return;
         }
         m_reveal = reveal;
+        // ADR-0464: the band of an auto-hidden row is only ever seen dropped
+        // from the top of the screen (updateItems() hides it otherwise), so
+        // it is always painted that way rather than switched per frame.
+        (void)m_raster.setTitleRowPlacement(
+            reveal.autoHidden() ? HybridChrome::ChromeTitleRowPlacement::DroppedFromTop
+                                : HybridChrome::ChromeTitleRowPlacement::Attached);
         updateItems();
     }
 
