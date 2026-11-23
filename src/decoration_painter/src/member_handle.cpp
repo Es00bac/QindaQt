@@ -158,6 +158,24 @@ void paintMemberHandle(QPainter &painter, const DecorationChrome &chrome,
             style.inlayFrame = true;
             style.inlayColor = focusAccent;
         }
+        if (chrome.pressed()) {
+            style.pressFrame = true;
+            style.frameWidth = 2.5;
+            const QColor volt = chrome.maximize.isValid()
+                ? chrome.maximize : focusAccent;
+            style.inlayColor = volt;
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(volt);
+            painter.drawRect(QRectF(0.0, 0.0, 8.0, height));
+            QColor dotCol = focusAccent;
+            dotCol.setAlpha(68);
+            painter.setBrush(dotCol);
+            for (qreal dx = width - 48.0; dx < width - 6.0; dx += 6.0) {
+                for (qreal dy = 4.0; dy < height - 3.0; dy += 6.0) {
+                    painter.drawEllipse(QPointF(dx, dy), 1.35, 1.35);
+                }
+            }
+        }
     }
     paintDecorationFrame(painter, QRectF(QPointF(0.0, 0.0), frame.size), style);
 

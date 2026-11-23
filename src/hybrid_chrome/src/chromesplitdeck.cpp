@@ -5,6 +5,7 @@
 
 #include "chromechamfer.h"
 #include "chromeinlay.h"
+#include "chromepress.h"
 #include "chromememberfocus.h"
 
 #include <QPainter>
@@ -352,6 +353,7 @@ void ChromeSplitDeck::paint(QPainter &painter, const ChromeRenderPlan &plan,
     painter.fillRect(titleRow, tabFill);
     const bool cutCorners = plan.style.material.cutCorners;
     const bool inlayChrome = plan.style.material.inlayChrome;
+    const bool pressChrome = plan.style.material.pressChrome;
     if (cutCorners && plan.style.material.liveryTitle) {
         Chamfer::paintNameTabDressing(
             painter, plan, titleRow, Chamfer::rowCut(plan, plan.metrics.cornerRadius),
@@ -375,7 +377,9 @@ void ChromeSplitDeck::paint(QPainter &painter, const ChromeRenderPlan &plan,
     const QRectF deckRect(plan.deckPiece.left(), plan.outerTitleBar.top(),
                           plan.deckPiece.width(), plan.outerTitleBar.height());
     painter.fillRect(deckRect, palette.surface);
-    if (inlayChrome) {
+    if (pressChrome) {
+        Press::paintDeckBackdrop(painter, plan, deckRect);
+    } else if (inlayChrome) {
         Inlay::paintDeckBackdrop(painter, plan, deckRect);
     }
     QVector<qsizetype> order;
@@ -416,7 +420,9 @@ void ChromeSplitDeck::paint(QPainter &painter, const ChromeRenderPlan &plan,
         painter.setPen(cardPen);
         painter.setBrush(fill);
         painter.drawPath(card);
-        if (inlayChrome) {
+        if (pressChrome) {
+            Press::paintDeckCard(painter, plan, tab, card);
+        } else if (inlayChrome) {
             Inlay::paintDeckCard(painter, plan, tab, card, fill);
         }
         if (tab.active) {

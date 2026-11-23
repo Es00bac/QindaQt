@@ -67,6 +67,7 @@ a color theme pairs with and the user may swap.
 | Qinda Graphite | Mid greys, black title bar (Workspace Dock) | Inline: bold grey squares on the right |
 | Qind Qompany / Qind Qompany Seawall | Navy enamel plates on night, or on chalk and bone; cut corners, no blur or gloss (Ledger and Roster) | Workshop Issue: cut-corner navy title tab with a marigold livery stripe, bone keycaps on the left |
 | Urushi Lacquer / Urushi Washi | Smoked obsidian lacquer with burnished gold inlay, or sunlit handmade washi with antique bronze; translucent blur and `cornerStyle: inlay` (Urushi Atelier) | Lacquer Inlay: rounded smoked-lacquer title tab with tapered gold inlay rail, recessed circular `medallions` buttons on the left |
+| Kinetica Cobalt / Kinetica Risograph | Deep Klein-cobalt with Signal Coral, Acid Volt & Electric Cyan, or cool optical Bristol white with vivid printing-press Cobalt ink; opaque graphic-press plates with bold 2px ink borders, solid hard-edge diagonal offset shadows, and `cornerStyle: press` ([Kinetica](kinetica.md)) | Chroma Press: tri-color printshop registration stripe, procedural Risograph halftone active title wash, tactile Bauhaus `stamps` buttons on the left |
 
 The shell finds themes by merging every XDG data directory, user last, so a
 user directory can add or override a theme by id but can never hide the

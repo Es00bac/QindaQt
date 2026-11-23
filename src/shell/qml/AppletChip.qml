@@ -44,6 +44,7 @@ Rectangle {
     // background of their own and raise a cut-corner plate on hover/selection.
     property bool plateMode: false
     property bool inlayMode: false
+    property bool pressMode: false
     readonly property var colors: theme.colors ?? ({})
     readonly property var settings: applet.settings ?? ({})
     readonly property var runtime: applet.runtime ?? ({})
@@ -84,7 +85,7 @@ Rectangle {
     // control never lights the whole strip.
     readonly property bool lunaChipTint: !usesLiveContent
         || !["start-menu", "quick-launch", "task-list", "status-notifier"].includes(pluginId)
-    color: (plateMode || inlayMode) ? "transparent"
+    color: (plateMode || inlayMode || pressMode) ? "transparent"
           : lunaMode
           ? ((builtinContent.selected || (hoverHandler.hovered && lunaChipTint))
              ? Qt.rgba(1, 1, 1, 0.18) : "transparent")
@@ -186,6 +187,19 @@ Rectangle {
         }
     }
 
+    Loader {
+        id: pressPresentation
+        objectName: "appletChipPress"
+        active: root.pressMode
+        anchors.fill: parent
+        source: "AppletChipPress.qml"
+        onLoaded: {
+            item.active = Qt.binding(() => builtinContent.selected)
+            item.hovered = Qt.binding(() => hoverHandler.hovered && root.lunaChipTint)
+            item.edge = Qt.binding(() => root.vertical ? "left" : "top")
+        }
+    }
+
     ShellIcons.Icon {
         id: fallbackIcon
         objectName: "staticAppletIcon"
@@ -233,6 +247,7 @@ Rectangle {
         dockClaimedTaskIds: root.dockClaimedTaskIds
         lunaMode: root.lunaMode
         inlayMode: root.inlayMode
+        pressMode: root.pressMode
     }
 
     Rectangle {

@@ -6,7 +6,9 @@
       "domain": "appearance",
       "type": "string",
       "default": "qinda-dark",
-      "constraints": { "nonEmpty": true }
+      "constraints": {
+        "nonEmpty": true
+      }
     },
     {
       "key": "appearance.iconTheme",
@@ -19,7 +21,13 @@
       "domain": "appearance",
       "type": "string",
       "default": "system",
-      "constraints": { "allowedValues": ["system", "light", "dark"] }
+      "constraints": {
+        "allowedValues": [
+          "system",
+          "light",
+          "dark"
+        ]
+      }
     },
     {
       "key": "appearance.wallpaper",
@@ -32,7 +40,13 @@
       "domain": "appearance",
       "type": "string",
       "default": "scaled",
-      "constraints": { "allowedValues": ["scaled", "centered", "tiled"] }
+      "constraints": {
+        "allowedValues": [
+          "scaled",
+          "centered",
+          "tiled"
+        ]
+      }
     },
     {
       "key": "appearance.wallpaperAssignments",
@@ -45,14 +59,19 @@
       "domain": "appearance",
       "type": "number",
       "default": 1.0,
-      "constraints": { "minimum": 0.5, "maximum": 3.0 }
+      "constraints": {
+        "minimum": 0.5,
+        "maximum": 3.0
+      }
     },
     {
       "key": "appearance.accentColor",
       "domain": "appearance",
       "type": "string",
       "default": "#4f8cff",
-      "constraints": { "nonEmpty": true }
+      "constraints": {
+        "nonEmpty": true
+      }
     },
     {
       "key": "appearance.blurEnabled",
@@ -71,212 +90,396 @@
       "domain": "appearance",
       "type": "integer",
       "default": 180,
-      "constraints": { "minimum": 0, "maximum": 1000 }
+      "constraints": {
+        "minimum": 0,
+        "maximum": 1000
+      }
     },
     {
       "key": "appearance.density",
       "domain": "appearance",
       "type": "string",
       "default": "standard",
-      "constraints": { "allowedValues": ["compact", "standard", "comfortable", "spacious"] }
+      "constraints": {
+        "allowedValues": [
+          "compact",
+          "standard",
+          "comfortable",
+          "spacious"
+        ]
+      }
     },
     {
       "key": "appearance.windowButtonStyle",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "allowedValues": ["theme", "traffic-lights", "flat", "glyph", "gel", "bevel", "blue-tiles", "wide",
-                                          "tab", "bold", "minimal", "pills", "dots", "outline", "chunky", "keycaps", "medallions"] }
+      "constraints": {
+        "allowedValues": [
+          "theme",
+          "traffic-lights",
+          "flat",
+          "glyph",
+          "gel",
+          "bevel",
+          "blue-tiles",
+          "wide",
+          "tab",
+          "bold",
+          "minimal",
+          "pills",
+          "dots",
+          "outline",
+          "chunky",
+          "keycaps",
+          "medallions"
+        ]
+      }
     },
     {
       "key": "appearance.windowButtonSide",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "allowedValues": ["theme", "left", "right"] }
+      "constraints": {
+        "allowedValues": [
+          "theme",
+          "left",
+          "right"
+        ]
+      }
     },
     {
       "key": "appearance.windowButtons",
       "domain": "appearance",
       "type": "string",
       "default": "all",
-      "constraints": { "allowedValues": ["all", "minimize-close", "close"] }
+      "constraints": {
+        "allowedValues": [
+          "all",
+          "minimize-close",
+          "close"
+        ]
+      }
     },
     {
       "key": "appearance.windowTitleAlignment",
       "domain": "appearance",
       "type": "string",
       "default": "center",
-      "constraints": { "allowedValues": ["center", "left"] }
+      "constraints": {
+        "allowedValues": [
+          "center",
+          "left"
+        ]
+      }
     },
     {
       "key": "appearance.containerButtonStyle",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "allowedValues": ["theme", "traffic-lights", "flat", "glyph", "gel", "bevel", "blue-tiles", "wide",
-                                          "tab", "bold", "minimal", "pills", "dots", "outline", "chunky", "keycaps", "medallions"] }
+      "constraints": {
+        "allowedValues": [
+          "theme",
+          "traffic-lights",
+          "flat",
+          "glyph",
+          "gel",
+          "bevel",
+          "blue-tiles",
+          "wide",
+          "tab",
+          "bold",
+          "minimal",
+          "pills",
+          "dots",
+          "outline",
+          "chunky",
+          "keycaps",
+          "medallions"
+        ]
+      }
     },
     {
       "key": "appearance.containerButtonSide",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "allowedValues": ["theme", "left", "right"] }
+      "constraints": {
+        "allowedValues": [
+          "theme",
+          "left",
+          "right"
+        ]
+      }
     },
     {
       "key": "appearance.containerTabOrder",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "allowedValues": ["theme", "left-to-right", "right-to-left"] }
+      "constraints": {
+        "allowedValues": [
+          "theme",
+          "left-to-right",
+          "right-to-left"
+        ]
+      }
     },
     {
       "key": "appearance.containerButtonGlyphs",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "allowedValues": ["theme", "always", "hover"] }
+      "constraints": {
+        "allowedValues": [
+          "theme",
+          "always",
+          "hover"
+        ]
+      }
     },
     {
       "key": "appearance.windowButtonSize",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "allowedValues": ["theme", "small", "large"] }
+      "constraints": {
+        "allowedValues": [
+          "theme",
+          "small",
+          "large"
+        ]
+      }
     },
     {
       "key": "appearance.windowButtonSpacing",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "allowedValues": ["theme", "tight", "roomy"] }
+      "constraints": {
+        "allowedValues": [
+          "theme",
+          "tight",
+          "roomy"
+        ]
+      }
     },
     {
       "key": "appearance.windowTitleHeight",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "allowedValues": ["theme", "compact", "tall"] }
+      "constraints": {
+        "allowedValues": [
+          "theme",
+          "compact",
+          "tall"
+        ]
+      }
     },
     {
       "key": "appearance.windowCornerRadius",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "allowedValues": ["theme", "square", "small", "large"] }
+      "constraints": {
+        "allowedValues": [
+          "theme",
+          "square",
+          "small",
+          "large"
+        ]
+      }
     },
     {
       "key": "appearance.windowTitleWeight",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "allowedValues": ["theme", "regular", "bold"] }
+      "constraints": {
+        "allowedValues": [
+          "theme",
+          "regular",
+          "bold"
+        ]
+      }
     },
     {
       "key": "appearance.windowAppIcon",
       "domain": "appearance",
       "type": "string",
       "default": "hidden",
-      "constraints": { "allowedValues": ["hidden", "shown"] }
+      "constraints": {
+        "allowedValues": [
+          "hidden",
+          "shown"
+        ]
+      }
     },
     {
       "key": "appearance.windowRollUpButton",
       "domain": "appearance",
       "type": "string",
       "default": "hidden",
-      "constraints": { "allowedValues": ["hidden", "shown"] }
+      "constraints": {
+        "allowedValues": [
+          "hidden",
+          "shown"
+        ]
+      }
     },
     {
       "key": "appearance.windowTitleDoubleClick",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "allowedValues": ["theme", "maximize", "roll-up", "minimize"] }
+      "constraints": {
+        "allowedValues": [
+          "theme",
+          "maximize",
+          "roll-up",
+          "minimize"
+        ]
+      }
     },
     {
       "key": "appearance.containerButtonSize",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "allowedValues": ["theme", "small", "large"] }
+      "constraints": {
+        "allowedValues": [
+          "theme",
+          "small",
+          "large"
+        ]
+      }
     },
     {
       "key": "appearance.containerButtonSpacing",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "allowedValues": ["theme", "tight", "roomy"] }
+      "constraints": {
+        "allowedValues": [
+          "theme",
+          "tight",
+          "roomy"
+        ]
+      }
     },
     {
       "key": "appearance.containerTitleDoubleClick",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "allowedValues": ["theme", "none", "maximize", "roll-up", "minimize"] }
+      "constraints": {
+        "allowedValues": [
+          "theme",
+          "none",
+          "maximize",
+          "roll-up",
+          "minimize"
+        ]
+      }
     },
     {
       "key": "appearance.containerTitleLayout",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "allowedValues": ["theme", "classic", "split-deck"] }
+      "constraints": {
+        "allowedValues": [
+          "theme",
+          "classic",
+          "split-deck"
+        ]
+      }
     },
     {
       "key": "appearance.windowTitleShape",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "allowedValues": ["theme", "full-width", "tab"] }
+      "constraints": {
+        "allowedValues": [
+          "theme",
+          "full-width",
+          "tab"
+        ]
+      }
     },
     {
       "key": "appearance.windowDecoration",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "nonEmpty": true }
+      "constraints": {
+        "nonEmpty": true
+      }
     },
     {
       "key": "appearance.containerDecoration",
       "domain": "appearance",
       "type": "string",
       "default": "theme",
-      "constraints": { "nonEmpty": true }
+      "constraints": {
+        "nonEmpty": true
+      }
     },
     {
       "key": "appearance.windowMaximizedTitleBar",
       "domain": "appearance",
       "type": "string",
       "default": "shown",
-      "constraints": { "allowedValues": ["shown", "auto-hide"] }
+      "constraints": {
+        "allowedValues": [
+          "shown",
+          "auto-hide"
+        ]
+      }
     },
     {
       "key": "appearance.containerMaximizedTitleBar",
       "domain": "appearance",
       "type": "string",
       "default": "shown",
-      "constraints": { "allowedValues": ["shown", "auto-hide"] }
+      "constraints": {
+        "allowedValues": [
+          "shown",
+          "auto-hide"
+        ]
+      }
     },
     {
       "key": "fonts.family",
       "domain": "fonts",
       "type": "string",
       "default": "Noto Sans",
-      "constraints": { "nonEmpty": true }
+      "constraints": {
+        "nonEmpty": true
+      }
     },
     {
       "key": "fonts.monospaceFamily",
       "domain": "fonts",
       "type": "string",
       "default": "Noto Sans Mono",
-      "constraints": { "nonEmpty": true }
+      "constraints": {
+        "nonEmpty": true
+      }
     },
     {
       "key": "fonts.pointSize",
       "domain": "fonts",
       "type": "number",
       "default": 10.0,
-      "constraints": { "minimum": 6.0, "maximum": 36.0 }
+      "constraints": {
+        "minimum": 6.0,
+        "maximum": 36.0
+      }
     },
     {
       "key": "fonts.antialiasing",
@@ -289,14 +492,29 @@
       "domain": "fonts",
       "type": "string",
       "default": "slight",
-      "constraints": { "allowedValues": ["none", "slight", "medium", "full"] }
+      "constraints": {
+        "allowedValues": [
+          "none",
+          "slight",
+          "medium",
+          "full"
+        ]
+      }
     },
     {
       "key": "fonts.subpixelOrder",
       "domain": "fonts",
       "type": "string",
       "default": "rgb",
-      "constraints": { "allowedValues": ["none", "rgb", "bgr", "vrgb", "vbgr"] }
+      "constraints": {
+        "allowedValues": [
+          "none",
+          "rgb",
+          "bgr",
+          "vrgb",
+          "vbgr"
+        ]
+      }
     },
     {
       "key": "displays.fractionalScaling",
@@ -321,7 +539,13 @@
       "domain": "displays",
       "type": "string",
       "default": "automatic",
-      "constraints": { "allowedValues": ["off", "automatic", "on"] }
+      "constraints": {
+        "allowedValues": [
+          "off",
+          "automatic",
+          "on"
+        ]
+      }
     },
     {
       "key": "displays.colorAssignments",
@@ -334,7 +558,10 @@
       "domain": "input",
       "type": "number",
       "default": 0.0,
-      "constraints": { "minimum": -1.0, "maximum": 1.0 }
+      "constraints": {
+        "minimum": -1.0,
+        "maximum": 1.0
+      }
     },
     {
       "key": "input.naturalScroll",
@@ -347,14 +574,20 @@
       "domain": "input",
       "type": "integer",
       "default": 500,
-      "constraints": { "minimum": 100, "maximum": 2000 }
+      "constraints": {
+        "minimum": 100,
+        "maximum": 2000
+      }
     },
     {
       "key": "input.keyboardRepeatRate",
       "domain": "input",
       "type": "integer",
       "default": 30,
-      "constraints": { "minimum": 1, "maximum": 100 }
+      "constraints": {
+        "minimum": 1,
+        "maximum": 100
+      }
     },
     {
       "key": "input.tapToClick",
@@ -391,14 +624,19 @@
       "domain": "panels",
       "type": "string",
       "default": "macos-inspired",
-      "constraints": { "nonEmpty": true }
+      "constraints": {
+        "nonEmpty": true
+      }
     },
     {
       "key": "panels.autoHideDelayMs",
       "domain": "panels",
       "type": "integer",
       "default": 250,
-      "constraints": { "minimum": 0, "maximum": 5000 }
+      "constraints": {
+        "minimum": 0,
+        "maximum": 5000
+      }
     },
     {
       "key": "panels.configuration",
@@ -411,21 +649,37 @@
       "domain": "window-management",
       "type": "string",
       "default": "super",
-      "constraints": { "allowedValues": ["super", "alt", "control", "disabled"] }
+      "constraints": {
+        "allowedValues": [
+          "super",
+          "alt",
+          "control",
+          "disabled"
+        ]
+      }
     },
     {
       "key": "windowManagement.snapDistance",
       "domain": "window-management",
       "type": "integer",
       "default": 12,
-      "constraints": { "minimum": 0, "maximum": 64 }
+      "constraints": {
+        "minimum": 0,
+        "maximum": 64
+      }
     },
     {
       "key": "windowManagement.focusPolicy",
       "domain": "window-management",
       "type": "string",
       "default": "click",
-      "constraints": { "allowedValues": ["click", "focus-follows-mouse", "focus-under-mouse"] }
+      "constraints": {
+        "allowedValues": [
+          "click",
+          "focus-follows-mouse",
+          "focus-under-mouse"
+        ]
+      }
     },
     {
       "key": "windowManagement.sessionRestore",
@@ -438,7 +692,13 @@
       "domain": "window-management",
       "type": "string",
       "default": "ask",
-      "constraints": { "allowedValues": ["ask", "close-all", "ungroup"] }
+      "constraints": {
+        "allowedValues": [
+          "ask",
+          "close-all",
+          "ungroup"
+        ]
+      }
     },
     {
       "key": "accessibility.highContrast",
@@ -463,7 +723,10 @@
       "domain": "accessibility",
       "type": "number",
       "default": 1.0,
-      "constraints": { "minimum": 0.5, "maximum": 3.0 }
+      "constraints": {
+        "minimum": 0.5,
+        "maximum": 3.0
+      }
     },
     {
       "key": "accessibility.screenReader",
@@ -685,7 +948,12 @@
       "domain": "shell",
       "type": "string",
       "default": "meta-right",
-      "constraints": { "allowedValues": ["meta-right", "meta-alt-right"] }
+      "constraints": {
+        "allowedValues": [
+          "meta-right",
+          "meta-alt-right"
+        ]
+      }
     },
     {
       "key": "power.idleDisplayOffMinutes",
@@ -1256,7 +1524,10 @@
       "domain": "keyring",
       "type": "integer",
       "default": 0,
-      "constraints": { "minimum": 0, "maximum": 1440 }
+      "constraints": {
+        "minimum": 0,
+        "maximum": 1440
+      }
     },
     {
       "key": "lock.automaticEnabled",

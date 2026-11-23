@@ -88,6 +88,11 @@ The five `urushi-*` pictures belong to the [Urushi](urushi.md) option set
 `urushi-celadon-mist`, and `urushi-obsidian-rings`) and are rendered
 deterministically at 2560 × 1440 by `tools/render-urushi-wallpapers`.
 
+The five `kinetica-*` pictures belong to the [Kinetica](kinetica.md) option set
+(`kinetica-bauhaus-orbit`, `kinetica-riso-daylight`, `kinetica-hypergrid`,
+`kinetica-kinetic-waves`, and `kinetica-poster-sun`) and are rendered
+deterministically at 2560 × 1440 by `tools/render-kinetica-wallpapers`.
+
 `tools/import-wallpapers LIST.json` adds more. The list is a JSON array of
 `{"source", "title", "description", "credit"}` objects (credit defaults to
 "Jarrod C, AI-assisted"). The tool:

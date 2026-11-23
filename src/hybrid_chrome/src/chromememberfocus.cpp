@@ -87,7 +87,12 @@ void paintDividers(QPainter &painter, const ChromeRenderPlan &plan)
     const MemberGeometry *focused = focusedMemberOf(plan);
     const qreal tolerance = plan.metrics.dividerVisualThickness + 4.0;
     const QColor quietDivider = plan.style.palette.border;
-    const QColor activeDivider = plan.identity.border;
+    const bool darkSurf = (0.2126 * plan.style.palette.surface.redF()
+                           + 0.7152 * plan.style.palette.surface.greenF()
+                           + 0.0722 * plan.style.palette.surface.blueF()) < 0.45;
+    const QColor activeDivider = plan.style.material.pressChrome
+        ? (darkSurf ? QColor(QStringLiteral("#CEFF3A")) : QColor(QStringLiteral("#E0214A")))
+        : plan.identity.border;
     const QColor core = luminousCore(plan);
 
     painter.save();

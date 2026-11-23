@@ -58,6 +58,7 @@ Item {
     // Either one selects the Luna path of a renderer that has one.
     property bool lunaMode: false
     property bool inlayMode: false
+    property bool pressMode: false
     readonly property bool luna: lunaMode
         || (applet.settings ?? ({})).presentation === "luna"
     readonly property var runtime: applet.runtime ?? ({})
@@ -143,6 +144,7 @@ Item {
         reducedMotion: root.reducedMotion
         dockZoomEnabled: root.dockZoomEnabled
         inlayMode: root.inlayMode
+        pressMode: root.pressMode
         appletSettings: root.applet.settings ?? ({})
     }
 
@@ -377,6 +379,7 @@ Item {
             vertical: root.vertical
             reducedMotion: root.reducedMotion
             inlayMode: root.inlayMode
+            pressMode: root.pressMode
         }
     }
 

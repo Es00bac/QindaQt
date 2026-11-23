@@ -13,6 +13,7 @@
 #include <QDebug>
 #include <QGuiApplication>
 #include <QDir>
+#include <QUrl>
 #include <QProcessEnvironment>
 #include <QQmlContext>
 #include <QQuickWindow>
@@ -169,6 +170,11 @@ bool ShellPreviewApplication::loadWindow(const PreviewOptions &options)
     m_engine.rootContext()->setContextProperty(QStringLiteral("themeCatalog"), &m_themes);
     m_engine.rootContext()->setContextProperty(QStringLiteral("requestedPreviewWidth"), options.width);
     m_engine.rootContext()->setContextProperty(QStringLiteral("requestedPreviewHeight"), options.height);
+    const QString wallpaperDir = resolveCatalogDataDirectory(
+        QString(), "QINDAQT_WALLPAPER_DIR", QINDAQT_SOURCE_WALLPAPER_DIR,
+        QStringLiteral("qindaqt/wallpapers"));
+    m_engine.rootContext()->setContextProperty(
+        QStringLiteral("wallpaperDirectoryUrl"), QUrl::fromLocalFile(wallpaperDir).toString());
     m_engine.loadFromModule(QStringLiteral("QindaQt.Shell"), QStringLiteral("Main"));
     return !m_engine.rootObjects().isEmpty();
 }

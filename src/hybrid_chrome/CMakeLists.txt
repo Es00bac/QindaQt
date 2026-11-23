@@ -10,6 +10,7 @@ target_sources(
     PRIVATE
         src/chromechamfer.cpp
         src/chromeinlay.cpp
+        src/chromepress.cpp
     src/chromememberfocus.cpp
     src/chromememberfocus.h
         src/chromehittest.cpp

@@ -153,8 +153,8 @@ void WindowDecorationPageTests::offersEveryButtonStyleAndTitleBarOption()
                 != nullptr);
     auto *containerStyles = item(scene.root, QStringLiteral("appearanceContainerButtonStyle"));
     QVERIFY(containerStyles != nullptr);
-    QCOMPARE(windowStyles->property("count").toInt(), 17);
-    QCOMPARE(containerStyles->property("count").toInt(), 17);
+    QCOMPARE(windowStyles->property("count").toInt(), 18);
+    QCOMPARE(containerStyles->property("count").toInt(), 18);
     QCOMPARE(windowStyles->property("currentIndex").toInt(), 0);
     const auto indexOf = [](QQuickItem *menu, const QString &token) {
         int index = -1;

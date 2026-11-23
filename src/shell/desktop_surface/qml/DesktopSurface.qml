@@ -74,6 +74,7 @@ Window {
     }
     readonly property var chapterCardApplet: resolvedDesktopApplet("chapter-card")
     readonly property var atelierCardApplet: resolvedDesktopApplet("atelier-card")
+    readonly property var kineticaCardApplet: resolvedDesktopApplet("kinetica-card")
     // AGENT-GUARD: the icons view used to be unconditional because a surface
     // existed only for a layout that placed desktop icons. A second desktop
     // applet (ADR-0455) can now keep the surface alive after the user removes
@@ -330,6 +331,21 @@ Window {
         active: root.atelierCardApplet !== null
         sourceComponent: AtelierCard {
             settings: root.atelierCardApplet?.settings ?? ({})
+            outputRects: root.outputRects
+            screenName: root.screenName
+            primary: root.primarySurface
+            surfaceWidth: root.width
+            surfaceHeight: root.height
+            avoidRect: root.noteBounds
+        }
+    }
+
+    Loader {
+        id: kineticaCardLoader
+        objectName: "kineticaCardLoader"
+        active: root.kineticaCardApplet !== null
+        sourceComponent: KineticaCard {
+            settings: root.kineticaCardApplet?.settings ?? ({})
             outputRects: root.outputRects
             screenName: root.screenName
             primary: root.primarySurface

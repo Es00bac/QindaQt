@@ -10,6 +10,7 @@ Item {
     property var dockAccess: null
     property bool reducedMotion: false
     property bool inlayMode: false
+    property bool pressMode: false
 
     objectName: "taskListRoster"
     implicitWidth: 96

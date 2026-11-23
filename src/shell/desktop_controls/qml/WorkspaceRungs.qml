@@ -24,6 +24,7 @@ Item {
     // number; a vertical rail is too narrow for names.
     property bool showNames: false
     property bool inlayMode: false
+    property bool pressMode: false
 
     readonly property bool ready: access !== null && Tokens.ready
     readonly property string phase: ready ? String(access.phaseText) : "unavailable"
@@ -39,8 +40,8 @@ Item {
     // the numeral never outgrows its plate.
     readonly property real growth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
     readonly property real rungGap: Math.round(4 * growth)
-    readonly property real rungHeight: Math.round((inlayMode ? (vertical ? 20 : 20) : (vertical ? 14 : 16)) * growth)
-    readonly property real rungWidth: Math.round((inlayMode ? (vertical ? 32 : 26) : (vertical ? 28 : 22)) * growth)
+    readonly property real rungHeight: Math.round(((inlayMode || pressMode) ? 22 : (vertical ? 14 : 16)) * growth)
+    readonly property real rungWidth: Math.round(((inlayMode || pressMode) ? (vertical ? 36 : 28) : (vertical ? 28 : 22)) * growth)
     readonly property real currentWidth: rungWidth + Math.round((vertical ? 8 : 6) * growth)
 
     implicitWidth: showRows ? layout.implicitWidth : placeholder.implicitWidth
@@ -200,7 +201,7 @@ Item {
                     C.ChamferPlate {
                         objectName: "workspaceRungPlate"
                         anchors.fill: parent
-                        visible: !ladder.inlayMode
+                        visible: !ladder.inlayMode && !ladder.pressMode
                         color: rung.current ? Tokens.accent.default : Tokens.bg.highest
                         chamfer: 3
                         corners: C.ChamferPlate.Issued
@@ -208,7 +209,7 @@ Item {
                     Rectangle {
                         objectName: "workspaceRungInlayPlate"
                         anchors.fill: parent
-                        visible: ladder.inlayMode
+                        visible: ladder.inlayMode || ladder.pressMode
                         radius: height / 2
                         color: rung.current ? Tokens.accent.default : Qt.alpha(Tokens.bg.highest, 0.78)
                         border.width: 1
@@ -218,7 +219,7 @@ Item {
                     C.ChamferPlate {
                         objectName: "workspaceRungTint"
                         anchors.fill: parent
-                        visible: !ladder.inlayMode && !rung.current && (rung.down || rung.hovered)
+                        visible: !ladder.inlayMode && !ladder.pressMode && !rung.current && (rung.down || rung.hovered)
                         color: rung.down ? Tokens.state.pressed : Tokens.state.hover
                         chamfer: 3
                         corners: C.ChamferPlate.Issued
@@ -226,7 +227,7 @@ Item {
                     Rectangle {
                         objectName: "workspaceRungInlayTint"
                         anchors.fill: parent
-                        visible: ladder.inlayMode && !rung.current && (rung.down || rung.hovered)
+                        visible: ladder.inlayMode || ladder.pressMode && !rung.current && (rung.down || rung.hovered)
                         radius: height / 2
                         color: rung.down ? Tokens.state.pressed : Tokens.state.hover
                     }

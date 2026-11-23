@@ -147,6 +147,10 @@ struct ChromeMaterial final
     // inlay rails on the focused name tab and active deck card, and subtle
     // perimeter metallic fillet. Fits existing struct padding before liveryColor.
     bool inlayChrome = false;
+    // Kinetica Chroma Press (ADR-0466): bold 2px ink borders, tri-color
+    // registration marks, halftone active header wash, and high-voltage
+    // active split-pane graphic divider stamps. Fits existing padding.
+    bool pressChrome = false;
     QColor liveryColor;
 
     friend bool operator==(const ChromeMaterial &, const ChromeMaterial &) = default;

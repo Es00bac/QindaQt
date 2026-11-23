@@ -12,6 +12,7 @@ Item {
     property string presentation: "standard"
     property bool showNames: false
     property bool inlayMode: false
+    property bool pressMode: false
 
     objectName: "workspaceSwitcherApplet"
     implicitWidth: 48

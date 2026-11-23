@@ -8,3 +8,5 @@ PanelPopup 1.0 PanelPopup.qml
 Label 1.0 Label.qml
 Button 1.0 Button.qml
 FocusRing 1.0 FocusRing.qml
+PressPlate 1.0 PressPlate.qml
+PressDivider 1.0 PressDivider.qml

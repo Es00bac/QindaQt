@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "id": "kinetica-press",
+  "name": "Kinetica Islands",
+  "description": "Floating graphic-press islands with open wallpaper sky between them. The upper-left capsule keeps the system menu, active application actions and Mac-style global menu in one bold inked pod; the upper-right capsule houses expanded system telemetry and a press-stamp interactive calendar clock; a detached left-center vertical command pod floats cleanly off the edge with container-aware tasks and numbered workspace rungs; an intelligent-hide bottom launch pod holds pins and Trash; and the Kinetica Poster Card anchors the open desktop.",
+  "defaultTheme": "qinda-kinetica-night",
+  "workflow": {
+    "overview": "expose",
+    "workspacePolicy": "static",
+    "launcher": "left-rail",
+    "menu": "global",
+    "taskList": "shelf",
+    "globalMenu": true,
+    "fileManager": "finder"
+  },
+  "panels": [
+    {
+      "id": "kinetica-top",
+      "edge": "top",
+      "layer": "above",
+      "hideMode": "never",
+      "alignment": "fill",
+      "rows": 1,
+      "thickness": 44,
+      "length": 1.0,
+      "applets": [
+        {
+          "id": "system",
+          "plugin": "system-menu",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "active-app",
+          "plugin": "active-application",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "menu",
+          "plugin": "global-menu",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "commands",
+          "plugin": "command-palette",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "tray",
+          "plugin": "status-notifier",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "voice",
+          "plugin": "voice",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "agent-usage",
+          "plugin": "agent-usage",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "audio",
+          "plugin": "audio",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "network",
+          "plugin": "network",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "bluetooth",
+          "plugin": "bluetooth",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "power",
+          "plugin": "power",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "clipboard",
+          "plugin": "clipboard",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "notifications",
+          "plugin": "notification-center",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "clock",
+          "plugin": "clock",
+          "settings": {
+            "zone": "end",
+            "presentation": "press"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kinetica-pod",
+      "edge": "left",
+      "layer": "above",
+      "hideMode": "never",
+      "alignment": "center",
+      "rows": 1,
+      "thickness": 64,
+      "length": 0.66,
+      "applets": [
+        {
+          "id": "apps",
+          "plugin": "launcher",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "gather",
+          "plugin": "gather-overview",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "places",
+          "plugin": "places-menu",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "tasks",
+          "plugin": "task-list",
+          "settings": {
+            "zone": "center",
+            "grouping": "always",
+            "presentation": "roster"
+          }
+        },
+        {
+          "id": "workspaces",
+          "plugin": "workspace-switcher",
+          "settings": {
+            "zone": "end",
+            "presentation": "rungs"
+          }
+        },
+        {
+          "id": "show-desktop",
+          "plugin": "show-desktop",
+          "settings": {
+            "zone": "end"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kinetica-dock",
+      "edge": "bottom",
+      "layer": "overlay",
+      "hideMode": "intelligent",
+      "alignment": "center",
+      "rows": 1,
+      "thickness": 68,
+      "length": 0.44,
+      "applets": [
+        {
+          "id": "file-manager",
+          "plugin": "quick-launch",
+          "settings": {
+            "zone": "center",
+            "dockMode": true,
+            "items": "file-manager"
+          }
+        },
+        {
+          "id": "pins",
+          "plugin": "quick-launch",
+          "settings": {
+            "zone": "center",
+            "dockMode": true,
+            "items": "others"
+          }
+        },
+        {
+          "id": "trash",
+          "plugin": "quick-launch",
+          "settings": {
+            "zone": "center",
+            "dockMode": true,
+            "items": "trash"
+          }
+        }
+      ]
+    }
+  ],
+  "desktop": {
+    "applets": [
+      {
+        "id": "desktop-icons",
+        "plugin": "desktop-icons",
+        "settings": {
+          "placement": "right",
+          "contextMenuStyle": "mac",
+          "applicationsMenuModifier": "ctrl"
+        }
+      },
+      {
+        "id": "kinetica-card",
+        "plugin": "kinetica-card",
+        "settings": {
+          "corner": "bottom-left"
+        }
+      }
+    ]
+  }
+}

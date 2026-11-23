@@ -29,7 +29,7 @@ enum class DecorationButtonShape { None, Circle, RoundedSquare, Square, Pill, Do
 // How a resting (Tint) plate is filled.
 // Keycap is a flat key: a rounded plate with a darker skirt along its bottom
 // edge that the face sinks into when pressed (the keycaps style).
-enum class DecorationButtonFill { Solid, Gradient, Glass, Outline, Bevel, Keycap, Medallion };
+enum class DecorationButtonFill { Solid, Gradient, Glass, Outline, Bevel, Keycap, Medallion, Stamp };
 // Where a plate's color comes from: the chrome's action colors, the title
 // surface, or the style's own face colors.
 enum class DecorationButtonColors { Action, Surface, Own };

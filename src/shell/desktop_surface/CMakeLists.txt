@@ -77,6 +77,7 @@ qt_add_qml_module(
         qml/DesktopMarqueeBand.qml
         qml/ChapterCard.qml
         qml/AtelierCard.qml
+        qml/KineticaCard.qml
         qml/DesktopSurface.qml
     DEPENDENCIES
         TARGET qindaqt_shell_icons

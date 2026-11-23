@@ -6,6 +6,7 @@
 
 #include "decoration_chamfer.h"
 #include "decoration_inlay.h"
+#include "decoration_press.h"
 
 #include <QFontMetricsF>
 #include <QPainter>
@@ -240,6 +241,11 @@ DecorationVisualStyle decorationVisualStyleFor(const DecorationChrome &chrome, b
         style.inlayFrame = true;
         style.inlayColor = chrome.livery.isValid() ? chrome.livery : chrome.accent;
     }
+    if (chrome.pressed() || chrome.pressDressing()) {
+        style.pressFrame = true;
+        style.frameWidth = maximized ? 0.0 : 2.0;
+        style.inlayColor = chrome.maximize.isValid() ? chrome.maximize : chrome.livery;
+    }
     style.shadowExtent = chrome.shadowExtent;
     style.shadowOpacity = chrome.shadowOpacity;
     return style;
@@ -411,6 +417,9 @@ void paintDecorationFrame(QPainter &painter, const QRectF &bounds,
     if (style.inlayFrame) {
         Inlay::paintFrameAccent(painter, bounds, style);
     }
+    if (style.pressFrame) {
+        Press::paintFrameAccent(painter, bounds, style);
+    }
     painter.restore();
 }
 
@@ -432,6 +441,23 @@ void paintDecorationTitle(QPainter &painter, const DecorationChrome &chrome,
     if (chrome.chamfered()) {
         // Workshop-issue chrome: flat enamel with a cut corner, never worn.
         Chamfer::paintTitle(painter, chrome, frame, barWidth);
+        painter.restore();
+        return;
+    }
+    if (chrome.pressDressing()) {
+        // Kinetica Chroma Press (ADR-0466): bold 2px ink outline, tri-color
+        // registration stripe, and procedural halftone active header wash.
+        Press::paintTitle(painter, chrome, frame, barWidth);
+        auto style = decorationVisualStyleFor(chrome, frame.maximized);
+        if (!frame.active) {
+            style.pressFrame = false;
+            style.frameWidth = frame.maximized ? 0.0 : 1.5;
+        }
+        if (barWidth < frame.size.width()) {
+            paintTabFrame(painter, bounds, titleHeight, barWidth, style);
+        } else {
+            paintDecorationFrame(painter, bounds, style);
+        }
         painter.restore();
         return;
     }

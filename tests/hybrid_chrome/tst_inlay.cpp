@@ -125,6 +125,7 @@ private Q_SLOTS:
     void memberHolesRemainCompletelyTransparent();
     void droppedFromTopKeepsInlayCleanWithoutMemberLeak();
     void reviewSplitFocusRenders();
+    void reviewKineticaSplitFocus();
 };
 
 void InlayAndSplitFocusTests::activeSplitPaneHighlightsAdjacentDividerAndHeaderRailOnly()
@@ -244,6 +245,83 @@ void InlayAndSplitFocusTests::reviewSplitFocusRenders()
                        Qt::AlignLeft | Qt::AlignTop,
                        isFocused ? QStringLiteral("Focused split pane\n- Vivid active handlebar + 2.5px frame\n- Illuminated adjacent divider segment\n- Dimmed inactive sibling borders")
                                  : QStringLiteral("Inactive sibling pane\n- Calm neutral handlebar\n- Quiet muted divider & outer edge"));
+        }
+        p.drawImage(0, 0, chrome);
+        p.end();
+        QVERIFY(out.save(QDir(dir).filePath(c.file)));
+    }
+}
+
+
+void InlayAndSplitFocusTests::reviewKineticaSplitFocus()
+{
+    const QString dir = qEnvironmentVariable("QINDAQT_REVIEW_DIR");
+    struct Case { QString file; bool dark; int focused; bool threePane; };
+    const QList<Case> cases{
+        {QStringLiteral("split-focus-kinetica-night-3pane.png"), true, 2, true},
+        {QStringLiteral("split-focus-kinetica-press-2pane.png"), false, 0, false},
+    };
+    for (const auto &c : cases) {
+        auto req = splitRequest(c.dark, c.focused, c.threePane);
+        req.style.material.inlayChrome = false;
+        req.style.material.pressChrome = true;
+        req.style.palette.surface = c.dark ? QColor("#101742") : QColor("#F7F9FD");
+        req.style.palette.surfaceRaised = c.dark ? QColor("#18215C") : QColor("#FFFFFF");
+        req.style.palette.border = c.dark ? QColor("#6E82FF") : QColor("#182A96");
+        req.style.palette.text = c.dark ? QColor("#F7F8FC") : QColor("#0D154A");
+        req.style.palette.textMuted = c.dark ? QColor("#BCC6FF") : QColor("#2E3F96");
+        req.style.palette.accent = c.dark ? QColor("#FF527B") : QColor("#C9163E");
+        req.style.palette.titleBar = c.dark ? QColor("#101742") : QColor("#FFFFFF");
+        req.style.palette.titleBarInactive = c.dark ? QColor("#0E1438") : QColor("#E6ECF8");
+        req.identityColor = c.dark ? QColor("#FF527B") : QColor("#C9163E");
+        req.containerTitle = QStringLiteral("Kinetica Studio");
+
+        const auto plan = ChromeLayoutEngine::build(req);
+        QVERIFY(plan);
+        const QImage chrome = renderPlan(*plan);
+        QVERIFY(!chrome.isNull());
+
+        if (dir.isEmpty()) {
+            continue;
+        }
+        QDir().mkpath(dir);
+        QImage out(1080, 700, QImage::Format_ARGB32_Premultiplied);
+        out.fill(c.dark ? QColor("#090E29") : QColor("#EEF2FA"));
+        QPainter p(&out);
+        p.translate(30, 30);
+
+        // Hard graphic offset shadow under the entire split container.
+        p.setPen(Qt::NoPen);
+        p.setBrush(c.dark ? QColor("#030516") : QColor("#15258F"));
+        p.drawRect(plan->outerFrame.translated(8.0, 8.0));
+
+        const QColor volt = c.dark ? QColor("#CEFF3A") : QColor("#E0214A");
+        const QColor voltInk = c.dark ? QColor("#090E29") : QColor("#FFFFFF");
+        for (qsizetype i = 0; i < plan->members.size(); ++i) {
+            const auto &m = plan->members[i];
+            const bool isFocused = m.focused;
+            p.fillRect(m.windowRect, c.dark ? QColor("#0D1336") : QColor("#FFFFFF"));
+            const QRectF bar(m.windowRect.left(), m.windowRect.top(), m.windowRect.width(), 28.0);
+            p.fillRect(bar, isFocused ? volt : plan->style.palette.titleBarInactive);
+            if (isFocused) {
+                p.setPen(Qt::NoPen);
+                p.setBrush(c.dark ? QColor("#FF527B") : QColor("#15258F"));
+                p.drawRect(QRectF(bar.left(), bar.top(), 7.0, bar.height()));
+                p.setPen(QPen(volt, 3.0));
+                p.setBrush(Qt::NoBrush);
+                p.drawRect(m.windowRect.adjusted(1.5, 1.5, -1.5, -1.5));
+            }
+            p.setPen(isFocused ? voltInk : plan->style.palette.textMuted);
+            QFont f = p.font();
+            f.setBold(isFocused);
+            p.setFont(f);
+            p.drawText(bar.adjusted(14, 0, -10, 0), Qt::AlignVCenter | Qt::AlignLeft,
+                       isFocused ? (m.title.toUpper() + QStringLiteral("   [ACTIVE]")) : m.title);
+            p.setPen(plan->style.palette.textMuted);
+            p.drawText(m.windowRect.adjusted(18, 44, -18, -18),
+                       Qt::AlignLeft | Qt::AlignTop,
+                       isFocused ? QStringLiteral("ACTIVE SPLIT PANE\n- High-voltage Acid-Volt / Signal-Coral header & 3px perimeter\n- Illuminated active divider segment touching ONLY this pane\n- Calm recessed monochrome outlines on unfocused siblings")
+                                 : QStringLiteral("Inactive sibling pane\n- Quiet monochrome draft handlebar\n- Unlit divider between inactive panes"));
         }
         p.drawImage(0, 0, chrome);
         p.end();

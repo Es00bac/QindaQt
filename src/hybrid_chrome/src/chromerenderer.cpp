@@ -3,6 +3,7 @@
 
 #include "chromechamfer.h"
 #include "chromeinlay.h"
+#include "chromepress.h"
 #include "chromememberfocus.h"
 
 #include "qindaqt/hybrid_chrome/chromeshadedbadge.h"
@@ -335,7 +336,9 @@ void paintFrameEdges(QPainter &painter, const ChromeRenderPlan &plan,
         painter.setClipPath(framePath);
     }
     paintIdentityFrame(painter, plan, framePath, dropped);
-    if (plan.style.material.inlayChrome) {
+    if (plan.style.material.pressChrome) {
+        Press::paintActiveFrameAccent(painter, plan, framePath, dropped);
+    } else if (plan.style.material.inlayChrome) {
         Inlay::paintActiveFrameFillet(painter, plan, framePath, dropped);
     }
     painter.setClipping(false);

@@ -31,6 +31,7 @@ Item {
     property bool vertical: true
     property bool reducedMotion: false
     property bool inlayMode: false
+    property bool pressMode: false
 
     readonly property string phase: access !== null ? access.phaseText : "unavailable"
     readonly property var entryRows: access === null ? [] : access.entryRows
@@ -136,7 +137,7 @@ Item {
                     access: root.access
                     dockAccess: root.dockAccess
                     stripMove: root.moveEntry
-                    inlayMode: root.inlayMode
+                    inlayMode: root.inlayMode || root.pressMode
                     rosterHost: root
                     plateIndex: index
                     members: rowData.kind === "container" ? root.membersOf(rowData) : []

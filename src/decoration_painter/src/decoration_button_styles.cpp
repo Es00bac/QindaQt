@@ -118,6 +118,10 @@ QList<DecorationButtonStyle> buildStyles()
          .colors = Colors::Action, .hover = Hover::Tint, .glyphs = Glyphs::Lines,
          .ink = Ink::Contrast, .stroke = 1.45, .size = 18.0, .spacing = 6.0,
          .titleHeight = 32.0, .side = Side::Left, .titleTab = true},
+        {.name = QStringLiteral("stamps"), .shape = Shape::RoundedSquare, .fill = Fill::Stamp,
+         .colors = Colors::Action, .hover = Hover::Tint, .glyphs = Glyphs::Lines,
+         .ink = Ink::Contrast, .stroke = 1.8, .radius = 3.0, .size = 18.0, .spacing = 7.0,
+         .side = Side::Left},
     };
 }
 

@@ -25,7 +25,7 @@ void DecorationThemeTests::loadsEveryBuiltInDecorationTheme()
 {
     const auto results = DecorationThemeLoader::fromDirectory(
         QStringLiteral(QINDAQT_SOURCE_DIR "/data/decorations"));
-    QCOMPARE(results.size(), 8);
+    QCOMPARE(results.size(), 9);
     QSet<QString> ids;
     QSet<QString> families;
     for (const auto &result : results) {
@@ -42,9 +42,10 @@ void DecorationThemeTests::loadsEveryBuiltInDecorationTheme()
                                 QStringLiteral("paper"), QStringLiteral("aurora"),
                                 QStringLiteral("studio"), QStringLiteral("luna-classic"),
                                 QStringLiteral("workshop-issue"),
-                                QStringLiteral("lacquer-inlay")}));
+                                QStringLiteral("lacquer-inlay"),
+                                QStringLiteral("chroma-press")}));
     // Eight distinct personalities (ADR-0207/ADR-0465), not one arrangement repeated.
-    QCOMPARE(families.size(), 8);
+    QCOMPARE(families.size(), 9);
 }
 
 void DecorationThemeTests::glassAuthorsATranslucentMaterialAndLunaClassicAuthorsColors()
@@ -125,9 +126,9 @@ void DecorationThemeTests::acceptsEveryNamedButtonStyle()
     // ADR-0264: a document may name any window-button style, the W19 ones
     // included; the list is the one the theme loader validates against.
     const auto styles = DecorationThemeTokens::buttonStyles();
-    QCOMPARE(styles.size(), 17);
+    QCOMPARE(styles.size(), 18);
     QVERIFY(styles.contains(QStringLiteral("keycaps")));
-    QCOMPARE(styles.last(), QStringLiteral("medallions"));
+    QCOMPARE(styles.last(), QStringLiteral("stamps"));
     QCOMPARE(QSet<QString>(styles.cbegin(), styles.cend()).size(), styles.size());
     for (const QString &style : styles) {
         const auto json = QByteArray(R"json({"schemaVersion": 1, "id": "x", "name": "X",
@@ -148,7 +149,7 @@ void DecorationThemeTests::catalogLoadsDirectoriesAndFindsById()
         &error);
     QVERIFY2(documents.has_value(), qPrintable(error));
     // The same directory twice contributes each id once.
-    QCOMPARE(documents->size(), 8);
+    QCOMPARE(documents->size(), 9);
     QVERIFY(DecorationThemeLoader::find(*documents, QStringLiteral("aurora")).has_value());
     QVERIFY(!DecorationThemeLoader::find(*documents, QStringLiteral("missing")).has_value());
     QVERIFY(DecorationThemeLoader::loadDirectories({QStringLiteral("/nonexistent")})
@@ -172,7 +173,7 @@ void DecorationThemeTests::everyBuiltInColorThemeReferencesAShippedDecorationOrN
                  qPrintable(result.theme.id + QLatin1String(" references ")
                             + result.theme.decorationTheme));
     }
-    QCOMPARE(referencing, 10);
+    QCOMPARE(referencing, 12);
 }
 
 // Qind Qompany: cornerStyle, titleDressing and liveryColor are additive,
@@ -211,9 +212,9 @@ void DecorationThemeTests::cornerStyleAndTitleDressingAreOptionalStrictAndRoundT
         QVERIFY2(!DecorationThemeLoader::fromJson(bad, QStringLiteral("fixture")).ok, bad);
     }
     QCOMPARE(DecorationThemeTokens::cornerStyles(),
-             QStringList({QStringLiteral("round"), QStringLiteral("chamfer"), QStringLiteral("inlay")}));
+             QStringList({QStringLiteral("round"), QStringLiteral("chamfer"), QStringLiteral("inlay"), QStringLiteral("press")}));
     QCOMPARE(DecorationThemeTokens::titleDressings(),
-             QStringList({QStringLiteral("plain"), QStringLiteral("livery"), QStringLiteral("inlay")}));
+             QStringList({QStringLiteral("plain"), QStringLiteral("livery"), QStringLiteral("inlay"), QStringLiteral("press")}));
 }
 
 QTEST_GUILESS_MAIN(DecorationThemeTests)

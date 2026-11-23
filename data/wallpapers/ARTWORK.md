@@ -161,3 +161,29 @@ Title: Urushi Celadon Mist. Credit: QindaQt, procedural (`tools/render-urushi-wa
 ### urushi-obsidian-rings
 
 Title: Urushi Obsidian Rings. Credit: QindaQt, procedural (`tools/render-urushi-wallpapers`). Satin brushed smoked-obsidian lacquer engraved with concentric burnished-gold compass rings, precision degree ticks, and a vermilion center jewel; the quiet working plate. Bundled as a 2560 × 1440 PNG; source SHA-256 8e0f777560ee56256a5d7b317ed2b7f57ddcc3ca47e6d64a6dceddd6c63dc9b0.
+
+## Kinetica Graphic Press collection
+
+Five deterministic Swiss-Risograph, Bauhaus, isometric monolith, and Op-Art plates
+rendered at 2560 × 1440 by `tools/render-kinetica-wallpapers` for the Kinetica Cobalt
+and Kinetica Risograph option set (ADR-0466).
+
+### kinetica-bauhaus-orbit
+
+Title: Kinetica Bauhaus Orbit. Credit: QindaQt, procedural (`tools/render-kinetica-wallpapers`). Deep Klein-cobalt architectural print grid with overprinted Signal Coral, Electric Cyan, and Acid Volt mathematical halftone dot-screen discs, Bauhaus arcs, hard-offset monolith blocks, and printshop registration marks. Bundled as a 2560 × 1440 PNG; source SHA-256 84e63b90acd6a9fccd1fc2d999f892bd92400588185a73e1dc64b9e6ebadff6c.
+
+### kinetica-riso-daylight
+
+Title: Kinetica Risograph Daylight. Credit: QindaQt, procedural (`tools/render-kinetica-wallpapers`). Cool studio Bristol print stock with vivid printing-press Cobalt ink grid, overprinted Risograph halftone discs, solid cobalt offset shadows, and graphic printmaker registration marks; the light theme companion. Bundled as a 2560 × 1440 PNG; source SHA-256 0982c4462317697a1e1732fc3abcc70bcbaa036e60e03b9eae1ae494ed8af940.
+
+### kinetica-hypergrid
+
+Title: Kinetica Hypergrid. Credit: QindaQt, procedural (`tools/render-kinetica-wallpapers`). Isometric brutalist monolith slabs with crisp chalk outlines, hard ground shadows, Signal Coral, Acid Volt, and Electric Cyan beacon terraces, and a halftone volt moon. Bundled as a 2560 × 1440 PNG; source SHA-256 954695829cb492b31180ec9077150cfddc59796bacd68363bec89b37558c9718.
+
+### kinetica-kinetic-waves
+
+Title: Kinetica Kinetic Waves. Credit: QindaQt, procedural (`tools/render-kinetica-wallpapers`). Op-Art kinetic moire ribbon field with razor-sharp ink seams and a floating halftone-coral and acid-volt optical portal disc. Bundled as a 2560 × 1440 PNG; source SHA-256 aec153e0eb566f32e2f361400471dd2575420f7ff55750a3f16c9e01d36989a5.
+
+### kinetica-poster-sun
+
+Title: Kinetica Poster Sun. Credit: QindaQt, procedural (`tools/render-kinetica-wallpapers`). Mid-century Japanese-Swiss graphic poster featuring a halftone cobalt sky, sliced Signal Coral graphic sun, stepped offset architectural terraces, and tri-color registration swatches. Bundled as a 2560 × 1440 PNG; source SHA-256 8d4966301ac1901979746be661efb47e6d7a711b83dd0c4d5eb7d15015c3b8e8.

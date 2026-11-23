@@ -253,6 +253,8 @@ ChromeStyle applyDecorationTheme(ChromeStyle style, const Themes::DecorationThem
     style.material.liveryTitle = document.titleDressing == QLatin1String("livery");
     style.material.inlayChrome = document.cornerStyle == QLatin1String("inlay")
         || document.titleDressing == QLatin1String("inlay");
+    style.material.pressChrome = document.cornerStyle == QLatin1String("press")
+        || document.titleDressing == QLatin1String("press");
     style.material.liveryColor = (style.material.liveryTitle || style.material.inlayChrome)
         ? (document.liveryColor.isValid() ? document.liveryColor : style.palette.accent)
         : QColor();
@@ -341,6 +343,9 @@ QVariantMap containerStyleToVariantMap(const ChromeStyle &style)
     if (style.material.inlayChrome) {
         values.insert(QStringLiteral("inlayChrome"), true);
     }
+    if (style.material.pressChrome) {
+        values.insert(QStringLiteral("pressChrome"), true);
+    }
     if (style.material.liveryColor.isValid()) {
         values.insert(QStringLiteral("liveryColor"), style.material.liveryColor);
     }
@@ -416,6 +421,7 @@ ChromeStyle containerStyleFromVariantMap(const QVariantMap &map)
     style.material.cutCorners = map.value(QStringLiteral("cutCorners")).toBool();
     style.material.liveryTitle = map.value(QStringLiteral("liveryTitle")).toBool();
     style.material.inlayChrome = map.value(QStringLiteral("inlayChrome")).toBool();
+    style.material.pressChrome = map.value(QStringLiteral("pressChrome")).toBool();
     style.material.liveryColor = styleColor(map, "liveryColor", QColor());
     // Title-bar options (ADR-0264): tolerant, bounded, default when absent.
     const QSizeF cell(number("buttonWidth", 0.0, 96.0, 0.0),

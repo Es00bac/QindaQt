@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "id": "qinda-kinetica-press",
+  "name": "Kinetica Risograph",
+  "variant": "light",
+  "iconTheme": "QindaOrbit",
+  "fontFamily": "Exo 2",
+  "monoFontFamily": "JetBrains Mono",
+  "cornerRadius": 4,
+  "cornerStyle": "press",
+  "motionDuration": 135,
+  "blurEnabled": false,
+  "colors": {
+    "canvas": "#EEF2FA",
+    "surface": "#F7F9FD",
+    "surfaceRaised": "#FFFFFF",
+    "border": "#182A96",
+    "text": "#0D154A",
+    "textMuted": "#2E3F96",
+    "accent": "#C9163E",
+    "accentText": "#FFFFFF",
+    "danger": "#C41438"
+  },
+  "decoration": {
+    "buttonPlacement": "left",
+    "tabDirection": "left-to-right",
+    "buttonStyle": "stamps",
+    "hoverGlyphs": false,
+    "titleBarColor": "#FFFFFF",
+    "titleBarInactiveColor": "#E6ECF8",
+    "closeColor": "#E0214A",
+    "minimizeColor": "#1B3BF5",
+    "maximizeColor": "#AEE800",
+    "restoreColor": "#00AED6",
+    "titleDoubleClick": "maximize",
+    "titleWear": false,
+    "containerTitleLayout": "split-deck",
+    "containerTitleDoubleClick": "maximize"
+  },
+  "decorationTheme": "chroma-press",
+  "variants": {
+    "light": "qinda-kinetica-press",
+    "dark": "qinda-kinetica-night"
+  },
+  "surfaces": {
+    "panel": {
+      "opacity": 1.0,
+      "blur": false,
+      "tint": "#F7F9FD",
+      "border": 1.0,
+      "highlight": true,
+      "shadow": 1.4
+    },
+    "popup": {
+      "opacity": 1.0,
+      "blur": false,
+      "border": 1.0,
+      "highlight": true,
+      "shadow": 1.45
+    },
+    "menu": {
+      "opacity": 1.0,
+      "blur": false,
+      "border": 1.0,
+      "highlight": true,
+      "shadow": 1.4
+    },
+    "containerChrome": {
+      "opacity": 1.0,
+      "blur": false,
+      "tint": "#F7F9FD",
+      "border": 1.0,
+      "highlight": true,
+      "shadow": 1.4
+    },
+    "decoration": {
+      "opacity": 1.0,
+      "blur": false,
+      "tint": "#FFFFFF",
+      "border": 1.0,
+      "highlight": true,
+      "shadow": 1.4
+    }
+  },
+  "radii": {
+    "panel": 6,
+    "popup": 6,
+    "menu": 6,
+    "containerChrome": 4,
+    "decoration": 4
+  },
+  "motion": {
+    "popup": {
+      "duration": 140,
+      "easing": "decelerate"
+    },
+    "menu": {
+      "duration": 100,
+      "easing": "decelerate"
+    },
+    "rollup": {
+      "duration": 160,
+      "easing": "standard"
+    },
+    "hover": {
+      "duration": 70,
+      "easing": "decelerate"
+    }
+  },
+  "accent": {
+    "mode": "fixed"
+  }
+}

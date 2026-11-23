@@ -3,6 +3,7 @@
 
 #include "decoration_keycap_painter.h"
 #include "decoration_medallion_painter.h"
+#include "decoration_stamp_painter.h"
 
 #include "qindaqt/hybrid_chrome/chrometypes.h"
 
@@ -171,6 +172,7 @@ void paintFilledPlate(QPainter &painter, const DecorationButtonStyle &style,
         return;
     case DecorationButtonFill::Keycap:
     case DecorationButtonFill::Medallion:
+    case DecorationButtonFill::Stamp:
         // Keycaps and medallions own their plate, hover and glyph placement.
         return;
     }
@@ -427,6 +429,10 @@ void paintStyledButton(QPainter &painter, const DecorationButtonStyle &style,
     }
     if (style.fill == DecorationButtonFill::Medallion) {
         paintMedallionButton(painter, style, chrome, button);
+        return;
+    }
+    if (style.fill == DecorationButtonFill::Stamp) {
+        paintStampButton(painter, style, chrome, button);
         return;
     }
     const QRectF inset = button.geometry.adjusted(1.0, 1.0, -1.0, -1.0);

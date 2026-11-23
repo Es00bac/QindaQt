@@ -243,6 +243,12 @@ so no theme state lives in Controls.
 `qindaqt.controls-inlay` verifies both items on `qinda-urushi` and
 `qinda-urushi-washi`.
 
+Two additional painted C++ items (`PressPlate` and `PressDivider`) extend
+`QindaQt.Controls` for opaque Swiss-Risograph graphic-press surfaces with solid
+in-bounds diagonal offset shadows, halftone dot-matrix corner screening, and
+tri-color registration stripes ([Kinetica](kinetica.md),
+[ADR-0466](../adr/0466-add-the-kinetica-option-set-graphic-press-chrome-and-floating-islands.md)).
+
 ## Touch conventions
 
 `TouchContextArea` is the one long-press handler

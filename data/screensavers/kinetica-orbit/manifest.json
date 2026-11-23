@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "kinetica-orbit",
+  "name": "Kinetica Printworks",
+  "description": "Animated Swiss-Risograph clockwork with counter-orbiting Coral, Acid Volt, and Electric Cyan halftone plates, sweeping registration crosshairs, offset-shadowed geometric timepiece, and live seconds sweep.",
+  "icon": "preferences-desktop-screensaver",
+  "scene": "Scene.qml",
+  "lockScreen": true,
+  "telemetryRequired": true,
+  "configuration": [
+    {
+      "key": "quality",
+      "label": "Animation rate",
+      "type": "choice",
+      "choices": [
+        "automatic",
+        "quiet",
+        "balanced",
+        "smooth"
+      ],
+      "default": "automatic"
+    },
+    {
+      "key": "hudDensity",
+      "label": "Telemetry detail",
+      "type": "choice",
+      "choices": [
+        "compact",
+        "full"
+      ],
+      "default": "compact"
+    },
+    {
+      "key": "clockStyle",
+      "label": "Timepiece",
+      "type": "choice",
+      "choices": [
+        "poster",
+        "minimal",
+        "off"
+      ],
+      "default": "poster"
+    },
+    {
+      "key": "motion",
+      "label": "Orbital halftone motion",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

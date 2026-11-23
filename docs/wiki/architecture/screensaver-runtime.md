@@ -129,7 +129,7 @@ the cross-fade between pictures becomes a cut. Options: `picture` (`cycle`,
 `motion`, and the shared `quality` and `hudDensity`. It is installed with the
 shell.
 
-Kintsugi Nocturne (`urushi-kintsugi`, [ADR-0465](../adr/0465-add-the-urushi-option-set-inlay-chrome-and-multi-input-applets.md))
+Kintsugi Nocturne (`urushi-kintsugi`, [ADR-0465](../adr/0465-add-the-urushi-option-set-inlay-chrome-and-multi-input-applets.md)) and Kinetica Printworks (`kinetica-orbit`, [ADR-0466](../adr/0466-add-the-kinetica-option-set-graphic-press-chrome-and-floating-islands.md)); Kintsugi Nocturne
 cycles four 1920 × 1080 Urushi artwork plates with gentle parallax drift,
 counter-rotating burnished-gold astrolabe rings, rising warm embers, and a
 Mincho timepiece driven purely by the host clock.

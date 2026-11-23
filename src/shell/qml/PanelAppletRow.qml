@@ -47,6 +47,7 @@ Flickable {
     // forwarded to every chip of this zone.
     property bool plateMode: false
     property bool inlayMode: false
+    property bool pressMode: false
     readonly property int lanes: Math.max(1, Number(panel.rows ?? 1))
     readonly property var zoneApplets: (panel.applets ?? []).filter(
         applet => appletZone(applet) === zone)
@@ -438,6 +439,7 @@ Flickable {
                 lunaMode: root.lunaMode
                 plateMode: root.plateMode
                 inlayMode: root.inlayMode
+                pressMode: root.pressMode
                 dockTileSize: root.effectiveDockTileSize
                 reducedMotion: root.reducedMotion
                 dockZoomEnabled: root.dockZoomEnabled

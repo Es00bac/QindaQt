@@ -17,6 +17,7 @@ Item {
     property string presentation: "standard"
     property bool showNames: false
     property bool inlayMode: false
+    property bool pressMode: false
 
     readonly property bool rungs: presentation === "rungs"
 
@@ -51,6 +52,7 @@ Item {
             vertical: root.vertical
             showNames: root.showNames
             inlayMode: root.inlayMode
+            pressMode: root.pressMode
         }
     }
 }

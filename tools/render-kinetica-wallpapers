@@ -1,0 +1,339 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Deterministic 2560x1440 graphic-art wallpaper & screensaver generator for Kinetica."""
+from __future__ import annotations
+
+import argparse
+import math
+from pathlib import Path
+import sys
+import numpy as np
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kinetica_wallpaper_base as kb
+
+
+def render_bauhaus_orbit(out_path: Path) -> None:
+    """Dark default: Klein cobalt void with overprinted halftone risograph discs & arcs."""
+    img = kb.make_paper_base(kb.COBALT_VOID, grain=2.8, seed=101)
+    img = kb.draw_swiss_grid(img, (108, 128, 255, 32), step=160, cross_rgba=(210, 255, 58, 72))
+
+    # Overprinted large halftone risograph circles
+    img = kb.composite_halftone_disc(
+        img, 1790, 670, 470, kb.KLEIN_BLUE, pitch=20, angle_deg=18.0,
+        min_ratio=0.14, max_ratio=0.47, alpha=235, grad_angle_deg=-30.0)
+    img = kb.composite_halftone_disc(
+        img, 1480, 520, 310, kb.SIGNAL_CORAL, pitch=17, angle_deg=44.0,
+        min_ratio=0.10, max_ratio=0.45, alpha=225, grad_angle_deg=140.0)
+    img = kb.composite_halftone_disc(
+        img, 1980, 930, 250, kb.ACID_VOLT, pitch=16, angle_deg=-22.0,
+        min_ratio=0.08, max_ratio=0.42, alpha=215, grad_angle_deg=-60.0)
+    img = kb.composite_halftone_disc(
+        img, 640, 1080, 320, kb.ELECTRIC_CYAN, pitch=18, angle_deg=32.0,
+        min_ratio=0.06, max_ratio=0.38, alpha=165, grad_angle_deg=-45.0)
+
+    # Crisp vector geometric Bauhaus arcs, graphic bars, and offset monoliths
+    overlay = Image.new("RGBA", (kb.WIDTH, kb.HEIGHT), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+
+    # Architectural concentric orbital rings with hard ink weight
+    for rad, col, w in [
+        (560, (*kb.PERIWINKLE, 150), 3),
+        (420, (*kb.STUDIO_CHALK, 210), 4),
+        (260, (*kb.ACID_VOLT, 220), 4),
+    ]:
+        cx, cy = 1720, 690
+        draw.arc((cx - rad, cy - rad, cx + rad, cy + rad), 205, 425, fill=col, width=w)
+
+    # Diagonal kinetic slash ribbons with hard offset shadows
+    for ox, oy, col in [(14, 14, (*kb.SHADOW_DARK, 255)), (0, 0, (*kb.SIGNAL_CORAL, 240))]:
+        poly = [(1110 + ox, 1180 + oy), (1490 + ox, 800 + oy), (1546 + ox, 856 + oy), (1166 + ox, 1236 + oy)]
+        draw.polygon(poly, fill=col)
+
+    for ox, oy, col in [(10, 10, (*kb.SHADOW_DARK, 255)), (0, 0, (*kb.ACID_VOLT, 245))]:
+        poly = [(1220 + ox, 1210 + oy), (1450 + ox, 980 + oy), (1476 + ox, 1006 + oy), (1246 + ox, 1236 + oy)]
+        draw.polygon(poly, fill=col)
+
+    # Solid hard-offset Bauhaus geometric stamp nodes
+    kb.draw_offset_rect(draw, (1240, 355, 1360, 475), kb.ACID_VOLT, kb.STUDIO_CHALK, kb.SHADOW_DARK, offset=12, width=4)
+    kb.draw_offset_rect(draw, (1860, 320, 2060, 382), kb.COBALT_DEEP, kb.ELECTRIC_CYAN, kb.SHADOW_DARK, offset=10, width=4)
+    # Concentric bullseye core inside Klein disc
+    draw.ellipse((1672, 642, 1768, 738), fill=kb.COBALT_VOID, outline=kb.STUDIO_CHALK, width=5)
+    draw.ellipse((1702, 672, 1738, 708), fill=kb.SIGNAL_CORAL)
+
+    img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+    img = kb.draw_registration_marks(img, kb.STUDIO_CHALK, (kb.SIGNAL_CORAL, kb.ACID_VOLT, kb.ELECTRIC_CYAN))
+    kb.save_png(img, out_path)
+
+
+def render_riso_daylight(out_path: Path) -> None:
+    """Light default: Cool studio Bristol paper with vivid Cobalt ink & Riso halftone plates."""
+    img = kb.make_paper_base(kb.BRISTOL_BG, grain=2.4, seed=202)
+    img = kb.draw_swiss_grid(img, (21, 37, 143, 30), step=160, cross_rgba=(21, 37, 143, 95))
+
+    # Risograph overprint halftone discs & bands
+    img = kb.composite_halftone_disc(
+        img, 1820, 680, 460, kb.KLEIN_BLUE, pitch=19, angle_deg=15.0,
+        min_ratio=0.10, max_ratio=0.43, alpha=210, grad_angle_deg=-35.0)
+    img = kb.composite_halftone_disc(
+        img, 1460, 520, 300, kb.RISO_CORAL, pitch=17, angle_deg=48.0,
+        min_ratio=0.10, max_ratio=0.45, alpha=215, grad_angle_deg=135.0)
+    img = kb.composite_halftone_disc(
+        img, 1980, 960, 260, kb.RISO_VOLT, pitch=16, angle_deg=-25.0,
+        min_ratio=0.14, max_ratio=0.46, alpha=230, grad_angle_deg=-70.0)
+    img = kb.composite_halftone_band(img, 240, 1020, 960, 1280, kb.RISO_CYAN, pitch=16, fade_axis="x", alpha=165)
+
+    draw = ImageDraw.Draw(img)
+    # Crisp cobalt ink arcs & Bauhaus stepped poster slabs with solid cobalt offset shadows
+    cx, cy = 1760, 680
+    for rad, col, w in [(540, kb.COBALT_INK, 4), (390, kb.RISO_CORAL, 4), (240, kb.COBALT_INK, 5)]:
+        draw.arc((cx - rad, cy - rad, cx + rad, cy + rad), 190, 415, fill=col, width=w)
+
+    kb.draw_offset_rect(draw, (1180, 340, 1320, 480), kb.RISO_VOLT, kb.COBALT_INK, kb.COBALT_INK, offset=12, width=4)
+    kb.draw_offset_rect(draw, (1860, 300, 2120, 376), kb.BRISTOL_CARD, kb.COBALT_INK, kb.COBALT_INK, offset=10, width=4)
+    # Graphic striped bar inside card
+    for sx in range(1884, 2098, 22):
+        draw.rectangle((sx, 322, sx + 10, 354), fill=kb.RISO_CORAL)
+
+    # Diagonal cobalt ink bar
+    for ox, oy, col in [(12, 12, kb.COBALT_INK), (0, 0, kb.RISO_CORAL)]:
+        poly = [(1140 + ox, 1180 + oy), (1490 + ox, 830 + oy), (1540 + ox, 880 + oy), (1190 + ox, 1230 + oy)]
+        draw.polygon(poly, fill=col, outline=kb.COBALT_INK)
+
+    draw.ellipse((1716, 636, 1804, 724), fill=kb.BRISTOL_CARD, outline=kb.COBALT_INK, width=5)
+    draw.ellipse((1744, 664, 1776, 696), fill=kb.RISO_CORAL)
+
+    img = kb.draw_registration_marks(img, kb.COBALT_INK, (kb.RISO_CORAL, kb.RISO_VOLT, kb.KLEIN_BLUE))
+    kb.save_png(img, out_path)
+
+
+def render_hypergrid(out_path: Path) -> None:
+    """Isometric brutalist monolith slabs with hard graphic shadows and volt/coral beacons."""
+    img = kb.make_paper_base((11, 16, 48), grain=2.5, seed=303)
+    overlay = Image.new("RGBA", (kb.WIDTH, kb.HEIGHT), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+
+    # Isometric perspective floor grid
+    cos30, sin30 = math.cos(math.radians(30)), math.sin(math.radians(30))
+    ox, oy = kb.WIDTH * 0.56, kb.HEIGHT * 0.62
+    step = 110
+    for k in range(-18, 19):
+        p1 = (ox + (k * cos30 - 18 * cos30) * step, oy + (k * sin30 + 18 * sin30) * step)
+        p2 = (ox + (k * cos30 + 18 * cos30) * step, oy + (k * sin30 - 18 * sin30) * step)
+        draw.line([p1, p2], fill=(*kb.PERIWINKLE, 52), width=2)
+        q1 = (ox + (-18 * cos30 - k * cos30) * step, oy + (-18 * sin30 + k * sin30) * step)
+        q2 = (ox + (18 * cos30 - k * cos30) * step, oy + (18 * sin30 + k * sin30) * step)
+        draw.line([q1, q2], fill=(*kb.PERIWINKLE, 52), width=2)
+
+    def iso(gx: float, gy: float, gz: float) -> tuple[float, float]:
+        return (ox + (gx - gy) * cos30 * step, oy + (gx + gy) * sin30 * step - gz * step)
+
+    def draw_prism(gx: float, gy: float, sx: float, sy: float, sz: float,
+                   top_col: tuple[int, int, int], left_col: tuple[int, int, int],
+                   right_col: tuple[int, int, int], ink: tuple[int, int, int]) -> None:
+        # Hard cast ground shadow
+        sh = [iso(gx + 0.55, gy + 0.55, 0), iso(gx + sx + 0.55, gy + 0.55, 0),
+              iso(gx + sx + 0.55, gy + sy + 0.55, 0), iso(gx + 0.55, gy + sy + 0.55, 0)]
+        draw.polygon(sh, fill=(*kb.SHADOW_DARK, 235))
+        # Left face
+        lf = [iso(gx, gy + sy, 0), iso(gx + sx, gy + sy, 0),
+              iso(gx + sx, gy + sy, sz), iso(gx, gy + sy, sz)]
+        # Right face
+        rf = [iso(gx + sx, gy, 0), iso(gx + sx, gy + sy, 0),
+              iso(gx + sx, gy + sy, sz), iso(gx + sx, gy, sz)]
+        # Top face
+        tf = [iso(gx, gy, sz), iso(gx + sx, gy, sz),
+              iso(gx + sx, gy + sy, sz), iso(gx, gy + sy, sz)]
+        draw.polygon(lf, fill=(*left_col, 255), outline=(*ink, 255))
+        draw.polygon(rf, fill=(*right_col, 255), outline=(*ink, 255))
+        draw.polygon(tf, fill=(*top_col, 255), outline=(*ink, 255))
+        for poly in (lf, rf, tf):
+            draw.line(poly + [poly[0]], fill=(*ink, 255), width=3)
+
+    # Back-to-front isometric brutalist towers (leaving left-center & top clean for panels)
+    prisms = [
+        (-2.0, -5.5, 2.2, 2.2, 4.6, kb.KLEIN_BLUE, kb.COBALT_MID, kb.COBALT_DEEP, kb.STUDIO_CHALK),
+        (1.0, -5.2, 2.8, 2.0, 6.2, kb.ELECTRIC_CYAN, (22, 54, 152), kb.COBALT_DEEP, kb.STUDIO_CHALK),
+        (-4.5, -2.5, 2.0, 2.4, 3.0, kb.COBALT_MID, kb.COBALT_DEEP, kb.COBALT_VOID, kb.PERIWINKLE),
+        (0.4, -2.2, 2.6, 2.6, 4.8, kb.SIGNAL_CORAL, (148, 22, 66), (82, 16, 52), kb.STUDIO_CHALK),
+        (3.8, -3.5, 2.2, 2.5, 3.8, kb.ACID_VOLT, (94, 130, 26), (48, 72, 22), kb.STUDIO_CHALK),
+        (3.4, 0.2, 2.4, 2.0, 2.2, kb.STUDIO_CHALK, kb.KLEIN_BLUE, kb.COBALT_MID, kb.STUDIO_CHALK),
+        (-1.2, 1.4, 2.8, 1.8, 1.9, kb.ELECTRIC_CYAN, kb.COBALT_MID, kb.COBALT_DEEP, kb.STUDIO_CHALK),
+        (1.6, 2.0, 1.8, 1.8, 3.1, kb.SIGNAL_CORAL, (132, 20, 62), (76, 15, 48), kb.STUDIO_CHALK),
+    ]
+    for p in prisms:
+        draw_prism(*p)
+
+    img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+    img = kb.composite_halftone_disc(
+        img, 1880, 320, 230, kb.ACID_VOLT, pitch=16, angle_deg=28.0,
+        min_ratio=0.08, max_ratio=0.40, alpha=190)
+    img = kb.draw_registration_marks(img, kb.STUDIO_CHALK, (kb.SIGNAL_CORAL, kb.ACID_VOLT, kb.ELECTRIC_CYAN))
+    kb.save_png(img, out_path)
+
+
+def render_kinetic_waves(out_path: Path) -> None:
+    """Op-Art kinetic moire wave ribbons inspired by Bridget Riley / Victor Vasarely."""
+    yy, xx = np.mgrid[0:kb.HEIGHT, 0:kb.WIDTH].astype(np.float32)
+    nx = xx / kb.WIDTH
+    ny = yy / kb.HEIGHT
+
+    # Rhythmic optical wave field with phase pinch around right-of-center focus
+    dx = (nx - 0.62) * 1.78
+    dy = ny - 0.48
+    dist = np.sqrt(dx * dx + dy * dy)
+    warp = 0.22 * np.sin(nx * 10.5 + np.cos(ny * 5.2) * 1.4) + 0.14 * np.exp(-dist * 2.4) * np.sin(dist * 18.0)
+    band_coord = (ny + warp) * 16.0
+    band_idx = np.floor(band_coord).astype(np.int32)
+    frac = band_coord - np.floor(band_coord)
+
+    # Crisp repeating graphic color rhythm with bold ink separator seams
+    palette = np.array([
+        kb.COBALT_VOID,
+        kb.COBALT_DEEP,
+        kb.COBALT_MID,
+        kb.KLEIN_BLUE,
+        kb.COBALT_DEEP,
+        kb.SIGNAL_CORAL,
+        kb.COBALT_VOID,
+        kb.COBALT_MID,
+        kb.ELECTRIC_CYAN,
+        kb.COBALT_DEEP,
+        kb.COBALT_VOID,
+        kb.ACID_VOLT,
+    ], dtype=np.uint8)
+
+    rgb = palette[band_idx % len(palette)].astype(np.float32)
+    # Dark ink border between ribbons for razor-sharp printmaker crispness
+    edge_mask = (frac < 0.065) | (frac > 0.935)
+    rgb[edge_mask] = np.array(kb.SHADOW_DARK, dtype=np.float32)
+
+    # Subtle vignette keeping outer panels calm and legible
+    vig = np.clip(1.0 - 0.34 * ((nx - 0.56) ** 2 + (ny - 0.5) ** 2) * 1.8, 0.52, 1.0)
+    rgb = np.clip(rgb * vig[:, :, None], 0, 255).astype(np.uint8)
+    img = Image.fromarray(rgb, mode="RGB")
+
+    # Floating crisp ink portal disc cutting cleanly across the waves
+    draw = ImageDraw.Draw(img)
+    cx, cy, r = 1660, 690, 275
+    draw.ellipse((cx - r + 16, cy - r + 16, cx + r + 16, cy + r + 16), fill=kb.SHADOW_DARK)
+    draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=kb.COBALT_VOID, outline=kb.STUDIO_CHALK, width=6)
+    img = kb.composite_halftone_disc(
+        img, cx, cy, r - 22, kb.SIGNAL_CORAL, pitch=16, angle_deg=20.0,
+        min_ratio=0.10, max_ratio=0.44, alpha=235)
+    draw = ImageDraw.Draw(img)
+    draw.ellipse((cx - 86, cy - 86, cx + 86, cy + 86), fill=kb.ACID_VOLT, outline=kb.SHADOW_DARK, width=5)
+
+    img = kb.draw_registration_marks(img, kb.STUDIO_CHALK, (kb.SIGNAL_CORAL, kb.ACID_VOLT, kb.ELECTRIC_CYAN))
+    kb.save_png(img, out_path)
+
+
+def render_poster_sun(out_path: Path) -> None:
+    """Mid-century Japanese-Swiss graphic poster: stepped terraces & split geometric sun."""
+    img = kb.make_paper_base(kb.COBALT_DEEP, grain=2.6, seed=505)
+    img = kb.draw_swiss_grid(img, (247, 248, 252, 26), step=160)
+
+    # Halftone sky quadrant wash
+    img = kb.composite_halftone_band(img, 0, 0, kb.WIDTH, 760, kb.KLEIN_BLUE, pitch=20, fade_axis="y", alpha=165)
+
+    draw = ImageDraw.Draw(img)
+    # Oversized split graphic sun disc (Coral top half, Volt bottom stripes)
+    cx, cy, r = 1620, 620, 410
+    draw.ellipse((cx - r + 18, cy - r + 18, cx + r + 18, cy + r + 18), fill=kb.SHADOW_DARK)
+    draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=kb.SIGNAL_CORAL, outline=kb.STUDIO_CHALK, width=6)
+    # Kinetic horizontal slice bands clipped cleanly inside the lower sun disc
+    sun_mask = Image.new("L", (kb.WIDTH, kb.HEIGHT), 0)
+    ImageDraw.Draw(sun_mask).ellipse((cx - r + 4, cy - r + 4, cx + r - 4, cy + r - 4), fill=255)
+    stripe_layer = Image.new("RGBA", (kb.WIDTH, kb.HEIGHT), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(stripe_layer)
+    for idx, y_off in enumerate([46, 118, 190, 260, 326]):
+        bh = 22 + idx * 7
+        y0 = cy + y_off
+        sd.rectangle((cx - r, y0, cx + r, y0 + bh), fill=(*kb.COBALT_VOID, 255))
+    stripe_layer.putalpha(Image.composite(stripe_layer.getchannel("A"), Image.new("L", (kb.WIDTH, kb.HEIGHT), 0), sun_mask))
+    img = Image.alpha_composite(img.convert("RGBA"), stripe_layer).convert("RGB")
+    draw = ImageDraw.Draw(img)
+
+    # Stepped architectural terraces rising from lower right & lower left
+    terraces = [
+        ((0, 960, 920, kb.HEIGHT), kb.COBALT_VOID, kb.PERIWINKLE),
+        ((760, 1060, 1520, kb.HEIGHT), kb.KLEIN_BLUE, kb.STUDIO_CHALK),
+        ((1340, 920, 2140, kb.HEIGHT), kb.COBALT_VOID, kb.ACID_VOLT),
+        ((1940, 760, kb.WIDTH, kb.HEIGHT), kb.COBALT_MID, kb.ELECTRIC_CYAN),
+    ]
+    for box, fill, border in terraces:
+        kb.draw_offset_rect(draw, box, fill, border, kb.SHADOW_DARK, offset=14, width=5)
+
+    # Bold accent geometric square & crescent ring
+    kb.draw_offset_rect(draw, (1420, 980, 1680, 1120), kb.ACID_VOLT, kb.SHADOW_DARK, kb.SHADOW_DARK, offset=12, width=4)
+    draw.ellipse((520, 290, 740, 510), outline=kb.ELECTRIC_CYAN, width=10)
+    draw.ellipse((580, 350, 680, 450), fill=kb.ACID_VOLT, outline=kb.STUDIO_CHALK, width=4)
+
+    img = kb.draw_registration_marks(img, kb.STUDIO_CHALK, (kb.SIGNAL_CORAL, kb.ACID_VOLT, kb.ELECTRIC_CYAN))
+    kb.save_png(img, out_path)
+
+
+def render_screensaver_assets(assets_dir: Path) -> None:
+    """Render layered transparent graphic-press assets for the kinetica-orbit screensaver."""
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    # 1. Backdrop plate (1920x1080)
+    bg = kb.make_paper_base(kb.COBALT_VOID, grain=2.4, seed=707).resize((1920, 1080), Image.Resampling.LANCZOS)
+    ov = Image.new("RGBA", (1920, 1080), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    for x in range(120, 1920, 120):
+        d.line([(x, 0), (x, 1080)], fill=(*kb.PERIWINKLE, 34), width=1)
+    for y in range(120, 1080, 120):
+        d.line([(0, y), (1920, y)], fill=(*kb.PERIWINKLE, 34), width=1)
+    for x in range(120, 1920, 120):
+        for y in range(120, 1080, 120):
+            d.line([(x - 5, y), (x + 5, y)], fill=(*kb.ACID_VOLT, 72), width=2)
+            d.line([(x, y - 5), (x, y + 5)], fill=(*kb.ACID_VOLT, 72), width=2)
+    bg = Image.alpha_composite(bg.convert("RGBA"), ov).convert("RGB")
+    kb.save_png(bg, assets_dir / "backdrop-grid.png")
+
+    # 2. Three transparent halftone orbital discs (512x512 each)
+    for fname, color, angle in [
+        ("disc-coral.png", kb.SIGNAL_CORAL, 24.0),
+        ("disc-volt.png", kb.ACID_VOLT, -18.0),
+        ("disc-cyan.png", kb.ELECTRIC_CYAN, 42.0),
+    ]:
+        disc = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+        dd = ImageDraw.Draw(disc)
+        cx, cy, radius, pitch = 256.0, 256.0, 232.0, 14
+        rad = math.radians(angle)
+        ca, sa = math.cos(rad), math.sin(rad)
+        for iu in range(-18, 19):
+            u = iu * pitch
+            for iv in range(-18, 19):
+                v = iv * pitch
+                px = cx + u * ca - v * sa
+                py = cy + u * sa + v * ca
+                dist = math.hypot(px - cx, py - cy)
+                if dist > radius - 4:
+                    continue
+                proj = ((px - cx) * 0.7 - (py - cy) * 0.7) / radius * 0.5 + 0.5
+                dot_r = pitch * (0.14 + 0.34 * proj)
+                dd.ellipse((px - dot_r, py - dot_r, px + dot_r, py + dot_r), fill=(*color, 230))
+        dd.ellipse((cx - radius, cy - radius, cx + radius, cy + radius), outline=(*kb.STUDIO_CHALK, 220), width=4)
+        disc.save(assets_dir / fname, format="PNG", optimize=True)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Render Kinetica wallpapers and screensaver assets.")
+    parser.add_argument("--out-dir", type=Path, default=Path("data/wallpapers"))
+    parser.add_argument("--screensaver-dir", type=Path, default=Path("data/screensavers/kinetica-orbit/assets"))
+    args = parser.parse_args()
+
+    render_bauhaus_orbit(args.out_dir / "kinetica-bauhaus-orbit.png")
+    render_riso_daylight(args.out_dir / "kinetica-riso-daylight.png")
+    render_hypergrid(args.out_dir / "kinetica-hypergrid.png")
+    render_kinetic_waves(args.out_dir / "kinetica-kinetic-waves.png")
+    render_poster_sun(args.out_dir / "kinetica-poster-sun.png")
+    render_screensaver_assets(args.screensaver_dir)
+    print("Rendered 5 Kinetica wallpapers + 4 screensaver assets.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

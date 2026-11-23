@@ -15,7 +15,8 @@ QStringList DecorationThemeTokens::buttonStyles()
             QStringLiteral("minimal"), QStringLiteral("pills"),
             QStringLiteral("dots"), QStringLiteral("outline"),
             QStringLiteral("chunky"), QStringLiteral("keycaps"),
-            QStringLiteral("medallions")};
+            QStringLiteral("medallions"),
+            QStringLiteral("stamps")};
 }
 
 QStringList DecorationThemeTokens::memberHandleStyles()
@@ -35,12 +36,12 @@ QStringList DecorationThemeTokens::containerTitleLayouts()
 
 QStringList DecorationThemeTokens::cornerStyles()
 {
-    return {QStringLiteral("round"), QStringLiteral("chamfer"), QStringLiteral("inlay")};
+    return {QStringLiteral("round"), QStringLiteral("chamfer"), QStringLiteral("inlay"), QStringLiteral("press")};
 }
 
 QStringList DecorationThemeTokens::titleDressings()
 {
-    return {QStringLiteral("plain"), QStringLiteral("livery"), QStringLiteral("inlay")};
+    return {QStringLiteral("plain"), QStringLiteral("livery"), QStringLiteral("inlay"), QStringLiteral("press")};
 }
 
 bool DecorationThemeSpec::hasAuthoredColors() const

@@ -43,6 +43,7 @@ qt_add_qml_module(
         qml/AppletChipPlate.qml
         qml/ClockTape.qml
         qml/ClockAtelier.qml
+        qml/ClockPress.qml
         qml/ClockCalendarPopup.qml
         qml/ClockTimerSection.qml
         qml/PanelPlate.qml
@@ -50,6 +51,8 @@ qt_add_qml_module(
         qml/PanelInlay.qml
         qml/PanelInlaySeams.qml
         qml/AppletChipInlay.qml
+        qml/PanelPress.qml
+        qml/AppletChipPress.qml
         qml/NotificationCenterApplet.qml
         qml/ContainerTabStrip.qml
         qml/DecorationButtons.qml
@@ -107,6 +110,7 @@ target_link_libraries(
         QindaQt::ShellDesktopControlsRuntime
         QindaQt::ShellStartMenuQml
         QindaQt::GlobalMenuQml
+        QindaQt::ShellDesktopSurfaceQml
         Qt6::Core
         Qt6::Gui
         Qt6::Qml
@@ -122,6 +126,7 @@ target_compile_definitions(
         QINDAQT_VERSION="${PROJECT_VERSION}"
         QINDAQT_SOURCE_PROFILE_DIR="${PROJECT_SOURCE_DIR}/data/profiles"
         QINDAQT_SOURCE_THEME_DIR="${PROJECT_SOURCE_DIR}/data/themes"
+        QINDAQT_SOURCE_WALLPAPER_DIR="${PROJECT_SOURCE_DIR}/data/wallpapers"
 )
 
 qindaqt_enable_warnings(qindaqt-shell-preview)
@@ -319,6 +324,8 @@ if(QINDAQT_BUILD_PRODUCTION_SHELL)
             qml/AppletChipPlate.qml
             qml/ClockTape.qml
             qml/ClockAtelier.qml
+            qml/ClockPress.qml
+        qml/ClockPress.qml
             qml/ClockCalendarPopup.qml
             qml/ClockTimerSection.qml
             qml/PanelPlate.qml
@@ -326,6 +333,10 @@ if(QINDAQT_BUILD_PRODUCTION_SHELL)
             qml/PanelInlay.qml
             qml/PanelInlaySeams.qml
             qml/AppletChipInlay.qml
+            qml/PanelPress.qml
+            qml/AppletChipPress.qml
+        qml/PanelPress.qml
+        qml/AppletChipPress.qml
             qml/NotificationCenterApplet.qml
             qml/NotificationCard.qml
             qml/NotificationCenter.qml

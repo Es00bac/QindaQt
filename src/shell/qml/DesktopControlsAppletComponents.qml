@@ -15,6 +15,7 @@ QtObject {
     property bool reducedMotion: false
     property bool dockZoomEnabled: true
     property bool inlayMode: false
+    property bool pressMode: false
     // Settings bag of the applet instance currently being dispatched; used
     // only for instance-level presentation opt-ins (ADR-0124 luna dressing).
     property var appletSettings: ({})
@@ -56,6 +57,7 @@ QtObject {
             presentation: String(root.appletSettings.presentation ?? "standard")
             showNames: Boolean(root.appletSettings.showNames ?? false)
             inlayMode: root.inlayMode
+            pressMode: root.pressMode
         }
     }
 

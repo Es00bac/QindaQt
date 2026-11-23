@@ -34,7 +34,7 @@ const QList<PreferenceField> &preferenceFields()
             QStringLiteral("blue-tiles"), QStringLiteral("wide"), QStringLiteral("tab"),
             QStringLiteral("bold"), QStringLiteral("minimal"), QStringLiteral("pills"),
             QStringLiteral("dots"), QStringLiteral("outline"), QStringLiteral("chunky"),
-            QStringLiteral("keycaps"), QStringLiteral("medallions")};
+            QStringLiteral("keycaps"), QStringLiteral("medallions"), QStringLiteral("stamps")};
         const QStringList sizes{theme, QStringLiteral("small"), QStringLiteral("large")};
         const QStringList spacings{theme, QStringLiteral("tight"), QStringLiteral("roomy")};
         const QStringList switches{QStringLiteral("hidden"), QStringLiteral("shown")};

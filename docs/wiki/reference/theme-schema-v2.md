@@ -80,7 +80,7 @@ A color theme names its companion with `decorationTheme`; the user may
 override the pairing for windows and for containers separately from
 Appearance (`appearance.windowDecoration`, `appearance.containerDecoration`,
 `theme` meaning "follow the color theme"). The shipped documents are `glass`,
-`slate`, `paper`, `aurora`, `studio`, `luna-classic`, `workshop-issue`, and `lacquer-inlay`; the shipped v2 color
+`slate`, `paper`, `aurora`, `studio`, `luna-classic`, `workshop-issue`, `lacquer-inlay`, and `chroma-press`; the shipped v2 color
 themes are Qinda Glass (light and dark), Qinda Slate, Qinda Paper, Qinda
 Aurora, and Qinda Studio. Contrast pairs for every built-in theme remain gated
 by the [design-token](../architecture/design-tokens.md) test, extended with the
@@ -102,3 +102,8 @@ paired dark and light family that author `cornerStyle: inlay`, translucent
 blurred lacquer surfaces, `QindaOrbit` icons, and the `lacquer-inlay`
 decoration document with the seventeenth `medallions` button style
 ([Urushi](../shell/urushi.md), [ADR-0465](../adr/0465-add-the-urushi-option-set-inlay-chrome-and-multi-input-applets.md)).
+
+Kinetica Cobalt (`qinda-kinetica-night`) and Kinetica Risograph (`qinda-kinetica-press`)
+are a light/dark graphic-press pair using `cornerStyle: "press"`, `Exo 2` and
+`JetBrains Mono`, `QindaOrbit` icons, and the `chroma-press` decoration preset
+([Kinetica](../shell/kinetica.md), [ADR-0466](../adr/0466-add-the-kinetica-option-set-graphic-press-chrome-and-floating-islands.md)).

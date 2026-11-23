@@ -101,9 +101,9 @@ DecorationChrome DecorationChrome::fromVariantMap(const QVariantMap &map)
     chrome.titleWorn = map.value(QStringLiteral("titleWorn"), true).toBool();
     // Qind Qompany corner language and dressing: tolerant, empty = round/plain.
     chrome.cornerStyle = token("cornerStyle",
-                               {QStringLiteral("chamfer"), QStringLiteral("inlay")}, {});
+                               {QStringLiteral("chamfer"), QStringLiteral("inlay"), QStringLiteral("press")}, {});
     chrome.titleDressing = token("titleDressing",
-                                 {QStringLiteral("livery"), QStringLiteral("inlay")}, {});
+                                 {QStringLiteral("livery"), QStringLiteral("inlay"), QStringLiteral("press")}, {});
     chrome.livery = mapColor(map, "livery");
     // Chrome typography (ADR-0457): the family is any string, the size is
     // bounded so a corrupt value cannot make an enormous title bar.

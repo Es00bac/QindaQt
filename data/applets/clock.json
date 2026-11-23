@@ -9,22 +9,63 @@
     "value": "qindaqt.applets.clock"
   },
   "placements": {
-    "zones": ["panel-start", "panel-center", "panel-end"],
-    "orientations": ["horizontal", "vertical"]
+    "zones": [
+      "panel-start",
+      "panel-center",
+      "panel-end"
+    ],
+    "orientations": [
+      "horizontal",
+      "vertical"
+    ]
   },
   "sizing": {
-    "mainAxis": {"minimum": 56, "preferred": 96, "maximum": 240, "stretch": false},
-    "crossAxis": {"minimum": 24, "preferred": 32, "maximum": 96, "stretch": false}
+    "mainAxis": {
+      "minimum": 56,
+      "preferred": 96,
+      "maximum": 240,
+      "stretch": false
+    },
+    "crossAxis": {
+      "minimum": 24,
+      "preferred": 32,
+      "maximum": 96,
+      "stretch": false
+    }
   },
   "capabilities": [],
   "settingsSchema": {
     "type": "object",
     "additionalProperties": false,
     "properties": {
-      "format": {"type": "string", "enum": ["locale", "12-hour", "24-hour"], "default": "locale"},
-      "showSeconds": {"type": "boolean", "default": false},
-      "showDate": {"type": "boolean", "default": true},
-      "presentation": {"type": "string", "enum": ["standard", "luna", "tape", "atelier"], "default": "standard"}
+      "format": {
+        "type": "string",
+        "enum": [
+          "locale",
+          "12-hour",
+          "24-hour"
+        ],
+        "default": "locale"
+      },
+      "showSeconds": {
+        "type": "boolean",
+        "default": false
+      },
+      "showDate": {
+        "type": "boolean",
+        "default": true
+      },
+      "presentation": {
+        "type": "string",
+        "enum": [
+          "standard",
+          "luna",
+          "tape",
+          "atelier",
+          "press"
+        ],
+        "default": "standard"
+      }
     }
   }
 }

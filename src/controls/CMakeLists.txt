@@ -19,6 +19,8 @@ qt_add_qml_module(
         src/plate_items.cpp
         src/inlay_items.h
         src/inlay_items.cpp
+        src/press_items.h
+        src/press_items.cpp
     QML_FILES
         qml/MaterialSurface.qml
         qml/PanelPopup.qml

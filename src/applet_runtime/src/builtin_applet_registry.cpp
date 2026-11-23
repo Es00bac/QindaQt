@@ -67,6 +67,7 @@ BuiltinAppletRegistry BuiltinAppletRegistry::firstParty()
         QStringLiteral("qindaqt.applets.chapter-card"),
         // Urushi Atelier desktop timepiece (ADR-0465): rendered by DesktopSurface.
         QStringLiteral("qindaqt.applets.atelier-card"),
+        QStringLiteral("qindaqt.applets.kinetica-card"),
     });
 }
 

@@ -46,6 +46,7 @@ private Q_SLOTS:
     void platesAndDividersPaintOnBothUrushiThemes_data();
     void platesAndDividersPaintOnBothUrushiThemes();
     void reviewClockCalendarPopup();
+    void reviewPressPrimitives();
 
 private:
     QImage render(const QString &theme);
@@ -142,7 +143,9 @@ void ControlsInlayTests::reviewClockCalendarPopup()
     }
     QDir().mkpath(reviewDir);
     for (const QString &theme : {QStringLiteral("qinda-urushi.json"),
-                                 QStringLiteral("qinda-urushi-washi.json")}) {
+                                 QStringLiteral("qinda-urushi-washi.json"),
+                                 QStringLiteral("qinda-kinetica-night.json"),
+                                 QStringLiteral("qinda-kinetica-press.json")}) {
         auto view = std::make_unique<QQuickView>();
         view->engine()->addImportPath(QStringLiteral(QINDAQT_QML_IMPORT_PATH));
         QString error;
@@ -160,6 +163,37 @@ void ControlsInlayTests::reviewClockCalendarPopup()
         tag.chop(5);
         QVERIFY(image.save(QDir(reviewDir).filePath(
             QStringLiteral("clock-calendar-popup-%1.png").arg(tag))));
+    }
+}
+
+
+void ControlsInlayTests::reviewPressPrimitives()
+{
+    const QString reviewDir = qEnvironmentVariable("QINDAQT_REVIEW_DIR");
+    for (const QString &theme : {QStringLiteral("qinda-kinetica-night.json"),
+                                 QStringLiteral("qinda-kinetica-press.json")}) {
+        auto view = std::make_unique<QQuickView>();
+        view->engine()->addImportPath(QStringLiteral(QINDAQT_QML_IMPORT_PATH));
+        QString error;
+        QVERIFY2(publishTheme(*view->engine(), theme, {}, &error), qPrintable(error));
+        view->setSource(QUrl::fromLocalFile(
+            QStringLiteral(QINDAQT_CONTROLS_TEST_QML_DIR "/ControlsPressProbe.qml")));
+        QVERIFY2(view->errors().isEmpty(),
+                 qPrintable(view->errors().isEmpty() ? QString() : view->errors().constFirst().toString()));
+        view->resize(640, 220);
+        view->show();
+        QVERIFY(QTest::qWaitForWindowExposed(view.get()));
+        QTest::qWait(80);
+        const QImage image = view->grabWindow();
+        QVERIFY(!image.isNull());
+        QCOMPARE(image.size(), QSize(640, 220));
+        if (!reviewDir.isEmpty()) {
+            QDir().mkpath(reviewDir);
+            QString tag = theme;
+            tag.chop(5);
+            QVERIFY(image.save(QDir(reviewDir).filePath(
+                QStringLiteral("controls-press-%1-1x.png").arg(tag))));
+        }
     }
 }
 

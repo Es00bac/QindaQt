@@ -65,6 +65,10 @@ Item {
     // backdrop blur so panels wear frosted smoked lacquer with metallic inlay.
     readonly property bool inlayMode: !lunaMode && !plateMode
         && String(theme?.cornerStyle ?? "") === "inlay"
+    // AGENT-CONTRACT: Kinetica graphic-press mode (ADR-0466) follows theme
+    // `cornerStyle: "press"`: floating dual top islands & offset-shadow pods.
+    readonly property bool pressMode: !lunaMode && !plateMode && !inlayMode
+        && String(theme?.cornerStyle ?? "") === "press"
     // Bumping panelConfigVersion marks the resolved-settings cache stale when
     // the facade publishes new Settings1 truth.
     property int panelConfigVersion: 0
@@ -158,15 +162,15 @@ Item {
         // The Luna taskbar paints its own weathered Luna gradient and stays
         // opaque, so the blur contract never has to track a moving region.
         // Plate mode paints its material in PanelPlate (a child below).
-        color: root.lunaMode || root.plateMode || root.inlayMode ? "transparent"
+        color: root.lunaMode || root.plateMode || root.inlayMode || root.pressMode ? "transparent"
             : Tokens.ready ? (root.dockMode ? Tokens.bg.raised : Tokens.bg.base)
                            : (root.colors.surface ?? "#222624")
         gradient: root.lunaMode ? lunaMaterialGradient : null
-        opacity: root.lunaMode || root.plateMode || root.inlayMode ? 1 : (root.materialTranslucent ? 0.8 : 1)
-        border.color: root.lunaMode || root.plateMode || root.inlayMode ? "transparent"
+        opacity: root.lunaMode || root.plateMode || root.inlayMode || root.pressMode ? 1 : (root.materialTranslucent ? 0.8 : 1)
+        border.color: root.lunaMode || root.plateMode || root.inlayMode || root.pressMode ? "transparent"
             : Tokens.ready ? Tokens.outline.divider
                            : (root.colors.border ?? "#3c433f")
-        border.width: root.lunaMode || root.plateMode || root.inlayMode ? 0
+        border.width: root.lunaMode || root.plateMode || root.inlayMode || root.pressMode ? 0
             : root.dockMode ? 1
             : root.panel.alignment === "fill" ? 0 : 1
 
@@ -198,6 +202,21 @@ Item {
                 item.edge = Qt.binding(() => String(root.panel.edge ?? "top"))
                 item.dockMode = Qt.binding(() => root.dockMode)
                 item.translucent = Qt.binding(() => root.materialTranslucent)
+            }
+        }
+        Loader {
+            active: root.pressMode
+            anchors.fill: parent
+            source: "PanelPress.qml"
+            onLoaded: {
+                item.edge = Qt.binding(() => String(root.panel.edge ?? "top"))
+                item.dockMode = Qt.binding(() => root.dockMode)
+                item.startX = Qt.binding(() => startZone.x)
+                item.startExtent = Qt.binding(() => startZone.contentExtent)
+                item.centerX = Qt.binding(() => centerZone.x)
+                item.centerExtent = Qt.binding(() => centerZone.contentExtent)
+                item.endX = Qt.binding(() => endZone.x)
+                item.endExtent = Qt.binding(() => endZone.contentExtent)
             }
         }
 
@@ -395,6 +414,7 @@ Item {
         lunaMode: root.lunaMode
         plateMode: root.plateMode
         inlayMode: root.inlayMode
+        pressMode: root.pressMode
         dockTileSize: root.dockTileSize
         dockAvailableExtent: root.extent
         dockSurfaceHeight: root.height
@@ -437,6 +457,7 @@ Item {
         lunaMode: root.lunaMode
         plateMode: root.plateMode
         inlayMode: root.inlayMode
+        pressMode: root.pressMode
         dockTileSize: root.dockTileSize
         dockAvailableExtent: root.extent
         dockSurfaceHeight: root.height
@@ -479,6 +500,7 @@ Item {
         lunaMode: root.lunaMode
         plateMode: root.plateMode
         inlayMode: root.inlayMode
+        pressMode: root.pressMode
         dockTileSize: root.dockTileSize
         dockAvailableExtent: root.extent
         dockSurfaceHeight: root.height

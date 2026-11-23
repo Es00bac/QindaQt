@@ -14,12 +14,14 @@ target_sources(
         src/decoration_painter.cpp
         src/decoration_chamfer.cpp
         src/decoration_inlay.cpp
+        src/decoration_press.cpp
         src/decoration_shadow.cpp
         src/decoration_chrome_map.cpp
         src/decoration_buttons.cpp
         src/decoration_button_painter.cpp
         src/decoration_keycap_painter.cpp
         src/decoration_medallion_painter.cpp
+        src/decoration_stamp_painter.cpp
         src/decoration_button_styles.cpp
         src/chrome_preferences.cpp
         src/container_chrome_style.cpp

@@ -25,6 +25,8 @@ Item {
     readonly property bool tape: settings.presentation === "tape" && !vertical
     // Urushi Atelier bar clock (ADR-0465).
     readonly property bool atelier: settings.presentation === "atelier" && !vertical
+    // Kinetica graphic-press ticket clock (ADR-0466).
+    readonly property bool press: settings.presentation === "press" && !vertical
     // Reported to AppletChip so open calendar popup highlights the chip.
     readonly property bool popupOpen: Boolean(calendarLoader.item?.opened)
     readonly property var calendarPopup: calendarLoader.item
@@ -32,8 +34,11 @@ Item {
 
     implicitWidth: tape ? tapeLoader.implicitWidth
                  : atelier ? atelierLoader.implicitWidth
+                 : press ? pressLoader.implicitWidth
                  : Math.max(48, label.implicitWidth + 12)
-    implicitHeight: Math.max(24, atelier ? atelierLoader.implicitHeight : label.implicitHeight + 6)
+    implicitHeight: Math.max(24, atelier ? atelierLoader.implicitHeight
+                               : press ? pressLoader.implicitHeight
+                               : label.implicitHeight + 6)
 
     function timeFormat() {
         if (settings.format === "12-hour")
@@ -124,11 +129,23 @@ Item {
         }
     }
 
+    Loader {
+        id: pressLoader
+        objectName: "clockPressLoader"
+        active: root.press
+        anchors.centerIn: parent
+        source: "ClockPress.qml"
+        onLoaded: {
+            item.dateText = Qt.binding(() => root.tapeDateText())
+            item.timeText = Qt.binding(() => Qt.formatTime(root.currentTime, root.timeFormat()))
+        }
+    }
+
     Text {
         id: label
         objectName: "clockAppletLabel"
         anchors.centerIn: parent
-        visible: !root.tape && !root.atelier
+        visible: !root.tape && !root.atelier && !root.press
         width: root.vertical ? parent.width - 4 : implicitWidth
         text: root.displayText()
         color: root.luna ? "white" : (root.colors.text ?? "white")

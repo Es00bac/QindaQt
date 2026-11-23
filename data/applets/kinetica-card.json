@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "kinetica-card",
+  "name": "Kinetica Poster Card",
+  "description": "Graphic-press Swiss-Risograph desktop timepiece poster with bold offset shadow, halftone corner field, tri-color registration bar, and a 31-dot monthly calendar progress matrix.",
+  "apiVersion": "1.0",
+  "entryPoint": {
+    "kind": "builtin",
+    "value": "qindaqt.applets.kinetica-card"
+  },
+  "placements": {
+    "zones": [
+      "desktop"
+    ],
+    "orientations": [
+      "horizontal",
+      "vertical"
+    ]
+  },
+  "sizing": {
+    "mainAxis": {
+      "minimum": 270,
+      "preferred": 330,
+      "maximum": 640,
+      "stretch": false
+    },
+    "crossAxis": {
+      "minimum": 150,
+      "preferred": 190,
+      "maximum": 360,
+      "stretch": false
+    }
+  },
+  "capabilities": [],
+  "settingsSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "corner": {
+        "type": "string",
+        "enum": [
+          "bottom-left",
+          "bottom-right",
+          "top-left",
+          "top-right"
+        ],
+        "default": "bottom-left",
+        "title": "Corner"
+      },
+      "showDotMatrix": {
+        "type": "boolean",
+        "default": true,
+        "title": "Show 31-dot month matrix"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "locale",
+          "12-hour",
+          "24-hour"
+        ],
+        "default": "locale",
+        "title": "Time format"
+      }
+    }
+  }
+}

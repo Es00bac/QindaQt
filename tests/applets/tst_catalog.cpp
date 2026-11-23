@@ -40,7 +40,7 @@ void ManifestCatalogTest::loadsRepresentativeFirstPartySet()
     ManifestCatalog catalog;
     QString error;
     QVERIFY2(catalog.loadDirectory(firstPartyDirectory(), &error), qPrintable(error));
-    QCOMPARE(catalog.manifests().size(), 39);
+    QCOMPARE(catalog.manifests().size(), 40);
 
     const QSet<QString> expected{
         QStringLiteral("agent-usage"),
@@ -94,6 +94,7 @@ void ManifestCatalogTest::loadsRepresentativeFirstPartySet()
         // Desktop-zone date card (ADR-0455).
         QStringLiteral("chapter-card"),
         QStringLiteral("atelier-card"),
+        QStringLiteral("kinetica-card"),
     };
     QSet<QString> actual;
     for (const AppletManifest &manifest : catalog.manifests()) {

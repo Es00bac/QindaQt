@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "chroma-press",
+  "name": "Chroma Press",
+  "description": "Opaque graphic-press frames with bold 2px ink borders, solid hard-edge diagonal offset shadows, procedural Risograph halftone dot-screen active headers, tri-color printshop registration stripes, and tactile Bauhaus stamp window buttons.",
+  "buttonPlacement": "left",
+  "tabDirection": "left-to-right",
+  "buttonStyle": "stamps",
+  "hoverGlyphs": false,
+  "cornerStyle": "press",
+  "titleDressing": "press",
+  "closeColor": "#FF4D6D",
+  "minimizeColor": "#38F2FF",
+  "maximizeColor": "#CEFF3A",
+  "restoreColor": "#7B8CFF",
+  "material": {
+    "opacity": 1.0,
+    "blur": false,
+    "border": 1.0,
+    "highlight": true,
+    "shadow": 1.4
+  },
+  "cornerRadius": 4,
+  "shadow": {
+    "extent": 10,
+    "opacity": 0.92
+  },
+  "memberHandle": "grip",
+  "containerBadge": "pill",
+  "containerTitleLayout": "split-deck"
+}

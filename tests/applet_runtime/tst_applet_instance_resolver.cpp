@@ -105,6 +105,7 @@ void AppletInstanceResolverTests::resolvesAuditedBuiltinsAndCapabilities()
         // The gather overview (ADR-0232); sorted position.
         QStringLiteral("qindaqt.applets.gather-overview"),
         QStringLiteral("qindaqt.applets.global-menu"),
+        QStringLiteral("qindaqt.applets.kinetica-card"),
         QStringLiteral("qindaqt.applets.launcher"),
         // QindaLink phone chip (ADR-0437); sorted position.
         QStringLiteral("qindaqt.applets.link"),
@@ -378,7 +379,7 @@ void AppletInstanceResolverTests::stockProfilesPlaceOneResolvedLauncher()
     // Bar, Program Groups (ADR-0268), the QindaQt signature layout, and the
     // Harmony line's Neon Confluence profile with its vertical Shelf variant
     // (neon-confluence, neon-confluence-shelf).
-    QCOMPARE(profiles.profiles().size(), 15);
+    QCOMPARE(profiles.profiles().size(), 16);
 
     for (const auto &profile : profiles.profiles()) {
         // AGENT-NOTE: the menu slot is the launcher by default, but the Bliss
@@ -592,7 +593,7 @@ void AppletInstanceResolverTests::globalMenuUsesLeastAuthorityAndStockTopPanels(
     // Menu and Dock, Unity, QindaQt, both Neon Confluence profiles, and Qind
     // Qompany (ADR-0455) opt
     // into the global menu workflow.
-    QCOMPARE(enabledFamilies, 7);
+    QCOMPARE(enabledFamilies, 8);
 }
 
 void AppletInstanceResolverTests::globalMenuResolvesOnVerticalPanelsWithLeastAuthority()
@@ -735,7 +736,7 @@ void AppletInstanceResolverTests::agentUsageResolvesBesideStatusAcrossAllProfile
     }
     // One Agent Usage placement per stock profile (14; see
     // stockProfilesPlaceOneResolvedLauncher).
-    QCOMPARE(hosted, 15);
+    QCOMPARE(hosted, 16);
 }
 
 void AppletInstanceResolverTests::firewallAppletResolvesWithSecurityReadOnly()

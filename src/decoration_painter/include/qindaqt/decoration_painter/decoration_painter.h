@@ -74,6 +74,7 @@ struct DecorationVisualStyle {
     // Urushi Lacquer Inlay (ADR-0465): adds a subtle inner metallic fillet on
     // smooth rounded frames when active.
     bool inlayFrame = false;
+    bool pressFrame = false;
     QColor inlayColor;
 };
 
@@ -182,6 +183,11 @@ struct DecorationChrome {
     [[nodiscard]] bool inlayDressing() const
     {
         return titleDressing == QLatin1String("inlay");
+    }
+    [[nodiscard]] bool pressed() const { return cornerStyle == QLatin1String("press"); }
+    [[nodiscard]] bool pressDressing() const
+    {
+        return titleDressing == QLatin1String("press");
     }
 
     [[nodiscard]] static DecorationChrome
