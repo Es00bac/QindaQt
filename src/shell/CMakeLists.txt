@@ -325,7 +325,6 @@ if(QINDAQT_BUILD_PRODUCTION_SHELL)
             qml/ClockTape.qml
             qml/ClockAtelier.qml
             qml/ClockPress.qml
-        qml/ClockPress.qml
             qml/ClockCalendarPopup.qml
             qml/ClockTimerSection.qml
             qml/PanelPlate.qml
@@ -335,8 +334,6 @@ if(QINDAQT_BUILD_PRODUCTION_SHELL)
             qml/AppletChipInlay.qml
             qml/PanelPress.qml
             qml/AppletChipPress.qml
-        qml/PanelPress.qml
-        qml/AppletChipPress.qml
             qml/NotificationCenterApplet.qml
             qml/NotificationCard.qml
             qml/NotificationCenter.qml
