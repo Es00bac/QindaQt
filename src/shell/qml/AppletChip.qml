@@ -43,6 +43,7 @@ Rectangle {
     // cornerStyle "chamfer". Chips then rest on the panel plate with no
     // background of their own and raise a cut-corner plate on hover/selection.
     property bool plateMode: false
+    property bool inlayMode: false
     readonly property var colors: theme.colors ?? ({})
     readonly property var settings: applet.settings ?? ({})
     readonly property var runtime: applet.runtime ?? ({})
@@ -83,7 +84,7 @@ Rectangle {
     // control never lights the whole strip.
     readonly property bool lunaChipTint: !usesLiveContent
         || !["start-menu", "quick-launch", "task-list", "status-notifier"].includes(pluginId)
-    color: plateMode ? "transparent"
+    color: (plateMode || inlayMode) ? "transparent"
           : lunaMode
           ? ((builtinContent.selected || (hoverHandler.hovered && lunaChipTint))
              ? Qt.rgba(1, 1, 1, 0.18) : "transparent")
@@ -169,6 +170,22 @@ Rectangle {
         onLoaded: item.chosen = Qt.binding(() => builtinContent.selected)
     }
 
+    Loader {
+        id: inlayPresentation
+        objectName: "appletChipInlay"
+        anchors.fill: parent
+        readonly property bool stripHoverExempt:
+            ["quick-launch", "task-list", "status-notifier", "global-menu"].includes(root.pluginId)
+        active: root.inlayMode
+                && (builtinContent.selected
+                    || (hoverHandler.hovered && !stripHoverExempt))
+        source: "AppletChipInlay.qml"
+        onLoaded: {
+            item.chosen = Qt.binding(() => builtinContent.selected)
+            item.vertical = Qt.binding(() => root.vertical)
+        }
+    }
+
     ShellIcons.Icon {
         id: fallbackIcon
         objectName: "staticAppletIcon"
@@ -215,6 +232,7 @@ Rectangle {
         dockHasLauncherGroup: root.dockHasLauncherGroup
         dockClaimedTaskIds: root.dockClaimedTaskIds
         lunaMode: root.lunaMode
+        inlayMode: root.inlayMode
     }
 
     Rectangle {

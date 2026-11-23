@@ -125,3 +125,17 @@ set_tests_properties(
     qindaqt.chrome-typography
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
 )
+
+# Urushi lacquer-inlay chrome, medallions buttons, and active split member handles (ADR-0465).
+qt_add_executable(qindaqt_decoration_inlay_tests tst_decoration_inlay.cpp chamfer_test_support.h)
+target_compile_definitions(qindaqt_decoration_inlay_tests PRIVATE QINDAQT_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+target_link_libraries(
+    qindaqt_decoration_inlay_tests
+    PRIVATE QindaQt::DecorationPainter QindaQt::HybridChrome qindaqt_themes Qt6::Gui Qt6::Test
+)
+qindaqt_enable_warnings(qindaqt_decoration_inlay_tests)
+add_test(NAME qindaqt.decoration-inlay COMMAND qindaqt_decoration_inlay_tests)
+set_tests_properties(
+    qindaqt.decoration-inlay
+    PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+)

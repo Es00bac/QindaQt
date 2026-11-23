@@ -53,6 +53,8 @@ qt_add_qml_module(
         qml/TaskListEntryMenu.qml
         qml/TaskListRoster.qml
         qml/TaskListRosterMember.qml
+        qml/TaskListRosterMemberMenu.qml
+        qml/TaskListRosterMembersPopup.qml
         qml/TaskListRosterPlate.qml
         qml/TaskListRosterTip.qml
         qml/TaskListPreviewPopup.qml

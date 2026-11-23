@@ -42,8 +42,14 @@ qt_add_qml_module(
         qml/ClockApplet.qml
         qml/AppletChipPlate.qml
         qml/ClockTape.qml
+        qml/ClockAtelier.qml
+        qml/ClockCalendarPopup.qml
+        qml/ClockTimerSection.qml
         qml/PanelPlate.qml
         qml/PanelPlateSeams.qml
+        qml/PanelInlay.qml
+        qml/PanelInlaySeams.qml
+        qml/AppletChipInlay.qml
         qml/NotificationCenterApplet.qml
         qml/ContainerTabStrip.qml
         qml/DecorationButtons.qml
@@ -311,9 +317,15 @@ if(QINDAQT_BUILD_PRODUCTION_SHELL)
             qml/DockZoneViewport.qml
             qml/ClockApplet.qml
             qml/AppletChipPlate.qml
-        qml/ClockTape.qml
+            qml/ClockTape.qml
+            qml/ClockAtelier.qml
+            qml/ClockCalendarPopup.qml
+            qml/ClockTimerSection.qml
             qml/PanelPlate.qml
             qml/PanelPlateSeams.qml
+            qml/PanelInlay.qml
+            qml/PanelInlaySeams.qml
+            qml/AppletChipInlay.qml
             qml/NotificationCenterApplet.qml
             qml/NotificationCard.qml
             qml/NotificationCenter.qml

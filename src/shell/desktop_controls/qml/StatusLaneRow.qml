@@ -169,4 +169,12 @@ ColumnLayout {
             }
         }
     }
+
+    StatusLaneExpandedControls {
+        Layout.fillWidth: true
+        laneId: lane.laneId
+        facade: lane.facade
+        available: lane.available
+        controlGranted: lane.controlGranted
+    }
 }

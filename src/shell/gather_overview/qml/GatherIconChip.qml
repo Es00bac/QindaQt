@@ -22,6 +22,7 @@ Item {
     required property var item
     property bool interactive: true
     property bool reducedMotion: false
+    property bool keyboardFocused: false
 
     signal activated()
 
@@ -51,11 +52,13 @@ Item {
         color: Tokens.ready
                ? (chip.hovered ? Tokens.state.hover : Tokens.bg.raised)
                : "transparent"
-        border.width: 1
+        border.width: chip.keyboardFocused && Tokens.ready ? 2 : 1
         border.color: !Tokens.ready
                       ? "transparent"
                       : !chip.interactive
                         ? Tokens.fg.disabled
+                        : chip.keyboardFocused
+                          ? Tokens.focus.ring
                         : chip.item.urgent
                           ? Tokens.danger.default
                           : chip.item.active

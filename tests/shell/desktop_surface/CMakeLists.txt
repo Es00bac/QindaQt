@@ -186,6 +186,15 @@ qindaqt_add_desktop_surface_test(
     OFFSCREEN
 )
 
+# ADR-0465: Urushi Atelier timepiece desktop card.
+qindaqt_add_desktop_surface_test(
+    qindaqt_desktop_atelier_card_tests
+    tst_desktop_atelier_card.cpp
+    qindaqt.desktop-atelier-card
+    SUPPORT desktop_surface_qml_test_support.h
+    OFFSCREEN
+)
+
 # The runtime half of the same contract: PanelReservationInsets reads the
 # depths panels reserve from plans built by the real solver and planners. It
 # compiles the one runtime source directly (runtime-layout-adoption

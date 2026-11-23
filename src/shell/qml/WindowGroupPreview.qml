@@ -72,6 +72,7 @@ Rectangle {
                 glyph: ">_"
                 theme: root.theme
                 terminal: true
+                active: true
             }
         }
     }

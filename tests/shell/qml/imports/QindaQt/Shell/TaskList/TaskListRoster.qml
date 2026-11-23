@@ -7,7 +7,9 @@ import QtQuick
 Item {
     required property var access
     property bool vertical: false
+    property var dockAccess: null
     property bool reducedMotion: false
+    property bool inlayMode: false
 
     objectName: "taskListRoster"
     implicitWidth: 96

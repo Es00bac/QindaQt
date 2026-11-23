@@ -148,6 +148,7 @@ private Q_SLOTS:
     void anEmptyProjectionShowsAnEmptyState();
     void hiddenTilesAndUpstreamOverflowAreStated();
     void anUnavailableProjectionDrawsNothing();
+    void keyboardAndGamepadFourWayNavigationAndActivation();
     void grabsOneRepresentativeFrameForReview();
 
 private:
@@ -501,6 +502,49 @@ void GatherOverviewSurfaceQmlTests::anUnavailableProjectionDrawsNothing()
 // design and a passing assertion does not tell anyone whether it looks right.
 // It asserts only that a frame was produced and is not blank - the layout
 // itself is reviewed by eye from the PNG.
+void GatherOverviewSurfaceQmlTests::keyboardAndGamepadFourWayNavigationAndActivation()
+{
+    QVariantList items;
+    items.append(tile(QStringLiteral("chip1"), QStringLiteral("icon"), QRectF(90, 90, 48, 48)));
+    items.append(tile(QStringLiteral("card1"), QStringLiteral("card"), QRectF(154, 90, 240, 64),
+                      QStringLiteral("Container 1")));
+    items.append(tile(QStringLiteral("win1"), QStringLiteral("window"), QRectF(426, 90, 260, 176),
+                      QStringLiteral("Window 1")));
+    items.append(tile(QStringLiteral("win2"), QStringLiteral("window"), QRectF(702, 90, 260, 176),
+                      QStringLiteral("Window 2")));
+    items.append(tile(QStringLiteral("win3"), QStringLiteral("window"), QRectF(426, 282, 260, 176),
+                      QStringLiteral("Window 3")));
+
+    QVariantMap projection = stubProjection({});
+    projection.insert(QStringLiteral("items"), items);
+    projection.insert(QStringLiteral("gridColumns"), 2);
+    projection.insert(QStringLiteral("gridRows"), 2);
+    projection.insert(QStringLiteral("gridContentHeight"), 384);
+
+    QQuickItem *surface = createSurface(projection);
+    QVERIFY(surface != nullptr);
+    surface->forceActiveFocus();
+    QTest::keyClick(m_window.get(), Qt::Key_Right);
+    QTRY_COMPARE(surface->property("focusedItemId").toString(), QStringLiteral("chip1"));
+
+    QTest::keyClick(m_window.get(), Qt::Key_Right);
+    QTRY_COMPARE(surface->property("focusedItemId").toString(), QStringLiteral("card1"));
+    QTest::keyClick(m_window.get(), Qt::Key_Right);
+    QTRY_COMPARE(surface->property("focusedItemId").toString(), QStringLiteral("win1"));
+    QTest::keyClick(m_window.get(), Qt::Key_Right);
+    QTRY_COMPARE(surface->property("focusedItemId").toString(), QStringLiteral("win2"));
+    QTest::keyClick(m_window.get(), Qt::Key_Left);
+    QTRY_COMPARE(surface->property("focusedItemId").toString(), QStringLiteral("win1"));
+    QTest::keyClick(m_window.get(), Qt::Key_Down);
+    QTRY_COMPARE(surface->property("focusedItemId").toString(), QStringLiteral("win3"));
+
+    QSignalSpy activated(surface, SIGNAL(activated(QVariant)));
+    QTest::keyClick(m_window.get(), Qt::Key_Return);
+    QTRY_COMPARE(activated.count(), 1);
+    QCOMPARE(activated.first().first().toMap().value(QStringLiteral("taskId")).toString(),
+             QStringLiteral("win3"));
+}
+
 void GatherOverviewSurfaceQmlTests::grabsOneRepresentativeFrameForReview()
 {
     // A full lane set: three iconified chips, two container cards, six window

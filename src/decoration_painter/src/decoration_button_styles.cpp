@@ -112,6 +112,12 @@ QList<DecorationButtonStyle> buildStyles()
          .ink = Ink::Contrast, .stroke = 1.5, .radius = 2.5, .size = 16.0, .spacing = 5.0,
          .side = Side::Left, .face = QColor(0xF3, 0xEB, 0xDD), .skirt = QColor(0xB9, 0xAE, 0x9B),
          .legend = QColor(0x13, 0x21, 0x2B), .titleTab = true},
+        // Medallions (Urushi Lacquer Inlay, ADR-0465): recessed lacquer wells
+        // with metallic rims and jewel-enamel cores on a generous title tab.
+        {.name = QStringLiteral("medallions"), .shape = Shape::Circle, .fill = Fill::Medallion,
+         .colors = Colors::Action, .hover = Hover::Tint, .glyphs = Glyphs::Lines,
+         .ink = Ink::Contrast, .stroke = 1.45, .size = 18.0, .spacing = 6.0,
+         .titleHeight = 32.0, .side = Side::Left, .titleTab = true},
     };
 }
 

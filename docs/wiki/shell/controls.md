@@ -227,6 +227,22 @@ tape ([Qind Qompany](qind-qompany.md)); they do not draw their own.
 and the notches by pixel on a dark and a light theme, and passes at 1x, 1.25x,
 1.5x and 2x.
 
+## Lacquer inlay vocabulary
+
+Two painted C++ items (`InlayPlate` and `InlayDivider`) extend `QindaQt.Controls`
+for translucent architectural lacquer surfaces ([Urushi](urushi.md),
+[ADR-0465](../adr/0465-add-the-urushi-option-set-inlay-chrome-and-multi-input-applets.md)).
+Like the cut-corner primitives, callers pass every color from `QindaQt.Tokens`
+so no theme state lives in Controls.
+
+| Item | Paints | Properties |
+| --- | --- | --- |
+| `InlayPlate` | A rounded lacquer plate with a satin top catch-light, hairline border, and an optional tapered metallic inlay rail along a chosen edge when active. | `color`, `borderColor`, `inlayColor`, `radius`, `inlayEdge`, `active`, `sheenOpacity` |
+| `InlayDivider` | A tapered brass-and-lacquer hairline divider for panel zones and popups. | `color`, `inlayColor`, `orientation` |
+
+`qindaqt.controls-inlay` verifies both items on `qinda-urushi` and
+`qinda-urushi-washi`.
+
 ## Touch conventions
 
 `TouchContextArea` is the one long-press handler

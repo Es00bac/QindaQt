@@ -248,10 +248,12 @@ ChromeStyle applyDecorationTheme(ChromeStyle style, const Themes::DecorationThem
     style.material.border = document.titleMaterial.border;
     style.material.highlight = document.titleMaterial.highlight;
     style.material.squareBadge = document.containerBadgeStyle == QLatin1String("square");
-    // Qind Qompany corner language and livery title dressing (default off).
+    // Corner language and title dressing (ADR-0455 chamfer/livery, ADR-0465 inlay).
     style.material.cutCorners = document.cornerStyle == QLatin1String("chamfer");
     style.material.liveryTitle = document.titleDressing == QLatin1String("livery");
-    style.material.liveryColor = style.material.liveryTitle
+    style.material.inlayChrome = document.cornerStyle == QLatin1String("inlay")
+        || document.titleDressing == QLatin1String("inlay");
+    style.material.liveryColor = (style.material.liveryTitle || style.material.inlayChrome)
         ? (document.liveryColor.isValid() ? document.liveryColor : style.palette.accent)
         : QColor();
     // A document that authors the row or the title colors wins; one that
@@ -336,6 +338,9 @@ QVariantMap containerStyleToVariantMap(const ChromeStyle &style)
     if (style.material.liveryTitle) {
         values.insert(QStringLiteral("liveryTitle"), true);
     }
+    if (style.material.inlayChrome) {
+        values.insert(QStringLiteral("inlayChrome"), true);
+    }
     if (style.material.liveryColor.isValid()) {
         values.insert(QStringLiteral("liveryColor"), style.material.liveryColor);
     }
@@ -410,6 +415,7 @@ ChromeStyle containerStyleFromVariantMap(const QVariantMap &map)
     style.material.squareBadge = map.value(QStringLiteral("squareBadge")).toBool();
     style.material.cutCorners = map.value(QStringLiteral("cutCorners")).toBool();
     style.material.liveryTitle = map.value(QStringLiteral("liveryTitle")).toBool();
+    style.material.inlayChrome = map.value(QStringLiteral("inlayChrome")).toBool();
     style.material.liveryColor = styleColor(map, "liveryColor", QColor());
     // Title-bar options (ADR-0264): tolerant, bounded, default when absent.
     const QSizeF cell(number("buttonWidth", 0.0, 96.0, 0.0),

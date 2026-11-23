@@ -102,6 +102,12 @@ void paintMemberHandle(QPainter &painter, const DecorationChrome &chrome,
     const QPainterPath handle = chamfer
         ? Chamfer::tabPath(width, height, cut, chrome.chamferTopRight)
         : top.intersected(body);
+    const QColor focusAccent = chrome.identityColor.isValid()
+        ? chrome.identityColor
+        : (chrome.livery.isValid()
+               ? chrome.livery
+               : (chrome.accent.isValid() ? chrome.accent : chrome.text));
+
     if (chrome.wornLuna() && !identityBar) {
         // The identity fill stays flat so its chosen color remains legible.
         QLinearGradient sheen(QPointF(0.0, 0.0), QPointF(0.0, height));
@@ -111,22 +117,75 @@ void paintMemberHandle(QPainter &painter, const DecorationChrome &chrome,
     } else {
         painter.fillPath(handle, bar);
     }
-    painter.setPen(QPen(chrome.border, 0.75));
-    painter.drawLine(QPointF(0.0, height - 0.5), QPointF(width, height - 0.5));
 
-    auto style = decorationVisualStyle(chrome.border, chrome.surface, frame.maximized);
+    if (frame.memberFocused) {
+        // Luminous top focus beacon along the top 2.5 px of the active member's
+        // handlebar (leaves row y=7 pure bar/identity color for legibility).
+        painter.save();
+        painter.setClipPath(handle);
+        QColor topBeacon = identityBar ? decorationMemberHandleInkColor(chrome, frame) : focusAccent;
+        if (identityBar) {
+            topBeacon.setAlphaF(0.30f);
+        }
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(topBeacon);
+        painter.drawRect(QRectF(0.0, 0.0, width, 2.5));
+        painter.restore();
+
+        // Crisp 2 px bottom accent divider separating the focused handlebar
+        // from its client content.
+        QColor bottomRule = identityBar ? decorationMemberHandleInkColor(chrome, frame) : focusAccent;
+        if (identityBar) {
+            bottomRule.setAlphaF(0.42f);
+        }
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(bottomRule);
+        painter.drawRect(QRectF(0.0, height - 2.0, width, 2.0));
+    } else {
+        painter.setPen(QPen(chrome.border, 0.75));
+        painter.drawLine(QPointF(0.0, height - 0.5), QPointF(width, height - 0.5));
+    }
+
+    auto style = decorationVisualStyle(
+        frame.memberFocused ? focusAccent : chrome.border,
+        chrome.surface, frame.maximized);
     style.cornerRadius = radius;
     style.chamferCut = cut;
     style.chamferTopRight = chamfer && chrome.chamferTopRight;
+    if (frame.memberFocused) {
+        style.frameWidth = 2.5;
+        if (chrome.inlayed()) {
+            style.inlayFrame = true;
+            style.inlayColor = focusAccent;
+        }
+    }
     paintDecorationFrame(painter, QRectF(QPointF(0.0, 0.0), frame.size), style);
 
     const DecorationMemberHandleLayout layout = layoutMemberHandle(chrome, frame.size);
     if (!layout.grip.isEmpty()) {
         QColor grip = decorationMemberHandleInkColor(chrome, frame);
-        grip.setAlphaF(frame.active || identityBar ? 0.55f : 0.35f);
-        painter.setPen(Qt::NoPen);
-        painter.setBrush(grip);
-        painter.drawRoundedRect(layout.grip, 1.5, 1.5);
+        if (frame.memberFocused) {
+            grip.setAlphaF(0.95f);
+            const QRectF activeGrip = layout.grip.adjusted(0.0, -0.5, 0.0, 0.5);
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(grip);
+            painter.drawRoundedRect(activeGrip, 2.0, 2.0);
+            // Flanking active beacon pips inside the drag region when wide enough.
+            if (activeGrip.left() - 10.0 >= layout.dragRegion.left()
+                && activeGrip.right() + 10.0 <= layout.dragRegion.right()) {
+                QColor pip = grip;
+                pip.setAlphaF(0.75f);
+                painter.setBrush(pip);
+                const qreal cy = activeGrip.center().y();
+                painter.drawEllipse(QPointF(activeGrip.left() - 7.0, cy), 1.8, 1.8);
+                painter.drawEllipse(QPointF(activeGrip.right() + 7.0, cy), 1.8, 1.8);
+            }
+        } else {
+            grip.setAlphaF(frame.active || identityBar ? 0.55f : 0.26f);
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(grip);
+            painter.drawRoundedRect(layout.grip, 1.5, 1.5);
+        }
     }
     painter.restore();
 }

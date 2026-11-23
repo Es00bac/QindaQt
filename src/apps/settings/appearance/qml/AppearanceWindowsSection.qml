@@ -45,7 +45,8 @@ ColumnLayout {
         { token: "dots", label: qsTr("Dots") },
         { token: "outline", label: qsTr("Outline") },
         { token: "chunky", label: qsTr("Chunky") },
-        { token: "keycaps", label: qsTr("Keycaps") }
+        { token: "keycaps", label: qsTr("Keycaps") },
+        { token: "medallions", label: qsTr("Medallions") }
     ]
 
     Layout.fillWidth: true

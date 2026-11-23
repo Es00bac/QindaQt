@@ -40,6 +40,34 @@ Item {
             item.forceActiveFocus(Qt.TabFocusReason)
     }
 
+    function stepWorkspace(delta) {
+        if (!showRows || !access.canSwitch || rows.length < 2)
+            return
+        let cur = -1
+        for (let i = 0; i < rows.length; ++i) {
+            if (Boolean(rows[i].current)) { cur = i; break }
+        }
+        const next = Math.max(0, Math.min(rows.length - 1, (cur < 0 ? 0 : cur) + delta))
+        if (next !== cur)
+            access.switchTo(String(rows[next].id), rows[next].revision)
+    }
+
+    WheelHandler {
+        objectName: "workspaceStripWheel"
+        enabled: strip.showRows && strip.access.canSwitch
+        property real accum: 0
+        onWheel: (event) => {
+            const d = event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x
+            if (d === 0)
+                return
+            accum += d
+            if (Math.abs(accum) >= 120) {
+                strip.stepWorkspace(accum < 0 ? 1 : -1)
+                accum = 0
+            }
+        }
+    }
+
     // Unavailable/loading/degraded states stay icon-only in the panel; the
     // accessible description above carries the reason.
     ShellIcons.Icon {

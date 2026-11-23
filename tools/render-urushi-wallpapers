@@ -1,0 +1,404 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Deterministic procedural renderer for the Urushi wallpaper suite (ADR-0465).
+
+Produces five 2560x1440 studio-grade architectural lacquer and washi plates:
+  - urushi-kintsugi-night  : smoked obsidian lacquer with branching gold-leaf veins
+  - urushi-washi-gold      : handmade warm washi silk paper with sumi wash & gold arcs
+  - urushi-vermilion-moon  : vermilion & obsidian moon-gate reflected on rippled water
+  - urushi-celadon-mist    : nocturnal celadon mountain ridges emerging from gold mist
+  - urushi-obsidian-rings  : satin brushed lacquer with engraved concentric gold rings
+
+Every composition keeps the left rail and top ledger calm so panels and windows
+remain effortless to read.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import math
+from pathlib import Path
+
+import cairo
+import numpy as np
+from PIL import Image, ImageFilter
+
+W, H = 2560, 1440
+
+
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from urushi_wallpaper_base import (
+    value_noise,
+    fbm,
+    make_grid,
+    radial_glow,
+    add_dither_and_save,
+    cairo_to_rgba,
+    alpha_over,
+    blur_channel,
+    build_fracture_polyline,
+    draw_polyline,
+    render_kintsugi_night,
+    render_washi_gold,
+)
+
+def render_vermilion_moon(out_path: Path) -> str:
+    xx, yy = make_grid(W, H)
+    horizon = 0.64
+
+    # Nocturnal twilight sky over deep still obsidian water
+    base = np.zeros((H, W, 3), dtype=np.float32)
+    sky_t = np.clip(yy / horizon, 0.0, 1.0)
+    base[:, :, 0] = 0.036 + 0.105 * (sky_t ** 1.9)
+    base[:, :, 1] = 0.028 + 0.052 * (sky_t ** 1.9)
+    base[:, :, 2] = 0.052 + 0.068 * (sky_t ** 1.6)
+
+    water_mask = (yy >= horizon).astype(np.float32)
+    water_t = np.clip((yy - horizon) / (1.0 - horizon), 0.0, 1.0)
+    w_r = 0.052 * (1.0 - 0.58 * water_t)
+    w_g = 0.030 * (1.0 - 0.58 * water_t)
+    w_b = 0.048 * (1.0 - 0.46 * water_t)
+    base[:, :, 0] = base[:, :, 0] * (1.0 - water_mask) + w_r * water_mask
+    base[:, :, 1] = base[:, :, 1] * (1.0 - water_mask) + w_g * water_mask
+    base[:, :, 2] = base[:, :, 2] * (1.0 - water_mask) + w_b * water_mask
+
+    haze = fbm(W, H, [(5, 3, 0.55), (14, 7, 0.30), (36, 16, 0.15)], seed=301)
+    base += (haze[:, :, None] - 0.5) * np.array([0.040, 0.026, 0.048], dtype=np.float32)
+
+    # Distant quiet mountain range across the horizon behind the lakeside pavilion
+    x_1d = np.linspace(0.0, 1.0, W, dtype=np.float32)
+    far_ridge = (horizon - 0.02
+                 - 0.10 * np.exp(-((x_1d - 0.34) / 0.26) ** 2)
+                 - 0.08 * np.exp(-((x_1d - 0.78) / 0.28) ** 2)
+                 - 0.018 * np.sin(x_1d * 11.0 + 1.2))
+    ridge_mask = np.clip((yy - far_ridge[None, :]) / 0.004, 0.0, 1.0) * (1.0 - water_mask)
+    ridge_col = np.array([0.050, 0.036, 0.058], dtype=np.float32)
+    base = base * (1.0 - ridge_mask[:, :, None] * 0.85) + ridge_col[None, None, :] * (ridge_mask[:, :, None] * 0.85)
+
+    # Warm amber-crimson halo radiating from the moon
+    mx, my = 0.72, 0.41
+    moon_halo = radial_glow(xx, yy, mx, my, 0.28, 0.34, 1.7)
+    base += moon_halo[:, :, None] * (1.0 - water_mask[:, :, None]) * np.array([0.36, 0.15, 0.075], dtype=np.float32)
+
+    # Architectural lakeside moon-gate pavilion with curved Kyoto eave & timber pillars
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    ctx = cairo.Context(surf)
+    cx, cy = W * mx, H * my
+    hy = H * horizon
+
+    # Crisp luminous full moon with subtle crater-free silk sheen
+    m_glow = cairo.RadialGradient(cx, cy, 20, cx, cy, 225)
+    m_glow.add_color_stop_rgba(0.0, 1.0, 0.95, 0.82, 0.45)
+    m_glow.add_color_stop_rgba(0.65, 0.96, 0.68, 0.35, 0.18)
+    m_glow.add_color_stop_rgba(1.0, 0.90, 0.40, 0.22, 0.0)
+    ctx.set_source(m_glow)
+    ctx.arc(cx, cy, 225, 0, math.tau)
+    ctx.fill()
+
+    m_disc = cairo.RadialGradient(cx - 24, cy - 24, 12, cx, cy, 132)
+    m_disc.add_color_stop_rgba(0.0, 1.0, 0.98, 0.92, 0.98)
+    m_disc.add_color_stop_rgba(0.72, 0.98, 0.88, 0.66, 0.96)
+    m_disc.add_color_stop_rgba(1.0, 0.92, 0.72, 0.42, 0.94)
+    ctx.set_source(m_disc)
+    ctx.arc(cx, cy, 130, 0, math.tau)
+    ctx.fill()
+
+    # Open pavilion pier & circular moon-gate timber frame (no heavy solid block!)
+    gate_cx, gate_cy, gate_r = cx, cy + 32, 208
+    # Horizontal timber deck platform resting just above water
+    ctx.set_source_rgba(0.042, 0.028, 0.044, 0.96)
+    ctx.rectangle(W * 0.46, hy - 18, W * 0.54, 18)
+    ctx.fill()
+    ctx.set_source_rgba(0.92, 0.72, 0.34, 0.42)
+    ctx.set_line_width(1.6)
+    ctx.move_to(W * 0.46, hy - 18)
+    ctx.line_to(W, hy - 18)
+    ctx.stroke()
+
+    # Graceful pavilion pillars flanking the moon-gate
+    for px in (W * 0.51, W * 0.93):
+        ctx.set_source_rgba(0.048, 0.032, 0.050, 0.96)
+        ctx.rectangle(px - 10, H * 0.17, 20, hy - H * 0.17 - 16)
+        ctx.fill()
+        # Subtle warm rim reflection on pillar edge facing the moon
+        side = 10 if px < gate_cx else -10
+        ctx.set_source_rgba(0.92, 0.64, 0.32, 0.38)
+        ctx.set_line_width(1.5)
+        ctx.move_to(px + side, H * 0.18)
+        ctx.line_to(px + side, hy - 18)
+        ctx.stroke()
+
+    # Horizontal tie-beam (kasagi) + sweeping upturned Japanese pavilion roof
+    beam_y = H * 0.195
+    ctx.set_source_rgba(0.045, 0.030, 0.048, 0.98)
+    ctx.rectangle(W * 0.48, beam_y, W * 0.50, 14)
+    ctx.fill()
+    # Upturned sweeping temple eave silhouette
+    ctx.move_to(W * 0.435, H * 0.175)
+    ctx.curve_to(W * 0.52, H * 0.195, W * 0.72, H * 0.175, W * 1.01, H * 0.135)
+    ctx.line_to(W * 1.01, H * 0.185)
+    ctx.curve_to(W * 0.76, H * 0.205, W * 0.54, H * 0.212, W * 0.455, H * 0.195)
+    ctx.close_path()
+    ctx.set_source_rgba(0.038, 0.025, 0.042, 0.99)
+    ctx.fill()
+    ctx.move_to(W * 0.438, H * 0.175)
+    ctx.curve_to(W * 0.52, H * 0.195, W * 0.72, H * 0.175, W * 1.01, H * 0.135)
+    ctx.set_source_rgba(0.94, 0.75, 0.36, 0.52)
+    ctx.set_line_width(1.8)
+    ctx.stroke()
+
+    # Vermilion lacquer moon-gate ring with burnished gold inner & outer fillets
+    ctx.set_source_rgba(0.86, 0.28, 0.21, 0.95)
+    ctx.set_line_width(15.0)
+    ctx.arc(gate_cx, gate_cy, gate_r, 0, math.tau)
+    ctx.stroke()
+    ctx.set_source_rgba(0.95, 0.77, 0.38, 0.88)
+    ctx.set_line_width(2.2)
+    ctx.arc(gate_cx, gate_cy, gate_r - 8.5, 0, math.tau)
+    ctx.stroke()
+    ctx.arc(gate_cx, gate_cy, gate_r + 8.5, 0, math.tau)
+    ctx.stroke()
+
+    # Fine vertical shoji lattice struts outside the moon-gate
+    for lx in np.linspace(W * 0.54, W * 0.90, 9):
+        if abs(lx - gate_cx) < gate_r + 14:
+            continue
+        ctx.set_source_rgba(0.08, 0.055, 0.075, 0.72)
+        ctx.set_line_width(2.0)
+        ctx.move_to(float(lx), beam_y + 14)
+        ctx.line_to(float(lx), hy - 18)
+        ctx.stroke()
+
+    above = cairo_to_rgba(surf)
+    above[int(hy):, :, 3] = 0.0
+    base = alpha_over(base, above)
+
+    # Organic perspective-foreshortened rippled water reflection
+    hy_i = int(hy)
+    ref_h = H - hy_i
+    src_slice = base[max(0, hy_i - ref_h):hy_i, :, :][::-1, :, :]
+    if src_slice.shape[0] < ref_h:
+        pad = np.repeat(src_slice[-1:, :, :], ref_h - src_slice.shape[0], axis=0)
+        src_slice = np.concatenate([src_slice, pad], axis=0)
+
+    # Multi-frequency organic water ripple field (non-uniform!)
+    wave_field = fbm(W, ref_h, [(18, 42, 0.55), (46, 110, 0.30), (96, 210, 0.15)], seed=305)
+    ry = np.linspace(0.0, 1.0, ref_h, dtype=np.float32)[:, None]
+    rx = np.arange(W, dtype=np.float32)[None, :]
+    ripple_shift = ((wave_field - 0.5) * 28.0) * (0.20 + 1.15 * ry)
+    sample_x = np.clip((rx + ripple_shift).astype(np.int32), 0, W - 1)
+    reflected = src_slice[np.arange(ref_h)[:, None], sample_x, :]
+    fresnel = (0.64 * np.exp(-ry * 1.35) + 0.14)[:, :, None]
+
+    # Localized moonlight water sparkles only beneath the moon column!
+    moon_col = np.exp(-((xx[hy_i:, :] - mx) / 0.14) ** 2)
+    glints = np.clip((wave_field - 0.62) / 0.38, 0.0, 1.0) ** 2.2 * moon_col * (1.0 - 0.55 * ry)
+    base[hy_i:, :, :] = (base[hy_i:, :, :] * (1.0 - fresnel)
+                         + reflected * fresnel
+                         + glints[:, :, None] * np.array([0.45, 0.30, 0.13], dtype=np.float32))
+
+    # Subtle horizon mist & drifting golden embers
+    rng = np.random.default_rng(303)
+    em_surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    ectx = cairo.Context(em_surf)
+    h_grad = cairo.LinearGradient(W * 0.2, hy, W, hy)
+    h_grad.add_color_stop_rgba(0.0, 0.94, 0.74, 0.36, 0.08)
+    h_grad.add_color_stop_rgba(0.72, 0.98, 0.80, 0.42, 0.52)
+    h_grad.add_color_stop_rgba(1.0, 0.94, 0.74, 0.36, 0.18)
+    ectx.set_source(h_grad)
+    ectx.set_line_width(1.6)
+    ectx.move_to(0, hy)
+    ectx.line_to(W, hy)
+    ectx.stroke()
+    for _ in range(85):
+        px = float(rng.normal(W * 0.70, W * 0.22))
+        py = float(rng.uniform(H * 0.10, H * 0.88))
+        if px < W * 0.16:
+            continue
+        r = float(rng.uniform(0.9, 3.0))
+        a = float(rng.uniform(0.16, 0.68))
+        ectx.arc(px, py, r, 0, math.tau)
+        ectx.set_source_rgba(0.98, 0.76, 0.36, a)
+        ectx.fill()
+    base = alpha_over(base, cairo_to_rgba(em_surf))
+    return add_dither_and_save(base, out_path, seed=309)
+
+
+def render_celadon_mist(out_path: Path) -> str:
+    xx, yy = make_grid(W, H)
+    # Deep nocturnal slate-jade sky with warm golden horizon mist
+    base = np.zeros((H, W, 3), dtype=np.float32)
+    base[:, :, 0] = 0.036 + 0.050 * (yy ** 1.6) + 0.030 * xx
+    base[:, :, 1] = 0.058 + 0.072 * (yy ** 1.4) + 0.035 * xx
+    base[:, :, 2] = 0.062 + 0.064 * (yy ** 1.5) + 0.025 * xx
+
+    # Warm golden valley dawn glow on the right
+    glow = radial_glow(xx, yy, 0.78, 0.56, 0.42, 0.34, 1.8)
+    base += glow[:, :, None] * np.array([0.22, 0.155, 0.062], dtype=np.float32)
+
+    mist_noise = fbm(W, H, [(5, 3, 0.55), (14, 8, 0.30), (32, 18, 0.15)], seed=401)
+    x_1d = np.linspace(0.0, 1.0, W, dtype=np.float32)
+
+    # 5 overlapping celadon-and-obsidian terraced ridges with glowing gold crest rims
+    layers = [
+        (0.50, 0.14, 0.80, 1.2, np.array([0.075, 0.135, 0.130], dtype=np.float32), 0.18),
+        (0.58, 0.15, 0.72, 2.6, np.array([0.065, 0.125, 0.118], dtype=np.float32), 0.24),
+        (0.67, 0.16, 0.64, 4.1, np.array([0.052, 0.105, 0.098], dtype=np.float32), 0.30),
+        (0.76, 0.15, 0.76, 5.8, np.array([0.042, 0.082, 0.080], dtype=np.float32), 0.36),
+        (0.86, 0.14, 0.58, 7.3, np.array([0.032, 0.052, 0.056], dtype=np.float32), 0.42),
+    ]
+    contour_profiles = []
+    for base_y, amp, peak_x, phase, col, gold_rim in layers:
+        prof = (base_y
+                - amp * np.exp(-((x_1d - peak_x) / 0.34) ** 2)
+                - 0.045 * np.exp(-((x_1d - (peak_x - 0.32)) / 0.22) ** 2)
+                - 0.022 * np.sin(x_1d * 8.0 + phase)
+                - 0.009 * np.sin(x_1d * 21.0 + phase * 1.7))
+        contour_profiles.append((prof, gold_rim))
+        mask = np.clip((yy - prof[None, :]) / 0.005, 0.0, 1.0)
+        # Valley mist gathers softly at the base of each ridge
+        depth = np.clip((yy - prof[None, :]) / 0.24, 0.0, 1.0)
+        mist_band = np.exp(-((depth - 0.55) / 0.32) ** 2) * (0.45 + 0.55 * mist_noise)
+        layer_col = col[None, None, :] + mist_band[:, :, None] * np.array([0.13, 0.11, 0.07], dtype=np.float32) * 0.48
+        base = base * (1.0 - mask[:, :, None]) + layer_col * mask[:, :, None]
+
+    # Delicate gold topographic rim lines & quiet night stars via Cairo
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    ctx = cairo.Context(surf)
+    for prof, gold_rim in contour_profiles:
+        ctx.move_to(0, float(prof[0]) * H)
+        for xi in range(8, W, 8):
+            ctx.line_to(float(xi), float(prof[xi]) * H)
+        ctx.line_to(float(W - 1), float(prof[-1]) * H)
+        grad = cairo.LinearGradient(W * 0.15, 0, W * 0.95, 0)
+        grad.add_color_stop_rgba(0.0, 0.92, 0.74, 0.36, gold_rim * 0.18)
+        grad.add_color_stop_rgba(0.65, 0.94, 0.78, 0.42, gold_rim)
+        grad.add_color_stop_rgba(1.0, 0.60, 0.88, 0.76, gold_rim * 0.75)
+        ctx.set_source(grad)
+        ctx.set_line_width(1.6)
+        ctx.stroke()
+
+    rng = np.random.default_rng(404)
+    for _ in range(110):
+        sx = float(rng.uniform(W * 0.16, W * 0.96))
+        sy = float(rng.uniform(H * 0.05, H * 0.40))
+        sr = float(rng.uniform(0.7, 2.0))
+        sa = float(rng.uniform(0.15, 0.65))
+        ctx.arc(sx, sy, sr, 0, math.tau)
+        ctx.set_source_rgba(0.96, 0.92, 0.82, sa)
+        ctx.fill()
+
+    base = alpha_over(base, cairo_to_rgba(surf))
+    return add_dither_and_save(base, out_path, seed=409)
+
+
+def render_obsidian_rings(out_path: Path) -> str:
+    xx, yy = make_grid(W, H)
+    # Minimalist executive brushed smoked obsidian lacquer
+    base = np.zeros((H, W, 3), dtype=np.float32)
+    base[:, :, 0] = 0.048 + 0.036 * xx + 0.022 * yy
+    base[:, :, 1] = 0.040 + 0.028 * xx + 0.018 * yy
+    base[:, :, 2] = 0.055 + 0.040 * xx + 0.024 * yy
+
+    brushed = fbm(W, H, [(180, 6, 0.65), (360, 14, 0.35)], seed=501)
+    base += (brushed[:, :, None] - 0.5) * 0.014
+
+    cx_n, cy_n = 0.68, 0.52
+    sheen = radial_glow(xx, yy, cx_n, cy_n, 0.36, 0.42, 1.9)
+    base += sheen[:, :, None] * np.array([0.095, 0.068, 0.036], dtype=np.float32)
+
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    ctx = cairo.Context(surf)
+    cx, cy = W * cx_n, H * cy_n
+
+    # Concentric engraved gold-inlay compass & astrolabe rings
+    rings = [
+        (160, 2.2, 0.72, -0.8, 4.2),
+        (248, 1.4, 0.48,  0.3, 5.1),
+        (356, 2.0, 0.62, -1.5, 2.9),
+        (482, 1.1, 0.34,  0.0, math.tau),
+        (640, 0.9, 0.22, -0.4, 3.6),
+    ]
+    for rad, lw, alpha, a0, a1 in rings:
+        grad = cairo.LinearGradient(cx - rad, cy - rad, cx + rad, cy + rad)
+        grad.add_color_stop_rgba(0.0, 0.96, 0.80, 0.42, alpha)
+        grad.add_color_stop_rgba(0.5, 0.84, 0.60, 0.24, alpha * 0.55)
+        grad.add_color_stop_rgba(1.0, 0.98, 0.84, 0.48, alpha)
+        ctx.set_source(grad)
+        ctx.set_line_width(lw)
+        ctx.arc(cx, cy, rad, a0, a1)
+        ctx.stroke()
+
+    # Precision degree ticks around the 356px ring
+    for deg in range(0, 360, 5):
+        ang = math.radians(deg)
+        major = (deg % 30 == 0)
+        r0 = 356 - (10 if major else 5)
+        r1 = 356 + (10 if major else 5)
+        ctx.set_source_rgba(0.92, 0.74, 0.36, 0.55 if major else 0.24)
+        ctx.set_line_width(1.6 if major else 0.9)
+        ctx.move_to(cx + math.cos(ang) * r0, cy + math.sin(ang) * r0)
+        ctx.line_to(cx + math.cos(ang) * r1, cy + math.sin(ang) * r1)
+        ctx.stroke()
+
+    # Fine diagonal meridian hairlines
+    for ang_deg in (-32, 58):
+        ang = math.radians(ang_deg)
+        ctx.set_source_rgba(0.92, 0.74, 0.36, 0.16)
+        ctx.set_line_width(1.0)
+        ctx.move_to(cx - math.cos(ang) * 760, cy - math.sin(ang) * 760)
+        ctx.line_to(cx + math.cos(ang) * 760, cy + math.sin(ang) * 760)
+        ctx.stroke()
+
+    # Vermilion jewel center mark + gold diamond halo
+    ctx.set_source_rgba(0.94, 0.42, 0.36, 0.88)
+    ctx.arc(cx, cy, 8.5, 0, math.tau)
+    ctx.fill()
+    ctx.set_source_rgba(0.96, 0.80, 0.42, 0.90)
+    ctx.set_line_width(1.8)
+    ctx.arc(cx, cy, 15.0, 0, math.tau)
+    ctx.stroke()
+
+    base = alpha_over(base, cairo_to_rgba(surf))
+    return add_dither_and_save(base, out_path, seed=509)
+
+
+RENDERERS = {
+    "urushi-kintsugi-night": render_kintsugi_night,
+    "urushi-washi-gold": render_washi_gold,
+    "urushi-vermilion-moon": render_vermilion_moon,
+    "urushi-celadon-mist": render_celadon_mist,
+    "urushi-obsidian-rings": render_obsidian_rings,
+}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Render the Urushi wallpaper suite.")
+    parser.add_argument("--out-dir", type=Path, default=Path("data/wallpapers"))
+    parser.add_argument("--saver-dir", type=Path, default=None,
+                        help="Optional directory to also write 1920x1080 saver plates.")
+    args = parser.parse_args()
+
+    hashes: dict[str, str] = {}
+    for slug, fn in RENDERERS.items():
+        target = args.out_dir / f"{slug}.png"
+        digest = fn(target)
+        hashes[slug] = digest
+        print(f"{slug}: {target} sha256={digest}")
+
+    if args.saver_dir is not None:
+        args.saver_dir.mkdir(parents=True, exist_ok=True)
+        for slug in ("urushi-kintsugi-night", "urushi-vermilion-moon",
+                     "urushi-celadon-mist", "urushi-washi-gold"):
+            src = args.out_dir / f"{slug}.png"
+            dst = args.saver_dir / f"{slug}.png"
+            im = Image.open(src).resize((1920, 1080), resample=Image.Resampling.LANCZOS)
+            im.save(dst, format="PNG", optimize=True)
+            print(f"saver asset: {dst}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

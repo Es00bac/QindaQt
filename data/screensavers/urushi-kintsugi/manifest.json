@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "urushi-kintsugi",
+  "name": "Kintsugi Nocturne",
+  "description": "Four Urushi lacquer and washi scenes with slow breathing drift, rotating gold-inlay astrolabe arcs, rising lantern embers, and an editorial Mincho timepiece.",
+  "icon": "preferences-desktop-screensaver",
+  "scene": "Scene.qml",
+  "lockScreen": true,
+  "telemetryRequired": true,
+  "configuration": [
+    {
+      "key": "quality",
+      "label": "Animation rate",
+      "type": "choice",
+      "choices": [
+        "automatic",
+        "quiet",
+        "balanced",
+        "smooth"
+      ],
+      "default": "automatic"
+    },
+    {
+      "key": "hudDensity",
+      "label": "Telemetry detail",
+      "type": "choice",
+      "choices": [
+        "compact",
+        "full"
+      ],
+      "default": "compact"
+    },
+    {
+      "key": "picture",
+      "label": "Scene",
+      "type": "choice",
+      "choices": [
+        "cycle",
+        "urushi-kintsugi-night",
+        "urushi-vermilion-moon",
+        "urushi-celadon-mist",
+        "urushi-washi-gold"
+      ],
+      "default": "cycle"
+    },
+    {
+      "key": "clockStyle",
+      "label": "Timepiece",
+      "type": "choice",
+      "choices": [
+        "editorial",
+        "minimal",
+        "off"
+      ],
+      "default": "editorial"
+    },
+    {
+      "key": "minutes",
+      "label": "Minutes per scene",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30,
+      "default": 3
+    },
+    {
+      "key": "motion",
+      "label": "Drift, rings and embers",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

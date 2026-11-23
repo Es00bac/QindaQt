@@ -118,6 +118,7 @@ set(QINDAQT_DESKTOP_CONTROLS_QML_FILES
     qml/QuickLaunchNameTab.qml
     qml/QuickLaunchTabBody.qml
     qml/ShowDesktopApplet.qml
+    qml/StatusLaneExpandedControls.qml
     qml/StatusLaneRow.qml
     qml/SystemMenuApplet.qml
     qml/SystemStatusApplet.qml

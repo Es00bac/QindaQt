@@ -143,6 +143,10 @@ struct ChromeMaterial final
     // colour, else liveryColor) and inset line. Defaults paint round chrome.
     bool cutCorners = false;
     bool liveryTitle = false;
+    // Urushi Lacquer Inlay (ADR-0465): satin lacquer sheen, tapered metallic
+    // inlay rails on the focused name tab and active deck card, and subtle
+    // perimeter metallic fillet. Fits existing struct padding before liveryColor.
+    bool inlayChrome = false;
     QColor liveryColor;
 
     friend bool operator==(const ChromeMaterial &, const ChromeMaterial &) = default;

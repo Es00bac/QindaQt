@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
+import QtQuick.Controls as T
 import QindaQt.Tokens 1.0
 
 Item {
@@ -22,10 +23,17 @@ Item {
     // Label-tape clock (ADR-0455). A vertical panel has no room for a strip,
     // so it keeps the standard presentation there.
     readonly property bool tape: settings.presentation === "tape" && !vertical
+    // Urushi Atelier bar clock (ADR-0465).
+    readonly property bool atelier: settings.presentation === "atelier" && !vertical
+    // Reported to AppletChip so open calendar popup highlights the chip.
+    readonly property bool popupOpen: Boolean(calendarLoader.item?.opened)
+    readonly property var calendarPopup: calendarLoader.item
+    property bool calendarRequested: false
 
     implicitWidth: tape ? tapeLoader.implicitWidth
-                        : Math.max(48, label.implicitWidth + 12)
-    implicitHeight: Math.max(24, label.implicitHeight + 6)
+                 : atelier ? atelierLoader.implicitWidth
+                 : Math.max(48, label.implicitWidth + 12)
+    implicitHeight: Math.max(24, atelier ? atelierLoader.implicitHeight : label.implicitHeight + 6)
 
     function timeFormat() {
         if (settings.format === "12-hour")
@@ -34,6 +42,14 @@ Item {
             return showSeconds ? "HH:mm:ss" : "HH:mm";
         return Qt.locale().timeFormat(showSeconds ? Locale.LongFormat
                                                    : Locale.ShortFormat);
+    }
+
+    function popupTimeFormat() {
+        if (settings.format === "12-hour")
+            return "h:mm:ss AP";
+        if (settings.format === "24-hour")
+            return "HH:mm:ss";
+        return Qt.locale().timeFormat(Locale.LongFormat);
     }
 
     function displayText() {
@@ -49,14 +65,59 @@ Item {
         return showDate ? Qt.locale().toString(currentTime, "ddd d MMM").toUpperCase() : "";
     }
 
+    function toggleCalendar() {
+        if (!calendarRequested) {
+            calendarRequested = true
+            Qt.callLater(() => {
+                if (calendarLoader.item)
+                    calendarLoader.item.open()
+            })
+            return
+        }
+        if (!calendarLoader.item)
+            return
+        if (calendarLoader.item.opened)
+            calendarLoader.item.close()
+        else
+            calendarLoader.item.open()
+    }
+
+    T.AbstractButton {
+        id: clockTrigger
+        objectName: "clockButton"
+        anchors.fill: parent
+        focusPolicy: Qt.TabFocus
+        hoverEnabled: true
+        Accessible.role: Accessible.Button
+        Accessible.name: root.displayText().replace("\n", " ")
+        Accessible.description: qsTr("Opens calendar and focus timer")
+        onClicked: root.toggleCalendar()
+        Keys.onReturnPressed: root.toggleCalendar()
+        Keys.onEnterPressed: root.toggleCalendar()
+        Keys.onSpacePressed: root.toggleCalendar()
+        Accessible.onPressAction: root.toggleCalendar()
+        background: Item {}
+        contentItem: Item {}
+    }
+
     Loader {
         id: tapeLoader
         objectName: "clockTapeLoader"
         active: root.tape
         anchors.centerIn: parent
-        // File URL, not a type name: other presentations never resolve
-        // QindaQt.Controls through the clock.
         source: "ClockTape.qml"
+        onLoaded: {
+            item.dateText = Qt.binding(() => root.tapeDateText())
+            item.timeText = Qt.binding(() => Qt.formatTime(root.currentTime, root.timeFormat()))
+        }
+    }
+
+    Loader {
+        id: atelierLoader
+        objectName: "clockAtelierLoader"
+        active: root.atelier
+        anchors.centerIn: parent
+        source: "ClockAtelier.qml"
         onLoaded: {
             item.dateText = Qt.binding(() => root.tapeDateText())
             item.timeText = Qt.binding(() => Qt.formatTime(root.currentTime, root.timeFormat()))
@@ -67,24 +128,16 @@ Item {
         id: label
         objectName: "clockAppletLabel"
         anchors.centerIn: parent
-        visible: !root.tape
+        visible: !root.tape && !root.atelier
         width: root.vertical ? parent.width - 4 : implicitWidth
         text: root.displayText()
-        // AGENT-NOTE: the Luna clock is plain white Tahoma at normal weight,
-        // like the Luna notification-area clock (ADR-0124, "Luna taskbar
-        // rendering"). An outline or bold face at 11 px fills the counters
-        // and left the digits illegible on the tray well.
         color: root.luna ? "white" : (root.colors.text ?? "white")
-        // ADR-0458: follows fonts.pointSize x accessibility.textScale; the
-        // default 10 pt keeps today's 11 px (9 px on a vertical panel).
         font.pointSize: root.vertical ? (Tokens.type.caption ?? 8.5) * 0.8 : (Tokens.type.caption ?? 8.5)
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         wrapMode: Text.NoWrap
     }
 
-    // Only the Luna path names a family; every other host keeps the
-    // inherited default font untouched.
     Binding {
         target: label
         property: "font.family"
@@ -92,10 +145,25 @@ Item {
         when: root.luna
     }
 
+    // ADR-0396: idle clock owns no popup window until the user opens it.
+    Loader {
+        id: calendarLoader
+        objectName: "clockCalendarLoader"
+        active: root.calendarRequested
+        source: "ClockCalendarPopup.qml"
+        onLoaded: {
+            item.anchorItem = clockTrigger
+            item.vertical = Qt.binding(() => root.vertical)
+            item.currentTime = Qt.binding(() => root.currentTime)
+            item.timeFormatString = Qt.binding(() => root.popupTimeFormat())
+            item.closed.connect(() => { clockTrigger.forceActiveFocus(Qt.PopupFocusReason) })
+        }
+    }
+
     Timer {
-        interval: root.showSeconds ? 250 : 1000
+        interval: (root.showSeconds || root.popupOpen) ? 250 : 1000
         repeat: true
-        running: root.visible
+        running: root.visible || root.popupOpen
         triggeredOnStart: true
         onTriggered: root.currentTime = new Date()
     }

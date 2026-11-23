@@ -441,7 +441,8 @@ void DecorationChamferTests::keycapsRestHoverPressedInactive()
     QCOMPARE(style.stroke, 1.5);
     QVERIFY(style.titleTab);
     QCOMPARE(style.glyphs, DecorationGlyphFamily::Lines);
-    QCOMPARE(decorationButtonStyles().last().name, QStringLiteral("keycaps"));
+    QVERIFY(std::any_of(decorationButtonStyles().cbegin(), decorationButtonStyles().cend(),
+                        [](const auto &s) { return s.name == QLatin1String("keycaps"); }));
 
     // Plate is the cell inset by 1 px: x 11..24, y 5..18; face rows 5..16.
     const QImage rest = keyImage(chrome, DecorationButtonKind::Close, true, false, false);

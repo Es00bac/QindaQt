@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "lacquer-inlay",
+  "name": "Lacquer Inlay",
+  "description": "Translucent smoked-lacquer title tabs with satin sheen, a tapered metallic inlay rail on the window in use, recessed jewel-enamel medallion buttons on the left, and a split-deck card tray for containers.",
+  "buttonPlacement": "left",
+  "tabDirection": "left-to-right",
+  "buttonStyle": "medallions",
+  "hoverGlyphs": false,
+  "cornerStyle": "inlay",
+  "titleDressing": "inlay",
+  "closeColor": "#F06A5B",
+  "minimizeColor": "#E8B85A",
+  "maximizeColor": "#63D6AC",
+  "restoreColor": "#7CB8F2",
+  "material": {
+    "opacity": 0.9,
+    "blur": true,
+    "border": 0.85,
+    "highlight": true,
+    "shadow": 1.2
+  },
+  "cornerRadius": 12,
+  "shadow": {
+    "extent": 18,
+    "opacity": 0.34
+  },
+  "memberHandle": "grip",
+  "containerBadge": "pill",
+  "containerTitleLayout": "split-deck"
+}

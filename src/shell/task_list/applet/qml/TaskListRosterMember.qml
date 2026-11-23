@@ -50,7 +50,21 @@ T.ToolButton {
     Keys.onEnterPressed: activate()
     Keys.onUpPressed: event => step((host?.vertical ?? false) ? -1 : 0, event)
     Keys.onDownPressed: event => step((host?.vertical ?? false) ? 1 : 0, event)
-    Keys.onLeftPressed: event => step((host?.vertical ?? false) ? 0 : -1, event)
+    Keys.onMenuPressed: openMemberMenu()
+    Keys.onPressed: (event) => {
+        if (event.key === Qt.Key_F10 && (event.modifiers & Qt.ShiftModifier)) {
+            openMemberMenu()
+            event.accepted = true
+        }
+    }
+    Keys.onLeftPressed: (event) => {
+        if (host?.vertical ?? false) {
+            host.forceActiveFocus(Qt.BacktabFocusReason)
+            event.accepted = true
+        } else {
+            step(-1, event)
+        }
+    }
     Keys.onRightPressed: event => step((host?.vertical ?? false) ? 0 : 1, event)
     function step(delta, event) {
         if (delta === 0) {
@@ -58,11 +72,20 @@ T.ToolButton {
             return
         }
         const target = host ? host.memberItem(cell + delta) : null
-        if (target)
+        if (target) {
             target.forceActiveFocus(Qt.TabFocusReason)
-        else if (delta < 0 && host)
+        } else if (delta < 0 && host) {
             host.forceActiveFocus(Qt.BacktabFocusReason)
+        } else if (delta > 0 && host && host.rosterHost && host.plateIndex >= 0) {
+            host.rosterHost.focusPlate(host.plateIndex + 1)
+        }
         event.accepted = true
+    }
+    function openMemberMenu() {
+        memberMenuLoader.active = true
+        const menu = memberMenuLoader.item as T.Menu
+        if (menu !== null)
+            menu.popup()
     }
 
     Accessible.role: Accessible.Button
@@ -76,6 +99,30 @@ T.ToolButton {
         text: member.titleText
     }
 
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.RightButton
+        onClicked: member.openMemberMenu()
+    }
+    C.TouchContextArea {
+        objectName: "taskListRosterMemberTouchContext"
+        anchors.fill: parent
+        onContextRequested: member.openMemberMenu()
+    }
+    Loader {
+        id: memberMenuLoader
+        active: false
+        sourceComponent: TaskListRosterMemberMenu {
+            memberItem: member
+            onClosed: memberMenuRelease.start()
+        }
+    }
+    Timer {
+        id: memberMenuRelease
+        interval: 0
+        onTriggered: memberMenuLoader.active = false
+    }
+
     background: Item {
         // The active member sits on a small cut plate. In an active container
         // the plate fill is already the raised role, so the backing steps to
@@ -84,17 +131,45 @@ T.ToolButton {
             objectName: "taskListRosterMemberActive"
             anchors.fill: parent
             anchors.margins: -2
-            visible: member.memberActive
+            visible: member.memberActive && !(member.host?.inlayMode ?? false)
             corners: C.ChamferPlate.Issued
             chamfer: 3
             color: (member.host?.lifted ?? false) ? Tokens.bg.base : Tokens.bg.highest
         }
+        Rectangle {
+            objectName: "taskListRosterMemberInlayActive"
+            anchors.fill: parent
+            anchors.margins: -2
+            radius: 6
+            visible: member.memberActive && (member.host?.inlayMode ?? false)
+            color: Qt.alpha(Tokens.accent.default, 0.26)
+            border.width: 1.5
+            border.color: Tokens.accent.default
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.leftMargin: -1
+                anchors.verticalCenter: parent.verticalCenter
+                width: 3
+                height: Math.max(8, parent.height * 0.56)
+                radius: 1.5
+                color: Tokens.accent.default
+            }
+        }
         C.ChamferPlate {
             anchors.fill: parent
             anchors.margins: -1
-            visible: member.hovered && !member.memberActive
+            visible: member.hovered && !member.memberActive && !(member.host?.inlayMode ?? false)
             corners: C.ChamferPlate.Issued
             chamfer: 3
+            color: Tokens.state.hover
+        }
+        Rectangle {
+            objectName: "taskListRosterMemberInlayHover"
+            anchors.fill: parent
+            anchors.margins: -1
+            radius: 6
+            visible: member.hovered && !member.memberActive && (member.host?.inlayMode ?? false)
             color: Tokens.state.hover
         }
         Rectangle {

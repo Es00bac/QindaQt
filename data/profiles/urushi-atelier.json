@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "id": "urushi-atelier",
+  "name": "Urushi Atelier",
+  "description": "Three balanced edges built for touch, trackpad, mouse, keyboard and gamepad. A generous top command bar keeps the system menu, active application actions and Mac-style global menu in the upper left alongside full-featured audio, network, Bluetooth, power, voice, clipboard, notifications, command search and an interactive calendar clock. A dedicated left rail gives every window and container member room to breathe without competing with pinned apps, while an intelligent auto-hiding bottom dock holds your full library of pins, groups and Trash.",
+  "defaultTheme": "qinda-urushi",
+  "workflow": {
+    "overview": "expose",
+    "workspacePolicy": "static",
+    "launcher": "left-rail",
+    "menu": "global",
+    "taskList": "shelf",
+    "globalMenu": true,
+    "fileManager": "finder"
+  },
+  "panels": [
+    {
+      "id": "atelier-bar",
+      "edge": "top",
+      "layer": "above",
+      "hideMode": "never",
+      "alignment": "fill",
+      "rows": 1,
+      "thickness": 36,
+      "length": 1.0,
+      "applets": [
+        {
+          "id": "system",
+          "plugin": "system-menu",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "active-app",
+          "plugin": "active-application",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "menu",
+          "plugin": "global-menu",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "commands",
+          "plugin": "command-palette",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "tray",
+          "plugin": "status-notifier",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "voice",
+          "plugin": "voice",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "agent-usage",
+          "plugin": "agent-usage",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "audio",
+          "plugin": "audio",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "network",
+          "plugin": "network",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "bluetooth",
+          "plugin": "bluetooth",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "power",
+          "plugin": "power",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "clipboard",
+          "plugin": "clipboard",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "notifications",
+          "plugin": "notification-center",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
+          "id": "clock",
+          "plugin": "clock",
+          "settings": {
+            "zone": "end",
+            "presentation": "atelier"
+          }
+        }
+      ]
+    },
+    {
+      "id": "atelier-rail",
+      "edge": "left",
+      "layer": "above",
+      "hideMode": "never",
+      "alignment": "fill",
+      "rows": 1,
+      "thickness": 58,
+      "length": 1.0,
+      "applets": [
+        {
+          "id": "apps",
+          "plugin": "launcher",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "gather",
+          "plugin": "gather-overview",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "places",
+          "plugin": "places-menu",
+          "settings": {
+            "zone": "start"
+          }
+        },
+        {
+          "id": "tasks",
+          "plugin": "task-list",
+          "settings": {
+            "zone": "center",
+            "grouping": "always",
+            "presentation": "roster"
+          }
+        },
+        {
+          "id": "workspaces",
+          "plugin": "workspace-switcher",
+          "settings": {
+            "zone": "end",
+            "presentation": "rungs"
+          }
+        },
+        {
+          "id": "show-desktop",
+          "plugin": "show-desktop",
+          "settings": {
+            "zone": "end"
+          }
+        }
+      ]
+    },
+    {
+      "id": "atelier-dock",
+      "edge": "bottom",
+      "layer": "overlay",
+      "hideMode": "intelligent",
+      "alignment": "center",
+      "rows": 1,
+      "thickness": 68,
+      "length": 1.0,
+      "applets": [
+        {
+          "id": "file-manager",
+          "plugin": "quick-launch",
+          "settings": {
+            "zone": "center",
+            "dockMode": true,
+            "items": "file-manager"
+          }
+        },
+        {
+          "id": "pins",
+          "plugin": "quick-launch",
+          "settings": {
+            "zone": "center",
+            "dockMode": true,
+            "items": "others"
+          }
+        },
+        {
+          "id": "trash",
+          "plugin": "quick-launch",
+          "settings": {
+            "zone": "center",
+            "dockMode": true,
+            "items": "trash"
+          }
+        }
+      ]
+    }
+  ],
+  "desktop": {
+    "applets": [
+      {
+        "id": "desktop-icons",
+        "plugin": "desktop-icons",
+        "settings": {
+          "placement": "right",
+          "contextMenuStyle": "mac",
+          "applicationsMenuModifier": "ctrl"
+        }
+      },
+      {
+        "id": "atelier-card",
+        "plugin": "atelier-card",
+        "settings": {
+          "corner": "bottom-left"
+        }
+      }
+    ]
+  }
+}

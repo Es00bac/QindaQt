@@ -9,6 +9,9 @@ target_sources(
     qindaqt_hybrid_chrome
     PRIVATE
         src/chromechamfer.cpp
+        src/chromeinlay.cpp
+    src/chromememberfocus.cpp
+    src/chromememberfocus.h
         src/chromehittest.cpp
         src/chromeiconchip.cpp
         src/chromeidentity.cpp

@@ -46,6 +46,7 @@ Flickable {
     // Enamel-plate dressing (ADR-0455): PanelContent's theme-derived plateMode,
     // forwarded to every chip of this zone.
     property bool plateMode: false
+    property bool inlayMode: false
     readonly property int lanes: Math.max(1, Number(panel.rows ?? 1))
     readonly property var zoneApplets: (panel.applets ?? []).filter(
         applet => appletZone(applet) === zone)
@@ -436,6 +437,7 @@ Flickable {
                 dockMode: root.dockMode
                 lunaMode: root.lunaMode
                 plateMode: root.plateMode
+                inlayMode: root.inlayMode
                 dockTileSize: root.effectiveDockTileSize
                 reducedMotion: root.reducedMotion
                 dockZoomEnabled: root.dockZoomEnabled

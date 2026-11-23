@@ -275,6 +275,7 @@ same bar, and each pairs with its own default theme
 | `neon-confluence` | Neon Confluence | 30 px global menu ledger plus a centred 68 px dock that hides intelligently: the Menu and Dock workflow in the Neon Confluence dress | `qinda-neon-confluence` |
 | `neon-confluence-shelf` | Neon Confluence · Shelf | 30 px command ledger with the focused application and its menu, a 54 px left task shelf and a 36 px instrument strip | `qinda-neon-confluence` |
 | `qind-qompany` | Ledger and Roster | 28 px top ledger (system menu, focused window, its whole menu, tray, status, label-tape clock) plus a 48 px left roster whose task list shows every member of a container, with the desktops as rungs at its foot; a chapter card on the desktop ([Qind Qompany](qind-qompany.md)) | `qind-qompany` (Qind Qompany); Qind Qompany Seawall is its light twin |
+| `urushi-atelier` | Urushi Atelier | 36 px top bar with upper-left Mac-style global menu and full dedicated status/clock controls, 58 px left rail dedicated to launcher, gather overview, container-aware task roster, and workspace rungs, plus a 68 px auto-hiding bottom dock for pinned apps and Trash; an `atelier-card` desktop timepiece ([Urushi](urushi.md)) | `qinda-urushi` (Urushi Lacquer); Urushi Washi is its light twin |
 | `minimal` | Nothing until you ask | one always-hidden 32 px strip, a third of the width, holding the command palette and four glyphs: no clock, no task buttons, no workspace switcher | `qinda-glass-dark` |
 
 Panel thickness, edge, alignment, length, layer, and hide mode all differ

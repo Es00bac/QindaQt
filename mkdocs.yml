@@ -118,6 +118,7 @@ nav:
       - Status notifier tray: shell/status-tray.md
       - Visual identity: shell/visual-identity.md
       - Qind Qompany: shell/qind-qompany.md
+      - Urushi: shell/urushi.md
       - Wallpapers: shell/wallpapers.md
       - Shell iconography: shell/iconography.md
       - QindaQt icon theme: shell/icon-theme.md
@@ -670,3 +671,4 @@ nav:
       - "0462: Describe the scene to the voice command provider": adr/0462-describe-the-scene-to-the-voice-command-provider.md
       - "0463: Auto-hide maximized title bars": adr/0463-auto-hide-maximized-title-bars.md
       - "0464: Dropped container title rows hang from the top of the screen": adr/0464-dropped-title-rows-hang-from-the-top.md
+      - "0465: Add the Urushi option set, lacquer-inlay chrome, multi-input applets, and split-pane focus clarity": adr/0465-add-the-urushi-option-set-inlay-chrome-and-multi-input-applets.md

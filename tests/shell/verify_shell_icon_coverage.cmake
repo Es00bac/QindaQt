@@ -85,6 +85,8 @@ require_declaration("src/shell/start_menu/qml/StartMenuApplet.qml" "startMenuBut
 require_declaration("src/shell/desktop_surface/qml/DesktopIconTile.qml" "desktopIconsTile")
 # Chapter card (ADR-0455): a text-and-tape desktop card, no icon of its own.
 require_declaration("src/shell/desktop_surface/qml/ChapterCard.qml" "chapterCard")
+# Atelier card (ADR-0465): Urushi lacquer timepiece desktop card, no icon of its own.
+require_declaration("src/shell/desktop_surface/qml/AtelierCard.qml" "atelierCard")
 # Task-list roster (ADR-0455): one icon per window on each plate.
 require_declaration("src/shell/task_list/applet/qml/TaskListRosterPlate.qml" "taskListRosterIcon")
 require_declaration("src/shell/task_list/applet/qml/TaskListRosterMember.qml" "taskListRosterMemberIcon")
@@ -176,6 +178,6 @@ foreach(icon_name IN ITEMS virtual-desktops user-desktop)
     require_icon("src/shell/desktop_controls/src/command_search_collectors.cpp" "${icon_name}")
 endforeach()
 
-foreach(theme IN ITEMS qinda-dark qinda-dusk qinda-high-contrast qinda-light qinda-macos qinda-bliss)
+foreach(theme IN ITEMS qinda-dark qinda-dusk qinda-high-contrast qinda-light qinda-macos qinda-bliss qinda-urushi qinda-urushi-washi)
     require_declaration("data/themes/${theme}.json" "\"iconTheme\"")
 endforeach()

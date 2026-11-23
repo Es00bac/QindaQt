@@ -28,6 +28,9 @@ install(DIRECTORY "${PROJECT_SOURCE_DIR}/data/screensavers/tidal-observatory"
 # The Lantern: three finished night paintings held still (ADR-0455).
 install(DIRECTORY "${PROJECT_SOURCE_DIR}/data/screensavers/the-lantern"
     DESTINATION "${KDE_INSTALL_DATADIR}/qindaqt/screensavers" COMPONENT Shell)
+# Kintsugi Nocturne: Urushi lacquer & washi scene (ADR-0465).
+install(DIRECTORY "${PROJECT_SOURCE_DIR}/data/screensavers/urushi-kintsugi"
+    DESTINATION "${KDE_INSTALL_DATADIR}/qindaqt/screensavers" COMPONENT Shell)
 # AGENT-GUARD: the painted production study is not the requested finished
 # anime sequence. Ordinary packages must not advertise it as delivery.
 option(QINDAQT_INSTALL_NEON_STUDY "Install unfinished Neon Confluence production study for developer QA" OFF)

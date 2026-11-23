@@ -27,8 +27,10 @@ Item {
     id: root
 
     required property var access
+    property var dockAccess: null
     property bool vertical: true
     property bool reducedMotion: false
+    property bool inlayMode: false
 
     readonly property string phase: access !== null ? access.phaseText : "unavailable"
     readonly property var entryRows: access === null ? [] : access.entryRows
@@ -59,9 +61,34 @@ Item {
     objectName: "taskListRoster"
     // ADR-0458: authored at 10 pt, grown with the text like the panel.
     readonly property real growth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
+    readonly property int resolvedBarWidth: vertical
+        ? Math.max(Math.round(40 * growth), Math.min(Math.round(50 * growth), width > 0 ? width - 4 : Math.round(44 * growth)))
+        : Math.max(24, height - 8)
     implicitWidth: vertical ? Math.round(44 * growth) : strip.implicitWidth
     implicitHeight: vertical ? strip.implicitHeight : Math.round(32 * growth)
     clip: true
+
+    function moveEntry(fromIndex, delta) {
+        const toIndex = fromIndex + delta
+        if (access === null || toIndex < 0 || toIndex >= entryRows.length)
+            return
+        const movedId = String(entryRows[fromIndex]?.taskId ?? "")
+        const targetId = String(entryRows[toIndex]?.taskId ?? "")
+        if (movedId.length > 0 && targetId.length > 0 && typeof access.reorderTask === "function")
+            access.reorderTask(movedId, targetId, delta > 0)
+    }
+
+    function focusPlate(plateIndex) {
+        if (plateIndex < 0 || plateIndex >= plates.count)
+            return false
+        const item = plates.itemAt(plateIndex)
+        if (item !== null) {
+            item.forceActiveFocus(Qt.TabFocusReason)
+            reveal(item)
+            return true
+        }
+        return false
+    }
 
     Accessible.role: Accessible.Grouping
     Accessible.name: qsTr("Task list")
@@ -107,10 +134,14 @@ Item {
 
                     entry: rowData
                     access: root.access
+                    dockAccess: root.dockAccess
+                    stripMove: root.moveEntry
+                    inlayMode: root.inlayMode
+                    rosterHost: root
+                    plateIndex: index
                     members: rowData.kind === "container" ? root.membersOf(rowData) : []
                     vertical: root.vertical
-                    thickness: root.vertical ? Math.round(40 * root.growth)
-                                 : Math.max(20, root.height - 8)
+                    thickness: root.resolvedBarWidth
                     reducedMotion: root.reducedMotion
                     Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
@@ -123,6 +154,65 @@ Item {
                 }
             }
         }
+
+        WheelHandler {
+            enabled: flick.interactive
+            onWheel: (event) => {
+                const delta = event.pixelDelta.y !== 0 ? -event.pixelDelta.y
+                    : (-event.angleDelta.y / 120.0) * 44
+                if (root.vertical) {
+                    flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height,
+                                                          flick.contentY + delta))
+                } else {
+                    const dx = event.pixelDelta.x !== 0 ? -event.pixelDelta.x : delta
+                    flick.contentX = Math.max(0, Math.min(flick.contentWidth - flick.width,
+                                                          flick.contentX + dx))
+                }
+            }
+        }
+    }
+
+    // Visual overflow chevrons so hidden windows are never silently clipped.
+    T.ToolButton {
+        objectName: "taskListRosterScrollPrev"
+        visible: root.vertical && flick.contentHeight > flick.height && flick.contentY > 2
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: parent.width
+        height: 18
+        padding: 0
+        focusPolicy: Qt.NoFocus
+        Accessible.name: qsTr("Scroll tasks up")
+        onClicked: flick.contentY = Math.max(0, flick.contentY - 64)
+        contentItem: Text {
+            text: "▲"
+            color: Tokens.accent.default
+            font.pixelSize: 10
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
+        background: Rectangle { color: Qt.alpha(Tokens.bg.raised, 0.92) }
+    }
+    T.ToolButton {
+        objectName: "taskListRosterScrollNext"
+        visible: root.vertical && flick.contentHeight > flick.height
+                 && flick.contentY < flick.contentHeight - flick.height - 2
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: parent.width
+        height: 18
+        padding: 0
+        focusPolicy: Qt.NoFocus
+        Accessible.name: qsTr("Scroll tasks down")
+        onClicked: flick.contentY = Math.min(flick.contentHeight - flick.height, flick.contentY + 64)
+        contentItem: Text {
+            text: "▼"
+            color: Tokens.accent.default
+            font.pixelSize: 10
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
+        background: Rectangle { color: Qt.alpha(Tokens.bg.raised, 0.92) }
     }
 
     // Keeps a keyboard-focused plate inside the viewport.

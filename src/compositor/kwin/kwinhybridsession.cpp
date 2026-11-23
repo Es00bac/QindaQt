@@ -68,6 +68,9 @@ HybridChrome::ChromeMetrics chromeMetrics()
     // Contained windows keep a handlebar, not a full title bar (ADR-0131), so
     // member title regions match what the decoration draws.
     metrics.memberTitleHeight = Decoration::DecorationMemberHandleHeight;
+    // Give tiled split panes a crisp 4 px seam so the active pane's focus
+    // edge stays unmistakable even when member titlebars are hidden or CSD.
+    metrics.dividerVisualThickness = 4.0;
     return metrics;
 }
 

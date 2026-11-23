@@ -71,6 +71,10 @@ struct DecorationVisualStyle {
     // value; do not derive a cut anywhere else or the silhouettes disagree.
     qreal chamferCut = 0.0;
     bool chamferTopRight = false;
+    // Urushi Lacquer Inlay (ADR-0465): adds a subtle inner metallic fillet on
+    // smooth rounded frames when active.
+    bool inlayFrame = false;
+    QColor inlayColor;
 };
 
 // The flattened chrome the compositor publishes to every decoration as the
@@ -170,9 +174,14 @@ struct DecorationChrome {
     bool chamferTopRight = false;
 
     [[nodiscard]] bool chamfered() const { return cornerStyle == QLatin1String("chamfer"); }
+    [[nodiscard]] bool inlayed() const { return cornerStyle == QLatin1String("inlay"); }
     [[nodiscard]] bool liveryDressing() const
     {
         return titleDressing == QLatin1String("livery") && livery.isValid();
+    }
+    [[nodiscard]] bool inlayDressing() const
+    {
+        return titleDressing == QLatin1String("inlay");
     }
 
     [[nodiscard]] static DecorationChrome
