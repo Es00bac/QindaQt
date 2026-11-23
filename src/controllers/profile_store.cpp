@@ -75,7 +75,7 @@ bool ProfileStore::save(QString &reason) const {
     return true;
 }
 Profile ProfileStore::profile(const QString &id, const QString &family) const {
-    return m_profiles.value(id, m_profiles.value(defaultFamilyId(family), defaultProfile()));
+    return m_profiles.value(id, m_profiles.value(defaultFamilyId(family), defaultProfile(family)));
 }
 void ProfileStore::set(const QString &id, const Profile &p, const QJsonObject &description) {
     m_profiles[id] = p;

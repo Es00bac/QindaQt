@@ -98,6 +98,13 @@ qindaqt_enable_warnings(qindaqt_settings_input_backend_qml)
 # Route QML pages.
 set(QINDAQT_INPUT_SETTINGS_QML_OUTPUT_DIRECTORY
     "${CMAKE_BINARY_DIR}/qml/QindaQt/SettingsApp/Input")
+set(controller_mapper_qml
+    qml/ControllerActionPicker.qml
+    qml/ControllerDiagram.qml
+    qml/ControllerLayouts.js
+    qml/ControllerMapButton.qml
+    qml/ControllerVisualMapper.qml
+)
 qt_add_library(qindaqt_settings_input_qml SHARED)
 qt_add_qml_module(
     qindaqt_settings_input_qml
@@ -106,6 +113,19 @@ qt_add_qml_module(
     CLASS_NAME QindaQtSettingsInputPlugin
     OUTPUT_DIRECTORY "${QINDAQT_INPUT_SETTINGS_QML_OUTPUT_DIRECTORY}"
     TYPEINFO qindaqt_settings_input.qmltypes
+    RESOURCES
+        qml/controller-art/dualsense.png
+        qml/controller-art/dualshock4.png
+        qml/controller-art/legends-gamer-mini.png
+        qml/controller-art/logitech-f310.png
+        qml/controller-art/snes.png
+        qml/controller-art/steam-controller.png
+        qml/controller-art/stratus-xl.png
+        qml/controller-art/t16000m.png
+        qml/controller-art/tflight-stick-x.png
+        qml/controller-art/xbox-360.png
+        qml/controller-art/xbox-one.png
+        qml/controller-art/xbox-series.png
     QML_FILES
         qml/InputKeyboardSection.qml
         qml/InputPage.qml
@@ -115,7 +135,7 @@ qt_add_qml_module(
         qml/InputTabletSection.qml
         qml/InputTouchSection.qml
         qml/InputControllerSection.qml
-        qml/ControllerBindingRow.qml
+        ${controller_mapper_qml}
         qml/ControllerBindingEditor.qml
         qml/InputCombinationEditor.qml
         qml/InputEditorDialog.qml
@@ -174,7 +194,7 @@ install(
         qml/InputTabletSection.qml
         qml/InputTouchSection.qml
         qml/InputControllerSection.qml
-        qml/ControllerBindingRow.qml
+        ${controller_mapper_qml}
         qml/ControllerBindingEditor.qml
         qml/InputCombinationEditor.qml
         qml/InputEditorDialog.qml
@@ -196,5 +216,10 @@ install(
         qml/TabletPressureScribble.qml
         qml/TabletPressureSection.qml
     DESTINATION "${QT6_INSTALL_QML}/QindaQt/SettingsApp/Input"
+    COMPONENT SettingsAppearanceRuntime
+)
+install(
+    FILES qml/controller-art/CREDITS.md
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/qindaqt/controller-art"
     COMPONENT SettingsAppearanceRuntime
 )

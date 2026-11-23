@@ -20,7 +20,9 @@ InputEditorDialog {
     property bool awaitingSave:false
     property string failure: ""
     readonly property bool stale: controllerId !== controllerModel.selectedId || pageId !== (controllerModel.currentPage.id ?? "") || !controllerModel.available
-    readonly property var editableActions: controllerModel.actions.filter(item => item.value !== "shortcut")
+    readonly property var controller: controllerModel.selected
+    readonly property bool hasGyro: Boolean(controller.hasGyro ?? (controller.template
+        && ["dualsense", "playstation", "nintendo"].includes(controller.family)))
     readonly property var value: action === "combination" ? combination.value
         : action === "macro" ? ({action:"macro", macro:macroId})
         : action === "text" ? ({action: action, text: textBlock.text})
@@ -28,13 +30,14 @@ InputEditorDialog {
     readonly property string validation: action === "macro" && (!macroModel || !macroModel.available || !macroModel.macros.some(macro => macro.id === macroId)) ? qsTr("Choose a saved macro or create one.") : controllerModel.bindingError(value)
     parent: T.Overlay.overlay
     anchors.centerIn: parent
-    width: Math.min(680, parent ? parent.width - 32 : 680)
-    height: Math.min(implicitHeight, parent ? parent.height - 32 : 760)
+    width: Math.max(0, Math.min(740, (parent?.width ?? 772) - 32))
+    height: Math.max(0, Math.min(implicitHeight, (parent?.height ?? 792) - 32))
     modal: true
     focus: true
-    title: qsTr("Bind %1").arg(binding.label)
+    objectName: "controllerBindingEditor"
+    title: qsTr("Configure %1").arg(binding.label)
     closePolicy: T.Popup.CloseOnEscape
-    onOpened: actionChoice.forceActiveFocus()
+    onOpened: actionChoice.focusCategory()
     Connections {
         target:root.controllerModel
         function onEditCompleted(ok) {
@@ -47,19 +50,26 @@ InputEditorDialog {
         clip: true
         implicitHeight: body.implicitHeight
         contentWidth: availableWidth
+        contentHeight: body.implicitHeight
         ColumnLayout {
             id: body
             width: parent.width
             spacing: Tokens.space["3"]
-            ComboBox {
+            Label {
+                Layout.fillWidth: true
+                text: qsTr("Current binding · %1").arg(root.binding.summary ?? qsTr("Unassigned"))
+                muted: true
+                wrapMode: Text.Wrap
+                textFormat: Text.PlainText
+            }
+            ControllerActionPicker {
                 id: actionChoice
                 objectName: "controllerBindingType"
                 Layout.fillWidth: true
-                model: root.editableActions
-                textRole: "label"; valueRole: "value"
-                currentIndex: Math.max(0, root.editableActions.findIndex(item => item.value === root.action))
-                Accessible.name: qsTr("Binding type")
-                onActivated: index => { root.action = root.editableActions[index].value; currentIndex = Qt.binding(() => Math.max(0, root.editableActions.findIndex(item => item.value === root.action))) }
+                actions: root.controllerModel.actions
+                action: root.action
+                hasGyro: root.hasGyro
+                onActionChosen: action => root.action = action
             }
             InputCombinationEditor {
                 id: combination
@@ -68,25 +78,34 @@ InputEditorDialog {
                 bindingModel: root.controllerModel
                 initialBinding: root.controllerModel.combination(root.binding)
             }
-            T.TextArea {
-                id: textBlock
-                objectName: "controllerTextBlock"
+            T.ScrollView {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 220
+                Layout.preferredHeight: 180
                 visible: root.action === "text"
-                text: root.binding.text ?? ""
-                textFormat: TextEdit.PlainText
-                wrapMode: TextEdit.Wrap
-                selectByMouse: true
-                placeholderText: qsTr("Enter the text to insert, including line breaks…")
-                color: Tokens.fg.default
-                selectionColor: Tokens.accent.default
-                selectedTextColor: Tokens.accent.fg
-                font.family: Tokens.type.fontFamily
-                font.pointSize: Tokens.type.body
-                padding: Tokens.space["3"]
-                Accessible.name: qsTr("Text block")
-                background: Rectangle { color: Tokens.bg.raised; radius: Tokens.radius.s; border.color: textBlock.activeFocus ? Tokens.focus.ring : Tokens.outline.strong; border.width: 1 }
+                clip: true
+                contentWidth: availableWidth
+                T.TextArea {
+                    id: textBlock
+                    objectName: "controllerTextBlock"
+                    text: root.binding.text ?? ""
+                    textFormat: TextEdit.PlainText
+                    wrapMode: TextEdit.Wrap
+                    selectByMouse: true
+                    placeholderText: qsTr("Enter the text to insert, including line breaks…")
+                    color: Tokens.fg.default
+                    selectionColor: Tokens.accent.default
+                    selectedTextColor: Tokens.accent.fg
+                    font.family: Tokens.type.fontFamily
+                    font.pointSize: Tokens.type.body
+                    padding: Tokens.space["3"]
+                    Accessible.name: qsTr("Text block")
+                    background: Rectangle {
+                        color: Tokens.bg.raised
+                        radius: Tokens.radius.s
+                        border.color: textBlock.activeFocus ? Tokens.focus.ring : Tokens.outline.strong
+                        border.width: 1
+                    }
+                }
             }
             ComboBox {
                 id: target
@@ -99,6 +118,7 @@ InputEditorDialog {
                 Accessible.name: qsTr("Target button profile")
             }
             ComboBox {
+                objectName: "controllerMacroChoice"
                 visible:root.action === "macro"
                 Layout.fillWidth:true
                 model:root.macroModel ? root.macroModel.macros : []
@@ -108,6 +128,7 @@ InputEditorDialog {
                 onActivated:index => root.macroId = root.macroModel.macros[index].id
             }
             Button { emphasized: false;
+                objectName: "controllerMacroCreate"
                 visible:root.action === "macro"
                 text:qsTr("Create a macro…")
                 enabled:root.macroModel !== null && root.macroModel.available && !root.macroModel.busy
@@ -115,10 +136,22 @@ InputEditorDialog {
             }
             Label {
                 Layout.fillWidth: true
-                visible: root.action === "text" || root.action.endsWith("page") || root.action === "dictate" || root.action === "voice-command"
-                text: root.action === "text" ? qsTr("Inserts once per press, preserving Unicode and line breaks. Up to 4,096 UTF-8 bytes. Switching windows or pausing controller input cancels the remaining text.")
-                    : root.action === "dictate" || root.action === "voice-command" ? qsTr("Hold while speaking; release to finish.")
-                    : qsTr("Changes the button map and controller LED color once per press. Assign Next button profile to the same button on each page to cycle back.")
+                visible: text.length > 0
+                text: {
+                    switch (root.action) {
+                    case "text": return qsTr("Inserts once per press, preserving Unicode and line breaks. Up to 4,096 UTF-8 bytes.")
+                    case "dictate":
+                    case "voice-command": return qsTr("Hold while speaking, then release to finish.")
+                    case "hold-gyro": return qsTr("Move the pointer with the gyro while this control is held.")
+                    case "toggle-gyro": return qsTr("Each press turns gyro mouse control on or off.")
+                    case "hold-page": return qsTr("Use the target profile while this control is held.")
+                    case "next-page":
+                    case "previous-page":
+                    case "switch-page": return qsTr("Change the active button profile when pressed.")
+                    case "macro": return qsTr("Run a saved sequence when pressed.")
+                    default: return ""
+                    }
+                }
                 wrapMode: Text.Wrap
                 muted: true
             }
