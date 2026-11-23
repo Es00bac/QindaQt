@@ -63,7 +63,7 @@ QList<SettingsRouteDestination> inputDestinations() {
       {.id = QStringLiteral("controllers"),
        .title = QCoreApplication::translate(SearchContext, "Controllers"),
        .keywords = keywordList(QT_TRANSLATE_NOOP(
-           "SettingsSearch", "controller, gamepad, xbox, playstation, dualsense, nintendo, gyro, dictation button, profiles, layers, LED"))},
+           "SettingsSearch", "controller, controller picture, button map, gamepad, xbox, playstation, dualsense, nintendo, gyro, dictation button, profiles, layers, LED, joystick, flight stick, arcade stick, steam controller"))},
   };
 }
 

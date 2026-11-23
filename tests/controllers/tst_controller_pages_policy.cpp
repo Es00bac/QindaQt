@@ -63,6 +63,21 @@ private Q_SLOTS:
         QFETCH(QJsonObject, binding); auto p = defaultProfile(); const auto before = p; QString reason;
         QVERIFY(!applyPatch({{"enabled", false}, {"bindings", QJsonObject{{"south", binding}}}}, p, reason)); QCOMPARE(p, before);
     }
+    void rawControlIdsAreBoundedAndClearToAnImplicitDefault() {
+        auto profile = defaultProfile("joystick");
+        const auto initial = profile;
+        QString reason;
+        const QJsonObject click{{"action", "left-click"}};
+        for (const auto &id : QStringList{"button-0", "button-01", "button-65", "hat-5-up", "hat-1-center"}) {
+            QVERIFY(!applyPatch({{"enabled", false}, {"bindings", QJsonObject{{id, click}}}}, profile, reason));
+            QCOMPARE(reason, "invalid-binding");
+            QCOMPARE(profile, initial);
+        }
+        QVERIFY(applyPatch({{"bindings", QJsonObject{{"button-64", click}, {"hat-4-up-left", click}}}}, profile, reason));
+        QVERIFY(applyPatch({{"bindings", QJsonObject{{"button-64", QJsonObject{{"action", "none"}}}}}}, profile, reason));
+        QVERIFY(!activePage(profile).bindings.contains("button-64"));
+        QCOMPARE(activePage(profile).bindings.value("hat-4-up-left").action, "left-click");
+    }
     void pageReferencesLimitsAndNamesAreAtomic() {
         auto p = defaultProfile(); const auto before = p; QString reason;
         QVERIFY(!applyPatch({{"activePage", "missing"}, {"bindings", QJsonObject{}}}, p, reason)); QCOMPARE(p, before);

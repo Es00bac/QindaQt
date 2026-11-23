@@ -9,6 +9,7 @@ import QindaQt.Tokens 1.0
 ColumnLayout {
     id: root
     required property var controllerModel
+    required property var buttons
     property bool removing: false
     property bool editing: false
     property bool creating: false
@@ -32,31 +33,12 @@ ColumnLayout {
     SectionHeader { Layout.fillWidth: true; title: qsTr("Button profiles") }
     Label {
         Layout.fillWidth: true
-        text: qsTr("Each profile is a page of button bindings with its own LED color. Mouse and gyro preferences stay shared. Choose a page to edit; Use profile activates it. Temporary layers are selected by their held button.")
+        text: qsTr("Use profile activates the map you are editing. Temporary layers are active while their assigned control is held.")
         wrapMode: Text.Wrap
     }
-    FormRow {
+    Flow {
         Layout.fillWidth: true
-        label: qsTr("Edit profile")
-        editor: RowLayout {
-            Rectangle { width: 20; height: 20; radius: 10; color: root.page.color ?? "transparent"; border.width: 1; border.color: Tokens.outline.strong }
-            ComboBox {
-                objectName: "controllerActiveProfile"
-                Layout.preferredWidth: 280
-                model: root.controllerModel.pages
-                textRole: "name"; valueRole: "id"
-                currentIndex: Math.max(0, root.controllerModel.pages.findIndex(page => page.id === root.page.id))
-                enabled: root.controllerModel.available && !root.controllerModel.busy
-                Accessible.name: qsTr("Active button profile")
-                onActivated: index => {
-                    root.controllerModel.selectPage(root.controllerModel.pages[index].id)
-                    currentIndex = Qt.binding(() => Math.max(0, root.controllerModel.pages.findIndex(page => page.id === root.page.id)))
-                }
-            }
-        }
-    }
-    RowLayout {
-        Layout.fillWidth: true
+        spacing: Tokens.space["2"]
         Button { emphasized: false; objectName: "controllerNewProfile"; text: qsTr("New profile"); enabled: !root.controllerModel.busy && root.controllerModel.pages.length < 12; onClicked: root.edit(true) }
         Button { emphasized: false; text:qsTr("Use profile"); enabled:!root.controllerModel.busy && !root.page.layer && root.config.activePage !== root.page.id; onClicked:root.controllerModel.setOption("activePage", root.page.id) }
         Button { emphasized: false; text: qsTr("Name and color…"); enabled: !root.controllerModel.busy; onClicked: root.edit(false) }
@@ -78,8 +60,8 @@ ColumnLayout {
         description: qsTr("Assign Next button profile to this button on every page")
         editor: ComboBox {
             objectName: "controllerCycleProfileButton"
-            width: 320
-            readonly property var choices: [{id:"", label:qsTr("Choose a button…")}].concat(root.controllerModel.buttons)
+            width: root.width >= 580 ? 320 : Math.max(0, Math.min(270, root.width - (root.width >= 480 ? 240 : 0)))
+            readonly property var choices: [{id:"", label:qsTr("Choose a button…")}].concat(root.buttons)
             model: choices
             textRole: "label"; valueRole: "id"
             currentIndex: Math.max(0, choices.findIndex(button => button.id === root.controllerModel.pageSwitcher))
