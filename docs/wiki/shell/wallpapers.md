@@ -83,6 +83,11 @@ collection: five 1672 × 941 paintings and two procedural 2560 × 1440 plates
 that `tools/render-stitched-ring OUT.png dark|light [WIDTH HEIGHT]` redraws at
 any size. Their briefs and hashes are in `docs/art/qind-qompany/`.
 
+The five `urushi-*` pictures belong to the [Urushi](urushi.md) option set
+(`urushi-kintsugi-night`, `urushi-washi-gold`, `urushi-vermilion-moon`,
+`urushi-celadon-mist`, and `urushi-obsidian-rings`) and are rendered
+deterministically at 2560 × 1440 by `tools/render-urushi-wallpapers`.
+
 `tools/import-wallpapers LIST.json` adds more. The list is a JSON array of
 `{"source", "title", "description", "credit"}` objects (credit defaults to
 "Jarrod C, AI-assisted"). The tool:

@@ -24,7 +24,7 @@
       "format": {"type": "string", "enum": ["locale", "12-hour", "24-hour"], "default": "locale"},
       "showSeconds": {"type": "boolean", "default": false},
       "showDate": {"type": "boolean", "default": true},
-      "presentation": {"type": "string", "enum": ["standard", "luna", "tape"], "default": "standard"}
+      "presentation": {"type": "string", "enum": ["standard", "luna", "tape", "atelier"], "default": "standard"}
     }
   }
 }

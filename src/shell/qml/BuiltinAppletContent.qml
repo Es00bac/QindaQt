@@ -57,6 +57,7 @@ Item {
     // dressing and `presentation: "luna"` the per-instance profile opt-in.
     // Either one selects the Luna path of a renderer that has one.
     property bool lunaMode: false
+    property bool inlayMode: false
     readonly property bool luna: lunaMode
         || (applet.settings ?? ({})).presentation === "luna"
     readonly property var runtime: applet.runtime ?? ({})
@@ -123,8 +124,9 @@ Item {
         || taskListReady || statusNotifierReady || desktopControlReady
         || startMenuReady
     readonly property bool selected:
-        notificationCenterReady && notificationCenterAppletAccess !== null
-        && Boolean(notificationCenterAppletAccess.centerOpen)
+        (notificationCenterReady && notificationCenterAppletAccess !== null
+         && Boolean(notificationCenterAppletAccess.centerOpen))
+        || (clockReady && renderer.item !== null && Boolean(renderer.item.popupOpen))
 
     // AGENT-CONTRACT: BuiltinAppletRegistry is the compiled trust root; this
     // dispatcher is only its presentation inventory. Focused tests must fail
@@ -140,6 +142,7 @@ Item {
         dockTileSize: root.dockTileSize
         reducedMotion: root.reducedMotion
         dockZoomEnabled: root.dockZoomEnabled
+        inlayMode: root.inlayMode
         appletSettings: root.applet.settings ?? ({})
     }
 
@@ -369,8 +372,11 @@ Item {
             anchors.fill: parent
             visible: root.taskListReady
             access: root.taskListAppletAccess
+            dockAccess: root.desktopControlsAccess !== null
+                ? (root.desktopControlsAccess.quickLaunch ?? null) : null
             vertical: root.vertical
             reducedMotion: root.reducedMotion
+            inlayMode: root.inlayMode
         }
     }
 

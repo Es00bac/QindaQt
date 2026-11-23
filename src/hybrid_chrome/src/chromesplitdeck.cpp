@@ -4,6 +4,8 @@
 #include "qindaqt/hybrid_chrome/chromeidentity.h"
 
 #include "chromechamfer.h"
+#include "chromeinlay.h"
+#include "chromememberfocus.h"
 
 #include <QPainter>
 #include <QPen>
@@ -349,11 +351,14 @@ void ChromeSplitDeck::paint(QPainter &painter, const ChromeRenderPlan &plan,
                           plan.titleTab.width(), plan.outerTitleBar.height());
     painter.fillRect(titleRow, tabFill);
     const bool cutCorners = plan.style.material.cutCorners;
+    const bool inlayChrome = plan.style.material.inlayChrome;
     if (cutCorners && plan.style.material.liveryTitle) {
         Chamfer::paintNameTabDressing(
             painter, plan, titleRow, Chamfer::rowCut(plan, plan.metrics.cornerRadius),
             readableInk(tabFill, plan.containerTitleIsGenerated ? palette.textMuted
                                                                 : palette.text));
+    } else if (inlayChrome) {
+        Inlay::paintNameTab(painter, plan, titleRow, tabFill);
     }
     if (!plan.containerTitle.isEmpty() && plan.titleLabelRect.width() > 2.0 * TitleTextInset) {
         const QColor ink = readableInk(tabFill, plan.containerTitleIsGenerated ? palette.textMuted
@@ -367,9 +372,12 @@ void ChromeSplitDeck::paint(QPainter &painter, const ChromeRenderPlan &plan,
                          Qt::AlignVCenter | Qt::AlignLeft, elided);
     }
     // Deck background, then cards deepest first so nearer cards overlap.
-    painter.fillRect(QRectF(plan.deckPiece.left(), plan.outerTitleBar.top(),
-                            plan.deckPiece.width(), plan.outerTitleBar.height()),
-                     palette.surface);
+    const QRectF deckRect(plan.deckPiece.left(), plan.outerTitleBar.top(),
+                          plan.deckPiece.width(), plan.outerTitleBar.height());
+    painter.fillRect(deckRect, palette.surface);
+    if (inlayChrome) {
+        Inlay::paintDeckBackdrop(painter, plan, deckRect);
+    }
     QVector<qsizetype> order;
     for (qsizetype index = 0; index < plan.tabs.size(); ++index) {
         if (plan.tabs[index].deckDepth <= VisibleDepth) {
@@ -402,14 +410,26 @@ void ChromeSplitDeck::paint(QPainter &painter, const ChromeRenderPlan &plan,
                 return clip;
             }());
         }
-        painter.setPen(QPen(palette.border, plan.borderHairline));
+        const QPen cardPen = tab.active && plan.tabs.size() > 1
+            ? QPen(plan.identity.border, std::max(plan.borderHairline * 1.5, 1.25))
+            : QPen(palette.border, plan.borderHairline);
+        painter.setPen(cardPen);
         painter.setBrush(fill);
         painter.drawPath(card);
+        if (inlayChrome) {
+            Inlay::paintDeckCard(painter, plan, tab, card, fill);
+        }
+        if (tab.active) {
+            MemberFocus::paintActiveTabBeacon(painter, plan, tab.rect, 11.0);
+        }
         if (tab.rect.width() >= MinimumLabelledCardWidth) {
             const QColor ink = tab.active ? plan.identity.textOnFill
                                           : readableInk(fill, palette.textMuted);
             painter.setPen(ink);
-            const QRectF text = tab.rect.adjusted(TitleTextInset, 0.0, -TitleTextInset, 0.0);
+            const qreal leftPad = tab.active && plan.tabs.size() > 1 && tab.rect.width() >= 96.0
+                ? TitleTextInset + 10.0
+                : TitleTextInset;
+            const QRectF text = tab.rect.adjusted(leftPad, 0.0, -TitleTextInset, 0.0);
             painter.drawText(text, Qt::AlignCenter,
                              metrics.elidedText(tab.title, Qt::ElideRight, text.width()));
         }

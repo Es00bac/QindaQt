@@ -134,3 +134,30 @@ Title: Neon Confluence Industrial. Credit: Jarrod C, AI-assisted. The industrial
 ### neon-confluence-harbor
 
 Title: Neon Confluence Harbor. Credit: Jarrod C, AI-assisted. The harbor environment from `data/screensavers/neon-confluence/city/people/10-environment.png`, with no characters. Bundled as a 1672 × 941 PNG; source SHA-256 74da7a32a1231d93162537959fbcd8e0a99bcac09c329ed10a146508e5fdee39.
+
+## Urushi Atelier collection
+
+Five deterministic procedural plates rendered at 2560 × 1440 by
+`tools/render-urushi-wallpapers` for the Urushi Lacquer and Urushi Washi option
+set (ADR-0465). Every composition keeps its top band and left rail calm for
+panels, windows, and the bottom-left Atelier Timepiece.
+
+### urushi-kintsugi-night
+
+Title: Urushi Kintsugi Night. Credit: QindaQt, procedural (`tools/render-urushi-wallpapers`). Deep smoked obsidian lacquer crossed by branching burnished-gold kintsugi fractures with warm lantern bloom at the lower right and floating gold-leaf motes. Bundled as a 2560 × 1440 PNG; source SHA-256 27a942853e036fbad39b19cf63e7a15585f0eae73fff2a4b3184997bb974b031.
+
+### urushi-washi-gold
+
+Title: Urushi Washi Gold. Credit: QindaQt, procedural (`tools/render-urushi-wallpapers`). Warm sunlit handmade washi silk paper with layered sumi-ink mountain washes, gilded solar arcs, and a subtle kintsugi horizon filament; the light theme's companion. Bundled as a 2560 × 1440 PNG; source SHA-256 94aee51bbc31cdfccd6c258e92f7d5e21daba5d1274d937ba8c8df32c3369afb.
+
+### urushi-vermilion-moon
+
+Title: Urushi Vermilion Moon. Credit: QindaQt, procedural (`tools/render-urushi-wallpapers`). Architectural vermilion-and-obsidian moon-gate pavilion framing a luminous gold moon reflected across gently rippled midnight water with drifting lantern embers. Bundled as a 2560 × 1440 PNG; source SHA-256 ac53dbd15a4b64f036c8018b75baab63822984cc2ee7789f0e63a4adc34f8473.
+
+### urushi-celadon-mist
+
+Title: Urushi Celadon Mist. Credit: QindaQt, procedural (`tools/render-urushi-wallpapers`). Nocturnal slate-jade terraced mountain ridges emerging from warm golden valley mist with fine gilded crest contours under quiet night stars. Bundled as a 2560 × 1440 PNG; source SHA-256 c69479b17169890fd5b466459f645b093585b13b603e2d7e4e8a5b0f123c280b.
+
+### urushi-obsidian-rings
+
+Title: Urushi Obsidian Rings. Credit: QindaQt, procedural (`tools/render-urushi-wallpapers`). Satin brushed smoked-obsidian lacquer engraved with concentric burnished-gold compass rings, precision degree ticks, and a vermilion center jewel; the quiet working plate. Bundled as a 2560 × 1440 PNG; source SHA-256 8e0f777560ee56256a5d7b317ed2b7f57ddcc3ca47e6d64a6dceddd6c63dc9b0.

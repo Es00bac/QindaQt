@@ -65,6 +65,8 @@ BuiltinAppletRegistry BuiltinAppletRegistry::firstParty()
         // Desktop-zone date card (ADR-0455): rendered by the desktop surface
         // beside desktop-icons, not by the panel dispatcher.
         QStringLiteral("qindaqt.applets.chapter-card"),
+        // Urushi Atelier desktop timepiece (ADR-0465): rendered by DesktopSurface.
+        QStringLiteral("qindaqt.applets.atelier-card"),
     });
 }
 

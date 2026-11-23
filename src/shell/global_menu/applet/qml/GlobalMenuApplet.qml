@@ -397,7 +397,7 @@ Item {
                          : Math.round((root.height - height) / 2)
         onVisibleChanged: if (!visible && overflowMenu) overflowMenu.dismiss()
         // Like the menu bar, open on press: a sibling popup can own release.
-        onPressed: {
+        function toggleOverflow() {
             const wasOpen = overflowMenu.visible
             root.dismissMenus()
             if (!wasOpen) {
@@ -405,6 +405,12 @@ Item {
                 root.focusFirstMenuItem(overflowMenu)
             }
         }
+        onPressed: toggleOverflow()
+        Keys.onReturnPressed: event => { toggleOverflow(); event.accepted = true }
+        Keys.onEnterPressed: event => { toggleOverflow(); event.accepted = true }
+        Keys.onSpacePressed: event => { toggleOverflow(); event.accepted = true }
+        Keys.onDownPressed: event => { toggleOverflow(); event.accepted = true }
+        Accessible.onPressAction: toggleOverflow()
         contentItem: Text {
             text: overflowIndicator.text
             font: overflowIndicator.font

@@ -18,7 +18,7 @@ document that carries a v2 key is rejected rather than half-read.
 | `radii` | object | Optional; surface class → integer radius `0`–`32` (default `cornerRadius`) |
 | `motion` | object | Optional; motion name → `{duration, easing}` |
 | `accent` | object | Optional; `{ "mode": "fixed" \| "wallpaper" }`, default `fixed` |
-| `cornerStyle` | string | Optional `round` (default) or `chamfer`: the shape of the shell's own surfaces. With `chamfer` panels are painted as plates and applet chips as cut-corner plates ([Qind Qompany](../shell/qind-qompany.md#plate-dressing), [ADR-0455](../adr/0455-add-the-qind-qompany-option-set-and-cut-corner-chrome.md)). The theme map carries the key only when it is `chamfer` |
+| `cornerStyle` | string | Optional `round` (default), `chamfer`, or `inlay` (Urushi translucent lacquer panels and chips, [ADR-0465](../adr/0465-add-the-urushi-option-set-inlay-chrome-and-multi-input-applets.md)): the shape of the shell's own surfaces. With `chamfer` panels are painted as plates and applet chips as cut-corner plates ([Qind Qompany](../shell/qind-qompany.md#plate-dressing), [ADR-0455](../adr/0455-add-the-qind-qompany-option-set-and-cut-corner-chrome.md)). The theme map carries the key only when it is `chamfer` |
 | `decorationTheme` | string | Optional decoration document id (same grammar as `iconTheme`); empty keeps the inline `decoration` block |
 | `variants` | object | Optional `{ "light": id, "dark": id }`, either or both, naming this selection's light and dark twins (theme ids, same grammar); the resolver uses an installed twin of the right kind when the effective scheme calls for it ([ADR-0284](../adr/0284-themes-name-their-light-and-dark-twins.md)) |
 
@@ -66,8 +66,8 @@ of colors, so Appearance can pair any color theme with any decoration:
 | `description` | string | optional |
 | `buttonPlacement`, `tabDirection`, `buttonStyle`, `hoverGlyphs` | as the v1 `decoration` block | defaults `right`, `left-to-right`, `symbols`, `false` |
 | `closeColor`, `minimizeColor`, `maximizeColor`, `restoreColor`, `titleBarColor`, `titleBarInactiveColor` | color | optional; an absent color defers to the color theme's own decoration color |
-| `cornerStyle` | string | optional `round` (default) or `chamfer`: corners of window and container chrome are cut at 45 degrees by `cornerRadius` instead of rounded. A window's title is cut at its top-left corner and its body is square, because client content cannot be clipped to a cut; a container's name tab is cut top-left, its card deck top-right and each card top-left ([ADR-0455](../adr/0455-add-the-qind-qompany-option-set-and-cut-corner-chrome.md)) |
-| `titleDressing` | string | optional `plain` (default) or `livery`: a flat, clean title that carries a 4 px stripe down its left edge and a fine inset line on the window in use; a focused container's name tab carries the stripe in the container's identity color. A `livery` title is never weathered, even though it authors `titleBarColor` |
+| `cornerStyle` | string | optional `round` (default), `chamfer`, or `inlay` (smooth lacquer corners with metallic inlay fillet, [ADR-0465](../adr/0465-add-the-urushi-option-set-inlay-chrome-and-multi-input-applets.md)): corners of window and container chrome are cut at 45 degrees by `cornerRadius` instead of rounded. A window's title is cut at its top-left corner and its body is square, because client content cannot be clipped to a cut; a container's name tab is cut top-left, its card deck top-right and each card top-left ([ADR-0455](../adr/0455-add-the-qind-qompany-option-set-and-cut-corner-chrome.md)) |
+| `titleDressing` | string | optional `plain` (default), `livery`, or `inlay` (satin sheen plus tapered burnished-gold active inlay rail): a flat, clean title that carries a 4 px stripe down its left edge and a fine inset line on the window in use; a focused container's name tab carries the stripe in the container's identity color. A `livery` title is never weathered, even though it authors `titleBarColor` |
 | `liveryColor` | color | optional stripe color for `titleDressing: livery`; absent uses the color theme's `accent` |
 | `material` | object | `opacity`, `blur`, `tint`, `border`, `highlight`, `shadow` as a surface entry (title bar and shared row) |
 | `cornerRadius` | integer `0`–`32` | window frame radius, default `10` |
@@ -80,7 +80,7 @@ A color theme names its companion with `decorationTheme`; the user may
 override the pairing for windows and for containers separately from
 Appearance (`appearance.windowDecoration`, `appearance.containerDecoration`,
 `theme` meaning "follow the color theme"). The shipped documents are `glass`,
-`slate`, `paper`, `aurora`, `studio`, `luna-classic`, and `workshop-issue`; the shipped v2 color
+`slate`, `paper`, `aurora`, `studio`, `luna-classic`, `workshop-issue`, and `lacquer-inlay`; the shipped v2 color
 themes are Qinda Glass (light and dark), Qinda Slate, Qinda Paper, Qinda
 Aurora, and Qinda Studio. Contrast pairs for every built-in theme remain gated
 by the [design-token](../architecture/design-tokens.md) test, extended with the
@@ -96,3 +96,9 @@ author `cornerStyle: chamfer`, opaque unblurred surfaces and the
 `workshop-issue` decoration document, the only shipped document with
 `cornerStyle`, `titleDressing` and `liveryColor`
 ([Qind Qompany](../shell/qind-qompany.md)).
+
+Urushi Lacquer (`qinda-urushi`) and Urushi Washi (`qinda-urushi-washi`) are a
+paired dark and light family that author `cornerStyle: inlay`, translucent
+blurred lacquer surfaces, `QindaOrbit` icons, and the `lacquer-inlay`
+decoration document with the seventeenth `medallions` button style
+([Urushi](../shell/urushi.md), [ADR-0465](../adr/0465-add-the-urushi-option-set-inlay-chrome-and-multi-input-applets.md)).

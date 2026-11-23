@@ -306,6 +306,7 @@ void DesktopMenuSelectionTest::desktopMenuExistsExactlyWhereAGlobalMenuIsHosted(
         {QStringLiteral("neon-confluence"), {true, true, true}},
         {QStringLiteral("neon-confluence-shelf"), {true, true, true}},
         {QStringLiteral("qind-qompany"), {true, true, true}},
+        {QStringLiteral("urushi-atelier"), {true, true, true}},
     };
     int seen = 0;
     for (const auto &profile : profiles.profiles()) {
@@ -340,7 +341,7 @@ void DesktopMenuSelectionTest::desktopMenuExistsExactlyWhereAGlobalMenuIsHosted(
         QVERIFY2(access.desktopMenuShown() == globalMenu, qPrintable(profile.id));
         client.stop();
     }
-    QCOMPARE(seen, 6);
+    QCOMPARE(seen, 7);
 }
 
 QTEST_GUILESS_MAIN(DesktopMenuSelectionTest)

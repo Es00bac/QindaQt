@@ -18,7 +18,7 @@ endif()
 
 find_package(Qt6 6.11 REQUIRED COMPONENTS Test)
 
-foreach(test_name IN ITEMS layout hittest renderer splitdeck chamfer typeface droppedrow)
+foreach(test_name IN ITEMS layout hittest renderer splitdeck chamfer inlay typeface droppedrow)
     qt_add_executable(qindaqt_hybrid_chrome_${test_name}_tests tst_${test_name}.cpp)
     target_link_libraries(
         qindaqt_hybrid_chrome_${test_name}_tests
@@ -32,7 +32,7 @@ foreach(test_name IN ITEMS layout hittest renderer splitdeck chamfer typeface dr
     if(COMMAND qindaqt_enable_warnings)
         qindaqt_enable_warnings(qindaqt_hybrid_chrome_${test_name}_tests)
     endif()
-    if(test_name STREQUAL "renderer" OR test_name STREQUAL "splitdeck" OR test_name STREQUAL "chamfer")
+    if(test_name STREQUAL "renderer" OR test_name STREQUAL "splitdeck" OR test_name STREQUAL "chamfer" OR test_name STREQUAL "inlay")
         target_compile_definitions(
             qindaqt_hybrid_chrome_${test_name}_tests
             PRIVATE QINDAQT_SOURCE_DIR="${CMAKE_CURRENT_LIST_DIR}/../.."
@@ -45,7 +45,7 @@ foreach(test_name IN ITEMS layout hittest renderer splitdeck chamfer typeface dr
 endforeach()
 
 set_tests_properties(
-    hybrid-chrome.renderer hybrid-chrome.splitdeck hybrid-chrome.chamfer hybrid-chrome.typeface
+    hybrid-chrome.renderer hybrid-chrome.splitdeck hybrid-chrome.chamfer hybrid-chrome.inlay hybrid-chrome.typeface
     hybrid-chrome.droppedrow
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
 )

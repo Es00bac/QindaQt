@@ -224,11 +224,19 @@ add_test(
         -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_platemode.qml"
 )
 
+add_test(
+    NAME qindaqt.clock-calendar-offscreen
+    COMMAND $<TARGET_FILE:Qt6::qmltestrunner>
+        -import "${CMAKE_CURRENT_SOURCE_DIR}/qml/imports"
+        -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_clockcalendar.qml"
+)
+
 set_tests_properties(
     qindaqt.panel-geometry-offscreen
     qindaqt.panel-zone-budget-offscreen
     qindaqt.luna-taskbar-offscreen
     qindaqt.plate-mode-offscreen
+    qindaqt.clock-calendar-offscreen
     qindaqt.text-size-offscreen
     qindaqt.decoration-hover
     qindaqt.notification-surfaces-offscreen

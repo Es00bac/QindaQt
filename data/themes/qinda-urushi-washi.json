@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "id": "qinda-urushi-washi",
+  "name": "Urushi Washi",
+  "variant": "light",
+  "iconTheme": "QindaOrbit",
+  "fontFamily": "Zen Kaku Gothic New",
+  "monoFontFamily": "Hack",
+  "cornerRadius": 10,
+  "cornerStyle": "inlay",
+  "motionDuration": 170,
+  "blurEnabled": true,
+  "colors": {
+    "canvas": "#EFE9DF",
+    "surface": "#F7F3EC",
+    "surfaceRaised": "#FFFDF9",
+    "border": "#7A6E65",
+    "text": "#1B161B",
+    "textMuted": "#4E454E",
+    "accent": "#8C5808",
+    "accentText": "#FFFDF9",
+    "danger": "#B02E20"
+  },
+  "decoration": {
+    "buttonPlacement": "left",
+    "tabDirection": "left-to-right",
+    "buttonStyle": "medallions",
+    "hoverGlyphs": false,
+    "titleBarColor": "#F7F3EC",
+    "titleBarInactiveColor": "#E5DED2",
+    "closeColor": "#C94738",
+    "minimizeColor": "#B87A14",
+    "maximizeColor": "#278C68",
+    "restoreColor": "#2C6FA8",
+    "titleDoubleClick": "maximize",
+    "titleWear": false,
+    "containerTitleLayout": "split-deck",
+    "containerTitleDoubleClick": "maximize"
+  },
+  "decorationTheme": "lacquer-inlay",
+  "variants": {
+    "light": "qinda-urushi-washi",
+    "dark": "qinda-urushi"
+  },
+  "surfaces": {
+    "panel": {
+      "opacity": 0.9,
+      "blur": true,
+      "tint": "#F5EFE6",
+      "border": 0.85,
+      "highlight": true,
+      "shadow": 0.9
+    },
+    "popup": {
+      "opacity": 0.94,
+      "blur": true,
+      "border": 0.9,
+      "highlight": true,
+      "shadow": 1.05
+    },
+    "menu": {
+      "opacity": 0.95,
+      "blur": true,
+      "border": 0.9,
+      "highlight": true,
+      "shadow": 1.0
+    },
+    "containerChrome": {
+      "opacity": 0.93,
+      "blur": true,
+      "tint": "#F5EFE6",
+      "border": 0.9,
+      "highlight": true,
+      "shadow": 1.0
+    },
+    "decoration": {
+      "opacity": 0.92,
+      "blur": true,
+      "tint": "#F5EFE6",
+      "border": 0.85,
+      "highlight": true,
+      "shadow": 1.0
+    }
+  },
+  "radii": {
+    "panel": 0,
+    "popup": 12,
+    "menu": 10,
+    "containerChrome": 10,
+    "decoration": 12
+  },
+  "motion": {
+    "popup": {
+      "duration": 210,
+      "easing": "decelerate"
+    },
+    "menu": {
+      "duration": 140,
+      "easing": "decelerate"
+    },
+    "rollup": {
+      "duration": 220,
+      "easing": "standard"
+    },
+    "hover": {
+      "duration": 95,
+      "easing": "decelerate"
+    }
+  },
+  "accent": {
+    "mode": "fixed"
+  }
+}

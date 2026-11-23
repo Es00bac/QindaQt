@@ -110,7 +110,7 @@ bool readSchemaV2(const QJsonObject &root, ThemeSpec *theme, QString *error)
     if (!cornerStyle.isUndefined()) {
         if (!cornerStyle.isString()
             || !DecorationThemeTokens::cornerStyles().contains(cornerStyle.toString())) {
-            *error = QStringLiteral("cornerStyle must be round or chamfer");
+            *error = QStringLiteral("cornerStyle must be round, chamfer or inlay");
             return false;
         }
         theme->cornerStyle = cornerStyle.toString();

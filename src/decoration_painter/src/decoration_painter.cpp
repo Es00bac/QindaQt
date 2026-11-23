@@ -5,6 +5,7 @@
 #include "qindaqt/hybrid_chrome/chromeidentity.h"
 
 #include "decoration_chamfer.h"
+#include "decoration_inlay.h"
 
 #include <QFontMetricsF>
 #include <QPainter>
@@ -235,6 +236,10 @@ DecorationVisualStyle decorationVisualStyleFor(const DecorationChrome &chrome, b
         style.chamferCut = decorationChamferCut(chrome, maximized);
         style.chamferTopRight = chrome.chamferTopRight;
     }
+    if (chrome.inlayed() || chrome.inlayDressing()) {
+        style.inlayFrame = true;
+        style.inlayColor = chrome.livery.isValid() ? chrome.livery : chrome.accent;
+    }
     style.shadowExtent = chrome.shadowExtent;
     style.shadowOpacity = chrome.shadowOpacity;
     return style;
@@ -403,6 +408,9 @@ void paintDecorationFrame(QPainter &painter, const QRectF &bounds,
     const QRectF frame = bounds.adjusted(inset, inset, -inset, -inset);
     const qreal radius = std::max(0.0, style.cornerRadius - inset);
     painter.drawRoundedRect(frame, radius, radius);
+    if (style.inlayFrame) {
+        Inlay::paintFrameAccent(painter, bounds, style);
+    }
     painter.restore();
 }
 
@@ -424,6 +432,22 @@ void paintDecorationTitle(QPainter &painter, const DecorationChrome &chrome,
     if (chrome.chamfered()) {
         // Workshop-issue chrome: flat enamel with a cut corner, never worn.
         Chamfer::paintTitle(painter, chrome, frame, barWidth);
+        painter.restore();
+        return;
+    }
+    if (chrome.inlayDressing()) {
+        // Urushi Lacquer Inlay (ADR-0465): smoked translucent lacquer title
+        // with satin sheen and tapered burnished-gold active inlay rail.
+        Inlay::paintTitle(painter, chrome, frame, barWidth);
+        auto style = decorationVisualStyleFor(chrome, frame.maximized);
+        if (!frame.active) {
+            style.inlayFrame = false;
+        }
+        if (barWidth < frame.size.width()) {
+            paintTabFrame(painter, bounds, titleHeight, barWidth, style);
+        } else {
+            paintDecorationFrame(painter, bounds, style);
+        }
         painter.restore();
         return;
     }

@@ -2,3 +2,9 @@ module QindaQt.Controls
 ChamferPlate 1.0 ChamferPlate.qml
 StitchSeam 1.0 StitchSeam.qml
 LabelTape 1.0 LabelTape.qml
+InlayPlate 1.0 InlayPlate.qml
+InlayDivider 1.0 InlayDivider.qml
+PanelPopup 1.0 PanelPopup.qml
+Label 1.0 Label.qml
+Button 1.0 Button.qml
+FocusRing 1.0 FocusRing.qml

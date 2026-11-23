@@ -71,9 +71,11 @@ void KWinHybridSession::publishMemberChromeIdentity()
         if (owner) {
             const auto plan = m_chromeManager->plan(*owner);
             if (plan) {
-                if (plan->identityColor.isValid()) {
-                    identity.insert(QStringLiteral("identityColor"),
-                                    plan->identityColor);
+                const QColor accentFill = plan->identityColor.isValid()
+                    ? plan->identityColor
+                    : plan->identity.border;
+                if (accentFill.isValid()) {
+                    identity.insert(QStringLiteral("identityColor"), accentFill);
                 }
                 bool focused = false;
                 for (const auto &member : plan->members) {

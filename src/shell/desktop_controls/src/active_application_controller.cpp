@@ -98,6 +98,11 @@ int ActiveApplicationController::windowCount() const
   return m_row.value(QStringLiteral("windowCount"), 0).toInt();
 }
 
+bool ActiveApplicationController::isContainer() const
+{
+  return m_row.value(QStringLiteral("kind")).toString() == QLatin1String("container");
+}
+
 bool ActiveApplicationController::minimized() const
 {
   return m_row.value(QStringLiteral("minimized")).toBool();
@@ -177,6 +182,17 @@ bool ActiveApplicationController::dispatchAllowed(QString *message) const
   return true;
 }
 
+bool ActiveApplicationController::raise()
+{
+  QString message;
+  if (!dispatchAllowed(&message)) {
+    publishFeedback(message);
+    return false;
+  }
+  clearFeedback();
+  return m_taskList->raiseTask(taskId(), revision());
+}
+
 bool ActiveApplicationController::minimize()
 {
   QString message;
@@ -186,6 +202,21 @@ bool ActiveApplicationController::minimize()
   }
   clearFeedback();
   return m_taskList->minimizeTask(taskId(), revision());
+}
+
+bool ActiveApplicationController::ungroupContainer()
+{
+  QString message;
+  if (!dispatchAllowed(&message)) {
+    publishFeedback(message);
+    return false;
+  }
+  if (!isContainer()) {
+    publishFeedback(QStringLiteral("Focused window is not a container"));
+    return false;
+  }
+  clearFeedback();
+  return m_taskList->ungroupContainer(taskId(), revision());
 }
 
 bool ActiveApplicationController::close()

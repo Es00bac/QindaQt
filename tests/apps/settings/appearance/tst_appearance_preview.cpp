@@ -192,7 +192,7 @@ void AppearancePreviewTests::userDirectoryMergesWithoutHidingBuiltIns()
     // desktop-experience themes, ADR-0268) plus the four paired Neon themes
     // (qinda-neon-confluence, qinda-neon-signal and their day variants); the
     // user copy of qinda-macos shadows the shipped one, never duplicates it.
-    QCOMPARE(merged->size(), 27);
+    QCOMPARE(merged->size(), 29);
     QSet<QString> ids;
     for (const ThemeSpec &theme : *merged) {
         ids.insert(theme.id);

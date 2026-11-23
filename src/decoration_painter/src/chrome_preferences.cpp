@@ -34,7 +34,7 @@ const QList<PreferenceField> &preferenceFields()
             QStringLiteral("blue-tiles"), QStringLiteral("wide"), QStringLiteral("tab"),
             QStringLiteral("bold"), QStringLiteral("minimal"), QStringLiteral("pills"),
             QStringLiteral("dots"), QStringLiteral("outline"), QStringLiteral("chunky"),
-            QStringLiteral("keycaps")};
+            QStringLiteral("keycaps"), QStringLiteral("medallions")};
         const QStringList sizes{theme, QStringLiteral("small"), QStringLiteral("large")};
         const QStringList spacings{theme, QStringLiteral("tight"), QStringLiteral("roomy")};
         const QStringList switches{QStringLiteral("hidden"), QStringLiteral("shown")};
@@ -310,9 +310,9 @@ DecorationChrome applyDecorationTheme(DecorationChrome chrome,
     // Qind Qompany: corner language and dressing. "round" / "plain" are stored
     // as empty so the published map stays byte-identical for every older
     // document; the livery colour falls back to the theme accent.
-    chrome.cornerStyle = document.cornerStyle == QLatin1String("chamfer") ? document.cornerStyle
-                                                                          : QString();
-    chrome.titleDressing = document.titleDressing == QLatin1String("livery")
+    chrome.cornerStyle = document.cornerStyle != QLatin1String("round") ? document.cornerStyle
+                                                                        : QString();
+    chrome.titleDressing = document.titleDressing != QLatin1String("plain")
         ? document.titleDressing : QString();
     chrome.livery = chrome.titleDressing.isEmpty()
         ? QColor() : (document.liveryColor.isValid() ? document.liveryColor : chrome.accent);

@@ -2,6 +2,8 @@
 #include "qindaqt/hybrid_chrome/chromerenderer.h"
 
 #include "chromechamfer.h"
+#include "chromeinlay.h"
+#include "chromememberfocus.h"
 
 #include "qindaqt/hybrid_chrome/chromeshadedbadge.h"
 #include "qindaqt/hybrid_chrome/chromesplitdeck.h"
@@ -323,12 +325,8 @@ void paintFrameEdges(QPainter &painter, const ChromeRenderPlan &plan,
     // holes. They are the shared seam between adjacent members, not a fill
     // over either member's decoration or client surface. They separate
     // members below the row, so a dropped row has none.
-    painter.setPen(Qt::NoPen);
-    painter.setBrush(plan.style.palette.accent);
     if (!dropped) {
-        for (const auto &divider : plan.dividers) {
-            painter.drawRect(divider.visualRect);
-        }
+        MemberFocus::paintDividers(painter, plan);
     }
     if (splitDeck || dropped) {
         // Elsewhere the image edge clips the outer half of the frame stroke
@@ -337,6 +335,9 @@ void paintFrameEdges(QPainter &painter, const ChromeRenderPlan &plan,
         painter.setClipPath(framePath);
     }
     paintIdentityFrame(painter, plan, framePath, dropped);
+    if (plan.style.material.inlayChrome) {
+        Inlay::paintActiveFrameFillet(painter, plan, framePath, dropped);
+    }
     painter.setClipping(false);
     if (dropped) {
         // The focused member cue rings a member, and no member is under a
@@ -348,19 +349,7 @@ void paintFrameEdges(QPainter &painter, const ChromeRenderPlan &plan,
     // of its native frame. This keeps client content and KDecoration pixels
     // transparent while still identifying one tiled member when titles are
     // hidden or visually compressed.
-    for (const auto &member : plan.members) {
-        if (!member.focused) {
-            continue;
-        }
-        const qreal ring = std::max(plan.borderHairline * 3.0, 3.0);
-        QPainterPath ringPath;
-        ringPath.addRect(member.windowRect.adjusted(-ring, -ring, ring, ring));
-        QPainterPath nativeFrame;
-        nativeFrame.addRect(member.windowRect);
-        painter.setPen(Qt::NoPen);
-        painter.fillPath(ringPath.subtracted(nativeFrame).intersected(paintClip),
-                         plan.identity.border);
-    }
+    MemberFocus::paintActiveMemberCues(painter, plan, framePath, paintClip, splitDeck);
 }
 
 } // namespace
@@ -445,13 +434,20 @@ void ChromeRenderer::paint(QPainter &painter,
             // stack alpha, so it is skipped there. The active pill keeps its
             // opaque identity tint.
             if (tab.active || material.opacity >= 1.0) {
-                painter.setPen(Qt::NoPen);
+                QColor activeOutline = plan.identity.border;
+                activeOutline.setAlphaF(0.65f);
+                painter.setPen(tab.active && plan.tabs.size() > 1
+                                   ? QPen(activeOutline, std::max(plan.borderHairline, 1.0))
+                                   : Qt::NoPen);
                 painter.setBrush(fill);
                 const QRectF pill = tab.rect.adjusted(0.0, 2.0, 0.0, -2.0);
                 if (material.cutCorners) {
                     painter.drawPath(Chamfer::rectPath(pill, std::min(5.0, pill.height() / 2.0)));
                 } else {
                     painter.drawRoundedRect(pill, 6.0, 6.0);
+                }
+                if (tab.active && !material.cutCorners) {
+                    MemberFocus::paintActiveTabBeacon(painter, plan, tab.rect, 10.0);
                 }
             }
             paintLabel(painter, tab.rect, tab.title,

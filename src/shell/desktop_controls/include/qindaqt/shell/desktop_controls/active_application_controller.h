@@ -54,6 +54,7 @@ class ActiveApplicationController final : public QObject {
   Q_PROPERTY(bool iconResolved READ iconResolved NOTIFY stateChanged)
   Q_PROPERTY(QString iconText READ iconText NOTIFY stateChanged)
   Q_PROPERTY(int windowCount READ windowCount NOTIFY stateChanged)
+  Q_PROPERTY(bool isContainer READ isContainer NOTIFY stateChanged)
   Q_PROPERTY(bool minimized READ minimized NOTIFY stateChanged)
   Q_PROPERTY(bool pending READ pending NOTIFY stateChanged)
   Q_PROPERTY(QString taskId READ taskId NOTIFY stateChanged)
@@ -87,6 +88,7 @@ public:
   [[nodiscard]] bool iconResolved() const;
   [[nodiscard]] QString iconText() const;
   [[nodiscard]] int windowCount() const;
+  [[nodiscard]] bool isContainer() const;
   [[nodiscard]] bool minimized() const;
   [[nodiscard]] bool pending() const;
   [[nodiscard]] QString taskId() const;
@@ -98,7 +100,9 @@ public:
   [[nodiscard]] bool feedbackPresent() const noexcept { return !m_feedback.isEmpty(); }
   [[nodiscard]] QString feedback() const { return m_feedback; }
 
+  Q_INVOKABLE bool raise();
   Q_INVOKABLE bool minimize();
+  Q_INVOKABLE bool ungroupContainer();
   Q_INVOKABLE bool close();
   Q_INVOKABLE void clearFeedback();
 

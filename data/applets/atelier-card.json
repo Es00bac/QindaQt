@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "atelier-card",
+  "name": "Atelier Timepiece",
+  "description": "A smoked-lacquer desktop timepiece with a gold-inlay solar progress arc, display clock, weekday, and date.",
+  "apiVersion": "1.0",
+  "entryPoint": {
+    "kind": "builtin",
+    "value": "qindaqt.applets.atelier-card"
+  },
+  "placements": {
+    "zones": [
+      "desktop"
+    ],
+    "orientations": [
+      "horizontal",
+      "vertical"
+    ]
+  },
+  "sizing": {
+    "mainAxis": {
+      "minimum": 260,
+      "preferred": 310,
+      "maximum": 640,
+      "stretch": false
+    },
+    "crossAxis": {
+      "minimum": 130,
+      "preferred": 165,
+      "maximum": 340,
+      "stretch": false
+    }
+  },
+  "capabilities": [],
+  "settingsSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "corner": {
+        "type": "string",
+        "enum": [
+          "bottom-left",
+          "bottom-right",
+          "top-left",
+          "top-right"
+        ],
+        "default": "bottom-left",
+        "title": "Corner"
+      },
+      "showSolarArc": {
+        "type": "boolean",
+        "default": true,
+        "title": "Show solar arc"
+      },
+      "showDayCount": {
+        "type": "boolean",
+        "default": true,
+        "title": "Show day count"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "locale",
+          "12-hour",
+          "24-hour"
+        ],
+        "default": "locale",
+        "title": "Time format"
+      }
+    }
+  }
+}

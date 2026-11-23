@@ -20,6 +20,7 @@ Item {
     property string previewUrl: ""
     property bool interactive: true
     property bool reducedMotion: false
+    property bool keyboardFocused: false
 
     signal activated()
 
@@ -46,13 +47,15 @@ Item {
                         ? Tokens.fg.disabled
                         : tile.item.urgent
                           ? Tokens.danger.default
+                          : tile.keyboardFocused
+                            ? Tokens.focus.ring
                           : tile.hovered || tile.item.active
                             ? Tokens.accent.default
                             : Tokens.accessibility.highContrast
                               ? Tokens.outline.strong
                               : Tokens.outline.divider
         // The focused window reads as focused without moving anything.
-        border.width: tile.item.active && Tokens.ready ? 2 : 1
+        border.width: (tile.keyboardFocused || tile.item.active) && Tokens.ready ? 2 : 1
 
         Behavior on border.color {
             enabled: !tile.reducedMotion && Tokens.ready

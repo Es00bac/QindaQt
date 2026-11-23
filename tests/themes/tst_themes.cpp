@@ -45,7 +45,7 @@ private slots:
 void ThemeTests::loadsEveryBuiltInTheme()
 {
     const auto results = ThemeLoader::fromDirectory(QStringLiteral(QINDAQT_SOURCE_DIR "/data/themes"));
-    QCOMPARE(results.size(), 27);
+    QCOMPARE(results.size(), 29);
     int schemaV2 = 0;
     for (const auto &result : results) {
         QVERIFY2(result.ok, qPrintable(result.error));
@@ -56,7 +56,7 @@ void ThemeTests::loadsEveryBuiltInTheme()
     // experience themes, two Corner Bar color/radius variants, and the three
     // dark Corner Bar treatments (ADR-0281), plus two paired Neon families,
     // plus the Qind Qompany pair.
-    QCOMPARE(schemaV2, 21);
+    QCOMPARE(schemaV2, 23);
 }
 
 void ThemeTests::everyShippedProfileNamesAnInstalledTheme()
@@ -642,6 +642,8 @@ void ThemeTests::everyBuiltInThemeNamesItsIconFamily()
         {QStringLiteral("qinda-corner-violet"), QStringLiteral("QindaKith")},
         {QStringLiteral("qind-qompany"), QStringLiteral("QindaCopperplate")},
         {QStringLiteral("qind-qompany-seawall"), QStringLiteral("QindaCopperplate")},
+        {QStringLiteral("qinda-urushi"), QStringLiteral("QindaOrbit")},
+        {QStringLiteral("qinda-urushi-washi"), QStringLiteral("QindaOrbit")},
     };
     const auto results = ThemeLoader::fromDirectory(QStringLiteral(QINDAQT_SOURCE_DIR "/data/themes"));
     QCOMPARE(results.size(), expected.size());

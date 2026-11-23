@@ -69,6 +69,15 @@ T.Menu {
         visible: menu.tile.entry.kind === "container"
     }
     T.MenuItem {
+        objectName: "taskListContextShowMembers"
+        visible: menu.tile.entry.kind === "container"
+                 && typeof menu.tile.openMembersPopup === "function"
+        height: visible ? implicitHeight : 0
+        text: qsTr("Show all windows…")
+        enabled: menu.tile.access !== null && !menu.tile.entry.pending
+        onTriggered: menu.tile.openMembersPopup()
+    }
+    T.MenuItem {
         objectName: "taskListContextUngroup"
         visible: menu.tile.entry.kind === "container"
         text: qsTr("Ungroup")
@@ -96,20 +105,22 @@ T.Menu {
         onTriggered: menu.tile.dockAccess.keepInDock(String(menu.tile.entry.applicationId ?? ""))
     }
     T.MenuSeparator {
-        visible: menu.tile.dockMode && menu.tile.stripMove !== null
+        visible: menu.tile.stripMove !== null && (menu.tile.dockMode || Boolean(menu.tile.rosterMove))
     }
     T.MenuItem {
-        // Keyboard parity for the drag-reorder gesture (dock mode).
+        // Keyboard parity for reordering (dock mode and roster).
         objectName: "taskListContextMoveLeft"
-        visible: menu.tile.dockMode && menu.tile.stripMove !== null
-        text: qsTr("Move left")
+        visible: menu.tile.stripMove !== null && (menu.tile.dockMode || Boolean(menu.tile.rosterMove))
+        height: visible ? implicitHeight : 0
+        text: Boolean(menu.tile.vertical) ? qsTr("Move up") : qsTr("Move left")
         enabled: menu.tile.stripMove !== null && menu.tile.index > 0
         onTriggered: menu.tile.stripMove(menu.tile.index, -1)
     }
     T.MenuItem {
         objectName: "taskListContextMoveRight"
-        visible: menu.tile.dockMode && menu.tile.stripMove !== null
-        text: qsTr("Move right")
+        visible: menu.tile.stripMove !== null && (menu.tile.dockMode || Boolean(menu.tile.rosterMove))
+        height: visible ? implicitHeight : 0
+        text: Boolean(menu.tile.vertical) ? qsTr("Move down") : qsTr("Move right")
         enabled: menu.tile.stripMove !== null && menu.tile.access !== null
                  && menu.tile.index < menu.tile.access.entryCount - 1
         onTriggered: menu.tile.stripMove(menu.tile.index, 1)

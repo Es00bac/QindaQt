@@ -69,11 +69,125 @@ Item {
     // Escape, or a click that missed every tile.
     signal dismissRequested()
 
+    // Keyboard & gamepad D-pad focus across projected items (ADR-0465).
+    property int focusedIndex: -1
+    readonly property string focusedItemId: focusedIndex >= 0 && focusedIndex < projectedItems.length ? String(projectedItems[focusedIndex].taskId ?? "") : ""
+    readonly property var projectedItems: available ? (projection.items ?? []) : []
+
+    onProjectedItemsChanged: {
+        if (projectedItems.length === 0)
+            focusedIndex = -1
+        else if (focusedIndex >= projectedItems.length)
+            focusedIndex = projectedItems.length - 1
+    }
+
+    function ensureFocusSeed() {
+        if (projectedItems.length === 0)
+            return false
+        if (focusedIndex < 0 || focusedIndex >= projectedItems.length) {
+            for (let i = 0; i < projectedItems.length; ++i) {
+                if (projectedItems[i].active) {
+                    focusedIndex = i
+                    return true
+                }
+            }
+            focusedIndex = 0
+            return true
+        }
+        return true
+    }
+
+    function stepSpatial(dx, dy) {
+        if (!interactive || projectedItems.length === 0)
+            return
+        if (focusedIndex < 0 || focusedIndex >= projectedItems.length) {
+            ensureFocusSeed()
+            return
+        }
+        const cur = projectedItems[focusedIndex].frame
+        const cx = cur.x + cur.width / 2
+        const cy = cur.y + cur.height / 2
+        let best = -1
+        let bestScore = Infinity
+        for (let i = 0; i < projectedItems.length; ++i) {
+            if (i === focusedIndex)
+                continue
+            const f = projectedItems[i].frame
+            const tx = f.x + f.width / 2
+            const ty = f.y + f.height / 2
+            const vx = tx - cx
+            const vy = ty - cy
+            const primary = dx !== 0 ? vx * dx : vy * dy
+            if (primary <= 4)
+                continue
+            const ortho = Math.abs(dx !== 0 ? vy : vx)
+            const score = primary + ortho * 2.4
+            if (score < bestScore) {
+                bestScore = score
+                best = i
+            }
+        }
+        if (best >= 0) {
+            focusedIndex = best
+        } else if (dy > 0 && hiddenWindows > 0 && gridRowExtent > 0) {
+            scrollRequested(gridRowExtent)
+        } else if (dy < 0 && gridRowExtent > 0) {
+            scrollRequested(-gridRowExtent)
+        }
+    }
+
+    function activateFocused() {
+        if (!interactive || focusedIndex < 0 || focusedIndex >= projectedItems.length)
+            return
+        activated(projectedItems[focusedIndex])
+    }
+
     objectName: "gatherOverviewSurface"
     focus: true
 
     Keys.onEscapePressed: function (event) {
         root.dismissRequested()
+        event.accepted = true
+    }
+    Keys.onLeftPressed: function (event) {
+        root.stepSpatial(-1, 0)
+        event.accepted = true
+    }
+    Keys.onRightPressed: function (event) {
+        root.stepSpatial(1, 0)
+        event.accepted = true
+    }
+    Keys.onUpPressed: function (event) {
+        root.stepSpatial(0, -1)
+        event.accepted = true
+    }
+    Keys.onDownPressed: function (event) {
+        root.stepSpatial(0, 1)
+        event.accepted = true
+    }
+    Keys.onTabPressed: function (event) {
+        if (root.projectedItems.length > 0) {
+            root.focusedIndex = (root.focusedIndex + 1) % root.projectedItems.length
+        }
+        event.accepted = true
+    }
+    Keys.onBacktabPressed: function (event) {
+        if (root.projectedItems.length > 0) {
+            root.focusedIndex = root.focusedIndex <= 0
+                ? root.projectedItems.length - 1 : root.focusedIndex - 1
+        }
+        event.accepted = true
+    }
+    Keys.onReturnPressed: function (event) {
+        root.activateFocused()
+        event.accepted = true
+    }
+    Keys.onEnterPressed: function (event) {
+        root.activateFocused()
+        event.accepted = true
+    }
+    Keys.onSpacePressed: function (event) {
+        root.activateFocused()
         event.accepted = true
     }
 
@@ -101,14 +215,33 @@ Item {
             // when the field left no room for a single column.
             enabled: root.gridColumns > 0
             onWheel: function (event) {
+                if (event.pixelDelta.y !== 0) {
+                    root.scrollRequested(-event.pixelDelta.y)
+                    return
+                }
                 if (event.angleDelta.y === 0)
                     return
-                // A wheel notch is 120 eighths of a degree by convention; one
-                // notch moves one grid row, which is the row pitch the planner
-                // produced. Derived in one place so the wheel and any
-                // "more below" hint cannot disagree about it.
                 const rows = -event.angleDelta.y / 120
                 root.scrollRequested(rows * root.gridRowExtent)
+            }
+        }
+
+        // Touch drag-to-scroll for the Gather window grid (ADR-0465).
+        DragHandler {
+            id: touchScroll
+            objectName: "gatherTouchScrollHandler"
+            target: null
+            acceptedDevices: PointerDevice.TouchScreen
+            enabled: root.gridColumns > 0
+            property real lastY: 0
+            onActiveChanged: if (active) lastY = centroid.position.y
+            onCentroidChanged: {
+                if (!active)
+                    return
+                const dy = lastY - centroid.position.y
+                lastY = centroid.position.y
+                if (Math.abs(dy) >= 1)
+                    root.scrollRequested(dy)
             }
         }
     }
@@ -122,6 +255,7 @@ Item {
         delegate: Item {
             id: tileHost
             required property var modelData
+            required property int index
 
             objectName: "gatherTile_" + modelData.taskId
             x: modelData.frame.x - root.origin.x
@@ -135,6 +269,7 @@ Item {
                     item: tileHost.modelData
                     interactive: root.interactive
                     reducedMotion: root.reducedMotion
+                    keyboardFocused: tileHost.index === root.focusedIndex
                     onActivated: root.activated(tileHost.modelData)
                 }
             }
@@ -145,6 +280,7 @@ Item {
                     item: tileHost.modelData
                     interactive: root.interactive
                     reducedMotion: root.reducedMotion
+                    keyboardFocused: tileHost.index === root.focusedIndex
                     onActivated: root.activated(tileHost.modelData)
                 }
             }
@@ -157,6 +293,7 @@ Item {
                                                         || tileHost.modelData.taskId] || "")
                     interactive: root.interactive
                     reducedMotion: root.reducedMotion
+                    keyboardFocused: tileHost.index === root.focusedIndex
                     onActivated: root.activated(tileHost.modelData)
                 }
             }

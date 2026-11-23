@@ -33,10 +33,14 @@ T.ToolButton {
     property bool reducedMotion: false
     // The bar thickness the plate fits (horizontal bars only).
     property real thickness: 40
-    // Menu contract with TaskListEntryMenu: no dock, no strip reorder here.
-    readonly property var dockAccess: null
+    // Menu contract with TaskListEntryMenu: dock pin and roster reorder.
+    property var dockAccess: null
     readonly property bool dockMode: false
-    readonly property var stripMove: null
+    property var stripMove: null
+    readonly property bool rosterMove: stripMove !== null
+    property bool inlayMode: false
+    property var rosterHost: null
+    property int plateIndex: -1
     readonly property string targetWindowId: ""
     // Demand-attention pulse level, 1.0 = rest (TaskListUrgentPulse).
     property real urgentAttentionLevel: 1.0
@@ -47,8 +51,8 @@ T.ToolButton {
     // grows with the confirmed text size, exactly like the panel that holds
     // the plate (growth = max(1, (Tokens.type.body ?? 10) / 10)).
     readonly property real growth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
-    // The plate's cross-axis size in a vertical bar (40 px at 10 pt).
-    readonly property int barWidth: Math.round(40 * growth)
+    // Adapts smoothly from 40 px on a 48 px rail to 48 px on a 58 px rail.
+    readonly property int barWidth: inlayMode ? Math.max(Math.round(40 * growth), Math.round(thickness)) : Math.round(40 * growth)
 
     readonly property bool isContainer: entry.kind === "container"
     readonly property int memberCount: members.length
@@ -66,7 +70,9 @@ T.ToolButton {
     readonly property bool twoColumns: vertical && memberCount > 8
     readonly property int cellSize: !vertical
         ? Math.min(Math.round(20 * growth), Math.max(12, thickness - 8))
-        : Math.round((memberCount <= 4 ? 22 : memberCount <= 8 ? 18 : 12) * growth)
+        : Math.round((memberCount <= 4 ? (barWidth >= 46 ? 26 : 22)
+                     : memberCount <= 8 ? (barWidth >= 46 ? 20 : 18)
+                     : (barWidth >= 46 ? 15 : 12)) * growth)
     readonly property int pad: Math.round(7 * growth)
     readonly property int gap: Math.round((vertical && memberCount > 4 && memberCount <= 8 ? 3 : 4) * growth)
     readonly property int rows: Math.ceil(cellCount / 2)
@@ -112,6 +118,17 @@ T.ToolButton {
     Keys.onReturnPressed: activate()
     Keys.onEnterPressed: activate()
     Keys.onMenuPressed: openContextMenu()
+    Keys.onRightPressed: (event) => {
+        if (vertical && isContainer && shownMembers > 0) {
+            const first = memberItem(0)
+            if (first) {
+                first.forceActiveFocus(Qt.TabFocusReason)
+                event.accepted = true
+                return
+            }
+        }
+        event.accepted = false
+    }
 
     Accessible.role: Accessible.Button
     Accessible.name: entry.accessibleName
@@ -123,10 +140,14 @@ T.ToolButton {
         // Cell geometry in plate coordinates.
         if (!vertical)
             return Qt.point(pad + cell * (cellSize + gap), (height - cellSize) / 2)
+        const innerStart = Math.round(6 * growth)
+        const innerSpan = Math.max(cellSize, barWidth - innerStart - Math.round(6 * growth))
         if (!twoColumns)
-            return Qt.point(Math.round(6 * growth) + (Math.round(28 * growth) - cellSize) / 2,
+            return Qt.point(innerStart + (innerSpan - cellSize) / 2,
                             pad + cell * (cellSize + gap))
-        return Qt.point(Math.round(6 * growth) + (cell % 2) * (cellSize + gap),
+        const twoSpan = cellSize * 2 + gap
+        const leftOffset = innerStart + Math.max(0, (innerSpan - twoSpan) / 2)
+        return Qt.point(leftOffset + (cell % 2) * (cellSize + gap),
                         pad + Math.floor(cell / 2) * (cellSize + gap))
     }
     // The keyboard-reachable member cells, in order.
@@ -161,6 +182,7 @@ T.ToolButton {
         C.ChamferPlate {
             objectName: "taskListRosterFill"
             anchors.fill: parent
+            visible: !plate.inlayMode
             corners: C.ChamferPlate.Issued
             chamfer: 6
             color: plate.lifted ? Tokens.bg.highest : Tokens.bg.base
@@ -172,13 +194,35 @@ T.ToolButton {
             borderColor: plate.visualFocus ? Tokens.focus.ring : "transparent"
             borderWidth: plate.visualFocus ? 2 : 0
         }
+        C.InlayPlate {
+            objectName: "taskListRosterInlayFill"
+            anchors.fill: parent
+            visible: plate.inlayMode
+            radius: 10
+            color: plate.lifted ? Tokens.bg.highest : Qt.alpha(Tokens.bg.base, 0.72)
+            sheenColor: plate.lifted ? Qt.rgba(1.0, 0.96, 0.88, 0.10) : "transparent"
+            borderColor: plate.visualFocus ? Tokens.focus.ring
+                : plate.lifted ? Qt.alpha(plate.stripeColor, 0.65)
+                : Qt.alpha(Tokens.outline.divider, 0.45)
+            borderWidth: plate.visualFocus ? 2 : 1
+            inlayColor: plate.stripeShown ? plate.stripeColor : "transparent"
+            inlayWidth: 3
+            inlayEdge: C.InlayPlate.LeftEdge
+        }
         C.ChamferPlate {
             objectName: "taskListRosterHover"
             anchors.fill: parent
             corners: C.ChamferPlate.Issued
             chamfer: 6
             color: plate.down ? Tokens.state.pressed : Tokens.state.hover
-            visible: plate.hovered || plate.down
+            visible: !plate.inlayMode && (plate.hovered || plate.down)
+        }
+        Rectangle {
+            objectName: "taskListRosterInlayHover"
+            anchors.fill: parent
+            radius: 10
+            color: plate.down ? Tokens.state.pressed : Tokens.state.hover
+            visible: plate.inlayMode && (plate.hovered || plate.down)
         }
         // A rolled-up window keeps only its title: a bar across the top of
         // the plate.
@@ -225,21 +269,35 @@ T.ToolButton {
             }
         }
 
-        Text {
+        T.ToolButton {
             objectName: "taskListRosterOverflow"
+            text: "+" + (plate.memberCount - plate.shownMembers)
             visible: plate.overflowing
             x: plate.memberCell(plate.maxCells - 1).x
             y: plate.memberCell(plate.maxCells - 1).y
             width: plate.cellSize
             height: plate.cellSize
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            text: "+" + (plate.memberCount - plate.shownMembers)
-            color: Tokens.fg.muted
-            font.family: Tokens.type.fontFamily
-            font.pointSize: (Tokens.type.caption ?? 8.5) * 0.9
-            font.weight: Font.DemiBold
-            Accessible.ignored: true
+            padding: 0
+            focusPolicy: Qt.TabFocus
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Show all %1 windows in container").arg(plate.memberCount)
+            onClicked: plate.openMembersPopup()
+            Keys.onReturnPressed: plate.openMembersPopup()
+            Keys.onEnterPressed: plate.openMembersPopup()
+            background: Rectangle {
+                radius: plate.inlayMode ? 4 : 2
+                color: parent.hovered ? Tokens.state.hover : "transparent"
+            }
+            contentItem: Text {
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                text: "+" + (plate.memberCount - plate.shownMembers)
+                color: Tokens.accent.default
+                font.family: Tokens.type.fontFamily
+                font.pointSize: (Tokens.type.caption ?? 8.5) * 0.85
+                font.weight: Font.Bold
+                Accessible.ignored: true
+            }
         }
 
         TaskListUrgentPulse {
@@ -268,5 +326,33 @@ T.ToolButton {
         id: contextMenuRelease
         interval: 0
         onTriggered: contextMenuLoader.active = false
+    }
+
+    function openMembersPopup() {
+        if (!isContainer)
+            return
+        membersPopupLoader.active = true
+        Qt.callLater(() => {
+            if (membersPopupLoader.item)
+                membersPopupLoader.item.open()
+        })
+    }
+    Loader {
+        id: membersPopupLoader
+        active: false
+        sourceComponent: TaskListRosterMembersPopup {
+            host: plate
+            anchorItem: plate
+            vertical: plate.vertical
+            onClosed: {
+                plate.forceActiveFocus(Qt.PopupFocusReason)
+                membersPopupRelease.start()
+            }
+        }
+    }
+    Timer {
+        id: membersPopupRelease
+        interval: 0
+        onTriggered: membersPopupLoader.active = false
     }
 }

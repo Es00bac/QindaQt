@@ -60,6 +60,11 @@ Item {
     // creates no plate items and leaves every binding below at its old value.
     readonly property bool plateMode: !lunaMode
         && String(theme?.cornerStyle ?? "") === "chamfer"
+    // AGENT-CONTRACT: Urushi Lacquer Inlay dressing (ADR-0465) follows theme
+    // `cornerStyle: "inlay"`. Unlike plateMode, inlayMode preserves translucent
+    // backdrop blur so panels wear frosted smoked lacquer with metallic inlay.
+    readonly property bool inlayMode: !lunaMode && !plateMode
+        && String(theme?.cornerStyle ?? "") === "inlay"
     // Bumping panelConfigVersion marks the resolved-settings cache stale when
     // the facade publishes new Settings1 truth.
     property int panelConfigVersion: 0
@@ -153,15 +158,15 @@ Item {
         // The Luna taskbar paints its own weathered Luna gradient and stays
         // opaque, so the blur contract never has to track a moving region.
         // Plate mode paints its material in PanelPlate (a child below).
-        color: root.lunaMode || root.plateMode ? "transparent"
+        color: root.lunaMode || root.plateMode || root.inlayMode ? "transparent"
             : Tokens.ready ? (root.dockMode ? Tokens.bg.raised : Tokens.bg.base)
                            : (root.colors.surface ?? "#222624")
         gradient: root.lunaMode ? lunaMaterialGradient : null
-        opacity: root.lunaMode || root.plateMode ? 1 : (root.materialTranslucent ? 0.8 : 1)
-        border.color: root.lunaMode || root.plateMode ? "transparent"
+        opacity: root.lunaMode || root.plateMode || root.inlayMode ? 1 : (root.materialTranslucent ? 0.8 : 1)
+        border.color: root.lunaMode || root.plateMode || root.inlayMode ? "transparent"
             : Tokens.ready ? Tokens.outline.divider
                            : (root.colors.border ?? "#3c433f")
-        border.width: root.lunaMode || root.plateMode ? 0
+        border.width: root.lunaMode || root.plateMode || root.inlayMode ? 0
             : root.dockMode ? 1
             : root.panel.alignment === "fill" ? 0 : 1
 
@@ -183,6 +188,16 @@ Item {
             onLoaded: {
                 item.edge = Qt.binding(() => String(root.panel.edge ?? "top"))
                 item.dockMode = Qt.binding(() => root.dockMode)
+            }
+        }
+        Loader {
+            active: root.inlayMode
+            anchors.fill: parent
+            source: "PanelInlay.qml"
+            onLoaded: {
+                item.edge = Qt.binding(() => String(root.panel.edge ?? "top"))
+                item.dockMode = Qt.binding(() => root.dockMode)
+                item.translucent = Qt.binding(() => root.materialTranslucent)
             }
         }
 
@@ -300,10 +315,10 @@ Item {
     // Plate seams (ADR-0455): one after the start zone when something follows
     // it, one before the end zone when a center zone precedes it. Each owns a
     // 7 px band that the zone budget and the center placement leave free.
-    readonly property bool startSeamShown: plateMode && !dockMode
+    readonly property bool startSeamShown: (plateMode || inlayMode) && !dockMode
         && startZone.contentExtent > 0
         && (centerZone.contentExtent > 0 || endZone.contentExtent > 0)
-    readonly property bool endSeamShown: plateMode && !dockMode
+    readonly property bool endSeamShown: (plateMode || inlayMode) && !dockMode
         && endZone.contentExtent > 0 && centerZone.contentExtent > 0
     readonly property real startSeamBand: startSeamShown ? 7 : 0
     readonly property real endSeamBand: endSeamShown ? 7 : 0
@@ -331,9 +346,9 @@ Item {
                  (extent - zoneExtent(centerZone)) / 2 + contentInset))
 
     Loader {
-        active: root.plateMode && !root.dockMode
+        active: (root.plateMode || root.inlayMode) && !root.dockMode
         anchors.fill: parent
-        source: "PanelPlateSeams.qml" // file URL: see the plate loader above
+        source: root.inlayMode ? "PanelInlaySeams.qml" : "PanelPlateSeams.qml" 
         onLoaded: {
             item.horizontal = Qt.binding(() => root.horizontal)
             item.startSeam = Qt.binding(() => root.startSeamShown)
@@ -379,6 +394,7 @@ Item {
         dockMode: root.dockMode
         lunaMode: root.lunaMode
         plateMode: root.plateMode
+        inlayMode: root.inlayMode
         dockTileSize: root.dockTileSize
         dockAvailableExtent: root.extent
         dockSurfaceHeight: root.height
@@ -420,6 +436,7 @@ Item {
         dockMode: root.dockMode
         lunaMode: root.lunaMode
         plateMode: root.plateMode
+        inlayMode: root.inlayMode
         dockTileSize: root.dockTileSize
         dockAvailableExtent: root.extent
         dockSurfaceHeight: root.height
@@ -461,6 +478,7 @@ Item {
         dockMode: root.dockMode
         lunaMode: root.lunaMode
         plateMode: root.plateMode
+        inlayMode: root.inlayMode
         dockTileSize: root.dockTileSize
         dockAvailableExtent: root.extent
         dockSurfaceHeight: root.height

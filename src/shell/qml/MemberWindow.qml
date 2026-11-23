@@ -10,16 +10,18 @@ Rectangle {
     required property string glyph
     required property var theme
     property bool terminal: false
+    property bool active: false
     readonly property var colors: theme.colors ?? ({})
 
     color: terminal ? Qt.darker(colors.canvas ?? "#171a18", 1.08) : colors.surface ?? "#222624"
-    border.color: colors.border ?? "#3c433f"
+    border.color: root.active ? (colors.accent ?? "#e8b85a") : (colors.border ?? "#3c433f")
+    border.width: root.active ? 2 : 1
 
     Rectangle {
         id: memberHeader
         width: parent.width
         height: Math.round(30 * Math.max(1, (Tokens.type.body ?? 10) / 10))
-        color: root.colors.surfaceRaised ?? "#2c312e"
+        color: root.active ? (root.colors.accent ?? "#e8b85a") : (root.colors.surfaceRaised ?? "#2c312e")
         border.color: root.colors.border ?? "#3c433f"
 
         Text {
@@ -27,7 +29,8 @@ Rectangle {
             anchors.leftMargin: 10
             anchors.verticalCenter: parent.verticalCenter
             text: root.title
-            color: root.colors.text ?? "white"
+            color: root.active ? (root.colors.accentText ?? "#171318") : (root.colors.text ?? "white")
+            font.weight: root.active ? Font.DemiBold : Font.Normal
             font.pointSize: (Tokens.type.caption ?? 8.5)
         }
 
@@ -36,7 +39,7 @@ Rectangle {
             anchors.rightMargin: 9
             anchors.verticalCenter: parent.verticalCenter
             text: "⋮  ×"
-            color: root.colors.textMuted ?? "#a9afa9"
+            color: root.active ? (root.colors.accentText ?? "#171318") : (root.colors.textMuted ?? "#a9afa9")
         }
     }
 

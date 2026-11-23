@@ -23,6 +23,7 @@ private Q_SLOTS:
   void quickLaunchMirrorsPinnedEntriesIndependentlyOfTheLauncherQuery();
   void quickLaunchRefusesUnknownOrUngrantedActivation();
   void activeApplicationFollowsTheActiveTaskRow();
+  void activeApplicationRaisesAndUngroupsContainers();
   void activeApplicationIntentsAreFencedByGrantsAndPending();
   void activeApplicationAndTaskRowsShowDesktopEntryNames();
   void activeApplicationNamesTheDesktopMenuWhileNoWindowIsFocused();
@@ -430,6 +431,38 @@ void QuickLaunchAndActiveApplicationTests::
   QVERIFY(tasks.publish(facts) > 0);
   QCOMPARE(quick.rebuildCount(), rebuilt + 2);
   QVERIFY(quick.claimedTaskIds().contains(QStringLiteral("w-editor-2")));
+}
+
+
+void QuickLaunchAndActiveApplicationTests::activeApplicationRaisesAndUngroupsContainers()
+{
+  TaskListStack tasks;
+  TaskListAppletController taskList(tasks.source, tasks.authority, tasks.port,
+                                    {true, true, true});
+  ActiveApplicationController active(&taskList, {true, true});
+
+  auto primary = TaskListTest::primary(QStringLiteral("w-1"),
+                                       QStringLiteral("org.qindaqt.TextEditor"),
+                                       QStringLiteral("c-studio"));
+  primary.active = true;
+  auto sibling = TaskListTest::standalone(QStringLiteral("w-2"),
+                                          QStringLiteral("org.qindaqt.Terminal"));
+  sibling.role = QindaQt::ShellTaskList::TaskWindowRole::ContainerMember;
+  sibling.containerId = QStringLiteral("c-studio");
+  const quint64 rev = tasks.publish({primary, sibling});
+  QVERIFY(rev > 0);
+  QVERIFY(active.hasActiveWindow());
+  QVERIFY(active.isContainer());
+  QVERIFY(active.raise());
+  QCOMPARE(tasks.port.calls.size(), 1);
+  QCOMPARE(tasks.port.lastCall().revision, rev);
+  tasks.port.complete(tasks.port.lastCall(),
+                      QindaQt::ShellTaskList::Operations::TaskListOperationStatus::Committed,
+                      QStringLiteral("ok"), {});
+
+  QVERIFY(active.ungroupContainer());
+  QCOMPARE(tasks.port.calls.size(), 2);
+  QCOMPARE(tasks.port.lastCall().revision, rev);
 }
 
 QTEST_GUILESS_MAIN(QuickLaunchAndActiveApplicationTests)

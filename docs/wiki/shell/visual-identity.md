@@ -66,6 +66,7 @@ a color theme pairs with and the user may swap.
 | Qinda Classic Grey | Bevelled greys, navy title bar (Program Groups) | Inline: bevel squares on the right; minimize rolls up to an icon |
 | Qinda Graphite | Mid greys, black title bar (Workspace Dock) | Inline: bold grey squares on the right |
 | Qind Qompany / Qind Qompany Seawall | Navy enamel plates on night, or on chalk and bone; cut corners, no blur or gloss (Ledger and Roster) | Workshop Issue: cut-corner navy title tab with a marigold livery stripe, bone keycaps on the left |
+| Urushi Lacquer / Urushi Washi | Smoked obsidian lacquer with burnished gold inlay, or sunlit handmade washi with antique bronze; translucent blur and `cornerStyle: inlay` (Urushi Atelier) | Lacquer Inlay: rounded smoked-lacquer title tab with tapered gold inlay rail, recessed circular `medallions` buttons on the left |
 
 The shell finds themes by merging every XDG data directory, user last, so a
 user directory can add or override a theme by id but can never hide the

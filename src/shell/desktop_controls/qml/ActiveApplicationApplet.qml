@@ -160,6 +160,19 @@ Item {
         }
 
         MenuRow {
+            id: raiseRow
+            objectName: "activeApplicationRaise"
+            Layout.fillWidth: true
+            visible: root.hasWindow && Boolean(root.access.minimized)
+            iconName: "window-restore"
+            text: qsTr("Bring to front")
+            detail: qsTr("Restore and focus the window")
+            enabled: root.hasWindow && Boolean(root.access.canManage)
+            Keys.onDownPressed: minimizeRow.forceActiveFocus(Qt.TabFocusReason)
+            onActivated: root.dispatchIntent(function() { return root.access.raise() })
+        }
+
+        MenuRow {
             id: minimizeRow
             objectName: "activeApplicationMinimize"
             Layout.fillWidth: true
@@ -167,8 +180,23 @@ Item {
             text: root.hasWindow && Boolean(root.access.minimized) ? qsTr("Minimized") : qsTr("Minimize")
             detail: qsTr("Hide the window without closing it")
             enabled: root.hasWindow && Boolean(root.access.canManage) && !Boolean(root.access.minimized)
-            Keys.onDownPressed: closeRow.forceActiveFocus(Qt.TabFocusReason)
+            Keys.onUpPressed: if (raiseRow.visible) raiseRow.forceActiveFocus(Qt.TabFocusReason)
+            Keys.onDownPressed: (ungroupRow.visible ? ungroupRow : closeRow).forceActiveFocus(Qt.TabFocusReason)
             onActivated: root.dispatchIntent(function() { return root.access.minimize() })
+        }
+
+        MenuRow {
+            id: ungroupRow
+            objectName: "activeApplicationUngroup"
+            Layout.fillWidth: true
+            visible: root.hasWindow && Boolean(root.access.isContainer)
+            iconName: "view-split-left-right"
+            text: qsTr("Ungroup container")
+            detail: qsTr("Return all %1 windows to the desktop").arg(root.hasWindow ? root.access.windowCount : 0)
+            enabled: root.hasWindow && Boolean(root.access.canManage) && Boolean(root.access.isContainer)
+            Keys.onUpPressed: minimizeRow.forceActiveFocus(Qt.TabFocusReason)
+            Keys.onDownPressed: closeRow.forceActiveFocus(Qt.TabFocusReason)
+            onActivated: root.dispatchIntent(function() { return root.access.ungroupContainer() })
         }
 
         MenuRow {
@@ -182,7 +210,7 @@ Item {
                     : qsTr("Asks the application to close its window")
             destructive: true
             enabled: root.hasWindow && Boolean(root.access.canManage)
-            Keys.onUpPressed: minimizeRow.forceActiveFocus(Qt.TabFocusReason)
+            Keys.onUpPressed: (ungroupRow.visible ? ungroupRow : minimizeRow).forceActiveFocus(Qt.TabFocusReason)
             onActivated: root.dispatchIntent(function() { return root.access.close() })
         }
     }

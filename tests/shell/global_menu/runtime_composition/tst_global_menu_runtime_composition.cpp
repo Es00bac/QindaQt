@@ -221,7 +221,8 @@ layoutHostingFollowsResolvedGlobalMenuInstances()
                                 QStringLiteral("unity-inspired"),
                                 QStringLiteral("neon-confluence"),
                                 QStringLiteral("neon-confluence-shelf"),
-                                QStringLiteral("qind-qompany")};
+                                QStringLiteral("qind-qompany"),
+                                QStringLiteral("urushi-atelier")};
     const QSet<QString> windowAttached{
         QStringLiteral("gnome-inspired"), QStringLiteral("minimal"),
         QStringLiteral("nextstep-inspired"), QStringLiteral("qinda-bliss"),

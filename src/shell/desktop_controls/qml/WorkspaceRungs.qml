@@ -23,6 +23,7 @@ Item {
     // Horizontal panels may show the desktop's name (elided) instead of its
     // number; a vertical rail is too narrow for names.
     property bool showNames: false
+    property bool inlayMode: false
 
     readonly property bool ready: access !== null && Tokens.ready
     readonly property string phase: ready ? String(access.phaseText) : "unavailable"
@@ -38,8 +39,8 @@ Item {
     // the numeral never outgrows its plate.
     readonly property real growth: Math.max(1.0, (Tokens.type.body ?? 10) / 10.0)
     readonly property real rungGap: Math.round(4 * growth)
-    readonly property real rungHeight: Math.round((vertical ? 14 : 16) * growth)
-    readonly property real rungWidth: Math.round((vertical ? 28 : 22) * growth)
+    readonly property real rungHeight: Math.round((inlayMode ? (vertical ? 20 : 20) : (vertical ? 14 : 16)) * growth)
+    readonly property real rungWidth: Math.round((inlayMode ? (vertical ? 32 : 26) : (vertical ? 28 : 22)) * growth)
     readonly property real currentWidth: rungWidth + Math.round((vertical ? 8 : 6) * growth)
 
     implicitWidth: showRows ? layout.implicitWidth : placeholder.implicitWidth
@@ -56,6 +57,34 @@ Item {
         const item = repeater.itemAt(index)
         if (item !== null)
             item.forceActiveFocus(Qt.TabFocusReason)
+    }
+
+    function stepWorkspace(delta) {
+        if (!showRows || !access.canSwitch || rows.length < 2)
+            return
+        let cur = -1
+        for (let i = 0; i < rows.length; ++i) {
+            if (Boolean(rows[i].current)) { cur = i; break }
+        }
+        const next = Math.max(0, Math.min(rows.length - 1, (cur < 0 ? 0 : cur) + delta))
+        if (next !== cur)
+            access.switchTo(String(rows[next].id), rows[next].revision)
+    }
+
+    WheelHandler {
+        objectName: "workspaceRungsWheel"
+        enabled: ladder.showRows && ladder.access.canSwitch
+        property real accum: 0
+        onWheel: (event) => {
+            const d = event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x
+            if (d === 0)
+                return
+            accum += d
+            if (Math.abs(accum) >= 120) {
+                ladder.stepWorkspace(accum < 0 ? 1 : -1)
+                accum = 0
+            }
+        }
     }
 
     ShellIcons.Icon {
@@ -171,19 +200,35 @@ Item {
                     C.ChamferPlate {
                         objectName: "workspaceRungPlate"
                         anchors.fill: parent
+                        visible: !ladder.inlayMode
                         color: rung.current ? Tokens.accent.default : Tokens.bg.highest
                         chamfer: 3
                         corners: C.ChamferPlate.Issued
                     }
-                    // Hover and press tint the plate without replacing its
-                    // fill; the current rung keeps its livery colour.
+                    Rectangle {
+                        objectName: "workspaceRungInlayPlate"
+                        anchors.fill: parent
+                        visible: ladder.inlayMode
+                        radius: height / 2
+                        color: rung.current ? Tokens.accent.default : Qt.alpha(Tokens.bg.highest, 0.78)
+                        border.width: 1
+                        border.color: rung.current ? Tokens.accent.default
+                                                   : Qt.alpha(Tokens.outline.divider, 0.55)
+                    }
                     C.ChamferPlate {
                         objectName: "workspaceRungTint"
                         anchors.fill: parent
-                        visible: !rung.current && (rung.down || rung.hovered)
+                        visible: !ladder.inlayMode && !rung.current && (rung.down || rung.hovered)
                         color: rung.down ? Tokens.state.pressed : Tokens.state.hover
                         chamfer: 3
                         corners: C.ChamferPlate.Issued
+                    }
+                    Rectangle {
+                        objectName: "workspaceRungInlayTint"
+                        anchors.fill: parent
+                        visible: ladder.inlayMode && !rung.current && (rung.down || rung.hovered)
+                        radius: height / 2
+                        color: rung.down ? Tokens.state.pressed : Tokens.state.hover
                     }
                     C.FocusRing {
                         anchors.fill: parent

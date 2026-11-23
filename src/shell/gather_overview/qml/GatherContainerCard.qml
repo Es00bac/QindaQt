@@ -25,6 +25,7 @@ Item {
     required property var item
     property bool interactive: true
     property bool reducedMotion: false
+    property bool keyboardFocused: false
 
     signal activated()
 
@@ -54,11 +55,14 @@ Item {
                       ? "transparent"
                       : !card.interactive
                         ? Tokens.fg.disabled
+                        : card.keyboardFocused
+                          ? Tokens.focus.ring
                         : card.hovered
                           ? Tokens.accent.default
                           : Tokens.accessibility.highContrast
                             ? Tokens.outline.strong
                             : Tokens.outline.divider
+        border.width: card.keyboardFocused && Tokens.ready ? 2 : 1
 
         Behavior on border.color {
             enabled: !card.reducedMotion && Tokens.ready

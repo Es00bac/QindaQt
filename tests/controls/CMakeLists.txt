@@ -339,3 +339,18 @@ add_test(NAME qindaqt.controls-application-icons COMMAND qindaqt_application_ico
 set_tests_properties(qindaqt.controls-application-icons PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
     LABELS "controls;offscreen")
+
+# Urushi lacquer inlay vocabulary (ADR-0465): InlayPlate and InlayDivider.
+qt_add_executable(qindaqt_controls_inlay_tests tst_controls_inlay.cpp)
+target_link_libraries(
+    qindaqt_controls_inlay_tests
+    PRIVATE qindaqt_controls_test_support Qt6::QuickControls2 Qt6::Test
+)
+qindaqt_enable_warnings(qindaqt_controls_inlay_tests)
+add_test(NAME qindaqt.controls-inlay COMMAND qindaqt_controls_inlay_tests)
+set_tests_properties(
+    qindaqt.controls-inlay
+    PROPERTIES
+        LABELS "controls;offscreen"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
+)

@@ -129,6 +129,11 @@ the cross-fade between pictures becomes a cut. Options: `picture` (`cycle`,
 `motion`, and the shared `quality` and `hudDensity`. It is installed with the
 shell.
 
+Kintsugi Nocturne (`urushi-kintsugi`, [ADR-0465](../adr/0465-add-the-urushi-option-set-inlay-chrome-and-multi-input-applets.md))
+cycles four 1920 × 1080 Urushi artwork plates with gentle parallax drift,
+counter-rotating burnished-gold astrolabe rings, rising warm embers, and a
+Mincho timepiece driven purely by the host clock.
+
 Tidal Observatory uses bounded Quick geometry. The owner rejected Neon
 Confluence's initial camera/weather and vector treatments and its later
 two-setting painted study. The current candidate contains twenty distinct
