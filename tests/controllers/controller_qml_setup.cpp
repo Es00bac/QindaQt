@@ -8,23 +8,37 @@
 #include <QtQuickTest/quicktest.h>
 #include <QQmlContext>
 #include <QQmlEngine>
+#include <QTemporaryDir>
 #include <QTimer>
 using namespace QindaQt;
 class EditorPort final : public Apps::SettingsInput::ControllerPort {
     Q_OBJECT
 public:
     Controllers::Profile profile = Controllers::defaultProfile("dualsense");
+    Controllers::Profile retro = Controllers::defaultProfile("xbox");
+    Controllers::Profile stick = Controllers::defaultProfile("joystick");
     quint64 revision = 1;
     bool online = true;
     void refresh() override {
         if (!online) { Q_EMIT unavailable(); return; }
+        QJsonArray stickButtons;
+        for (int i = 0; i < 16; ++i) stickButtons.append(QJsonObject{{"id", Controllers::rawButtonId(i)}});
+        for (int direction = 0; direction < Controllers::HatDirections; ++direction)
+            stickButtons.append(QJsonObject{{"id", Controllers::rawHatId(0, direction)}});
         Q_EMIT snapshotReceived({{"schemaVersion", 2}, {"ready", true}, {"revision", QString::number(revision)},
             {"controllers", QJsonArray{QJsonObject{{"id", "default:dualsense"}, {"name", "DualSense defaults"},
-                {"family", "dualsense"}, {"template", true}, {"config", Controllers::profileJson(profile)}}}}});
+                {"family", "dualsense"}, {"template", true}, {"config", Controllers::profileJson(profile)}},
+                QJsonObject{{"id", "pad:retro"}, {"name", "Microsoft X-Box 360 pad"}, {"family", "xbox"},
+                    {"buttons", QJsonArray{QJsonObject{{"id", "south"}}, QJsonObject{{"id", "leftshoulder"}}}},
+                    {"config", Controllers::profileJson(retro)}},
+                QJsonObject{{"id", "pad:stick"}, {"name", "Thrustmaster T.16000M"}, {"family", "joystick"},
+                    {"hasLeftStick", true}, {"hasRightStick", false}, {"buttons", stickButtons},
+                    {"config", Controllers::profileJson(stick)}}}}});
     }
-    void apply(const QString &, const QJsonObject &patch, quint64 expected) override {
+    void apply(const QString &id, const QJsonObject &patch, quint64 expected) override {
+        auto &selected = id == "pad:retro" ? retro : id == "pad:stick" ? stick : profile;
         QString reason;
-        const bool ok = expected == revision && Controllers::applyPatch(patch, profile, reason);
+        const bool ok = expected == revision && Controllers::applyPatch(patch, selected, reason);
         if (ok) ++revision;
         QTimer::singleShot(0, this, [this, ok, reason] { refresh(); Q_EMIT completed(ok, reason); });
     }
@@ -54,7 +68,8 @@ class ControllerEditorSetup final : public QObject {
     MacroEditorPort macroPort;
     Apps::SettingsInput::InputMacrosModel macroModel{macroPort};
     EditorPort port;
-    Apps::SettingsInput::ControllersModel model{port};
+    QTemporaryDir preferences;
+    Apps::SettingsInput::ControllersModel model{port, nullptr, preferences.filePath("controller-pictures.ini")};
 public Q_SLOTS:
     void setOnline(bool online) {
         port.online = online; macroPort.online = online;
