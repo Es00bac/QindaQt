@@ -409,3 +409,20 @@ native rules and the UI do not manufacture a consumer receipt. Physical
 sleep/resume, short-wake behavior, authentication, critical-battery discharge
 and the native cutover remain open. This installation does not close those
 findings.
+
+## Installed source boundary, 2026-11-24
+
+Desktop r64 is installed on both `qinda` and `qinda-top`: source `735d1af25`,
+package branch `f2f480150`, overlay `dccebc9`, signed binary build 1. It carries
+the A9 stranded-key removal (`power.idle.screensaverMinutes`) and the Settings
+selector truth fixes for the screensaver, power, login-screen,
+default-applications and input routes.
+
+The resident `qindaqt-settings-service` was restarted on both hosts; the live
+service now returns UnknownKey for the removed key and Applied for the
+`power.screensaver` pair. Installed-app route probes for all five edited routes
+produced construction witnesses on both hosts. Compositor and decoration
+plugins adopt at the next login; no logout was forced. Physical sleep, lock,
+display-off and the next-login journey remain unexercised.
+
+Delivery evidence: `ops/team/messages/screensaver-settings/20261124-installed.md`.
