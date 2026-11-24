@@ -41,6 +41,7 @@ private Q_SLOTS:
   void sessionActionsHaveKeyboardParityAndDestructiveConfirmation();
   void compactAndUnavailableFocusRemainAdmitted();
   void screenLockControlsRespectAutomaticLock();
+  void screenLockRefusalRestoresConfirmedChoices();
   void idleDisplayControlsRespectThePolicy();
   void resumeLockAndGraceRowsBindAndApply();
   void powerPolicyRowsRespectLidPresenceAndApply();
@@ -381,6 +382,41 @@ void PowerPageTest::screenLockControlsRespectAutomaticLock() {
   Q_EMIT m_screenLock->changed();
   QTRY_COMPARE(selector->property("currentText").toString(), QStringLiteral("17 minutes"));
   QCOMPARE(m_screenLock->timeoutCalls, 1);
+}
+
+void PowerPageTest::screenLockRefusalRestoresConfirmedChoices() {
+  auto [guard, page] = createPage(QSize(900, 700));
+  QVERIFY(page != nullptr);
+  m_screenLock->setAutomaticLock(true);
+  m_screenLock->admitWrites = false;
+  QCoreApplication::processEvents();
+
+  auto *selector = findItem(page, QStringLiteral("powerScreenLockTimeoutSelector"));
+  auto *grace = findItem(page, QStringLiteral("powerScreenLockGraceSelector"));
+  QVERIFY(selector != nullptr);
+  QVERIFY(grace != nullptr);
+
+  QTRY_VERIFY(selector->isEnabled());
+  QCOMPARE(selector->property("currentIndex").toInt(), 2);
+  selector->forceActiveFocus(Qt::TabFocusReason);
+  QTRY_COMPARE(m_view->activeFocusItem(), selector);
+  QTest::keyClick(m_view.get(), Qt::Key_Space);
+  QTest::keyClick(m_view.get(), Qt::Key_Down);
+  QTest::keyClick(m_view.get(), Qt::Key_Return);
+  QTRY_COMPARE(m_screenLock->timeoutCalls, 1);
+  QTRY_COMPARE(selector->property("currentIndex").toInt(), 2);
+  QCOMPARE(m_screenLock->timeoutMinutes, 5);
+
+  QTRY_VERIFY(grace->isEnabled());
+  QCOMPARE(grace->property("currentIndex").toInt(), 2);
+  grace->forceActiveFocus(Qt::TabFocusReason);
+  QTRY_COMPARE(m_view->activeFocusItem(), grace);
+  QTest::keyClick(m_view.get(), Qt::Key_Space);
+  QTest::keyClick(m_view.get(), Qt::Key_Down);
+  QTest::keyClick(m_view.get(), Qt::Key_Return);
+  QTRY_COMPARE(m_screenLock->lockGraceCalls, 1);
+  QTRY_COMPARE(grace->property("currentIndex").toInt(), 2);
+  QCOMPARE(m_screenLock->lockGraceSeconds, 30);
 }
 
 void PowerPageTest::idleDisplayControlsRespectThePolicy() {

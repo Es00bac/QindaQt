@@ -117,6 +117,7 @@ public:
   bool automaticLock = true;
   int timeoutMinutes = 5;
   bool busy = false;
+  bool admitWrites = true;
   QString statusText = QStringLiteral("The screen locks after 5 minutes.");
   QString errorText;
   QList<bool> automaticLockRequests;
@@ -131,6 +132,7 @@ public:
   }
   Q_INVOKABLE bool setTimeoutMinutes(int minutes) {
     timeoutRequests.append(minutes);
+    if (!admitWrites) return false;
     timeoutMinutes = minutes;
     Q_EMIT changed();
     return true;
@@ -155,6 +157,7 @@ private Q_SLOTS:
   void unavailableChoiceHasNoFalseSelection();
   void keyboardRefusalRestoresConfirmedChoices();
   void lockSectionIsSeparateAndWrites();
+  void lockTimeoutRefusalRestoresConfirmedChoice();
   void errorsSurfaceWithRetry();
   void previewFailureShowsWithoutSettingsRetry();
 
@@ -403,6 +406,23 @@ void ScreensaverPageTest::lockSectionIsSeparateAndWrites() {
   QTest::keyClick(m_view.get(), Qt::Key_Down);
   QTest::keyClick(m_view.get(), Qt::Key_Return);
   QCOMPARE(m_screenLock->timeoutRequests.size(), 1);
+}
+
+void ScreensaverPageTest::lockTimeoutRefusalRestoresConfirmedChoice() {
+  auto [guard, page] = createPage(QSize(900, 700));
+  QVERIFY(page != nullptr);
+
+  m_screenLock->admitWrites = false;
+  auto *timeout = findItem(page, QStringLiteral("screensaverLockTimeoutSelector"));
+  QVERIFY(timeout != nullptr);
+  QCOMPARE(timeout->property("currentIndex").toInt(), 2);
+  timeout->forceActiveFocus(Qt::TabFocusReason);
+  QTest::keyClick(m_view.get(), Qt::Key_Space);
+  QTest::keyClick(m_view.get(), Qt::Key_Down);
+  QTest::keyClick(m_view.get(), Qt::Key_Return);
+  QTRY_COMPARE(m_screenLock->timeoutRequests.size(), 1);
+  QTRY_COMPARE(timeout->property("currentIndex").toInt(), 2);
+  QCOMPARE(m_screenLock->timeoutMinutes, 5);
 }
 
 void ScreensaverPageTest::errorsSurfaceWithRetry() {

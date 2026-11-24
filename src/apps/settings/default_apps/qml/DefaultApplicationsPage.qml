@@ -148,6 +148,14 @@ T.Page {
                                             && options[index].value !== "__mixed__")
                                         root.defaultApplicationsSettings.setDefaultApplication(
                                             categoryRow.modelData.id, options[index].value)
+                                    Qt.callLater(function() {
+                                        selector.currentIndex = Qt.binding(function() {
+                                            return selector.options.findIndex(function(option) {
+                                                return option.value === (categoryRow.modelData.mixed
+                                                        ? "__mixed__" : categoryRow.modelData.currentId)
+                                            })
+                                        })
+                                    })
                                 }
                             }
                         }

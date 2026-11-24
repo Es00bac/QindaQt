@@ -110,6 +110,13 @@ ColumnLayout {
                         if (index >= 0 && index < root.timeoutOptions.length)
                             root.screenLockSettings.setTimeoutMinutes(
                                 root.timeoutOptions[index].value)
+                        Qt.callLater(function() {
+                            timeoutSelector.currentIndex = Qt.binding(function() {
+                                return root.timeoutOptions.findIndex(function(option) {
+                                    return option.value === root.screenLockSettings.timeoutMinutes
+                                })
+                            })
+                        })
                     }
                 }
             }
@@ -170,6 +177,13 @@ ColumnLayout {
                         if (index >= 0 && index < root.graceOptions.length)
                             root.screenLockSettings.setLockGraceSeconds(
                                 root.graceOptions[index].value)
+                        Qt.callLater(function() {
+                            graceSelector.currentIndex = Qt.binding(function() {
+                                return root.graceOptions.findIndex(function(option) {
+                                    return option.value === root.screenLockSettings.lockGraceSeconds
+                                })
+                            })
+                        })
                     }
                     HoverHandler { id: graceHover }
                 }

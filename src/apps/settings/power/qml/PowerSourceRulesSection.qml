@@ -77,7 +77,14 @@ ColumnLayout {
                     textRole: "label"; valueRole: "value"
                     enabled: card.editable
                     currentIndex: root.sleepModes.findIndex(choice => choice.value === card.row.sleepMode)
-                    onActivated: index => root.policy.setPreference(card.modelData, "sleepMode", root.sleepModes[index].value)
+                    onActivated: index => {
+                        root.policy.setPreference(card.modelData, "sleepMode", root.sleepModes[index].value)
+                        Qt.callLater(function() {
+                            modeSelector.currentIndex = Qt.binding(function() {
+                                return root.sleepModes.findIndex(choice => choice.value === card.row.sleepMode)
+                            })
+                        })
+                    }
                     accessibleDescription: qsTr("Mode used by Sleep, idle sleep and a custom Sleep lid rule. Availability is checked before dispatch.")
                 }
                 Switch {
@@ -108,17 +115,26 @@ ColumnLayout {
                             muted: true
                         }
                         ComboBox {
+                            id: lidSelector
                             objectName: "powerNativeLid_" + card.modelData + "_" + lidRow.modelData
                             Layout.fillWidth: true
                             model: root.lidActions; textRole: "label"; valueRole: "value"
                             enabled: card.editable
                             currentIndex: root.lidActions.findIndex(choice => choice.value === card.row[lidRow.modelData])
-                            onActivated: index => root.policy.setPreference(card.modelData, lidRow.modelData, root.lidActions[index].value)
+                            onActivated: index => {
+                                root.policy.setPreference(card.modelData, lidRow.modelData, root.lidActions[index].value)
+                                Qt.callLater(function() {
+                                    lidSelector.currentIndex = Qt.binding(function() {
+                                        return root.lidActions.findIndex(choice => choice.value === card.row[lidRow.modelData])
+                                    })
+                                })
+                            }
                         }
                     }
                 }
                 Label { Layout.fillWidth: true; text: qsTr("After inactivity"); muted: true }
                 ComboBox {
+                    id: idleActionSelector
                     objectName: "powerIdleSleep_" + card.modelData
                     Layout.fillWidth: true
                     readonly property var choices: [
@@ -129,7 +145,14 @@ ColumnLayout {
                     model: choices; textRole: "label"; valueRole: "value"
                     enabled: card.editable
                     currentIndex: choices.findIndex(choice => choice.value === card.row.idleAction)
-                    onActivated: index => root.policy.setPreference(card.modelData, "idleAction", choices[index].value)
+                    onActivated: index => {
+                        root.policy.setPreference(card.modelData, "idleAction", choices[index].value)
+                        Qt.callLater(function() {
+                            idleActionSelector.currentIndex = Qt.binding(function() {
+                                return choices.findIndex(choice => choice.value === card.row.idleAction)
+                            })
+                        })
+                    }
                 }
                 RowLayout {
                     visible: card.row.confirmed === true && card.row.idleAction !== "none"
@@ -173,6 +196,7 @@ ColumnLayout {
                     Layout.fillWidth: true; text: qsTr("Automatic power profile"); muted: true
                 }
                 ComboBox {
+                    id: profileSelector
                     visible: root.policy.profilesEnabled
                     Layout.fillWidth: true
                     readonly property var choices: [
@@ -184,7 +208,14 @@ ColumnLayout {
                     model: choices; textRole: "label"; valueRole: "value"
                     enabled: card.editable
                     currentIndex: choices.findIndex(choice => choice.value === card.row.profile)
-                    onActivated: index => root.policy.setPreference(card.modelData, "profile", choices[index].value)
+                    onActivated: index => {
+                        root.policy.setPreference(card.modelData, "profile", choices[index].value)
+                        Qt.callLater(function() {
+                            profileSelector.currentIndex = Qt.binding(function() {
+                                return choices.findIndex(choice => choice.value === card.row.profile)
+                            })
+                        })
+                    }
                 }
             }
         }
@@ -195,6 +226,7 @@ ColumnLayout {
         description: qsTr("A cancellable action when the battery becomes critical. System emergency battery protection still applies.")
     }
     ComboBox {
+        id: criticalActionSelector
         objectName: "powerCriticalAction"
         Layout.fillWidth: true
         readonly property var choices: [
@@ -206,7 +238,14 @@ ColumnLayout {
         model: choices; textRole: "label"; valueRole: "value"
         enabled: root.policy.available && !root.policy.busy
         currentIndex: choices.findIndex(choice => choice.value === root.policy.criticalRules.action)
-        onActivated: index => root.policy.setCriticalAction(choices[index].value)
+        onActivated: index => {
+            root.policy.setCriticalAction(choices[index].value)
+            Qt.callLater(function() {
+                criticalActionSelector.currentIndex = Qt.binding(function() {
+                    return choices.findIndex(choice => choice.value === root.policy.criticalRules.action)
+                })
+            })
+        }
     }
     RowLayout {
         visible: typeof root.policy.criticalRules.action === "string" && root.policy.criticalRules.action !== "none"

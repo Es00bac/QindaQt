@@ -274,8 +274,15 @@ T.Page {
                                     root.sessionChoices,
                                     root.loginScreenSettings.defaultSession ?? "")
                                 accessibleDescription: qsTr("Default session for automatic login")
-                                onActivated: index => root.loginScreenSettings
-                                    .selectDefaultSession(model[index].id)
+                                onActivated: index => {
+                                    root.loginScreenSettings.selectDefaultSession(model[index].id)
+                                    Qt.callLater(function() {
+                                        sessionBox.currentIndex = Qt.binding(function() {
+                                            return root.indexOfChoice(root.sessionChoices,
+                                                root.loginScreenSettings.defaultSession ?? "")
+                                        })
+                                    })
+                                }
                             }
                         }
                     }
@@ -335,8 +342,15 @@ T.Page {
                                 currentIndex: Math.max(0, model.indexOf(
                                     root.loginScreenSettings.autologinUser ?? ""))
                                 accessibleDescription: qsTr("User logged in automatically")
-                                onActivated: root.loginScreenSettings
-                                    .selectAutologinUser(currentText)
+                                onActivated: {
+                                    root.loginScreenSettings.selectAutologinUser(currentText)
+                                    Qt.callLater(function() {
+                                        autologinUserBox.currentIndex = Qt.binding(function() {
+                                            return Math.max(0, autologinUserBox.model.indexOf(
+                                                root.loginScreenSettings.autologinUser ?? ""))
+                                        })
+                                    })
+                                }
                             }
                         }
                     }
@@ -372,8 +386,15 @@ T.Page {
                                     root.numlockChoices,
                                     root.loginScreenSettings.numlockMode ?? "none")
                                 accessibleDescription: qsTr("Numeric lock state at the login screen")
-                                onActivated: index => root.loginScreenSettings
-                                    .setNumlockMode(model[index].id)
+                                onActivated: index => {
+                                    root.loginScreenSettings.setNumlockMode(model[index].id)
+                                    Qt.callLater(function() {
+                                        numlockBox.currentIndex = Qt.binding(function() {
+                                            return root.indexOfChoice(root.numlockChoices,
+                                                root.loginScreenSettings.numlockMode ?? "none")
+                                        })
+                                    })
+                                }
                             }
                         }
 

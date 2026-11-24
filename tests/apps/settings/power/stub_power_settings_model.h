@@ -56,6 +56,7 @@ public:
   bool lockOnResume = true;
   int lockGraceSeconds = 30;
   bool busy = false;
+  bool admitWrites = true;
   QString statusText = QStringLiteral("Automatic screen locking is off.");
   QString errorText;
   int automaticLockCalls = 0;
@@ -67,13 +68,21 @@ public:
     ++automaticLockCalls; automaticLock = enabled; Q_EMIT changed(); return true;
   }
   Q_INVOKABLE bool setTimeoutMinutes(int minutes) {
-    ++timeoutCalls; timeoutMinutes = minutes; Q_EMIT changed(); return true;
+    ++timeoutCalls;
+    if (!admitWrites) return false;
+    timeoutMinutes = minutes;
+    Q_EMIT changed();
+    return true;
   }
   Q_INVOKABLE bool setLockOnResume(bool enabled) {
     ++lockOnResumeCalls; lockOnResume = enabled; Q_EMIT changed(); return true;
   }
   Q_INVOKABLE bool setLockGraceSeconds(int seconds) {
-    ++lockGraceCalls; lockGraceSeconds = seconds; Q_EMIT changed(); return true;
+    ++lockGraceCalls;
+    if (!admitWrites) return false;
+    lockGraceSeconds = seconds;
+    Q_EMIT changed();
+    return true;
   }
   Q_INVOKABLE bool retryLiveApply() { ++retryCalls; return true; }
 Q_SIGNALS:

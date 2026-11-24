@@ -104,6 +104,7 @@ ColumnLayout {
         label: qsTr("NumLock at login")
         description: qsTr("State of the number pad when the session starts")
         editor: ComboBox {
+            id: numLockCombo
             objectName: "inputNumLockCombo"
             width: 220
             textRole: "label"
@@ -114,7 +115,14 @@ ColumnLayout {
             ]
             valueRole: "value"
             currentIndex: indexOfValue(keyboard.numLockAtLogin)
-            onActivated: index => keyboard.numLockAtLogin = currentValue
+            onActivated: index => {
+                keyboard.numLockAtLogin = currentValue
+                Qt.callLater(function() {
+                    numLockCombo.currentIndex = Qt.binding(function() {
+                        return numLockCombo.indexOfValue(keyboard.numLockAtLogin)
+                    })
+                })
+            }
             function indexOfValue(value) {
                 for (let i = 0; i < model.length; ++i)
                     if (model[i].value === value) return i

@@ -37,7 +37,7 @@ this laptop and this boot.
 | Power profiles | Active profile was `power-saver`; manual Power1 profile control remains available | Native AC/battery/low-battery choices: performance/balanced/power-saver; automatic-switching UI requires PowerDevil |
 | Automatic lock | Enabled, 3600-second idle timeout plus 5-second grace | Shared Settings1 `lock.*` preferences are consumed by native lock runtime |
 | Sleep protection | Native pre-sleep lock is unconditional; logind delay limit is 5 seconds | `lock.onResume=false`; UI promises waking will not lock |
-| Screensaver | `qinda-patrol`, 30-minute timer in desktop controls; native lock has a fixed compiled scene for it | Separate saver and automatic-lock schedules; unused schema key `power.idle.screensaverMinutes` still says 5 |
+| Screensaver | `qinda-patrol`, 30-minute timer in desktop controls; native lock has a fixed compiled scene for it | Separate saver and automatic-lock schedules; the unused schema key `power.idle.screensaverMinutes` was removed on 2026-11-23 |
 | Dim / display-off / idle sleep | Native-exclusive power composition is not started; no ScreenPower1 owner; Power1 idle-inhibitor capabilities and active scopes are both zero | Dim and display-off disabled for every source; idle suspend action `none`. Display-off edits can still save |
 | Login screen | SDDM Wayland greeter, merged theme `qinda-prism`, autologin disabled | System-wide SDDM drop-in; changes apply at the next greeter start |
 
@@ -222,8 +222,11 @@ those modes; SessionActionsClient also exposes hibernate. Settings offers only S
 (`src/apps/settings/power/qml/PowerSessionSection.qml:67`), as does the shell
 session menu. The saved `power.sleep.<source>.mode` keys are imported by
 `src/services/power_policy/src/powerdevil_import.cpp:196`, but have no runtime
-consumer. `power.idle.screensaverMinutes` is another schema-only key; the
-actual saver reads `power.screensaverMinutes`.
+consumer. `power.idle.screensaverMinutes` was another schema-only key; the actual saver
+reads `power.screensaverMinutes`. The stranded key was removed from schema v2
+on 2026-11-23; stored copies are dropped by the service's
+`DropInvalidValues` user-document load, and no consumer, profile default, or
+documentation referenced it.
 
 **Repair direction:** offer capability-based explicit sleep choices, wire a
 preferred mode to the actual action path, and distinguish manual mode from lid

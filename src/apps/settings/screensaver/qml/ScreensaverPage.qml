@@ -329,6 +329,13 @@ T.Page {
                                         if (index >= 0 && index < root.lockTimeoutOptions.length)
                                             root.screenLockSettings.setTimeoutMinutes(
                                                 root.lockTimeoutOptions[index].value)
+                                        Qt.callLater(function() {
+                                            lockTimeoutSelector.currentIndex = Qt.binding(function() {
+                                                return Math.max(0, root.lockTimeoutOptions.findIndex(function(option) {
+                                                    return option.value === root.screenLockSettings.timeoutMinutes
+                                                }))
+                                            })
+                                        })
                                     }
                                 }
                             }
