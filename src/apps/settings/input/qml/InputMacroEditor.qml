@@ -124,7 +124,7 @@ InputEditorDialog {
             RowLayout {
                 Layout.fillWidth:true
                 Button { emphasized: false; objectName:"inputMacroAddStep"; text:qsTr("Add step…"); enabled:root.steps.length < 64; onClicked:root.editStep(-1) }
-                Button { emphasized: false; text:qsTr("Add wait"); enabled:root.steps.length < 64; onClicked:root.steps = root.steps.concat([{kind:"wait", milliseconds:150}]) }
+                Button { emphasized: false; objectName:"inputMacroAddWait"; text:qsTr("Add wait"); enabled:root.steps.length < 64; onClicked:root.steps = root.steps.concat([{kind:"wait", milliseconds:150}]) }
             }
             Rectangle {
                 id:recorder

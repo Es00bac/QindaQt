@@ -112,14 +112,23 @@ T.Page {
             id: destinationBar
             objectName: "inputDestinationList"
             Layout.fillWidth: true
+            clip: true
             Accessible.name: qsTr("Input settings")
 
+            function revealSelectedTab() {
+                if (currentIndex >= 0 && contentItem)
+                    contentItem.positionViewAtIndex(currentIndex, ListView.Contain)
+            }
+
+            Component.onCompleted: Qt.callLater(revealSelectedTab)
+            onWidthChanged: Qt.callLater(revealSelectedTab)
             currentIndex: Math.max(0, root.destinations.findIndex(
                                        entry => entry.id === root.currentDestination))
             onCurrentIndexChanged: {
                 const entry = root.destinations[currentIndex]
                 if (entry !== undefined && entry.id !== root.currentDestination)
                     root.selectDestination(entry.id)
+                Qt.callLater(revealSelectedTab)
             }
 
             Repeater {
@@ -130,6 +139,10 @@ T.Page {
                     required property var modelData
                     objectName: "inputDestination_" + modelData.id
                     text: modelData.title
+                    // Let the tab strip scroll when translated labels need
+                    // more room than a compact window can give them.
+                    width: Math.max(implicitWidth, (root.width - 2 * Tokens.space["5"]
+                        - (root.destinations.length - 1) * destinationBar.spacing) / root.destinations.length)
                     Accessible.name: modelData.title
                     Accessible.description: modelData.description
                     onClicked: root.selectDestination(modelData.id)

@@ -6,16 +6,22 @@
 
 namespace QindaQt::Apps::SettingsInput {
 QString ControllersModel::pageSwitcher() const {
-    for (const auto &button : Controllers::buttonIds()) {
-        bool common = !pages().isEmpty();
-        for (const auto &page : pages())
+    const auto pageList = pages();
+    if (pageList.isEmpty()) return {};
+    const auto firstBindings = pageList.first().toMap().value("bindings").toMap();
+    auto ids = Controllers::buttonIds();
+    for (auto it = firstBindings.cbegin(); it != firstBindings.cend(); ++it)
+        if (!ids.contains(it.key())) ids.append(it.key());
+    for (const auto &button : ids) {
+        bool common = firstBindings.value(button).toMap().value("action").toString() == "next-page";
+        for (const auto &page : pageList)
             common = common && page.toMap().value("bindings").toMap().value(button).toMap().value("action").toString() == "next-page";
         if (common) return button;
     }
     return {};
 }
 bool ControllersModel::setPageSwitcher(const QString &button) {
-    if (!Controllers::buttonIds().contains(button)) return false;
+    if (!Controllers::isButtonId(button)) return false;
     const auto previous = pageSwitcher();
     auto list = QJsonArray::fromVariantList(pages());
     for (qsizetype i = 0; i < list.size(); ++i) {
@@ -37,7 +43,7 @@ QVariantMap ControllersModel::currentPage() const {
     return {};
 }
 bool ControllersModel::submitBinding(const QString &button, const QJsonObject &binding) {
-    if (!Controllers::buttonIds().contains(button)) return false;
+    if (!Controllers::isButtonId(button)) return false;
     const auto id = editPageId();
     if (id == selected().value("config").toMap().value("activePage").toString()) return submit({{"bindings", QJsonObject{{button, binding}}}});
     auto list = QJsonArray::fromVariantList(pages());
@@ -66,9 +72,10 @@ bool ControllersModel::saveBinding(const QString &button, const QVariantMap &bin
     if (!expected.isEmpty()) {
         auto old = QJsonObject::fromVariantMap(expected);
         for (const auto &field : QStringList{"id", "label", "summary"}) old.remove(field);
+        const auto current = currentPage().value("bindings").toMap().value(button).toMap();
         InputActions::Binding expectedBinding, currentBinding; QString reason;
         if (!InputActions::readBinding(old, expectedBinding, reason)
-            || !InputActions::readBinding(QJsonObject::fromVariantMap(currentPage().value("bindings").toMap().value(button).toMap()), currentBinding, reason)
+            || (!current.isEmpty() && !InputActions::readBinding(QJsonObject::fromVariantMap(current), currentBinding, reason))
             || expectedBinding != currentBinding) return false;
     }
     return submitBinding(button, QJsonObject::fromVariantMap(binding));
