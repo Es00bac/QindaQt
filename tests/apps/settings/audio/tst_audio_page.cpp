@@ -29,6 +29,7 @@ class AudioPageTest final : public QObject {
 
 private Q_SLOTS:
   void initTestCase();
+  void refreshPreservesScrollPosition();
   void rendersInventoryAccessibly();
   void rendersChannelStripsAndVirtualDevices();
   void routesDefaultVolumeMuteAndRetryIntents();
@@ -538,6 +539,30 @@ void AudioPageTest::stubMatchesRealModelSurface() {
            invokableSurface(StubAudioSettingsModel::staticMetaObject));
 }
 
+
+void AudioPageTest::refreshPreservesScrollPosition() {
+  auto [guard, page] = createPage(QSize(420, 320));
+  auto *viewport = findItem(page, QStringLiteral("audioFormViewport"));
+  auto *entry = findItem(page, QStringLiteral("audioOutputVolume_10"));
+  QVERIFY(viewport != nullptr);
+  QVERIFY(entry != nullptr);
+  entry->forceActiveFocus(Qt::TabFocusReason);
+  QTRY_COMPARE(m_view->activeFocusItem(), entry);
+  const qreal oldHeight = viewport->property("contentHeight").toReal();
+  const qreal position = (oldHeight - viewport->height()) / 2;
+  QVERIFY(position > 0);
+  viewport->setProperty("contentY", position);
+
+  auto stream = m_model->streams.constLast().toMap();
+  stream.insert(QStringLiteral("serial"), qulonglong(50));
+  m_model->streams.append(stream);
+  Q_EMIT m_model->viewChanged();
+  QTRY_VERIFY(viewport->property("contentHeight").toReal() > oldHeight);
+  QCoreApplication::processEvents();
+
+  QCOMPARE(m_view->activeFocusItem(), entry);
+  QCOMPARE(viewport->property("contentY").toReal(), position);
+}
 
 QTEST_MAIN(AudioPageTest)
 #include "tst_audio_page.moc"

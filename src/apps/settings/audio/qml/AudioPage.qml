@@ -132,22 +132,11 @@ T.Page {
             }
 
             function revealItem(focusedItem) {
-                if (focusedItem === null || focusedItem === undefined
-                        || focusedItem === viewport) {
+                let ancestor = focusedItem?.parent
+                while (ancestor && ancestor !== formSurface)
+                    ancestor = ancestor.parent
+                if (ancestor !== formSurface)
                     return
-                }
-                let cursor = focusedItem
-                let belongsToForm = false
-                while (cursor !== null && cursor !== undefined) {
-                    if (cursor === formSurface) {
-                        belongsToForm = true
-                        break
-                    }
-                    cursor = cursor.parent
-                }
-                if (!belongsToForm) {
-                    return
-                }
                 const position = focusedItem.mapToItem(formSurface, 0, 0)
                 const margin = Tokens.space["2"]
                 if (position.y - margin < contentY) {
@@ -166,9 +155,6 @@ T.Page {
                     revealItem(root.Window.window.activeFocusItem)
                 }
             }
-
-            onHeightChanged: Qt.callLater(revealActiveFocus)
-            onContentHeightChanged: Qt.callLater(revealActiveFocus)
 
             FormSurface {
                 id: formSurface
@@ -253,6 +239,9 @@ T.Page {
         Connections {
             target: root.Window.window
             enabled: root.Window.window !== null
+            // AGENT-GUARD: reveal newly focused controls. A refresh can
+            // change the viewport or form height while focus stays on an
+            // earlier control and the user has scrolled away from it.
             function onActiveFocusItemChanged() { viewport.revealActiveFocus() }
         }
 

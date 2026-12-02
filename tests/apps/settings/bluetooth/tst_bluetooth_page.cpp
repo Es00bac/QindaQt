@@ -30,6 +30,7 @@ class BluetoothPageTest final : public QObject {
 
 private Q_SLOTS:
   void initTestCase();
+  void refreshPreservesScrollPosition();
   void rendersWideInventoryAndPairingActions();
   void routesPowerDiscoveryAndConnectionActions();
   void rendersAccessibleInlinePairingPrompt();
@@ -215,6 +216,35 @@ void BluetoothPageTest::presentsUnavailableAndBusyTruth() {
   QVERIFY(state != nullptr);
   QCOMPARE(state->property("status").toInt(), 3); // StateCard.Error
   QVERIFY(findItem(page, QStringLiteral("bluetoothCloseButton")) == nullptr);
+}
+
+void BluetoothPageTest::refreshPreservesScrollPosition() {
+  auto [guard, page] = createPage(QSize(420, 320));
+  auto *viewport = findItem(page, QStringLiteral("bluetoothFormViewport"));
+  const auto name = QStringLiteral("bluetoothPair_device-61-702");
+  auto *pair = findItem(page, name);
+  QVERIFY(viewport != nullptr);
+  QVERIFY(pair != nullptr);
+  pair->forceActiveFocus(Qt::TabFocusReason);
+  QTRY_COMPARE(m_view->activeFocusItem(), pair);
+  QTRY_VERIFY(viewport->property("contentY").toReal() > 0.0);
+  const qreal position = viewport->property("contentY").toReal();
+
+  auto device = m_model->devices.last().toMap();
+  device.insert(QStringLiteral("rssiKnown"), true);
+  device.insert(QStringLiteral("rssi"), -60);
+  m_model->devices.last() = device;
+  Q_EMIT m_model->viewChanged();
+  QCoreApplication::processEvents();
+
+  QCOMPARE(findItem(page, name), pair);
+  QCOMPARE(m_view->activeFocusItem(), pair);
+  QCOMPARE(viewport->property("contentY").toReal(), position);
+
+  QQuickItem outsideForm(m_view->contentItem());
+  outsideForm.forceActiveFocus(Qt::TabFocusReason);
+  QTRY_COMPARE(m_view->activeFocusItem(), &outsideForm);
+  QCOMPARE(viewport->property("contentY").toReal(), position);
 }
 
 QTEST_MAIN(BluetoothPageTest)

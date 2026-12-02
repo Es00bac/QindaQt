@@ -21,17 +21,20 @@ ColumnLayout {
 
     Repeater {
         id: savedRepeater
-        model: root.networkSettings.knownNetworks
+        model: LiveRowModel {
+            sourceRows: root.networkSettings.knownNetworks
+            keyRole: "id"
+        }
 
         delegate: FormSurface {
             id: savedRow
-            required property var modelData
+            required property var rowData
             Layout.fillWidth: true
             padding: Tokens.space["3"]
             Accessible.name: qsTr("Saved network %1, %2%3")
-                .arg(savedRow.modelData.displayName)
-                .arg(savedRow.modelData.securityText)
-                .arg(savedRow.modelData.active ? qsTr(", connected") : "")
+                .arg(savedRow.rowData.displayName)
+                .arg(savedRow.rowData.securityText)
+                .arg(savedRow.rowData.active ? qsTr(", connected") : "")
 
             contentItem: RowLayout {
                 spacing: Tokens.space["3"]
@@ -42,38 +45,38 @@ ColumnLayout {
 
                     Label {
                         Layout.fillWidth: true
-                        text: savedRow.modelData.displayName
+                        text: savedRow.rowData.displayName
                         font.weight: Font.DemiBold
                     }
 
                     Label {
                         Layout.fillWidth: true
-                        text: savedRow.modelData.active
+                        text: savedRow.rowData.active
                               ? qsTr("Connected on %1 · %2")
-                                    .arg(savedRow.modelData.activeDeviceInterface)
-                                    .arg(savedRow.modelData.securityText)
-                              : savedRow.modelData.securityText
+                                    .arg(savedRow.rowData.activeDeviceInterface)
+                                    .arg(savedRow.rowData.securityText)
+                              : savedRow.rowData.securityText
                         muted: true
                     }
                 }
 
                 Label {
-                    visible: savedRow.modelData.active
+                    visible: savedRow.rowData.active
                     text: qsTr("Connected")
                     Accessible.name: text
                 }
 
                 Button {
-                    objectName: "networkConnect_" + savedRow.modelData.id
-                    visible: !savedRow.modelData.active
-                    available: savedRow.modelData.connectAvailable
+                    objectName: "networkConnect_" + savedRow.rowData.id
+                    visible: !savedRow.rowData.active
+                    available: savedRow.rowData.connectAvailable
                     busy: root.networkSettings.busy
                     text: qsTr("Connect")
-                    accessibleDescription: savedRow.modelData.mayRequireExternalCredentials
+                    accessibleDescription: savedRow.rowData.mayRequireExternalCredentials
                         ? qsTr("Connect to this saved network. A password prompt appears if needed.")
                         : qsTr("Connect saved network")
                     onClicked: root.networkSettings.connectKnownNetwork(
-                                   savedRow.modelData.id)
+                                   savedRow.rowData.id)
                 }
             }
         }

@@ -51,6 +51,7 @@ class NetworkPageTest final : public QObject {
 
 private Q_SLOTS:
   void initTestCase();
+  void refreshPreservesScrollPosition();
   void rendersTruthAndSecretBoundaryAccessibly();
   void drawsSignalMetersBesideThePercentText();
   void signalMetersShareOneColumn();
@@ -486,6 +487,33 @@ void NetworkPageTest::stubMatchesRealModelSurface() {
   QCOMPARE(invokableSurface(
                QindaQt::Apps::SettingsNetwork::NetworkSettingsModel::staticMetaObject),
            invokableSurface(StubNetworkSettingsModel::staticMetaObject));
+}
+
+void NetworkPageTest::refreshPreservesScrollPosition() {
+  auto [guard, page] = createPage(QSize(420, 320));
+  auto *viewport = findItem(page, QStringLiteral("networkFormViewport"));
+  const auto id = QString(64, u'c');
+  const auto name = QStringLiteral("networkConnectVisible_") + id;
+  auto *connect = findItem(page, name);
+  QVERIFY(viewport != nullptr);
+  QVERIFY(connect != nullptr);
+  connect->forceActiveFocus(Qt::TabFocusReason);
+  QTRY_COMPARE(m_view->activeFocusItem(), connect);
+  QTRY_VERIFY(viewport->property("contentY").toReal() > 0.0);
+  const qreal position = viewport->property("contentY").toReal();
+
+  auto guest = m_model->accessPoints.takeLast().toMap();
+  guest.insert(QStringLiteral("signalStrength"), 94);
+  m_model->accessPoints.prepend(guest);
+  Q_EMIT m_model->viewChanged();
+  QCoreApplication::processEvents();
+
+  QCOMPARE(findItem(page, name), connect);
+  QCOMPARE(m_view->activeFocusItem(), connect);
+  QCOMPARE(viewport->property("contentY").toReal(), position);
+  auto *meter = findItem(page, QStringLiteral("networkSignalMeter_") + id);
+  QVERIFY(meter != nullptr);
+  QCOMPARE(meter->property("value").toInt(), 94);
 }
 
 QTEST_MAIN(NetworkPageTest)

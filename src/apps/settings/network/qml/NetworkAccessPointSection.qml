@@ -34,19 +34,22 @@ ColumnLayout {
 
     Repeater {
         id: accessPointRepeater
-        model: root.networkSettings.accessPoints
+        model: LiveRowModel {
+            sourceRows: root.networkSettings.accessPoints
+            keyRole: "id"
+        }
 
         delegate: FormSurface {
             id: accessPointRow
-            required property var modelData
+            required property var rowData
             Layout.fillWidth: true
             padding: Tokens.space["3"]
             Accessible.name: qsTr("%1, %2, signal %3 percent on %4")
-                .arg(accessPointRow.modelData.displayName)
-                .arg(accessPointRow.modelData.securityText)
-                .arg(accessPointRow.modelData.signalStrength)
-                .arg(accessPointRow.modelData.deviceInterface)
-            Accessible.description: accessPointRow.modelData.promptStatusText
+                .arg(accessPointRow.rowData.displayName)
+                .arg(accessPointRow.rowData.securityText)
+                .arg(accessPointRow.rowData.signalStrength)
+                .arg(accessPointRow.rowData.deviceInterface)
+            Accessible.description: accessPointRow.rowData.promptStatusText
 
             // AGENT-GUARD: every row's signal meter must start at the same x.
             // The meter, the percentage text and the trailing area therefore
@@ -71,16 +74,16 @@ ColumnLayout {
 
                     Label {
                         Layout.fillWidth: true
-                        text: accessPointRow.modelData.displayName
+                        text: accessPointRow.rowData.displayName
                         font.weight: Font.DemiBold
                     }
 
                     Label {
                         Layout.fillWidth: true
                         text: qsTr("%1 · %2 · %3 MHz")
-                            .arg(accessPointRow.modelData.securityText)
-                            .arg(accessPointRow.modelData.deviceInterface)
-                            .arg(accessPointRow.modelData.frequencyMHz)
+                            .arg(accessPointRow.rowData.securityText)
+                            .arg(accessPointRow.rowData.deviceInterface)
+                            .arg(accessPointRow.rowData.frequencyMHz)
                         muted: true
                     }
                 }
@@ -91,7 +94,7 @@ ColumnLayout {
                 // neutral accent, not QindaTK's load ramp (high = bad).
                 Tk.Meter {
                     id: signalMeter
-                    objectName: "networkSignalMeter_" + accessPointRow.modelData.id
+                    objectName: "networkSignalMeter_" + accessPointRow.rowData.id
                     Layout.minimumWidth: 64
                     Layout.preferredWidth: 64
                     Layout.maximumWidth: 64
@@ -99,14 +102,14 @@ ColumnLayout {
                     Layout.alignment: Qt.AlignVCenter
                     from: 0
                     to: 100
-                    value: accessPointRow.modelData.signalStrength
+                    value: accessPointRow.rowData.signalStrength
                     color: Tk.Theme.color.accent
                     trackColor: Tk.Theme.color.divider
                     tooltip: qsTr("Signal strength %1 percent")
-                        .arg(accessPointRow.modelData.signalStrength)
+                        .arg(accessPointRow.rowData.signalStrength)
                     Accessible.role: Accessible.ProgressBar
                     Accessible.name: qsTr("Signal strength bar, %1 percent")
-                        .arg(accessPointRow.modelData.signalStrength)
+                        .arg(accessPointRow.rowData.signalStrength)
 
                     Tk.ToolTip {
                         text: signalMeter.tooltip
@@ -122,14 +125,14 @@ ColumnLayout {
                     Layout.maximumWidth: percentLabel.fixedWidth
                     horizontalAlignment: Text.AlignRight
                     wrapMode: Text.NoWrap
-                    text: qsTr("%1%").arg(accessPointRow.modelData.signalStrength)
+                    text: qsTr("%1%").arg(accessPointRow.rowData.signalStrength)
                     Accessible.name: qsTr("Signal strength %1 percent")
-                        .arg(accessPointRow.modelData.signalStrength)
+                        .arg(accessPointRow.rowData.signalStrength)
                 }
 
                 // Fixed width, equal in every row; see its AGENT-GUARD.
                 NetworkAccessPointActions {
-                    accessPoint: accessPointRow.modelData
+                    accessPoint: accessPointRow.rowData
                     networkSettings: root.networkSettings
                     baseWidth: root.trailingWidth
                 }

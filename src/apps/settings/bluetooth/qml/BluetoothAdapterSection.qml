@@ -21,19 +21,22 @@ ColumnLayout {
 
     Repeater {
         id: adapterRepeater
-        model: root.bluetoothSettings.adapters
+        model: LiveRowModel {
+            sourceRows: root.bluetoothSettings.adapters
+            keyRole: "id"
+        }
 
         delegate: FormSurface {
             id: adapterRow
-            required property var modelData
+            required property var rowData
             Layout.fillWidth: true
             padding: Tokens.space["3"]
             Accessible.role: Accessible.ListItem
-            Accessible.name: adapterRow.modelData.label
-            Accessible.description: adapterRow.modelData.accessibleDescription
+            Accessible.name: adapterRow.rowData.label
+            Accessible.description: adapterRow.rowData.accessibleDescription
 
             contentItem: GridLayout {
-                objectName: "bluetoothAdapterLayout_" + adapterRow.modelData.id
+                objectName: "bluetoothAdapterLayout_" + adapterRow.rowData.id
                 columns: adapterRow.width < 520 ? 1 : 3
                 rowSpacing: Tokens.space["3"]
                 columnSpacing: Tokens.space["3"]
@@ -44,13 +47,13 @@ ColumnLayout {
 
                     Label {
                         Layout.fillWidth: true
-                        text: adapterRow.modelData.label
+                        text: adapterRow.rowData.label
                         font.weight: Font.DemiBold
                     }
 
                     Label {
                         Layout.fillWidth: true
-                        text: adapterRow.modelData.discovering
+                        text: adapterRow.rowData.discovering
                               ? qsTr("Discovering devices")
                               : qsTr("Discovery stopped")
                         muted: true
@@ -58,36 +61,36 @@ ColumnLayout {
                 }
 
                 Switch {
-                    objectName: "bluetoothPower_" + adapterRow.modelData.id
+                    objectName: "bluetoothPower_" + adapterRow.rowData.id
                     text: qsTr("Power")
-                    checked: adapterRow.modelData.powered
+                    checked: adapterRow.rowData.powered
                     Layout.fillWidth: adapterRow.width < 520
-                    enabled: adapterRow.modelData.powerAvailable
+                    enabled: adapterRow.rowData.powerAvailable
                     accessibleDescription: qsTr("Set power for %1")
-                        .arg(adapterRow.modelData.label)
+                        .arg(adapterRow.rowData.label)
                     onClicked: root.bluetoothSettings.requestAdapterPower(
-                                   adapterRow.modelData.id,
-                                   !adapterRow.modelData.powered)
+                                   adapterRow.rowData.id,
+                                   !adapterRow.rowData.powered)
                 }
 
                 Button {
-                    objectName: "bluetoothDiscovery_" + adapterRow.modelData.id
-                    available: adapterRow.modelData.discoveryLeaseOwned
-                               ? adapterRow.modelData.stopDiscoveryAvailable
-                               : adapterRow.modelData.startDiscoveryAvailable
+                    objectName: "bluetoothDiscovery_" + adapterRow.rowData.id
+                    available: adapterRow.rowData.discoveryLeaseOwned
+                               ? adapterRow.rowData.stopDiscoveryAvailable
+                               : adapterRow.rowData.startDiscoveryAvailable
                     busy: root.bluetoothSettings.busy
                     emphasized: false
                     Layout.fillWidth: adapterRow.width < 520
-                    text: adapterRow.modelData.discoveryLeaseOwned
+                    text: adapterRow.rowData.discoveryLeaseOwned
                           ? qsTr("Stop discovery") : qsTr("Discover")
-                    accessibleDescription: adapterRow.modelData.discoveryLeaseOwned
+                    accessibleDescription: adapterRow.rowData.discoveryLeaseOwned
                         ? qsTr("Stop searching for devices using %1")
-                              .arg(adapterRow.modelData.label)
+                              .arg(adapterRow.rowData.label)
                         : qsTr("Search for nearby devices using %1")
-                              .arg(adapterRow.modelData.label)
+                              .arg(adapterRow.rowData.label)
                     onClicked: root.bluetoothSettings.requestDiscovery(
-                                   adapterRow.modelData.id,
-                                   !adapterRow.modelData.discoveryLeaseOwned)
+                                   adapterRow.rowData.id,
+                                   !adapterRow.rowData.discoveryLeaseOwned)
                 }
             }
         }

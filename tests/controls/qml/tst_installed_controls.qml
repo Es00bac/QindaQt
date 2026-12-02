@@ -59,6 +59,14 @@ Item {
         }
     }
 
+    Component {
+        id: rowsFactory
+        C.LiveRowModel {
+            keyRole: "id"
+            sourceRows: [{id: "modem"}]
+        }
+    }
+
     TestCase {
         name: "InstalledControlsModule"
         when: windowShown
@@ -69,6 +77,10 @@ Item {
             compare(comboFactory.status, Component.Ready)
             compare(stateFactory.status, Component.Ready)
             compare(themeFactory.status, Component.Ready)
+            compare(rowsFactory.status, Component.Ready)
+            const rows = createTemporaryObject(rowsFactory, this)
+            verify(rows !== null)
+            compare(rows.count, 1)
         }
     }
 }

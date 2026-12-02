@@ -59,6 +59,10 @@ resident service boundary.
 
 ## Audio tabs and manual peers
 
+Changes to inventory or status height leave the viewport at its current
+position within the available range. Moving focus to a control in the form
+reveals it, and choosing a tab starts that tab at the top.
+
 The outer Audio page has three QindaTK tabs: **Devices** contains physical
 and virtual device rows plus application streams; **Mixer** contains the
 QindaTK console; **Other computers** contains manual network audio setup.

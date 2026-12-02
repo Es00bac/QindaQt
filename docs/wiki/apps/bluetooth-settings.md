@@ -88,6 +88,10 @@ Qt D-Bus, BlueZ APIs, or another application's internals. See
 
 ## Responsive interaction and accessibility
 
+Live adapter and device rows update by identity. Signal and discovery changes
+retain the controls for existing devices, and focus outside the form leaves
+its scroll position alone.
+
 The route uses QST-1 tokens and QindaQt.Controls in both wide and compact
 Settings hosts. Its ordered content is vertically scrollable; Page Up/Page
 Down and Ctrl+Home/Ctrl+End move through it, and keyboard focus is revealed.

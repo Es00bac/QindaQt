@@ -33,6 +33,7 @@ qt_add_qml_module(
         qml/FormRow.qml
         qml/FormSurface.qml
         qml/Label.qml
+        qml/LiveRowModel.qml
         qml/SectionHeader.qml
         qml/Slider.qml
         qml/StateCard.qml

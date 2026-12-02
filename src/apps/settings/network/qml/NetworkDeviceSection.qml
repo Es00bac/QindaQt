@@ -21,17 +21,20 @@ ColumnLayout {
 
     Repeater {
         id: deviceRepeater
-        model: root.networkSettings.devices
+        model: LiveRowModel {
+            sourceRows: root.networkSettings.devices
+            keyRole: "interfaceName"
+        }
 
         delegate: FormSurface {
             id: deviceRow
-            required property var modelData
+            required property var rowData
             Layout.fillWidth: true
             padding: Tokens.space["3"]
             Accessible.name: qsTr("%1 device %2, %3")
-                .arg(deviceRow.modelData.kindText)
-                .arg(deviceRow.modelData.interfaceName)
-                .arg(deviceRow.modelData.stateText)
+                .arg(deviceRow.rowData.kindText)
+                .arg(deviceRow.rowData.interfaceName)
+                .arg(deviceRow.rowData.stateText)
 
             contentItem: RowLayout {
                 spacing: Tokens.space["3"]
@@ -42,32 +45,32 @@ ColumnLayout {
 
                     Label {
                         Layout.fillWidth: true
-                        text: qsTr("%1 — %2").arg(deviceRow.modelData.kindText)
-                                              .arg(deviceRow.modelData.interfaceName)
+                        text: qsTr("%1 — %2").arg(deviceRow.rowData.kindText)
+                                              .arg(deviceRow.rowData.interfaceName)
                         font.weight: Font.DemiBold
                     }
 
                     Label {
                         Layout.fillWidth: true
-                        text: deviceRow.modelData.activeNetworkName.length > 0
-                              ? qsTr("%1 · %2").arg(deviceRow.modelData.stateText)
-                                               .arg(deviceRow.modelData.activeNetworkName)
-                              : deviceRow.modelData.stateText
+                        text: deviceRow.rowData.activeNetworkName.length > 0
+                              ? qsTr("%1 · %2").arg(deviceRow.rowData.stateText)
+                                               .arg(deviceRow.rowData.activeNetworkName)
+                              : deviceRow.rowData.stateText
                         muted: true
                     }
                 }
 
                 Button {
-                    objectName: "networkDisconnect_" + deviceRow.modelData.interfaceName
-                    visible: deviceRow.modelData.active
-                    available: deviceRow.modelData.disconnectAvailable
+                    objectName: "networkDisconnect_" + deviceRow.rowData.interfaceName
+                    visible: deviceRow.rowData.active
+                    available: deviceRow.rowData.disconnectAvailable
                     busy: root.networkSettings.busy
                     emphasized: false
                     text: qsTr("Disconnect")
                     accessibleDescription: qsTr("Disconnect device %1")
-                        .arg(deviceRow.modelData.interfaceName)
+                        .arg(deviceRow.rowData.interfaceName)
                     onClicked: root.networkSettings.disconnectDevice(
-                                   deviceRow.modelData.interfaceName)
+                                   deviceRow.rowData.interfaceName)
                 }
             }
         }

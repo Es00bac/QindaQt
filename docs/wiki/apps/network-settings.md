@@ -19,6 +19,13 @@ The route presents the current public snapshot in four groups:
 | Saved networks | Derived known-network id, presentation name, security, and capabilities | Connect the existing stored profile when currently admitted |
 | Wi-Fi access points | Presentation-safe SSID, signal (percentage text plus a bar), security, saved-network relation, scan freshness, and secret-agent presence truth | Connect a supported visible unsaved network when currently admitted |
 
+Mobile broadband appears when NetworkManager reports a modem. On systemd
+hosts using NetworkManager with modem support, ModemManager must be running
+to recognize the modem. If Linux sees the device but the Mobile broadband
+switch is missing, check `systemctl is-active ModemManager`, `mmcli -L`, and
+`nmcli device`. An administrator can enable and start an installed service with
+`sudo systemctl enable --now ModemManager.service`.
+
 Connectivity and scan state remain visible alongside the inventory. The route
 model retains the exact owner, epoch, and revision for lineage gating and
 focused diagnostics; the ordinary page does not render the broker's technical
@@ -100,9 +107,11 @@ or the wrapping prompt above Connect) the same fixed widths, so all bars start
 at one x and only the network-name column absorbs differences between rows.
 The section instantiates the `QindaQtTheme` bridge so the bar follows the
 session theme even before any other QindaTK surface has opened. At compact sizes,
-the same ordered content remains vertically scrollable. Page Up/Page Down and
-Ctrl+Home/Ctrl+End move through it, and changing keyboard focus reveals the
-focused control. The page declares its first eligible action—Scan or Reload—as
+the same ordered content remains vertically scrollable. Refreshes update
+existing inventory rows by identity, retaining the current controls and
+leaving the viewport at its current position within the available range.
+Page Up/Page Down and Ctrl+Home/Ctrl+End move through it, and changing
+keyboard focus reveals the focused control. The page declares its first eligible action—Scan or Reload—as
 the Settings host entry target and keeps forward and reverse Tab navigation
 within the route. Closing Settings remains a single window-level action; the
 route does not duplicate it with a page button.

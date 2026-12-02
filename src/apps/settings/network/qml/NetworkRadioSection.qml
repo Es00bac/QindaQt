@@ -20,11 +20,14 @@ ColumnLayout {
     }
 
     Repeater {
-        model: root.networkSettings.radios
+        model: LiveRowModel {
+            sourceRows: root.networkSettings.radios
+            keyRole: "kind"
+        }
 
         delegate: FormSurface {
             id: radioRow
-            required property var modelData
+            required property var rowData
             Layout.fillWidth: true
             padding: Tokens.space["3"]
 
@@ -41,35 +44,35 @@ ColumnLayout {
 
                         Label {
                             Layout.fillWidth: true
-                            text: radioRow.modelData.name
+                            text: radioRow.rowData.name
                             font.weight: Font.DemiBold
                         }
                         Label {
                             Layout.fillWidth: true
-                            text: radioRow.modelData.statusText
+                            text: radioRow.rowData.statusText
                             muted: true
                         }
                     }
 
                     Switch {
                         id: radioSwitch
-                        objectName: radioRow.modelData.kind === 0
+                        objectName: radioRow.rowData.kind === 0
                                     ? "networkRadioWifi" : "networkRadioMobile"
                         text: ""
-                        enabled: radioRow.modelData.controlAvailable
-                        checked: radioRow.modelData.softwareEnabled
-                        Accessible.name: qsTr("%1 radio").arg(radioRow.modelData.name)
-                        accessibleDescription: radioRow.modelData.detailText.length > 0
-                            ? radioRow.modelData.detailText
-                            : radioRow.modelData.statusText
+                        enabled: radioRow.rowData.controlAvailable
+                        checked: radioRow.rowData.softwareEnabled
+                        Accessible.name: qsTr("%1 radio").arg(radioRow.rowData.name)
+                        accessibleDescription: radioRow.rowData.detailText.length > 0
+                            ? radioRow.rowData.detailText
+                            : radioRow.rowData.statusText
                         onToggled: {
-                            root.networkSettings.setRadio(radioRow.modelData.kind, checked)
+                            root.networkSettings.setRadio(radioRow.rowData.kind, checked)
                             // AGENT-GUARD: T.Switch changes checked locally on keyboard
                             // activation. Rebind it to the accepted snapshot even when
                             // admission or the later service result refuses the choice.
                             Qt.callLater(function() {
                                 radioSwitch.checked = Qt.binding(function() {
-                                    return radioRow.modelData.softwareEnabled
+                                    return radioRow.rowData.softwareEnabled
                                 })
                             })
                         }
@@ -79,9 +82,9 @@ ColumnLayout {
                 Label {
                     Layout.fillWidth: true
                     visible: text.length > 0
-                    text: radioRow.modelData.detailText
+                    text: radioRow.rowData.detailText
                     wrapMode: Text.Wrap
-                    muted: !radioRow.modelData.pending
+                    muted: !radioRow.rowData.pending
                     Accessible.name: text
                 }
             }
