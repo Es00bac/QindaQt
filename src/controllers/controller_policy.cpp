@@ -3,21 +3,47 @@
 #include <QJsonArray>
 #include <QCryptographicHash>
 #include <QKeySequence>
+#include <QSet>
 #include <algorithm>
 #include <cmath>
 
 namespace QindaQt::Controllers {
 QStringList buttonIds() {
-    return {"south", "east", "west", "north", "back", "guide", "start",
+    static const QStringList ids{"south", "east", "west", "north", "back", "guide", "start",
             "leftstick", "rightstick", "leftshoulder", "rightshoulder",
             "dpup", "dpdown", "dpleft", "dpright", "misc1", "rightpaddle1",
             "leftpaddle1", "rightpaddle2", "leftpaddle2", "touchpad",
             "misc2", "misc3", "misc4", "misc5", "misc6", "lefttrigger", "righttrigger", "touchpad-touch"};
+    return ids;
+}
+QString rawButtonId(int index) {
+    return index >= 0 && index < MaxRawButtons ? QStringLiteral("button-%1").arg(index + 1) : QString{};
+}
+QString rawHatId(int index, int direction) {
+    static const QStringList directions{"up", "up-right", "right", "down-right", "down", "down-left", "left", "up-left"};
+    if (index < 0 || index >= MaxRawHats || direction < 0 || direction >= directions.size()) return {};
+    return QStringLiteral("hat-%1-%2").arg(index + 1).arg(directions[direction]);
+}
+bool isButtonId(const QString &id) {
+    static const auto ids = [] {
+        const auto standard = buttonIds();
+        QSet<QString> result(standard.cbegin(), standard.cend());
+        for (int i = 0; i < MaxRawButtons; ++i) result.insert(rawButtonId(i));
+        for (int i = 0; i < MaxRawHats; ++i)
+            for (int dir = 0; dir < HatDirections; ++dir) result.insert(rawHatId(i, dir));
+        return result;
+    }();
+    return ids.contains(id);
 }
 QStringList actionIds() { return InputActions::actionIds(); }
 Profile defaultProfile(const QString &family) {
     Profile p;
     for (const auto &button : buttonIds()) activePage(p).bindings.insert(button, {});
+    if (family == "joystick") {
+        p.pointerStick = "off";
+        p.touchpad = false;
+        return p;
+    }
     const QMap<QString, QString> defaults{
         {"south", "left-click"}, {"east", "back"}, {"west", "accept"},
         {"north", "overview"}, {"back", "dictate"}, {"guide", "show-desktop"},

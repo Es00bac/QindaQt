@@ -20,6 +20,30 @@ controller pauses it only while that game's own window is focused, and browsers
 or web-engine apps never do
 ([ADR-0428](../adr/0428-pause-controller-desktop-input-only-for-the-focused-application.md)).
 
+### Map controller buttons
+
+Choose a device and a profile in **Input → Controllers → Button map**. Click a
+control in the picture or its arrow label to open **Configure**. The editor
+offers keys and modifiers, mouse clicks and nudges, text blocks, saved or new
+macros, desktop and voice actions, profile switches and temporary layers.
+Controllers with a motion sensor also offer **Toggle gyro mouse** and **Gyro
+while held / touched**. A PlayStation touchpad's click and contact have
+separate entries when the device reports both.
+
+**Controller picture** defaults to the detected layout. Choose **Super Nintendo
+style** for a retro controller reported as Xbox. The selection is remembered
+for that controller. Layouts include DualShock 4, DualSense, Xbox 360, Xbox One,
+Xbox Series, Stratus XL, Logitech F310-style, T.16000M in both handed modes,
+T.Flight Stick X, Legends Gamer Mini, and the 2015 Steam Controller.
+Each reported button and hat direction also remains editable in the searchable
+control list when it has no position in the selected picture. Hardware switches
+that send no controller input have no binding.
+
+**Edit profile** selects which map to change. **Use profile** activates a map.
+Saves follow the selected controller and profile and confirm against the
+compositor's readback. A failed save keeps the draft in the editor.
+The Input tab strip scrolls horizontally when the window is narrow.
+
 | Tab | What it changes | Authority |
 | --- | --- | --- |
 | Controllers | Named LED pages and held layers; key/mouse combinations, text and macro bindings; contact gyro, dictation and window control; motion preferences | Public Controllers1 compositor plugin; atomic user profile store |
