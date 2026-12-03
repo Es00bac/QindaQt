@@ -108,6 +108,7 @@ Q_SIGNALS:
   void actionRejected(const QString &reason);
 
 private:
+  void publishRefreshPresentation();
   void handleOperationFinished(
       const QindaQt::Network::OperationResult &result);
   void handleOperationUncertain(const QString &message);
@@ -138,6 +139,7 @@ private:
   QString m_radioError;
   QString m_radioSuccessOwner;
   bool m_radioSuccessShown = false;
+  QTimer m_refreshPresentationDelay;
   QTimer m_radioReadbackRetry;
   QTimer m_radioReadbackDeadline;
 };

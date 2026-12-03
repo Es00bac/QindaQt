@@ -66,7 +66,10 @@ refresh is scheduled or in flight. Both displayed availability and dispatch
 consume the same projected row predicate. The visible-network invokable
 revalidates that row and returns a typed rejection without calling Network1
 when route-owned secret-agent presence or any public admission fact disables
-Connect. A successful reply triggers a refresh and does not optimistically
+Connect. During a short passive refresh the page retains the previous control appearance
+for up to 100 ms while action dispatch reads current admission. A longer
+refresh shows disabled controls, and owner loss still clears the page
+immediately. A successful reply triggers a refresh and does not optimistically
 edit any list. Timeout, owner replacement, or another uncertain result stays
 visible and is never automatically replayed.
 

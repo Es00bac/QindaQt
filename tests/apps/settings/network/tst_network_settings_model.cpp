@@ -20,6 +20,7 @@ private Q_SLOTS:
   void projectsBoundedAuthoritativeInventory();
   void dispatchesOnlyAdmittedSecretFreeIntents();
   void blocksActionsDuringAuthoritativeRefreshes();
+  void coalescesShortPassiveRefreshPresentation();
   void reportsFailedConnectWithoutCredentialEntry();
   void disablesActionsWhenCapabilitiesDisappear();
   void preservesStaleReadOnlyTruthAfterHostileRefresh();
@@ -33,8 +34,8 @@ private:
     NetworkClient client;
     NetworkSettingsModel model;
 
-    Fixture()
-        : client(transport, [this] { return now; }, fastTiming()),
+    explicit Fixture(ClientTiming timing = fastTiming())
+        : client(transport, [this] { return now; }, timing),
           model(client, QDBusConnection(QStringLiteral("no-host-presence"))) {
       transport.setSnapshot(readySnapshot());
       const bool started = client.start();
@@ -186,6 +187,34 @@ void NetworkSettingsModelTest::blocksActionsDuringAuthoritativeRefreshes() {
                             1'000);
   QVERIFY(fixture.client.operationAdmissionReady());
   QVERIFY(fixture.model.scanAvailable());
+}
+
+void NetworkSettingsModelTest::coalescesShortPassiveRefreshPresentation() {
+  auto timing = fastTiming();
+  timing.requestTimeoutMilliseconds = 500;
+  Fixture fixture(timing);
+  QTRY_VERIFY_WITH_TIMEOUT(fixture.model.scanAvailable(), 1'000);
+  QSignalSpy updates(&fixture.model, &NetworkSettingsModel::viewChanged);
+
+  fixture.transport.clearSnapshot();
+  fixture.transport.invalidate();
+  QCOMPARE(updates.count(), 0);
+  QVERIFY(!fixture.model.scanAvailable());
+  QCoreApplication::processEvents();
+  QCOMPARE(fixture.transport.snapshotRequests.size(), 2);
+  QCOMPARE(updates.count(), 0);
+
+  const auto snapshot = readySnapshot(QStringLiteral(":1.20"), 20, 2);
+  fixture.transport.finishLatestSnapshot(snapshot);
+  QVERIFY(fixture.model.scanAvailable());
+  QVERIFY(updates.count() > 0);
+
+  updates.clear();
+  fixture.transport.invalidate();
+  QCOMPARE(updates.count(), 0);
+  QTRY_VERIFY_WITH_TIMEOUT(updates.count() > 0, 400);
+  QVERIFY(fixture.model.ready());
+  QVERIFY(!fixture.model.scanAvailable());
 }
 
 void NetworkSettingsModelTest::dispatchesOnlyAdmittedSecretFreeIntents() {

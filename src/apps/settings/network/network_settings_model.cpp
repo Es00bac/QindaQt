@@ -28,6 +28,7 @@ using QindaQt::Network::ScanPhase;
 using QindaQt::Network::SecuritySuite;
 
 constexpr qint64 kScanDeadlineMilliseconds = 30'000;
+constexpr int kRefreshPresentationDelayMilliseconds = 100;
 
 QString tr(const char *text) {
   return QCoreApplication::translate("NetworkSettings", text);
@@ -150,20 +151,21 @@ NetworkSettingsModel::NetworkSettingsModel(
           &QindaQt::Network::Client::NetworkClient::stateChanged, this,
           [this] {
             handleRadioClientState();
+            m_refreshPresentationDelay.stop();
             Q_EMIT viewChanged();
           });
   connect(&m_client,
           &QindaQt::Network::Client::NetworkClient::snapshotChanged, this,
           [this] {
             handleRadioSnapshot();
-            Q_EMIT viewChanged();
+            publishRefreshPresentation();
           });
   connect(&m_client,
           &QindaQt::Network::Client::NetworkClient::operationInFlightChanged,
           this, &NetworkSettingsModel::viewChanged);
   connect(&m_client,
           &QindaQt::Network::Client::NetworkClient::operationAdmissionChanged,
-          this, &NetworkSettingsModel::viewChanged);
+          this, &NetworkSettingsModel::publishRefreshPresentation);
   connect(&m_client,
           &QindaQt::Network::Client::NetworkClient::operationFinished, this,
           &NetworkSettingsModel::handleOperationFinished);
@@ -172,6 +174,10 @@ NetworkSettingsModel::NetworkSettingsModel(
           &NetworkSettingsModel::handleOperationUncertain);
   connect(m_secretAgentPresence.get(),
           &NetworkSecretAgentPresence::registeredChanged, this,
+          &NetworkSettingsModel::viewChanged);
+  m_refreshPresentationDelay.setSingleShot(true);
+  m_refreshPresentationDelay.setInterval(kRefreshPresentationDelayMilliseconds);
+  connect(&m_refreshPresentationDelay, &QTimer::timeout, this,
           &NetworkSettingsModel::viewChanged);
   m_radioReadbackRetry.setSingleShot(true);
   connect(&m_radioReadbackRetry, &QTimer::timeout, this, [this] {
@@ -190,6 +196,20 @@ NetworkSettingsModel::NetworkSettingsModel(
 }
 
 NetworkSettingsModel::~NetworkSettingsModel() = default;
+
+void NetworkSettingsModel::publishRefreshPresentation() {
+  // AGENT-GUARD: Network1 closes dispatch admission during every refetch.
+  // Hold the previous presentation briefly so a passive poll cannot flash
+  // the disabled controls. Getters and invokables still read live admission.
+  if (ready() && m_client.snapshotCurrent() && !busy()
+      && !m_client.operationAdmissionReady()) {
+    if (!m_refreshPresentationDelay.isActive())
+      m_refreshPresentationDelay.start();
+    return;
+  }
+  m_refreshPresentationDelay.stop();
+  Q_EMIT viewChanged();
+}
 
 bool NetworkSettingsModel::loading() const noexcept {
   return m_client.state() == ClientState::Connecting;
