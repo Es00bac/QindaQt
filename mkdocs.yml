@@ -673,3 +673,4 @@ nav:
       - "0464: Dropped container title rows hang from the top of the screen": adr/0464-dropped-title-rows-hang-from-the-top.md
       - "0465: Add the Urushi option set, lacquer-inlay chrome, multi-input applets, and split-pane focus clarity": adr/0465-add-the-urushi-option-set-inlay-chrome-and-multi-input-applets.md
       - "0466: Add the Kinetica option set, graphic-press chrome, Bauhaus stamps, and floating island panels": adr/0466-add-the-kinetica-option-set-graphic-press-chrome-and-floating-islands.md
+      - "0467: One always-open keyring with explained, windowed requests": adr/0467-one-always-open-keyring-with-explained-windowed-requests.md

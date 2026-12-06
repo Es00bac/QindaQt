@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Bounded QMP2 decoder for isolated synthetic prompt helpers."""
+"""Bounded QMP3 decoder for isolated synthetic prompt helpers."""
 import sys
 
 def read_metadata():
-    frame = sys.stdin.buffer.read(12289)
-    assert 23 <= len(frame) <= 12288 and frame[:4] == b"QMP2"
+    frame = sys.stdin.buffer.read(16385)
+    assert 30 <= len(frame) <= 16384 and frame[:4] == b"QMP3"
     cursor = 4
     def number(size):
         nonlocal cursor
@@ -26,5 +26,10 @@ def read_metadata():
     count = number(1)
     assert count <= 6
     result["parents"] = [text(1024) for _ in range(count)]
+    for key, limit in [("reason",2048),("reasonSource",1024),("agent",128)]:
+        result[key] = text(limit)
+    flags = number(1)
+    assert flags <= 1
+    result["adoptsLoginPassword"] = flags == 1
     assert cursor == len(frame)
     return result

@@ -45,18 +45,22 @@ public:
 }
 QByteArray encodePromptMetadata(const PromptMetadata &value) {
     if (value.parents.size() > 6) invalid();
-    QByteArray out("QMP2", 4);
+    QByteArray out("QMP3", 4);
     number(out, value.processId, 4); number(out, value.userId, 4);
     string(out, value.label, 1024); string(out, value.caller, 256);
     string(out, value.executable, 4096); string(out, value.operation, 32);
     string(out, value.application, 256);
     number(out, static_cast<quint32>(value.parents.size()), 1);
     for (const auto &parent : value.parents) string(out, parent, 1024);
+    string(out, value.reason, MaxPromptReasonBytes);
+    string(out, value.reasonSource, 1024);
+    string(out, value.agent, 128);
+    number(out, value.adoptsLoginPassword ? 1U : 0U, 1);
     return out;
 }
 PromptMetadata decodePromptMetadata(QByteArray &frame) {
     auto scrub = qScopeGuard([&] { wipe(frame); });
-    if (frame.size() < 23 || frame.size() > MaxPromptMetadataBytes || !frame.startsWith("QMP2")) invalid();
+    if (frame.size() < 30 || frame.size() > MaxPromptMetadataBytes || !frame.startsWith("QMP3")) invalid();
     Reader in{QByteArrayView(frame).sliced(4)};
     PromptMetadata result;
     result.processId = in.number(4); result.userId = in.number(4);
@@ -66,6 +70,12 @@ PromptMetadata decodePromptMetadata(QByteArray &frame) {
     const auto parents = in.number(1);
     if (parents > 6) invalid();
     for (quint32 i = 0; i < parents; ++i) result.parents.append(in.string(1024));
+    result.reason = in.string(MaxPromptReasonBytes);
+    result.reasonSource = in.string(1024);
+    result.agent = in.string(128);
+    const auto flags = in.number(1);
+    if (flags > 1) invalid();
+    result.adoptsLoginPassword = flags == 1;
     if (!in.bytes.isEmpty()) invalid();
     return result;
 }
