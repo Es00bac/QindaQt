@@ -26,6 +26,7 @@
 #include <qindaqt/services/settings_client/qt_settings_transport.h>
 
 #include <QtCore/QDir>
+#include <QtCore/QFileInfo>
 #include <QtCore/QLoggingCategory>
 #include <QtCore/QStandardPaths>
 #include <qindaqt/services/settings_client/qt_settings_transport.h>
@@ -82,7 +83,7 @@ public:
           touchClient(touchTransport, TouchSettingsModel::settingsKeys()),
           touchModel(touchClient),
           controllerPort(bus),
-          controllerModel(controllerPort),
+          controllerModel(controllerPort, nullptr, QFileInfo(configFilePath).dir().filePath("controller-pictures.ini")),
           macroPort(bus, nullptr, {QLatin1String(InputActions::Service), QLatin1String(InputActions::Object), QLatin1String(InputActions::Interface)}),
           macroModel(macroPort) {
         // AGENT-CONTRACT: the ledger client starts here, not lazily: the

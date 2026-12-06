@@ -7,6 +7,7 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonArray>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QtTest>
 using namespace QindaQt::Controllers;
@@ -93,6 +94,77 @@ private Q_SLOTS:
     void init() { m_colors.clear(); m_ledAccepts = true; attachPad(); }
     void cleanup() { SDL_CloseJoystick(m_joystick); m_joystick = nullptr; SDL_DetachVirtualJoystick(m_id); }
     void cleanupTestCase() { SDL_QuitSubSystem(SDL_INIT_GAMEPAD); }
+
+    void rawFlightStickSavesAndDeliversButtonsAndExactHatDirections() {
+        SDL_VirtualJoystickDesc desc;
+        SDL_INIT_INTERFACE(&desc);
+        desc.type = SDL_JOYSTICK_TYPE_FLIGHT_STICK;
+        desc.naxes = 4;
+        desc.nbuttons = 16;
+        desc.nhats = 1;
+        desc.vendor_id = 0x044f;
+        desc.product_id = 0xb10a;
+        desc.name = "T.16000M fixture";
+        const auto instance = SDL_AttachVirtualJoystick(&desc);
+        QVERIFY2(instance != 0, SDL_GetError());
+        const auto detach = qScopeGuard([instance] { SDL_DetachVirtualJoystick(instance); });
+        auto *stick = SDL_OpenJoystick(instance);
+        QVERIFY(stick);
+        const auto close = qScopeGuard([stick] { SDL_CloseJoystick(stick); });
+
+        QTemporaryDir dir;
+        QVERIFY(QDir().mkpath(dir.filePath("proc")));
+        const auto path = dir.filePath("controllers.json");
+        Sink sink;
+        ControllerRuntime runtime(sink, path, nullptr, {dir.filePath("proc"), true});
+        runtime.start();
+        const auto row = [&] {
+            for (const auto &entry : snapshot(runtime).value("controllers").toArray()) {
+                const auto item = entry.toObject();
+                if (item.value("deviceClass").toString() == "flight-stick") return item;
+            }
+            return QJsonObject{};
+        };
+        QTRY_COMPARE(row().value("reason").toString(), "active");
+        const auto id = row().value("id").toString();
+        const auto buttons = row().value("buttons").toArray();
+        QCOMPARE(buttons.size(), 24);
+        QCOMPARE(buttons[15].toObject().value("id").toString(), "button-16");
+        QCOMPARE(row().value("vendor").toInt(), 0x044f);
+        QCOMPARE(row().value("config").toObject().value("pointerStick").toString(), "off");
+        QVERIFY(sink.events.isEmpty());
+
+        const auto revision = snapshot(runtime).value("revision").toString().toULongLong();
+        const auto reply = runtime.apply(id,
+            R"({"bindings":{"button-16":{"action":"left-click"},"hat-1-up-right":{"action":"middle-click"}}})", revision);
+        QVERIFY(QJsonDocument::fromJson(reply.toUtf8()).object().value("ok").toBool());
+        runtime.tick();
+        QVERIFY(SDL_SetJoystickVirtualButton(stick, 15, true));
+        runtime.tick();
+        QCOMPARE(sink.events.last(), qMakePair(QString("left-click"), true));
+        QVERIFY(SDL_SetJoystickVirtualHat(stick, 0, SDL_HAT_RIGHTUP));
+        runtime.tick();
+        QCOMPARE(sink.events.last(), qMakePair(QString("middle-click"), true));
+        const auto count = sink.events.size();
+        runtime.setContext(false, "locked");
+        QVERIFY(sink.held.isEmpty());
+        runtime.setContext(true, {});
+        runtime.tick();
+        QCOMPARE(row().value("reason").toString(), "release-controls");
+        QCOMPARE(sink.events.size(), count);
+        QVERIFY(SDL_SetJoystickVirtualButton(stick, 15, false));
+        QVERIFY(SDL_SetJoystickVirtualHat(stick, 0, SDL_HAT_CENTERED));
+        runtime.tick();
+        QCOMPARE(row().value("reason").toString(), "active");
+
+        ProfileStore readback(path);
+        QString reason;
+        QVERIFY(readback.load(reason));
+        const auto saved = readback.profile(id);
+        QCOMPARE(activePage(saved).bindings.value("hat-1-up-right").action, "middle-click");
+        QCOMPARE(activePage(saved).bindings.value("button-16").action, "left-click");
+        QCOMPARE(readback.description(id).value("buttons").toArray(), buttons);
+    }
     void startupAndMalformedProfilesNeverReplaceTheSavedFile() {
         QTemporaryDir dir; Sink sink; QDir().mkpath(dir.filePath("proc")); const auto path = dir.filePath("controllers.json");
         QFile file(path); QVERIFY(file.open(QIODevice::WriteOnly)); file.write("{broken"); file.close();

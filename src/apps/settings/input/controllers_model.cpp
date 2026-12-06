@@ -1,12 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "qindaqt/apps/settings_input/controllers_model.h"
 #include "qindaqt/controllers/controller_policy.h"
+#include <QCryptographicHash>
 #include <QJsonArray>
 #include <QKeySequence>
+#include <QRegularExpression>
+#include <QSettings>
 
 namespace QindaQt::Apps::SettingsInput {
 namespace {
 QString label(const QString &id, const QString &family) {
+    if (id.startsWith("button-")) return ControllersModel::tr("Button %1").arg(id.sliced(7));
+    if (id.startsWith("hat-")) {
+        const auto direction = id.sliced(6);
+        const QMap<QString, QString> directions{{"up", ControllersModel::tr("up")}, {"down", ControllersModel::tr("down")},
+            {"left", ControllersModel::tr("left")}, {"right", ControllersModel::tr("right")},
+            {"up-left", ControllersModel::tr("up-left")}, {"up-right", ControllersModel::tr("up-right")},
+            {"down-left", ControllersModel::tr("down-left")}, {"down-right", ControllersModel::tr("down-right")}};
+        return ControllersModel::tr("POV %1 %2").arg(id.sliced(4, 1), directions.value(direction));
+    }
     const bool ps = family == "playstation" || family == "dualsense", nintendo = family == "nintendo";
     if (id == "south") return ps ? "Cross (south)" : nintendo ? "B (south)" : "A (south)";
     if (id == "east") return ps ? "Circle (east)" : nintendo ? "A (east)" : "B (east)";
@@ -21,11 +33,19 @@ QString label(const QString &id, const QString &family) {
         {"dpup", "D-pad up"}, {"dpdown", "D-pad down"}, {"dpleft", "D-pad left"}, {"dpright", "D-pad right"},
         {"misc1", ps ? "Microphone / extra button" : nintendo ? "Capture" : "Share / extra button"},
         {"touchpad", "Touchpad click"}, {"touchpad-touch", "Touchpad contact"}, {"rightpaddle1", "Right paddle 1"}, {"leftpaddle1", "Left paddle 1"},
-        {"rightpaddle2", "Right paddle 2"}, {"leftpaddle2", "Left paddle 2"}};
+        {"rightpaddle2", "Right paddle 2"}, {"leftpaddle2", "Left paddle 2"},
+        {"misc2", "Extra button 2"}, {"misc3", "Extra button 3"}, {"misc4", "Extra button 4"},
+        {"misc5", "Extra button 5"}, {"misc6", "Extra button 6"}};
     return labels.value(id, id);
 }
+
+QString pictureKey(const QString &profileId) {
+    const auto digest = QCryptographicHash::hash(profileId.toUtf8(), QCryptographicHash::Sha256).toHex();
+    return QStringLiteral("ControllerPictures/") + QString::fromLatin1(digest);
 }
-ControllersModel::ControllersModel(ControllerPort &port, QObject *parent) : QObject(parent), m_port(port) {
+}
+ControllersModel::ControllersModel(ControllerPort &port, QObject *parent, QString pictureSettingsPath)
+    : QObject(parent), m_port(port), m_pictureSettingsPath(std::move(pictureSettingsPath)) {
     connect(&port, &ControllerPort::snapshotReceived, this, &ControllersModel::receive);
     connect(&port, &ControllerPort::unavailable, this, [this] {
         m_available = false; m_busy = false; m_rows = {}; m_revision = 0; m_editPage.clear(); m_pendingEditPage.clear();
@@ -80,7 +100,10 @@ void ControllersModel::receive(const QJsonObject &snapshot) {
     if (m_autoSelect && !connectedId.isEmpty()) m_selected = connectedId;
     m_rows = rows; m_revision = revision; m_available = true; m_steam = snapshot.value("steam").toBool();
     if (!ids.contains(m_selected)) m_selected = rows.isEmpty() ? QString{} : rows[0].toObject().value("id").toString();
-    if (previousSelection != m_selected) m_editPage.clear();
+    if (previousSelection != m_selected) {
+        m_editPage.clear();
+        loadControllerPicture();
+    }
     for (const auto &page : pages()) if (page.toMap().value("id").toString() == m_pendingEditPage) { m_editPage = m_pendingEditPage; m_pendingEditPage.clear(); break; }
     if (!m_busy) m_error.clear();
     if (!snapshot.value("error").toString().isEmpty()) m_error = tr("The controller backend needs attention.");
@@ -95,9 +118,15 @@ QVariantList ControllersModel::buttons() const {
     const auto row = selected(); const auto family = row.value("family").toString();
     QStringList ids;
     const auto actual = row.value("buttons").toList();
-    if (!row.value("template").toBool() && !actual.isEmpty())
-        for (const auto &button : actual) ids.append(button.toMap().value("id").toString());
-    else {
+    if (!row.value("template").toBool() && row.contains("buttons")) {
+        QSet<QString> seen;
+        for (const auto &button : actual) {
+            const auto id = button.toMap().value("id").toString();
+            if (!Controllers::isButtonId(id) || seen.contains(id)) continue;
+            seen.insert(id);
+            ids.append(id);
+        }
+    } else if (!row.isEmpty()) {
         ids = Controllers::buttonIds();
         for (const auto &id : QStringList{"misc2", "misc3", "misc4", "misc5", "misc6"}) ids.removeAll(id);
         if (family != "playstation" && family != "dualsense") { ids.removeAll("touchpad"); ids.removeAll("touchpad-touch"); }
@@ -144,14 +173,41 @@ QString ControllersModel::statusText() const {
             : tr("%1 is reading this controller directly. Desktop input is paused while it's focused.").arg(consumer);
     }
     if (reason == "fullscreen") return tr("Desktop controller input is paused while an app is fullscreen.");
-    if (reason == "release-controls") return tr("Release the buttons, lift your thumb from the touchpad, and center the sticks to resume desktop control.");
+    if (reason == "release-controls") return tr("Release the controller controls to resume desktop input.");
     if (reason == "disabled") return tr("Desktop control is disabled for this controller.");
-    if (reason == "active") return tr("Ready for desktop control. Hold the assigned dictation button to speak.");
+    if (reason == "active") return tr("Ready for desktop control.");
     return row.value("connected").toBool() ? tr("Desktop input is paused.") : tr("Connect this controller to use its bindings.");
 }
 void ControllersModel::refresh() { m_port.refresh(); }
 void ControllersModel::select(const QString &id) {
-    for (const auto &row : m_rows) if (row.toObject().value("id").toString() == id) { m_selected = id; m_editPage.clear(); m_autoSelect = false; Q_EMIT viewChanged(); return; }
+    for (const auto &row : m_rows) {
+        if (row.toObject().value("id").toString() != id) continue;
+        m_selected = id;
+        m_editPage.clear();
+        m_autoSelect = false;
+        loadControllerPicture();
+        Q_EMIT viewChanged();
+        return;
+    }
+}
+void ControllersModel::loadControllerPicture() {
+    m_picture.clear();
+    if (m_selected.isEmpty() || m_pictureSettingsPath.isEmpty()) return;
+    QSettings settings(m_pictureSettingsPath, QSettings::IniFormat);
+    m_picture = settings.value(pictureKey(m_selected)).toString();
+}
+bool ControllersModel::setControllerPicture(const QString &picture) {
+    if (!m_available || m_selected.isEmpty() || m_pictureSettingsPath.isEmpty()) return false;
+    static const QRegularExpression valid(QStringLiteral("^[a-z0-9-]{1,32}$"));
+    if (!picture.isEmpty() && !valid.match(picture).hasMatch()) return false;
+    QSettings settings(m_pictureSettingsPath, QSettings::IniFormat);
+    if (picture.isEmpty()) settings.remove(pictureKey(m_selected));
+    else settings.setValue(pictureKey(m_selected), picture);
+    settings.sync();
+    if (settings.status() != QSettings::NoError) return false;
+    m_picture = picture;
+    Q_EMIT viewChanged();
+    return true;
 }
 bool ControllersModel::submit(const QJsonObject &patch) {
     if (!m_available || m_busy || m_selected.isEmpty()) return false;

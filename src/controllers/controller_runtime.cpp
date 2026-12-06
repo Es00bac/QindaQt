@@ -3,6 +3,7 @@
 #include "qindaqt/controllers/game_priority.h"
 #include "game_priority_observer_p.h"
 #include "button_layers_p.h"
+#include "controller_device_p.h"
 #include "node_watch_p.h"
 #include <SDL3/SDL.h>
 #include <QCryptographicHash>
@@ -17,28 +18,7 @@
 
 namespace QindaQt::Controllers {
 namespace {
-QString family(SDL_GamepadType type) {
-    if (type == SDL_GAMEPAD_TYPE_XBOX360 || type == SDL_GAMEPAD_TYPE_XBOXONE) return "xbox";
-    if (type == SDL_GAMEPAD_TYPE_PS5) return "dualsense";
-    if (type == SDL_GAMEPAD_TYPE_PS3 || type == SDL_GAMEPAD_TYPE_PS4) return "playstation";
-    if (type >= SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO && type <= SDL_GAMEPAD_TYPE_GAMECUBE) return "nintendo";
-    return "generic";
-}
-QString faceLabel(SDL_Gamepad *pad, SDL_GamepadButton button) {
-    switch (SDL_GetGamepadButtonLabel(pad, button)) {
-    case SDL_GAMEPAD_BUTTON_LABEL_A: return "A";
-    case SDL_GAMEPAD_BUTTON_LABEL_B: return "B";
-    case SDL_GAMEPAD_BUTTON_LABEL_X: return "X";
-    case SDL_GAMEPAD_BUTTON_LABEL_Y: return "Y";
-    case SDL_GAMEPAD_BUTTON_LABEL_CROSS: return "Cross";
-    case SDL_GAMEPAD_BUTTON_LABEL_CIRCLE: return "Circle";
-    case SDL_GAMEPAD_BUTTON_LABEL_SQUARE: return "Square";
-    case SDL_GAMEPAD_BUTTON_LABEL_TRIANGLE: return "Triangle";
-    default: return QString::fromUtf8(SDL_GetGamepadStringForButton(button));
-    }
-}
 QString json(const QJsonObject &obj) { return QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact)); }
-QString buttonId(int index) { return buttonIds().value(index); }
 }
 class ControllerRuntime::Private {
 public:
@@ -46,7 +26,7 @@ public:
         QString id, family, reason = "initializing", ledColor, ledPage, ledStatus = "waiting";
         QJsonObject description;
         QStringList paths;
-        SDL_Gamepad *pad = nullptr;
+        std::unique_ptr<ControllerDeviceInput> input;
         Profile profile;
         QMap<QString, bool> down;
         ButtonLayers layers;
@@ -54,6 +34,7 @@ public:
         int touchContact = -1;
         bool armed = false, gyroEnabled = false;
         SDL_JoystickID instance = 0;
+        SDL_Gamepad *pad() const { return input->gamepad(); }
     };
     Private(ControllerRuntime &owner, InputSink &sink, QString path, RuntimeEnvironment env)
         : q(owner), sink(sink), store(std::move(path)), observer(std::move(env.procRoot)), virtualOnly(env.virtualDevicesOnly),
@@ -100,7 +81,7 @@ public:
         return {};
     }
     void toggleGyro(Device &device) {
-        if (!SDL_GamepadHasSensor(device.pad, SDL_SENSOR_GYRO)) return;
+        if (!device.pad() || !SDL_GamepadHasSensor(device.pad(), SDL_SENSOR_GYRO)) return;
         auto profile = device.profile;
         profile.gyro = !profile.gyro;
         const auto before = store;
@@ -141,7 +122,7 @@ public:
         const QColor color(requested);
         const auto previous = device.ledStatus;
         if (!device.description.value("hasRGBLed").toBool()) device.ledStatus = "unsupported";
-        else device.ledStatus = SDL_SetGamepadLED(device.pad, color.red(), color.green(), color.blue()) ? "ok" : "failed";
+        else device.ledStatus = SDL_SetGamepadLED(device.pad(), color.red(), color.green(), color.blue()) ? "ok" : "failed";
         if (device.ledStatus != previous) bump();
     }
     void release(Device &device) {
@@ -151,11 +132,11 @@ public:
         device.down.clear();
         device.layers.clear();
         device.touch.reset(); device.touchContact = -1;
-        if (device.pad && device.gyroEnabled) SDL_SetGamepadSensorEnabled(device.pad, SDL_SENSOR_GYRO, false);
+        if (device.gyroEnabled) SDL_SetGamepadSensorEnabled(device.pad(), SDL_SENSOR_GYRO, false);
         device.gyroEnabled = false;
     }
     void close() {
-        for (auto &[instance, device] : devices) { Q_UNUSED(instance); release(device); if (device.pad) SDL_CloseGamepad(device.pad); }
+        for (auto &[instance, device] : devices) { Q_UNUSED(instance); release(device); }
         devices.clear();
         nodes.track({});
         if (initialized) SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
@@ -163,67 +144,52 @@ public:
     }
     void discover() {
         int count = 0;
-        auto *ids = SDL_GetGamepads(&count);
+        auto *ids = SDL_GetJoysticks(&count);
         QSet<SDL_JoystickID> present;
-        for (int i = 0; ids && i < std::min(count, 32); ++i) {
-            if (virtualOnly && !SDL_IsJoystickVirtual(ids[i])) continue;
-            present.insert(ids[i]);
-            if (devices.contains(ids[i])) continue;
-            auto *pad = SDL_OpenGamepad(ids[i]);
-            if (!pad) continue;
+        for (int i = 0; ids && i < count; ++i)
+            if (devices.contains(ids[i])) present.insert(ids[i]);
+        bool removed = false;
+        for (auto it = devices.begin(); it != devices.end();) {
+            if (present.contains(it->first)) { ++it; continue; }
+            release(it->second);
+            it = devices.erase(it);
+            removed = true;
+            bump();
+        }
+        if (removed) q.refreshPriority();
+        for (int i = 0; ids && i < std::min(count, 128) && devices.size() < 32; ++i) {
+            if (devices.contains(ids[i]) || (virtualOnly && !SDL_IsJoystickVirtual(ids[i]))) continue;
             Device dev;
-            dev.pad = pad;
+            dev.input = ControllerDeviceInput::open(ids[i]);
+            if (!dev.input) continue;
             dev.instance = ids[i];
-            dev.family = family(SDL_GetGamepadType(pad));
+            dev.description = dev.input->description();
+            dev.family = dev.description.value("family").toString();
             char guid[33]{};
-            SDL_GUIDToString(SDL_GetGamepadGUIDForID(ids[i]), guid, sizeof(guid));
-            const auto serial = QString::fromUtf8(SDL_GetGamepadSerial(pad));
+            SDL_GUIDToString(SDL_GetJoystickGUIDForID(ids[i]), guid, sizeof(guid));
+            const auto serial = dev.input->serial();
             const auto legacyIdentity = QString::fromLatin1(guid) + ':' + serial;
             // SDL GUID includes the transport. A serial identifies the same
             // physical pad across USB/Bluetooth; preserve existing preferences.
             const auto legacyId = "pad:" + QString::fromLatin1(QCryptographicHash::hash(legacyIdentity.toUtf8(), QCryptographicHash::Sha256).toHex().left(32));
-            dev.id = controllerProfileId(QString::fromLatin1(guid), serial, SDL_GetGamepadVendor(pad), SDL_GetGamepadProduct(pad), dev.family);
+            dev.id = controllerProfileId(QString::fromLatin1(guid), serial, dev.input->vendor(), dev.input->product(), dev.family);
             // Two identical pads without serials share a profile but never
             // share held tokens: the runtime appends the SDL instance ID.
-            dev.description = {{"id", dev.id}, {"name", QString::fromUtf8(SDL_GetGamepadName(pad))},
-                {"family", dev.family}, {"template", false},
-                {"hasTouchpad", SDL_GetNumGamepadTouchpads(pad) > 0},
-                {"hasGyro", SDL_GamepadHasSensor(pad, SDL_SENSOR_GYRO)},
-                {"hasRGBLed", SDL_GetBooleanProperty(SDL_GetGamepadProperties(pad), SDL_PROP_GAMEPAD_CAP_RGB_LED_BOOLEAN, false)}};
-            QJsonArray buttons;
-            for (int b = 0; b < SDL_GAMEPAD_BUTTON_COUNT; ++b) {
-                const auto button = static_cast<SDL_GamepadButton>(b);
-                if (!SDL_GamepadHasButton(pad, button)) continue;
-                buttons.append(QJsonObject{{"id", buttonId(b)},
-                                           {"label", b <= SDL_GAMEPAD_BUTTON_NORTH ? faceLabel(pad, button) : QString{}}});
-            }
-            if (SDL_GamepadHasAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER)) buttons.append(QJsonObject{{"id", "lefttrigger"}});
-            if (SDL_GamepadHasAxis(pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER)) buttons.append(QJsonObject{{"id", "righttrigger"}});
-            if (SDL_GetNumGamepadTouchpads(pad) > 0) buttons.append(QJsonObject{{"id", "touchpad-touch"}});
-            dev.description["buttons"] = buttons;
-            dev.profile = store.ids().contains(dev.id) ? store.profile(dev.id, dev.family)
-                : store.profile(legacyId, dev.family);
-            if (!store.ids().contains(dev.id) && store.ids().size() < 64) {
+            dev.description["id"] = dev.id;
+            const auto savedIds = store.ids();
+            const bool remembered = savedIds.contains(dev.id);
+            dev.profile = store.profile(remembered ? dev.id : legacyId, dev.family);
+            if ((remembered || savedIds.size() < 64) && store.description(dev.id) != dev.description) {
                 store.set(dev.id, dev.profile, dev.description);
                 store.save(error);
             }
-            dev.paths = controllerDevicePaths(SDL_GetGamepadVendor(pad), SDL_GetGamepadProduct(pad), QString::fromUtf8(SDL_GetGamepadPath(pad)), sysRoot, devRoot);
+            dev.paths = controllerDevicePaths(dev.input->vendor(), dev.input->product(), dev.input->path(), sysRoot, devRoot);
             devices.emplace(ids[i], std::move(dev));
             // Watches the new device's nodes before the scan starts.
             q.refreshPriority();
             bump();
         }
         SDL_free(ids);
-        bool removed = false;
-        for (auto it = devices.begin(); it != devices.end();) {
-            if (present.contains(it->first)) { ++it; continue; }
-            release(it->second);
-            SDL_CloseGamepad(it->second.pad);
-            it = devices.erase(it);
-            removed = true;
-            bump();
-        }
-        if (removed) q.refreshPriority();
     }
     void process(SDL_JoystickID instance, Device &dev, double dt) {
         QString reason = !priorityReady ? "checking-game" : !context ? contextReason : !dev.profile.enabled ? "disabled" : QString{};
@@ -237,24 +203,20 @@ public:
             if (dev.reason != reason) { dev.reason = reason; bump(); }
             return;
         }
-        QMap<QString, bool> buttons;
-        for (int b = 0; b < SDL_GAMEPAD_BUTTON_COUNT; ++b)
-            buttons[buttonId(b)] = SDL_GetGamepadButton(dev.pad, static_cast<SDL_GamepadButton>(b));
-        buttons["lefttrigger"] = SDL_GetGamepadAxis(dev.pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > 20000;
-        buttons["righttrigger"] = SDL_GetGamepadAxis(dev.pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 20000;
-        const auto axis = [&dev](SDL_GamepadAxis a) { return double(SDL_GetGamepadAxis(dev.pad, a)) / 32768.0; };
-        const QPointF left(axis(SDL_GAMEPAD_AXIS_LEFTX), axis(SDL_GAMEPAD_AXIS_LEFTY));
-        const QPointF right(axis(SDL_GAMEPAD_AXIS_RIGHTX), axis(SDL_GAMEPAD_AXIS_RIGHTY));
+        auto buttons = dev.input->buttons();
+        const auto left = dev.input->stick(true);
+        const auto right = dev.input->stick(false);
+        auto *padHandle = dev.pad();
         bool touching = false; float x = 0, y = 0; int contact = -1;
-        for (int pad = 0; pad < std::min(SDL_GetNumGamepadTouchpads(dev.pad), 4) && !touching; ++pad) {
-            for (int finger = 0; finger < std::min(SDL_GetNumGamepadTouchpadFingers(dev.pad, pad), 8); ++finger) {
+        for (int pad = 0; padHandle && pad < std::min(SDL_GetNumGamepadTouchpads(padHandle), 4) && !touching; ++pad) {
+            for (int finger = 0; finger < std::min(SDL_GetNumGamepadTouchpadFingers(padHandle, pad), 8); ++finger) {
                 bool down = false; float px = 0, py = 0;
-                if (SDL_GetGamepadTouchpadFinger(dev.pad, pad, finger, &down, &px, &py, nullptr) && down) {
+                if (SDL_GetGamepadTouchpadFinger(padHandle, pad, finger, &down, &px, &py, nullptr) && down) {
                     touching = true; x = px; y = py; contact = pad * 8 + finger; break;
                 }
             }
         }
-        buttons["touchpad-touch"] = touching;
+        if (touching) buttons["touchpad-touch"] = true;
         if (!dev.armed) {
             // AGENT-GUARD: a held game button may never become a desktop
             // click, shortcut, or dictation when a game/Steam relinquishes it.
@@ -291,11 +253,12 @@ public:
             if (dev.touch && dev.touchContact == contact) sink.motion((point - *dev.touch) * dev.profile.pointerSpeed);
             dev.touch = point; dev.touchContact = contact;
         } else { dev.touch.reset(); dev.touchContact = -1; }
-        const bool gyro = (dev.profile.gyro || dev.layers.heldAction("hold-gyro")) && SDL_GamepadHasSensor(dev.pad, SDL_SENSOR_GYRO);
-        if (gyro != dev.gyroEnabled) dev.gyroEnabled = SDL_SetGamepadSensorEnabled(dev.pad, SDL_SENSOR_GYRO, gyro) && gyro;
+        const bool gyro = padHandle && (dev.profile.gyro || dev.layers.heldAction("hold-gyro"))
+            && SDL_GamepadHasSensor(padHandle, SDL_SENSOR_GYRO);
+        if (gyro != dev.gyroEnabled) dev.gyroEnabled = SDL_SetGamepadSensorEnabled(padHandle, SDL_SENSOR_GYRO, gyro) && gyro;
         if (dev.gyroEnabled) {
             float values[3]{};
-            if (SDL_GetGamepadSensorData(dev.pad, SDL_SENSOR_GYRO, values, 3))
+            if (SDL_GetGamepadSensorData(padHandle, SDL_SENSOR_GYRO, values, 3))
                 sink.motion(gyroMotion({-values[1], -values[0]}, dev.profile.gyroSpeed, dt));
         }
     }
@@ -343,15 +306,23 @@ void ControllerRuntime::tick() {
     if (!d->initialized) {
         if (!d->priorityReady) return;
         SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+        SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_STEAM, "1");
         if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) { d->error = "controller-backend-unavailable"; d->sample.setInterval(1000); return; }
         d->initialized = true;
         d->lastDiscover = -1000;
     }
-    SDL_UpdateGamepads();
+    SDL_UpdateJoysticks();
     const qint64 now = d->elapsed.elapsed();
     const double dt = double(now - d->lastSample) / 1000.0;
     d->lastSample = now;
-    if (now - d->lastDiscover >= 1000) { d->lastDiscover = now; d->discover(); }
+    if (now - d->lastDiscover >= 1000) {
+        d->lastDiscover = now;
+        // AGENT-GUARD: SDL's Linux udev backend drains hotplug notifications
+        // from the event pump. Updating joystick state alone leaves evdev
+        // pads connected after startup out of the inventory.
+        SDL_PumpEvents();
+        d->discover();
+    }
     for (auto &[id, device] : d->devices) d->process(id, device, dt);
     d->sample.setInterval(d->devices.empty() ? 250 : 16);
 }
