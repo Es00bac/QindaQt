@@ -120,6 +120,8 @@ public:
     void setFirewallAppletAccess(QObject *access) noexcept;
     // QindaLink applet facade (ADR-0437), set after construction like Firewall.
     void setLinkAppletAccess(QObject *access) noexcept;
+    // Keyring lock indicator facade (ADR-0467), set after construction like Link.
+    void setKeyringAppletAccess(QObject *access) noexcept;
     // The gather overview composition (the panel button half of the
     // Meta+G gesture). Set after construction for the same reason as
     // the desktop controls facade above; ShellRuntimeApplication
@@ -159,6 +161,7 @@ private:
     QObject *m_agentUsageAppletAccess = nullptr;
     QObject *m_firewallAppletAccess = nullptr;
     QObject *m_linkAppletAccess = nullptr;
+    QObject *m_keyringAppletAccess = nullptr;
     QObject *m_gatherOverviewAccess = nullptr;
     QObject *m_panelQuickConfig = nullptr;
     QObject *m_liveCustomization = nullptr;

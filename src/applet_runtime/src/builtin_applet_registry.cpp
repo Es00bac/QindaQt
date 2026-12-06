@@ -37,6 +37,8 @@ BuiltinAppletRegistry BuiltinAppletRegistry::firstParty()
         QStringLiteral("qindaqt.applets.firewall"),
         // QindaLink phone chip over public Link1 (ADR-0437).
         QStringLiteral("qindaqt.applets.link"),
+        // Keyring lock indicator over the standard Secret Service (ADR-0467).
+        QStringLiteral("qindaqt.applets.keyring"),
         // The gather overview (ADR-0232): the button half of
         // the gesture Meta+G and the upper-left screen corner also reach.
         QStringLiteral("qindaqt.applets.gather-overview"),

@@ -65,6 +65,11 @@ enum class Capability {
     // (ADR-0437). Control covers ConfirmPairing, Ring and Unpair.
     PhoneRead,
     PhoneControl,
+    // Default-keyring lock state, and Lock / Unlock of it, over the standard
+    // Secret Service (ADR-0467 top-bar indicator). Read never returns a secret;
+    // Control covers Lock and the Unlock prompt flow only.
+    KeyringRead,
+    KeyringControl,
 };
 
 struct EntryPoint final {

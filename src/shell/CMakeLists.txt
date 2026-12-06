@@ -200,6 +200,8 @@ if(QINDAQT_BUILD_PRODUCTION_SHELL)
         runtime/firewallappletcomposition.h
         runtime/linkappletcomposition.cpp
         runtime/linkappletcomposition.h
+        runtime/keyringappletcomposition.cpp
+        runtime/keyringappletcomposition.h
         runtime/linkfocusrelay.cpp
         runtime/linkfocusrelay.h
         runtime/clipboardappletcomposition.cpp
@@ -363,6 +365,7 @@ if(QINDAQT_BUILD_PRODUCTION_SHELL)
             TARGET qindaqt_shell_agent_usage_applet_runtime
             TARGET qindaqt_shell_firewall_applet_runtime
             TARGET qindaqt_shell_link_applet_runtime
+            TARGET qindaqt_shell_keyring_applet_runtime
             TARGET qindaqt_shell_clipboard_applet_runtime
             TARGET qindaqt_shell_power_applet_runtime
             TARGET qindaqt_shell_smart_lights_applet_runtime
@@ -409,6 +412,8 @@ if(QINDAQT_BUILD_PRODUCTION_SHELL)
             QindaQt::FirewallQtTransport
             QindaQt::ShellLinkAppletRuntime
             QindaQt::LinkClient
+            QindaQt::ShellKeyringAppletRuntime
+            QindaQt::ShellKeyringAppletSecretService
             QindaQt::ShellClipboardAppletRuntime
             QindaQt::ShellLauncherQml
             QindaQt::ShellLauncherRuntime

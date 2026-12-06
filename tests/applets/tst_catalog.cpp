@@ -40,7 +40,7 @@ void ManifestCatalogTest::loadsRepresentativeFirstPartySet()
     ManifestCatalog catalog;
     QString error;
     QVERIFY2(catalog.loadDirectory(firstPartyDirectory(), &error), qPrintable(error));
-    QCOMPARE(catalog.manifests().size(), 40);
+    QCOMPARE(catalog.manifests().size(), 41);
 
     const QSet<QString> expected{
         QStringLiteral("agent-usage"),
@@ -48,6 +48,8 @@ void ManifestCatalogTest::loadsRepresentativeFirstPartySet()
         QStringLiteral("firewall"),
         // QindaLink phone chip (docs/wiki/shell/link-applet.md).
         QStringLiteral("link"),
+        // Keyring lock indicator (docs/wiki/shell/keyring-applet.md).
+        QStringLiteral("keyring"),
         QStringLiteral("launcher"),
         QStringLiteral("task-list"),
         // ADR-0224: presentations of launcher and task-list under their own
@@ -185,6 +187,14 @@ void ManifestCatalogTest::exposesCapabilityDeclarations()
     QCOMPARE(toString(Capability::PhoneRead), QStringLiteral("phone.read"));
     QCOMPARE(capabilityFromString(QStringLiteral("phone.control")),
              std::optional<Capability>{Capability::PhoneControl});
+    const AppletManifest *keyring = catalog.findById(QStringLiteral("keyring"));
+    QVERIFY(keyring != nullptr);
+    QCOMPARE(keyring->entryPoint.value, QStringLiteral("qindaqt.applets.keyring"));
+    QVERIFY(keyring->capabilities
+            == QVector<Capability>({Capability::KeyringRead, Capability::KeyringControl}));
+    QCOMPARE(toString(Capability::KeyringRead), QStringLiteral("keyring.read"));
+    QCOMPARE(capabilityFromString(QStringLiteral("keyring.control")),
+             std::optional<Capability>{Capability::KeyringControl});
     QVERIFY(audio->capabilities
             == QVector<Capability>({Capability::AudioRead,
                                     Capability::AudioControl}));

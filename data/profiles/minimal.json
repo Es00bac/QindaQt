@@ -19,6 +19,7 @@
       "applets": [
         {"id": "applications", "plugin": "launcher", "settings": {"zone": "start"}},
         {"id": "command", "plugin": "command-palette", "settings": {"zone": "center"}},
+        {"id": "keyring", "plugin": "keyring", "settings": {"zone": "end"}},
         {"id": "clipboard", "plugin": "clipboard", "settings": {"zone": "end"}},
         {"id": "notifications", "plugin": "notification-center", "settings": {"zone": "end"}},
         {"id": "agent-usage", "plugin": "agent-usage", "settings": {"zone": "end"}},

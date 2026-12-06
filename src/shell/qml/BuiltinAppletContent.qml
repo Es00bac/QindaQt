@@ -11,6 +11,7 @@ import QindaQt.Shell.NetworkApplet 1.0 as NetworkAppletModule
 import QindaQt.Shell.AgentUsageApplet 1.0 as AgentUsageAppletModule
 import QindaQt.Shell.FirewallApplet 1.0 as FirewallAppletModule
 import QindaQt.Shell.LinkApplet 1.0 as LinkAppletModule
+import QindaQt.Shell.KeyringApplet 1.0 as KeyringAppletModule
 import QindaQt.Shell.PowerApplet 1.0 as PowerAppletModule
 import QindaQt.Shell.SmartLightsApplet 1.0 as SmartLightsAppletModule
 import QindaQt.Shell.VoiceApplet 1.0 as VoiceAppletModule
@@ -34,6 +35,7 @@ Item {
     property var agentUsageAppletAccess: null
     property var firewallAppletAccess: null
     property var linkAppletAccess: null
+    property var keyringAppletAccess: null
     property var clipboardAppletAccess: null
     property var powerAppletAccess: null
     property var smartLightsAppletAccess: null
@@ -80,6 +82,8 @@ Item {
         ready && entryPoint === "qindaqt.applets.firewall"
     readonly property bool linkReady:
         ready && entryPoint === "qindaqt.applets.link"
+    readonly property bool keyringReady:
+        ready && entryPoint === "qindaqt.applets.keyring"
     readonly property bool powerReady:
         ready && entryPoint === "qindaqt.applets.power"
     readonly property bool smartLightsReady:
@@ -120,7 +124,7 @@ Item {
     readonly property bool desktopControlReady: desktopControlComponent !== null
     readonly property bool hasLiveContent:
         clockReady || notificationCenterReady || audioReady || bluetoothReady
-        || agentUsageReady || networkReady || firewallReady || linkReady || powerReady || smartLightsReady || voiceReady || clipboardReady
+        || agentUsageReady || networkReady || firewallReady || linkReady || keyringReady || powerReady || smartLightsReady || voiceReady || clipboardReady
         || launcherReady || globalMenuReady
         || taskListReady || statusNotifierReady || desktopControlReady
         || startMenuReady
@@ -159,6 +163,7 @@ Item {
             : root.networkReady ? networkComponent
             : root.firewallReady ? firewallComponent
             : root.linkReady ? linkComponent
+            : root.keyringReady ? keyringComponent
             : root.powerReady ? powerComponent
             : root.smartLightsReady ? smartLightsComponent
             : root.voiceReady ? voiceComponent
@@ -326,6 +331,17 @@ Item {
             anchors.fill: parent
             visible: root.linkReady
             access: root.linkAppletAccess
+            theme: root.theme
+            vertical: root.vertical
+        }
+    }
+
+    Component {
+        id: keyringComponent
+        KeyringAppletModule.KeyringApplet {
+            anchors.fill: parent
+            visible: root.keyringReady
+            access: root.keyringAppletAccess
             theme: root.theme
             vertical: root.vertical
         }

@@ -47,7 +47,13 @@ confirm an automatic action, or change a rule, so no such authority exists to
 separate. The QindaLink applet requests `phone.read` and `phone.control`
 ([ADR-0437](../adr/0437-qindalink-panel-applet-and-phone-capability-tokens.md));
 control covers `ConfirmPairing`, `Ring` and `Unpair`, and a denied read grant
-constructs no client.
+constructs no client. The Keyring applet requests `keyring.read` (the default
+collection's lock state) and `keyring.control` (Lock, and the unlock prompt
+flow); control is effective only with read, neither token authorizes a secret,
+the shipped policy denies both to third-party packages, and a denied read
+grant constructs no client
+([Keyring applet](../shell/keyring-applet.md),
+[ADR-0467](../adr/0467-one-always-open-keyring-with-explained-windowed-requests.md)).
 
 The manifest is a request, never a grant. Runtime policy must combine package
 trust, user consent, host isolation, and service availability before exposing a

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "keyring",
+  "name": "Keyring",
+  "description": "Shows whether the owner's keyring is locked or unlocked, and can lock it, unlock it (with a stated reason) or open Passwords & Keys. It never reads or shows a secret.",
+  "apiVersion": "1.0",
+  "entryPoint": {
+    "kind": "builtin",
+    "value": "qindaqt.applets.keyring"
+  },
+  "placements": {
+    "zones": ["panel-start", "panel-center", "panel-end"],
+    "orientations": ["horizontal", "vertical"]
+  },
+  "sizing": {
+    "mainAxis": {"minimum": 32, "preferred": 40, "maximum": 72, "stretch": false},
+    "crossAxis": {"minimum": 24, "preferred": 32, "maximum": 72, "stretch": false}
+  },
+  "capabilities": ["keyring.read", "keyring.control"],
+  "settingsSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

@@ -102,6 +102,7 @@ nav:
       - AI agent usage applet: shell/agent-usage-applet.md
       - Firewall applet: shell/firewall-applet.md
       - QindaLink applet: shell/link-applet.md
+      - Keyring applet: shell/keyring-applet.md
       - Clipboard applet: shell/clipboard-applet.md
       - Panel popup placement: shell/panel-popup-placement.md
       - Production panel surfaces: shell/panel-surfaces.md

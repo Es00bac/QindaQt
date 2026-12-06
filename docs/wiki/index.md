@@ -155,6 +155,11 @@ below remain the source-of-truth links for repository browsers and MkDocs.
   clipboard-history presentation slice: capability-gated controller over the
   injected C0 seam, compiled QML, lock/privacy purge fencing, and packaged
   install evidence.
+- [Keyring applet](shell/keyring-applet.md) records the top-bar padlock:
+  the standard Secret Service state watch that never starts the service, Lock
+  now, Unlock… on a private connection with its declared reason, the
+  `keyring.*` capability tokens, stock-profile placement beside the clipboard,
+  and the fake-service verification rows.
 - [Testing harness](development/testing-harness.md) defines isolated nested
   sessions, virtual outputs, visual baselines, and the required display matrix.
 - [Implementation roadmap](development/implementation-roadmap.md) distinguishes

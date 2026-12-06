@@ -165,6 +165,7 @@ add_custom_target(
         qindaqt_shell_bluetooth_applet_runtimeplugin
         qindaqt_shell_smart_lights_applet_runtimeplugin
         qindaqt_shell_link_applet_runtimeplugin
+        qindaqt_shell_keyring_applet_runtimeplugin
         qindaqt_shell_network_applet_runtimeplugin
         qindaqt_shell_agent_usage_applet_runtimeplugin
         qindaqt_shell_firewall_applet_runtimeplugin
@@ -199,6 +200,7 @@ if(TARGET qindaqt-shell)
             QindaQt::ShellBluetoothAppletRuntime
             QindaQt::ShellSmartLightsAppletRuntime
             QindaQt::ShellLinkAppletRuntime
+            QindaQt::ShellKeyringAppletRuntime
             QindaQt::ShellNetworkAppletRuntime
             QindaQt::ShellAgentUsageAppletRuntime
             QindaQt::ShellFirewallAppletRuntime
@@ -214,6 +216,7 @@ if(TARGET qindaqt-shell)
             qindaqt_shell_bluetooth_applet_runtimeplugin
             qindaqt_shell_smart_lights_applet_runtimeplugin
             qindaqt_shell_link_applet_runtimeplugin
+            qindaqt_shell_keyring_applet_runtimeplugin
             qindaqt_shell_network_applet_runtimeplugin
             qindaqt_shell_agent_usage_applet_runtimeplugin
             qindaqt_shell_firewall_applet_runtimeplugin
