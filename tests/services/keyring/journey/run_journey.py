@@ -20,7 +20,8 @@ with tempfile.TemporaryDirectory(prefix="qindaqt-native-ui-") as tmp:
     env["QT_PLUGIN_PATH"]=str(compositor.parent.parent/"lib64/qt6/plugins")
     (root/"phase").write_text("0")
     conf=root/"config/qindaqt";conf.mkdir(parents=True)
-    (conf/"settings-v2.json").write_text(json.dumps({"schemaVersion":2,"layer":"user-overrides","values":{"keyring.lockOnScreenLock":False,"keyring.lockAfterIdleMinutes":0}}))
+    # Values an older build stored for the retired lock preferences: ignored (ADR-0467).
+    (conf/"settings-v2.json").write_text(json.dumps({"schemaVersion":2,"layer":"user-overrides","values":{"keyring.lockOnScreenLock":True,"keyring.lockAfterIdleMinutes":1}}))
     def spawn(args,**kw):
         p=subprocess.Popen(list(map(str,args)),env=env,**kw);children.append(p);return p
     try:
@@ -47,7 +48,8 @@ with tempfile.TemporaryDirectory(prefix="qindaqt-native-ui-") as tmp:
             lines=(root/"prompt.audit").read_text().splitlines() if (root/"prompt.audit").exists() else []
             print("production prompt visible approvals:",len(lines))
             if result.returncode==0:
-                assert collections.Counter(line.rsplit(" ",1)[-1] for line in lines)=={"create":1,"unlock":3,"reveal":8,"change-password":1,"confirm-delete":1}
+                # ADR-0467: no second keyring is created and an unlocked keyring reveals without a password prompt.
+                assert collections.Counter(line.rsplit(" ",1)[-1] for line in lines)=={"unlock":3,"change-password":1,"confirm-delete":1}
             sys.exit(result.returncode)
     finally:
         for child in reversed(children):

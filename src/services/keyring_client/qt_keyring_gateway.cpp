@@ -148,10 +148,19 @@ public:
             nativePrompt(kind==Request::Delete?"DeleteItemWithPrompt":"ChangePasswordWithPrompt",{path(object)});return;
         }
         if(kind==Request::Create) {
+            // AGENT-CONTRACT (ADR-0467): the daemon holds exactly one persistent keyring. A
+            // reply naming an existing collection with no prompt means it already exists
+            // and nothing was created; only a first-run daemon answers with a prompt.
             const QVariantMap properties{{"org.freedesktop.Secret.Collection.Label",label}};
-            call(owner,Root,Secret,"CreateCollection",{properties,QString()},[this](const QDBusMessage &m){
-                if(m.signature()!="oo" || m.arguments().size()!=2 || p::argument<QDBusObjectPath>(m.arguments()[0]).path()!="/") throw std::runtime_error("Prompt required");
-                watchPrompt(p::argument<QDBusObjectPath>(m.arguments()[1]).path());
+            call(owner,Root,Secret,"CreateCollection",{properties,QString("default")},[this](const QDBusMessage &m){
+                if(m.signature()!="oo" || m.arguments().size()!=2) throw std::runtime_error("Prompt required");
+                const auto existing=p::argument<QDBusObjectPath>(m.arguments()[0]).path();
+                const auto promptPath=p::argument<QDBusObjectPath>(m.arguments()[1]).path();
+                if(existing!="/") {
+                    if(promptPath!="/" || !validObjectPath(existing,"collection")) throw std::runtime_error("Prompt required");
+                    done(true,"Keyring already exists");return;
+                }
+                watchPrompt(promptPath);
             });return;
         }
         call(owner,Root,Secret,kind==Request::Lock?"Lock":"Unlock",{QVariant::fromValue(p::Paths{QDBusObjectPath(object)})},[this,object](const QDBusMessage &m){

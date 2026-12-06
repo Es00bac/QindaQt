@@ -49,8 +49,9 @@ void SettingsSchemaTests::loadsBuiltInSchemaWithEveryDomain()
                                  QStringLiteral("services"),
                                  QStringLiteral("shell"),
                                  QStringLiteral("power"),
-                                 QStringLiteral("keyring"),
                                  QStringLiteral("lock")};
+    // ADR-0467 retired keyring.lockOnScreenLock/keyring.lockAfterIdleMinutes, the
+    // only keys of the keyring domain; its enum ordinal stays reserved.
     QCOMPARE(domains, expected);
 }
 

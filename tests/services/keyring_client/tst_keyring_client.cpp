@@ -190,6 +190,10 @@ private Q_SLOTS:
             gateway.request(2,Request::Collections);
             QTRY_COMPARE_WITH_TIMEOUT(rows.size(),1,5000);
             const auto values=rows.last()[1].toList();QCOMPARE(values.size(),2);
+            // ADR-0467: a second creation request is answered with the existing keyring.
+            gateway.request(21,Request::Create,{},"Another keyring");
+            QTRY_COMPARE_WITH_TIMEOUT(actions.size(),2,5000);QVERIFY(actions.last()[1].toBool());
+            QCOMPARE(actions.last()[2].toString(),"Keyring already exists");actions.removeLast();
             QString collection;
             for(const auto &row:values) if(row.toMap().value("label").toString()=="Synthetic login") collection=row.toMap().value("path").toString();
             QVERIFY(!collection.isEmpty());
@@ -208,17 +212,14 @@ private Q_SLOTS:
             gateway.request(4,Request::Reveal,item);QTRY_COMPARE_WITH_TIMEOUT(secrets.size(),1,5000);
             const auto secret=qvariant_cast<std::shared_ptr<qindaqt::keyring::SecureBuffer>>(secrets.last()[1]);
             QVERIFY(secret);QCOMPARE(secret->size(),15U);QVERIFY(std::memcmp(secret->bytes().data(),"synthetic-value",15)==0);secret->clear();secrets.clear();
-            // A real prompt holds its reply until after the native screen locks.
-            const QVariantMap delayedProps{{"org.freedesktop.Secret.Item.Label","delayed-reveal-fixture"},{"org.freedesktop.Secret.Item.Attributes",QVariant::fromValue(p::StringMap{})}};
-            p::WireSecret delayedWire{session,{},QByteArray("late-value"),"text/plain"};
-            const auto delayedCreate=col.call("CreateItem",delayedProps,QVariant::fromValue(delayedWire),false);
-            QCOMPARE(delayedCreate.type(),QDBusMessage::ReplyMessage);p::wipe(delayedWire.value);
-            const auto delayedItem=p::argument<QDBusObjectPath>(delayedCreate.arguments()[0]).path();
-            gateway.request(40,Request::Reveal,delayedItem);QTest::qWait(150);
+            // ADR-0467: an unlocked keyring reveals without a password prompt, but never
+            // while the native screen is locked, and the screen lock never locks the keyring.
+            const auto invalidations=invalidated.size();
             compositor.write("lock\n");QVERIFY(compositor.waitForBytesWritten());
+            QTRY_VERIFY_WITH_TIMEOUT(invalidated.size()>invalidations,5000);
+            gateway.request(40,Request::Reveal,item);
             QTRY_VERIFY_WITH_TIMEOUT(actions.size()==2,5000);
             QVERIFY(!actions.last()[1].toBool());QCOMPARE(secrets.size(),0);
-            // Default collection policy remains false: the UI fence is stricter.
             QCOMPARE(col.property("Locked").toBool(),false);
             compositor.write("unlock\n");QVERIFY(compositor.waitForBytesWritten());
             QTRY_VERIFY_WITH_TIMEOUT(screenReady(),5000);

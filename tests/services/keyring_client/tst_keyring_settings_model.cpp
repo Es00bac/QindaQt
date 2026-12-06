@@ -69,9 +69,32 @@ private Q_SLOTS:
         model.acknowledgeCopy(true);QCOMPARE(model.status(),"Copied for 30 seconds");
     }
     void uncertainMutationHasNoSuccessOrAutomaticReplay(){
-        FakeGateway gateway;KeyringSettingsModel model(gateway);model.createCollection("Fixture");
+        FakeGateway gateway;KeyringSettingsModel model(gateway);model.reload();
+        emit gateway.rowsReady(gateway.token,{{QVariantMap{{"path","collection"},{"locked",false}}}});
+        emit gateway.rowsReady(gateway.token,{});
+        model.changePassword();QCOMPARE(gateway.kind,Request::ChangePassword);
         const auto before=gateway.calls;emit gateway.actionFinished(gateway.token,false,"Persistence uncertain");
         QVERIFY(!model.busy());QCOMPARE(model.status(),"Persistence uncertain");QCOMPARE(gateway.calls,before);
+    }
+    // ADR-0467: one keyring that never locks itself. No creation and no timeout preferences.
+    void retiredCreateAndLockPreferencesAreGone(){
+        const auto *meta=&KeyringSettingsModel::staticMetaObject;
+        QCOMPARE(meta->indexOfProperty("preferences"),-1);
+        QCOMPARE(meta->indexOfMethod("createCollection(QString)"),-1);
+        QVERIFY(meta->indexOfMethod("lockCollection()")>=0);
+        QVERIFY(meta->indexOfMethod("unlockCollection()")>=0);
+        QVERIFY(meta->indexOfMethod("changePassword()")>=0);
+    }
+    void policyTextOnlyDescribesTheScreenLockDisclosureGate(){
+        FakeGateway gateway;KeyringSettingsModel model(gateway);
+        // The daemon always reports idle locking as 0 and unobserved; that is never a user-visible condition.
+        emit gateway.policyChanged({{"ScreenLockAvailable",true},{"ScreenLocked",false},{"SettingsAvailable",false},
+            {"IdleAvailable",false},{"LockAfterIdleMinutes",5},{"LockOnScreenLock",true}});
+        QCOMPARE(model.policyStatus(),QString());QVERIFY(model.secretsAllowed());
+        emit gateway.policyChanged({{"ScreenLockAvailable",true},{"ScreenLocked",true}});
+        QCOMPARE(model.policyStatus(),"Unlock the screen to reveal or copy secrets.");QVERIFY(!model.secretsAllowed());
+        emit gateway.policyChanged({{"ScreenLockAvailable",false},{"ScreenLocked",true}});
+        QVERIFY(model.policyStatus().contains("Screen lock state unavailable"));
     }
 };
 QTEST_GUILESS_MAIN(ModelTest)

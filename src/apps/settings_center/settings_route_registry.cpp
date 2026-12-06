@@ -464,7 +464,7 @@ void SettingsRouteRegistry::registerKeyringRoute() {
       .component = SettingsRouteComponent::Keyring,
       .title = QCoreApplication::translate("SettingsCenter", "Passwords & Keys"),
       .description = QCoreApplication::translate(
-          "SettingsCenter", "Secret Service collections, passwords, and lock policy"),
+          "SettingsCenter", "Your keyring and its saved passwords"),
       .iconName = QStringLiteral("dialog-password"),
       .category = QCoreApplication::translate("SettingsCenter", "Privacy"),
       .available = true,

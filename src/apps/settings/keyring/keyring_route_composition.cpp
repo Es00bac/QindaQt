@@ -1,12 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "keyring_route_composition.h"
 
-#include <qindaqt/apps/settings_keyring/keyring_preferences.h>
 #include <qindaqt/apps/settings_keyring/keyring_settings_model.h>
 #include <qindaqt/apps/settings_keyring/sensitive_clipboard.h>
 #include <qindaqt/services/keyring_client/qt_keyring_gateway.h>
-#include <qindaqt/services/settings_client/qt_settings_transport.h>
-#include <qindaqt/services/settings_client/settings_client.h>
 
 #include <QDBusConnection>
 #include <QUuid>
@@ -21,17 +18,10 @@ public:
                              .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)))
         , bus(QDBusConnection::connectToBus(QDBusConnection::SessionBus,
                                             connectionName))
-        , settingsTransport(std::make_unique<Services::SettingsClient::QtSettingsTransport>(bus))
-        , settingsClient(std::make_unique<Services::SettingsClient::SettingsClient>(
-              *settingsTransport, KeyringPreferences::scopedKeys()))
-        , preferences(std::make_unique<KeyringPreferences>(*settingsClient))
         , gateway(std::make_unique<Services::KeyringClient::QtKeyringGateway>(bus))
-        , model(std::make_unique<KeyringSettingsModel>(*gateway, preferences.get()))
+        , model(std::make_unique<KeyringSettingsModel>(*gateway))
         , clipboard(std::make_unique<SensitiveClipboard>())
     {
-        QString ignoredError;
-        const bool settingsStarted = settingsClient->start(&ignoredError);
-        Q_UNUSED(settingsStarted);
         QObject::connect(model.get(), &KeyringSettingsModel::copyRequested,
                          model.get(), [this](const std::shared_ptr<qindaqt::keyring::SecureBuffer> &bytes) {
             const bool copied = clipboard->copy(bytes);
@@ -52,22 +42,14 @@ public:
         model->deactivate();
         gateway->cancel();
         clipboard->clear();
-        settingsClient->stop();
-        settingsTransport->stop();
         model.reset();
         clipboard.reset();
         gateway.reset();
-        preferences.reset();
-        settingsClient.reset();
-        settingsTransport.reset();
         QDBusConnection::disconnectFromBus(connectionName);
     }
 
     QString connectionName;
     QDBusConnection bus;
-    std::unique_ptr<Services::SettingsClient::QtSettingsTransport> settingsTransport;
-    std::unique_ptr<Services::SettingsClient::SettingsClient> settingsClient;
-    std::unique_ptr<KeyringPreferences> preferences;
     std::unique_ptr<Services::KeyringClient::QtKeyringGateway> gateway;
     std::unique_ptr<KeyringSettingsModel> model;
     std::unique_ptr<SensitiveClipboard> clipboard;

@@ -27,6 +27,8 @@ enum class SettingDomain {
     Shell,
     Power,
     // AGENT-CONTRACT: Settings1 domain ordinals are append-only.
+    // Keyring has no schema keys since ADR-0467 retired keyring.lockOnScreenLock and
+    // keyring.lockAfterIdleMinutes; keep the ordinal reserved, never reuse it.
     Keyring = 10,
     Lock = 11,
 };

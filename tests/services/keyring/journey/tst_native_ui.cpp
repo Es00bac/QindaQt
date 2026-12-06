@@ -104,15 +104,15 @@ Window {
         QTRY_VERIFY_WITH_TIMEOUT(window->isExposed(),5000);
         QTRY_VERIFY_WITH_TIMEOUT(model->available() && !model->busy() && !model->collections().isEmpty(),5000);
         QTRY_VERIFY_WITH_TIMEOUT(model->secretsAllowed(),5000);
-        QTRY_VERIFY_WITH_TIMEOUT(model->preferences()->property("available").toBool(),5000);
-        QVERIFY(!model->preferences()->property("lockOnScreenLock").toBool());
+        // ADR-0467: one keyring that never times out; no preferences or create control exist.
+        QVERIFY(!findVisual(window->contentItem(),"keyringNewCollectionLabel"));
+        QVERIFY(!findVisual(window->contentItem(),"keyringCreateCollection"));
+        QVERIFY(!findVisual(window->contentItem(),"keyringLockOnScreenLock"));
+        QVERIFY(!findVisual(window->contentItem(),"keyringLockAfterIdleMinutes"));
+        auto *note=findVisual(window->contentItem(),"keyringStaysUnlockedNote");QVERIFY(note);
+        QCOMPARE(note->property("text").toString(),QStringLiteral("Your keyring stays unlocked until you lock it here or from the top bar."));
     }
-    void createUnlockRevealCopyRekey() {
-        auto *label=findVisual(window->contentItem(),"keyringNewCollectionLabel");QVERIFY(label);
-        QTest::mouseClick(window,Qt::LeftButton,Qt::NoModifier,label->mapToScene(QPointF(30,label->height()/2)).toPoint());
-        for(char c:QByteArray("journey collection")) QTest::keyClick(window,c);
-        QVERIFY(click({},"keyringCreateCollection"));
-        QTRY_VERIFY_WITH_TIMEOUT(!model->busy() && model->collections().size()>=3,15000);
+    void unlockRevealCopyRekey() {
         selectLogin();QVERIFY(click("Unlock"));
         QTRY_VERIFY_WITH_TIMEOUT(!model->busy() && model->items().size()==2,15000);
         QVERIFY(click("Reveal"));QTRY_VERIFY_WITH_TIMEOUT(model->secretVisible() && !model->busy(),15000);
