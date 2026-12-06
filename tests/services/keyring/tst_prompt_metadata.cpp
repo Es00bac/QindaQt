@@ -60,6 +60,22 @@ private Q_SLOTS:
                  QStringLiteral("bad\\u000aExecutable:\\u0009\\u202eexe\\u2066\\u2028"));
         QCOMPARE(promptDisplayText(QString::fromUtf8("café <b>program</b>")), QString::fromUtf8("café <b>program</b>"));
     }
+    void supplementaryPlaneFormatCharactersAreEscaped() {
+        // TAG characters (U+E0000 block) are invisible and can smuggle text past a reader.
+        QCOMPARE(promptDisplayText(QString::fromUcs4(U"a\U000E0001\U000E0041\U000E007Fb")),
+                 QStringLiteral("a\\U000e0001\\U000e0041\\U000e007fb"));
+        // MUSICAL SYMBOL BEGIN BEAM is another format character outside the BMP.
+        QCOMPARE(promptDisplayText(QString::fromUcs4(U"x\U0001D173y")), QStringLiteral("x\\U0001d173y"));
+        // Visible supplementary characters pass through intact, surrogate pair and all.
+        const auto emoji = QString::fromUcs4(U"ok \U0001F600 \U00020BB7");
+        QCOMPARE(promptDisplayText(emoji), emoji);
+        // Mixed BMP and supplementary escapes keep their order.
+        QCOMPARE(promptDisplayText(QString::fromUcs4(U"\u202e\U000E0020\u2028")),
+                 QStringLiteral("\\u202e\\U000e0020\\u2028"));
+        // A lone surrogate (never produced by valid UTF-8) is escaped, not passed on.
+        QCOMPARE(promptDisplayText(QString(QChar(0xd800)) + QStringLiteral("x")), QStringLiteral("\\ud800x"));
+        QCOMPARE(promptDisplayText(QStringLiteral("x") + QString(QChar(0xdc00))), QStringLiteral("x\\udc00"));
+    }
 };
 QTEST_GUILESS_MAIN(PromptMetadataTest)
 #include "tst_prompt_metadata.moc"

@@ -6,8 +6,9 @@
 
 namespace qindaqt::keyring::ctl {
 // Exit statuses of qindaqt-keyringctl itself. `run` instead returns its
-// child's status (128 + signal when the child was killed).
-enum ExitCode { Success = 0, Failure = 1, Unavailable = 2, Usage = 64, CannotExecute = 127 };
+// child's status (128 + signal when the child was killed, 126 when the command
+// exists but cannot be executed, 127 when it cannot be found).
+enum ExitCode { Success = 0, Failure = 1, Unavailable = 2, Usage = 64, NotExecutable = 126, CannotExecute = 127 };
 enum class Verb { Help, Run, Unlock, Lock, Status };
 struct Options {
     Verb verb = Verb::Help;

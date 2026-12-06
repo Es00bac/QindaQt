@@ -22,13 +22,17 @@ public:
     static constexpr qsizetype MaxReasonCharacters = 600;
     static constexpr qsizetype MaxLiveDeclarations = 64;
     // Whitespace-normalised (runs, newlines and tabs become one space) and
-    // trimmed text of 1..MaxReasonCharacters characters that also fits
-    // MaxPromptReasonBytes as UTF-8. nullopt when out of bounds.
+    // trimmed text of at most MaxReasonCharacters characters that also fits
+    // MaxPromptReasonBytes as UTF-8; empty when `reason` is only whitespace.
+    // nullopt when out of bounds.
     static std::optional<QString> normalise(const QString &reason);
-    // False (changing nothing) for an unprovable declarer, an out-of-bounds
-    // reason, or a new connection while MaxLiveDeclarations are live. A repeat
-    // call from the same unique name replaces its declaration and is always
-    // allowed.
+    // A reason that is empty after normalisation WITHDRAWS the caller's
+    // declaration and returns true, also when it had none (idempotent; it needs
+    // no provable process, because it only ever touches the caller's own entry).
+    // Otherwise false, changing nothing, for an unprovable declarer, an
+    // out-of-bounds reason, or a new connection while MaxLiveDeclarations are
+    // live. A repeat call from the same unique name replaces its declaration and
+    // is always allowed.
     bool declare(const QString &owner, const ProcessRef &declarer, const QString &reason);
     void forget(const QString &owner);
     // The nearest process in `lineage` (requester first) that has a live

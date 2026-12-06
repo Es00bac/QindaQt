@@ -6,8 +6,8 @@
 #include <QDBusServiceWatcher>
 #include <QDBusVariant>
 #include <QEventLoop>
-#include <QFileInfo>
 #include <QTimer>
+#include <sys/stat.h>
 #include <unistd.h>
 
 namespace qindaqt::keyring::ctl {
@@ -22,22 +22,28 @@ constexpr auto NativeInterface = "org.qindaqt.Keyring1";
 constexpr int CallTimeoutMs = 8000;
 const QString NoObject = QStringLiteral("/");
 
+bool isOwnSocket(const QString &path) {
+    struct stat info{};
+    return ::stat(path.toLocal8Bit().constData(), &info) == 0 && S_ISSOCK(info.st_mode) && info.st_uid == geteuid();
+}
 // The user's session bus without assuming a desktop. A process started by sshd
 // usually has no DBUS_SESSION_BUS_ADDRESS, no DISPLAY and no WAYLAND_DISPLAY,
-// and libdbus would then try to autolaunch a bus through X11. Use the bus the
-// user's session manager already runs: $XDG_RUNTIME_DIR/bus, else
-// /run/user/UID/bus, accepted only when it is our own socket.
+// and libdbus would then try to autolaunch a bus through X11.
+// AGENT-GUARD: without DBUS_SESSION_BUS_ADDRESS use exactly one well-known
+// socket, $XDG_RUNTIME_DIR/bus when XDG_RUNTIME_DIR is an absolute path, else
+// /run/user/UID/bus, and only if it is a socket owned by the caller. When it is
+// missing the result is a disconnected connection (callers report "service
+// unavailable"); never fall back to QDBusConnection::sessionBus() here, which
+// would autolaunch. A set XDG_RUNTIME_DIR is trusted exclusively, so a test or
+// sandbox pointing it at an empty directory can never reach the live bus.
 QDBusConnection connectSessionBus() {
     if (!qEnvironmentVariableIsEmpty("DBUS_SESSION_BUS_ADDRESS")) return QDBusConnection::sessionBus();
-    QStringList candidates;
-    if (const auto runtime = qEnvironmentVariable("XDG_RUNTIME_DIR"); runtime.startsWith('/')) candidates << runtime + "/bus";
-    candidates << QStringLiteral("/run/user/%1/bus").arg(geteuid());
-    for (const auto &socket : candidates) {
-        const QFileInfo info(socket);
-        if (info.exists() && info.ownerId() == geteuid())
-            return QDBusConnection::connectToBus(QStringLiteral("unix:path=%1").arg(socket), QStringLiteral("qindaqt-keyringctl"));
-    }
-    return QDBusConnection::sessionBus();
+    const auto runtime = qEnvironmentVariable("XDG_RUNTIME_DIR");
+    const auto socket = runtime.startsWith('/') ? runtime + QStringLiteral("/bus")
+                                                : QStringLiteral("/run/user/%1/bus").arg(geteuid());
+    if (isOwnSocket(socket))
+        return QDBusConnection::connectToBus(QStringLiteral("unix:path=%1").arg(socket), QStringLiteral("qindaqt-keyringctl"));
+    return QDBusConnection(QStringLiteral("qindaqt-keyringctl-no-bus"));
 }
 
 // Receives the daemon's targeted Prompt.Completed signal.

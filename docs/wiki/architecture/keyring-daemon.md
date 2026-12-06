@@ -426,6 +426,13 @@ approval permits.
   text trimmed. It must then be 1 to 600 characters (code points) and at most
   `MaxPromptReasonBytes` (2048) UTF-8 bytes, else false. Lone surrogates are
   refused because QMP3 could not encode them.
+- **An empty reason withdraws.** A reason that is empty after normalisation
+  (`""`, or only whitespace) removes the caller's own declaration and returns
+  true, also when it had none. It needs no provable process because it only
+  touches the caller's own entry, and it never affects another connection's
+  declaration. A caller can therefore stop attributing later requests to its
+  earlier statement without disconnecting; withdrawing frees one of the 64
+  slots.
 - The declaration is keyed by the caller's unique bus name and bound to its PID
   and start time. A later call from the same connection replaces it. A false
   return changes nothing, including an earlier declaration.

@@ -55,8 +55,9 @@ one English sentence to keyring requests made by itself or its descendants. The
 daemon normalises whitespace (newlines and tabs become single spaces), trims, and
 accepts 1–600 characters (at most `MaxPromptReasonBytes` UTF-8 bytes). The
 declaration is bound to the caller's unique bus name, PID and process start time.
-A later call from the same connection replaces it. Disconnect removes it. At most 64
-declarations are live; further calls return false. On prompt admission the daemon
+A later call from the same connection replaces it. An empty reason (empty after
+normalisation) withdraws the caller's declaration and returns true. Disconnect
+removes it. At most 64 declarations are live; further calls return false. On prompt admission the daemon
 walks the requester and up to 32 same-UID ancestors, checking each PID's start time.
 It selects the nearest live declaration whose declaring process is in that chain.
 The reason and its source ("`<executable basename>` (PID n)") travel in QMP3. The
