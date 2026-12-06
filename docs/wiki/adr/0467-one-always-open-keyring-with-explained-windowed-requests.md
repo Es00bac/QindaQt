@@ -81,7 +81,17 @@ When an executable basename in the observed ancestry matches a known agent
 `antigravity` → Antigravity, `hermes` → Hermes), the daemon sends its display name.
 If no reason was declared, the dialog's why-block says that this agent asked
 without saying why. This is observed context, not attestation, and it does not
-change what approval permits. Agent instructions on both hosts require keyring
+change what approval permits.
+
+Requests started through an SSH login are named too. This happened on the day
+of this decision: an agent on qinda ran Python on qinda-top over SSH, and the
+parent walk stopped at the root-owned `sshd-session`. When the walk reaches a
+parent it may not read, the daemon reads only that process's world-readable
+`comm`. If it starts with `sshd`, the request is marked as arriving through an
+SSH login: the marker is appended to `reasonSource`, or `agent` becomes
+`RemoteSshAgentName` when there is no reason and no local agent. The dialog
+words that case as an SSH origin, not as an AI agent. An agent working over SSH
+wraps the remote command with `qindaqt-keyringctl run --reason`. Agent instructions on both hosts require keyring
 consumers to run under `qindaqt-keyringctl run --reason`.
 
 ### One keyring

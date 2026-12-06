@@ -33,6 +33,10 @@ bool PromptController::setRequest(const QString &action, const protocol::PromptM
     reason = declared.isEmpty() ? QString() : protocol::promptDisplayText(declared);
     reasonSource = protocol::promptDisplayText(value.reasonSource.trimmed());
     agent = protocol::promptDisplayText(value.agent.trimmed());
+    if (agent.isEmpty()) agentContext.clear();
+    else if (value.agent == protocol::RemoteSshAgentName)
+        agentContext = tr("This request arrived through an SSH login, so the program was started from another machine or a remote terminal. This is observed context, not verified.");
+    else agentContext = tr("AI agent seen in the requester's parent processes: %1. This is observed context, not verified.").arg(agent);
     adoptsLoginPassword = value.adoptsLoginPassword;
     requesterKnown = value.processId > 0;
     executableKnown = value.executable.startsWith('/');

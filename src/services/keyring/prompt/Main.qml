@@ -182,7 +182,7 @@ Window {
                     RequestText {
                         objectName: "keyringAgent"
                         visible: root.hasAgent
-                        text: qsTr("AI agent seen in the requester's parent processes: %1. This is observed context, not verified.").arg(prompt.agent)
+                        text: prompt.agentContext
                     }
                     RequestText {
                         objectName: "keyringIdentityWarning"

@@ -24,6 +24,7 @@ class PromptController final : public QObject {
     Q_PROPERTY(QString reason MEMBER reason CONSTANT)
     Q_PROPERTY(QString reasonSource MEMBER reasonSource CONSTANT)
     Q_PROPERTY(QString agent MEMBER agent CONSTANT)
+    Q_PROPERTY(QString agentContext MEMBER agentContext CONSTANT)
     Q_PROPERTY(bool adoptsLoginPassword MEMBER adoptsLoginPassword CONSTANT)
     Q_PROPERTY(bool unlocking READ unlocking CONSTANT)
     Q_PROPERTY(bool requesterKnown MEMBER requesterKnown CONSTANT)
@@ -41,6 +42,8 @@ public:
     // context; they are display-escaped here and QML must keep them PlainText.
     // All three are empty when the daemon had nothing to say.
     QString headline, reason, reasonSource, agent;
+    // One "Who is asking" sentence describing the observed agent or SSH origin.
+    QString agentContext;
     // The daemon will rekey the keyring to the sign-in password after this unlock.
     bool adoptsLoginPassword = false;
     bool requesterKnown = false, executableKnown = false;

@@ -300,6 +300,18 @@ private Q_SLOTS:
         QVERIFY(!textOf(root, "keyringOperation").contains("No reason was given"));
         window->show(); grab(window, QStringLiteral("agent"));
     }
+    void remoteSshOriginIsNamedAsSshNotAsAnAgent() {
+        PromptController prompt;
+        auto request = metadata();
+        request.agent = QString(qindaqt::keyring::protocol::RemoteSshAgentName);
+        QVERIFY(prompt.setRequest("unlock", request));
+        QQmlEngine engine;
+        auto root = load(engine, prompt);
+        QCOMPARE(textOf(root, "keyringWhyAgentOnly"),
+                 QStringLiteral("A remote SSH session asked for your keyring but did not say why. Deny unless you expected this."));
+        QVERIFY(textOf(root, "keyringAgent").contains("arrived through an SSH login"));
+        QVERIFY(!textOf(root, "keyringAgent").contains("AI agent"));
+    }
     void noReasonAndNoAgentSaysNoReasonWasGiven() {
         PromptController prompt;
         QVERIFY(prompt.setRequest("unlock", metadata()));

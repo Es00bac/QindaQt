@@ -15,6 +15,10 @@ namespace qindaqt::keyring::protocol {
 // it as the requester's own unverified words, never as daemon-attested intent.
 inline constexpr qsizetype MaxPromptMetadataBytes = 16384;
 inline constexpr qsizetype MaxPromptReasonBytes = 2048;
+// AGENT-CONTRACT: the daemon (prompt_context.cpp) sends this exact agent value
+// when the requester arrived through an SSH login and no local agent was
+// recognised; the helper (prompt_controller.cpp) words that case differently.
+inline constexpr QLatin1StringView RemoteSshAgentName{"A remote SSH session"};
 struct PromptMetadata {
     QString label, caller, executable, operation, application;
     quint32 processId = 0, userId = 0;
