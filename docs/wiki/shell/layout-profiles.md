@@ -433,6 +433,11 @@ beside its notification center, and the stock-profile invariants assert one
 resolved clipboard per profile except qinda-bliss and exactly one resolved
 menu slot that is either a launcher or the start-menu applet.
 
+Each of those clipboard profiles also places exactly one `keyring` applet
+(the [Keyring applet](keyring-applet.md) padlock) in the same zone directly
+before the clipboard; qinda-bliss carries neither. The stock-profile invariants
+assert that placement and resolve it through the manifest and policy.
+
 Every shipped profile contains exactly one
 `notification-center` applet instance. This is a stock default, not a schema
 requirement: customization may remove it, and imported or user-created profiles

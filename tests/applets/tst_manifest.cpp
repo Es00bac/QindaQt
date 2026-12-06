@@ -74,7 +74,8 @@ void ManifestTest::roundTripsEveryFirstPartyManifest()
     const QDir directory(QStringLiteral(QINDAQT_SOURCE_DIR "/data/applets"));
     const QStringList fileNames =
         directory.entryList({QStringLiteral("*.json")}, QDir::Files, QDir::Name);
-    QCOMPARE(fileNames.size(), 40);
+    QCOMPARE(fileNames.size(), 41);
+    QVERIFY(fileNames.contains(QStringLiteral("keyring.json"))); // ADR-0467
     QVERIFY(fileNames.contains(QStringLiteral("link.json"))); // ADR-0437
     QVERIFY(fileNames.contains(QStringLiteral("agent-usage.json")));
     QVERIFY(fileNames.contains(QStringLiteral("network.json"))); // ADR-0258

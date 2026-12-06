@@ -73,6 +73,20 @@ CANON = {
         STATUS_GROUP, stroke("M32 10 52 18v14c0 14-9 22-20 26-11-4-20-12-20-26V18z") + stroke("M24 34 30 40 42 26", width=4),
         filled("M32 10 52 18v14c0 14-9 22-20 26-11-4-20-12-20-26V18z", fill=JADE) + stroke("M24 34 30 40 42 26", color=PORCELAIN, width=4),
     ),
+    # Keyring panel applet (docs/wiki/shell/keyring-applet.md, ADR-0467): the
+    # freedesktop/Breeze padlock names, closed for a locked keyring and with
+    # the shackle lifted clear of the body for an unlocked one. Both share the
+    # body geometry so the chip does not jump when the state flips.
+    "object-locked": Icon(
+        STATUS_GROUP,
+        rect(18, 30, 28, 22, rx=4) + stroke("M22 30v-8a10 10 0 0 1 20 0v8") + dot(32, 41, 3),
+        rect(18, 30, 28, 22, rx=4, fill=APRICOT) + stroke("M22 30v-8a10 10 0 0 1 20 0v8", width=6) + dot(32, 41, 3, PORCELAIN),
+    ),
+    "object-unlocked": Icon(
+        STATUS_GROUP,
+        rect(18, 30, 28, 22, rx=4) + stroke("M22 30v-8a10 10 0 0 1 20 0") + dot(32, 41, 3),
+        rect(18, 30, 28, 22, rx=4, fill=JADE) + stroke("M22 30v-8a10 10 0 0 1 20 0", width=6) + dot(32, 41, 3, PORCELAIN),
+    ),
     "emblem-default": Icon(STATUS_GROUP, ring(32, 32, 18) + stroke("M22 33 29 41 44 24", width=5),
                              ring(32, 32, 18, width=6, color=JADE) + stroke("M22 33 29 41 44 24", width=5)),
     "emblem-important": Icon(STATUS_GROUP, ring(32, 32, 18) + stroke("M32 22v14", width=5) + dot(32, 42, 2.5),

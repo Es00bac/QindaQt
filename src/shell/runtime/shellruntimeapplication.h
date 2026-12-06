@@ -84,6 +84,7 @@ class NetworkAppletComposition;
 class AgentUsageAppletComposition;
 class FirewallAppletComposition;
 class LinkAppletComposition;
+class KeyringAppletComposition;
 class LinkFocusRelay;
 class GlobalMenuAppletComposition;
 class GatherOverviewComposition;
@@ -286,6 +287,7 @@ private:
     std::unique_ptr<AgentUsageAppletComposition> m_agentUsageApplet;
     std::unique_ptr<FirewallAppletComposition> m_firewallApplet;
     std::unique_ptr<LinkAppletComposition> m_linkApplet;
+    std::unique_ptr<KeyringAppletComposition> m_keyringApplet;
     std::unique_ptr<SmartLightsAppletComposition> m_smartLightsApplet;
     std::unique_ptr<VoiceAppletComposition> m_voiceApplet;
     std::unique_ptr<ObsAppletComposition> m_obsApplet;

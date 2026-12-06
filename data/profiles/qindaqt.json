@@ -50,6 +50,7 @@
         {"id": "status", "plugin": "system-status", "settings": {"zone": "center"}},
         {"id": "obs", "plugin": "obs", "settings": {"zone": "end"}},
         {"id": "status-notifier", "plugin": "status-notifier", "settings": {"zone": "end"}},
+        {"id": "keyring", "plugin": "keyring", "settings": {"zone": "end"}},
         {"id": "clipboard", "plugin": "clipboard", "settings": {"zone": "end"}},
         {"id": "notifications", "plugin": "notification-center", "settings": {"zone": "end"}}
       ]

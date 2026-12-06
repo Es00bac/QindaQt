@@ -25,6 +25,7 @@
         {"id": "workspaces", "plugin": "workspace-tiles", "settings": {"zone": "end"}},
         {"id": "agent-usage", "plugin": "agent-usage", "settings": {"zone": "end"}},
         {"id": "tray", "plugin": "status-notifier", "settings": {"zone": "end"}},
+        {"id": "keyring", "plugin": "keyring", "settings": {"zone": "end"}},
         {"id": "clipboard", "plugin": "clipboard", "settings": {"zone": "end"}},
         {"id": "notifications", "plugin": "notification-center", "settings": {"zone": "end"}},
         {"id": "clock", "plugin": "clock", "settings": {"zone": "end"}}

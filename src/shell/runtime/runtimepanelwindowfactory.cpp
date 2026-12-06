@@ -248,6 +248,11 @@ void RuntimePanelWindowFactory::setLinkAppletAccess(QObject *access) noexcept
     m_linkAppletAccess = access;
 }
 
+void RuntimePanelWindowFactory::setKeyringAppletAccess(QObject *access) noexcept
+{
+    m_keyringAppletAccess = access;
+}
+
 void RuntimePanelWindowFactory::setGatherOverviewAccess(QObject *access) noexcept
 {
     m_gatherOverviewAccess = access;
@@ -383,6 +388,10 @@ std::unique_ptr<QQuickWindow> RuntimePanelWindowFactory::createWindow(
     if (m_linkAppletAccess != nullptr) {
         window->setProperty("linkAppletAccess",
                             QVariant::fromValue(m_linkAppletAccess));
+    }
+    if (m_keyringAppletAccess != nullptr) {
+        window->setProperty("keyringAppletAccess",
+                            QVariant::fromValue(m_keyringAppletAccess));
     }
     if (m_gatherOverviewAccess != nullptr) {
         window->setProperty("gatherOverviewAccess",

@@ -56,6 +56,7 @@ private slots:
     void carriesDeniedCapabilitiesWithoutInventingAuthority();
     void stockProfilesPlaceOneResolvedLauncher();
     void stockProfilesPlaceOneResolvedClipboardInUtilitySlot();
+    void stockProfilesPlaceOneResolvedKeyringBesideTheClipboard();
     void stockProfilesPlaceHostedTaskListWhereWorkflowExposesTasks();
     void stockProfilesPlaceOneResolvedStatusNotifier();
     void resolvesDesktopZoneWithoutAPanelEdge();
@@ -66,6 +67,7 @@ private slots:
     void agentUsageResolvesBesideStatusAcrossAllProfiles();
     void firewallAppletResolvesWithSecurityReadOnly();
     void linkAppletResolvesWithPhoneTokens();
+    void keyringAppletResolvesWithKeyringTokens();
 };
 
 void AppletInstanceResolverTests::resolvesAuditedBuiltinsAndCapabilities()
@@ -105,6 +107,8 @@ void AppletInstanceResolverTests::resolvesAuditedBuiltinsAndCapabilities()
         // The gather overview (ADR-0232); sorted position.
         QStringLiteral("qindaqt.applets.gather-overview"),
         QStringLiteral("qindaqt.applets.global-menu"),
+        // Keyring lock indicator (ADR-0467); sorted position.
+        QStringLiteral("qindaqt.applets.keyring"),
         QStringLiteral("qindaqt.applets.kinetica-card"),
         QStringLiteral("qindaqt.applets.launcher"),
         // QindaLink phone chip (ADR-0437); sorted position.
@@ -472,6 +476,52 @@ void AppletInstanceResolverTests::stockProfilesPlaceOneResolvedClipboardInUtilit
     }
 }
 
+void AppletInstanceResolverTests::stockProfilesPlaceOneResolvedKeyringBesideTheClipboard()
+{
+    Fixture fixture;
+    QString error;
+    QVERIFY2(fixture.load(&error), qPrintable(error));
+    Profiles::ProfileCatalog profiles;
+    QVERIFY2(profiles.loadDirectory(
+                 QStringLiteral(QINDAQT_SOURCE_DIR "/data/profiles"), &error),
+             qPrintable(error));
+
+    for (const auto &profile : profiles.profiles()) {
+        int keyringCount = 0;
+        for (const auto &panel : profile.panels) {
+            for (qsizetype index = 0; index < panel.applets.size(); ++index) {
+                const auto &applet = panel.applets.at(index);
+                if (applet.plugin != QLatin1String("keyring")) {
+                    continue;
+                }
+                ++keyringCount;
+                const auto resolved =
+                    AppletRuntime::AppletInstanceResolver::resolveBuiltin(
+                        applet, panel.edge, fixture.catalog, fixture.policy,
+                        fixture.registry);
+                QVERIFY2(resolved.ready(), qPrintable(profile.id + QStringLiteral(": ")
+                                                       + resolved.diagnostic));
+                QCOMPARE(resolved.entryPoint, QStringLiteral("qindaqt.applets.keyring"));
+                QCOMPARE(resolved.grantedCapabilities,
+                         QStringList({QStringLiteral("keyring.control"),
+                                      QStringLiteral("keyring.read")}));
+                // Beside the clipboard: the keyring lock sits directly before
+                // it, in the same zone, so the two utility chips stay together.
+                QVERIFY2(index + 1 < panel.applets.size(), qPrintable(profile.id));
+                const auto &next = panel.applets.at(index + 1);
+                QCOMPARE(next.plugin, QStringLiteral("clipboard"));
+                QCOMPARE(next.settings.value(QStringLiteral("zone")),
+                         applet.settings.value(QStringLiteral("zone")));
+            }
+        }
+        // AGENT-NOTE: qinda-bliss ships no utility chips (ADR-0124), so it
+        // carries neither a clipboard nor a keyring slot. Every other stock
+        // profile keeps exactly one keyring lock beside its clipboard.
+        const int expected = profile.id == QLatin1String("qinda-bliss") ? 0 : 1;
+        QCOMPARE(keyringCount, expected);
+    }
+}
+
 void AppletInstanceResolverTests::stockProfilesPlaceHostedTaskListWhereWorkflowExposesTasks()
 {
     Fixture fixture;
@@ -769,6 +819,23 @@ void AppletInstanceResolverTests::linkAppletResolvesWithPhoneTokens()
         QCOMPARE(link.entryPoint, QStringLiteral("qindaqt.applets.link"));
         QCOMPARE(link.grantedCapabilities,
                  (QStringList{QStringLiteral("phone.control"), QStringLiteral("phone.read")}));
+    }
+}
+
+void AppletInstanceResolverTests::keyringAppletResolvesWithKeyringTokens()
+{
+    Fixture fixture;
+    QString error;
+    QVERIFY2(fixture.load(&error), qPrintable(error));
+    for (const auto edge : {Profiles::Edge::Top, Profiles::Edge::Bottom,
+                            Profiles::Edge::Left, Profiles::Edge::Right}) {
+        const auto keyring = AppletRuntime::AppletInstanceResolver::resolveBuiltin(
+            instance(QStringLiteral("keyring")), edge, fixture.catalog,
+            fixture.policy, fixture.registry);
+        QVERIFY2(keyring.ready(), qPrintable(keyring.diagnostic));
+        QCOMPARE(keyring.entryPoint, QStringLiteral("qindaqt.applets.keyring"));
+        QCOMPARE(keyring.grantedCapabilities,
+                 (QStringList{QStringLiteral("keyring.control"), QStringLiteral("keyring.read")}));
     }
 }
 

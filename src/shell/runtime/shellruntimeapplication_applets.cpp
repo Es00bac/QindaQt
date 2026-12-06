@@ -10,6 +10,7 @@
 #include "agentusageappletcomposition.h"
 #include "firewallappletcomposition.h"
 #include "linkappletcomposition.h"
+#include "keyringappletcomposition.h"
 #include "linkfocusrelay.h"
 #include "agent_usage_applet_controller.h"
 #include "smartlightsappletcomposition.h"
@@ -53,6 +54,7 @@ void ShellRuntimeApplication::attachAppletSettingsRoutes()
     m_audioApplet->attachRoutes(m_settingsRouteLauncher.get());
     m_bluetoothApplet->attachRoutes(m_settingsRouteLauncher.get());
     m_powerApplet->attachRoutes(m_settingsRouteLauncher.get());
+    m_keyringApplet->attachRoutes(m_settingsRouteLauncher.get());
 }
 
 bool ShellRuntimeApplication::initializeLauncherRuntime(QString *error)
@@ -214,6 +216,8 @@ void ShellRuntimeApplication::initializeServiceAppletCompositions(
     // The launcher runtime is initialized before this function (see
     // ShellRuntimeApplication::initialize); "Open QindaLink" borrows it.
     m_linkApplet->attachLauncher(m_launcherApplet->access());
+    m_keyringApplet =
+        std::make_unique<KeyringAppletComposition>(m_applets, m_appletPolicy);
     m_smartLightsApplet =
         std::make_unique<SmartLightsAppletComposition>(m_applets, m_appletPolicy);
     m_obsApplet =

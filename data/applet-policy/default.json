@@ -193,6 +193,20 @@
       "capability": "phone.control",
       "decision": "deny",
       "reason": "Accepting a pairing, ringing or unpairing the phone stays with the audited QindaLink applet; third-party packages may not control the phone."
+    },
+    {
+      "trust": "third-party",
+      "packageId": "*",
+      "capability": "keyring.read",
+      "decision": "deny",
+      "reason": "Whether the owner's keyring is locked stays with the audited Keyring applet; third-party packages have no keyring state authority."
+    },
+    {
+      "trust": "third-party",
+      "packageId": "*",
+      "capability": "keyring.control",
+      "decision": "deny",
+      "reason": "Locking and unlocking the owner's keyring stays with the audited Keyring applet; third-party packages may not lock or unlock it."
     }
   ]
 }

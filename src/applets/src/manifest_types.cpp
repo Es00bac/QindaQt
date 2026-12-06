@@ -64,6 +64,8 @@ constexpr std::array capabilities{
     EnumToken{Capability::SecurityRead, "security.read"},
     EnumToken{Capability::PhoneRead, "phone.read"},
     EnumToken{Capability::PhoneControl, "phone.control"},
+    EnumToken{Capability::KeyringRead, "keyring.read"},
+    EnumToken{Capability::KeyringControl, "keyring.control"},
 };
 
 template<typename Enum, std::size_t Size>

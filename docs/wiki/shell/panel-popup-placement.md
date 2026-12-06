@@ -78,7 +78,7 @@ A hover explanation on a panel control is `QindaQt.Controls.PanelToolTip`,
 never the attached `ToolTip`. The attached tooltip is an item popup, so on a
 26-46 px panel band it was clamped into the band, drawn over the very icon it
 explained, and took that icon's clicks — the status tray defect of 2026-11-16.
-The tray items and the firewall, OBS and QindaLink applets use
+The tray items and the firewall, OBS, QindaLink and Keyring applets use
 `PanelToolTip`.
 
 It reuses this page's edge rule (panel model, then position, then `vertical`,

@@ -74,6 +74,13 @@
           }
         },
         {
+          "id": "keyring",
+          "plugin": "keyring",
+          "settings": {
+            "zone": "end"
+          }
+        },
+        {
           "id": "clipboard",
           "plugin": "clipboard",
           "settings": {
