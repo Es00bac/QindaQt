@@ -32,7 +32,7 @@ if(TARGET qindaqt-keyring-prompt)
         "${PROJECT_SOURCE_DIR}/src/services/keyring/prompt/prompt_controller.h")
     target_include_directories(tst_keyring_prompt_qml PRIVATE "${PROJECT_SOURCE_DIR}")
     target_link_libraries(tst_keyring_prompt_qml PRIVATE qindaqt_keyring_service
-        QindaQt::AuthenticationOverlay QindaTK::qindatk Qt6::Test Qt6::Qml Qt6::Quick)
+        QindaTK::qindatk Qt6::Test Qt6::Qml Qt6::Quick)
     target_compile_definitions(tst_keyring_prompt_qml PRIVATE
         QINDAQT_KEYRING_PROMPT_QML="${PROJECT_SOURCE_DIR}/src/services/keyring/prompt/Main.qml")
     qindaqt_enable_warnings(tst_keyring_prompt_qml)

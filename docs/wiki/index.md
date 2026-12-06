@@ -287,7 +287,7 @@ Pages distinguish accepted contracts from planned implementation; unresolved
 durable decisions belong in an ADR rather than being silently embedded in
 code.
 
-See [Native keyring daemon](architecture/keyring-daemon.md) and the shared [authentication overlay](architecture/authentication-overlay.md) for the native credential process boundary.
+See [Native keyring daemon](architecture/keyring-daemon.md) (its prompt is an ordinary window since ADR-0467) and the [authentication overlay](architecture/authentication-overlay.md) used by polkit for the native credential process boundary.
 
 See the [native PAM bridge](architecture/keyring-pam.md) for trusted login-token delivery and source-only system activation.
 

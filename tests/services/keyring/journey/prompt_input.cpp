@@ -26,6 +26,13 @@ void input() {
             || peer.pid!=qEnvironmentVariableIntValue("QINDAQT_JOURNEY_COMPOSITOR_PID")) {
             QCoreApplication::exit(3);return;
         }
+        // ADR-0467: the production helper is an ordinary decorated toplevel with its
+        // own app ID and an operation title, never a frameless/layer-shell surface.
+        if (window->flags().testFlag(Qt::FramelessWindowHint)
+            || QGuiApplication::desktopFileName()!=QStringLiteral("qindaqt-keyring-prompt")
+            || !window->title().startsWith(QStringLiteral("Keyring request — "))) {
+            QCoreApplication::exit(5);return;
+        }
         QFile phase(qEnvironmentVariable("QINDAQT_JOURNEY_PHASE"));
         bool after=phase.open(QIODevice::ReadOnly) && phase.readAll().trimmed()=="1";
         const QString current=after?QStringLiteral("unit-test-only-other-password"):QStringLiteral("unit-test-only-password");
@@ -54,7 +61,7 @@ void input() {
         QFile audit(qEnvironmentVariable("QINDAQT_JOURNEY_PROMPT_AUDIT"));
         if(audit.open(QIODevice::WriteOnly|QIODevice::Append)) {
             const auto args=QCoreApplication::arguments();const auto action=args.indexOf(QStringLiteral("--action"));
-            audit.write("ordinary-wayland exposed exact-peer visible-review visible-approval "+args.value(action+1).toUtf8()+"\n");
+            audit.write("ordinary-wayland decorated-toplevel exposed exact-peer visible-review visible-approval "+args.value(action+1).toUtf8()+"\n");
         }
         QTest::mouseClick(window,Qt::LeftButton,Qt::NoModifier,button->mapToScene(QPointF(button->width()/2,button->height()/2)).toPoint());
         return;

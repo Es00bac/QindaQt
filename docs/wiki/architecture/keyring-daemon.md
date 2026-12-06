@@ -198,19 +198,32 @@ Failed metadata admission permanently disables inherited-display fallback;
 untouched legacy activation remains compatible with prior prompt behavior.
 The system launcher supplies no guessed or caller-controlled display.
 
-This is ordinary authentication-overlay transport, separate from the locker's
-private sealed client connection. Active compositor lineage is a session
+This is the ordinary compositor display transport that the prompt window of
+[ADR-0467](../adr/0467-one-always-open-keyring-with-explained-windowed-requests.md)
+uses, separate from the locker's private sealed client connection. Active compositor lineage is a session
 binding contract, not executable attestation or PAM delivery authority. The
 [trusted PAM boundary](keyring-pam.md) authenticates the system owner separately.
 Rendered native output/role qualification remains a deployment/PK4 gate.
 
 ## Prompt and memory boundaries
 
-The default helper is the compiled `qindaqt-keyring-prompt`. It creates a
-[shared authentication overlay](authentication-overlay.md) before showing,
-uses QindaTK password fields, confirmation for creation, accessible field
-names, Enter and Escape, and clears fields after each attempt. Offscreen or
-unsupported platforms fail closed; no ordinary password window fallback.
+The default helper is the compiled `qindaqt-keyring-prompt`. Since
+[ADR-0467](../adr/0467-one-always-open-keyring-with-explained-windowed-requests.md)
+it shows one ordinary, decorated, movable `xdg_toplevel` window with app ID
+`qindaqt-keyring-prompt`, not a layer-shell overlay. The window is about 560 px
+wide; its height fits the content up to 80% of the screen height, and longer
+content scrolls while the buttons stay in view. The title reads
+"Keyring request — <operation headline>" and the background is the QindaTK panel
+colour; there is no transparent full-output backdrop. The
+[authentication overlay](authentication-overlay.md) is now used by polkit only.
+The helper still fails closed: it pins the ordinary `xdg-shell` role, exits
+with status 2 unless Qt reports a Wayland platform (offscreen, xcb and every
+other platform are refused, and nothing falls back to an unvalidated display),
+and requests activation when it shows.
+
+It uses QindaTK password fields, confirmation for creation, accessible field
+names, Enter and Escape, and clears fields after each attempt. Closing the
+window, Escape, the Deny request button and the three-minute timeout all deny.
 A newly active prompt focuses Deny request. Password fields remain hidden and
 disabled until the user reviews the requester, operation and access scope and
 chooses Continue. Direct controller approval also requires that review.
@@ -232,8 +245,9 @@ of an unlocked collection, root, or memory snapshots.
 
 [ADR-0432](../adr/0432-review-keyring-requester-before-credentials.md) requires
 request review before password entry for unlock, creation, reveal, password
-change, deletion and the native importer. The screen identifies the immediate
-requester's executable, PID, user ID and unique bus connection. Up to six
+change, deletion and the native importer. [ADR-0467](../adr/0467-one-always-open-keyring-with-explained-windowed-requests.md)
+keeps that gate and changes the window around it. The window identifies the
+immediate requester's executable, PID, user ID and unique bus connection. Up to six
 same-user parent processes provide observed context for helpers started by
 agents; ancestry does not prove an agent's task or intent. No command arguments,
 environment variables, script contents or credentials are inspected or logged.
@@ -242,31 +256,62 @@ The daemon captures PID/UID from the bus and executable/start time from bounded
 `/proc` reads when admitting a prompt. It rechecks that identity before starting
 a queued helper and before consuming approval. Disconnect retains its existing
 cancellation behavior. Missing process identity disables approval. Protected processes can hide their
-executable path; the screen explicitly warns about that missing evidence and
+executable path; the window explicitly warns about that missing evidence and
 requires Continue without executable identity instead of claiming a program name. Parent
 context can be incomplete, and neither a process path nor a bus credential
 attests software safety. Interpreters identify the interpreter executable,
 not an authenticated script. This is request transparency, not a secure-attention
 mechanism or per-agent credential isolation.
 
-Operation explanations come from the daemon's actual operation. Standard
-Secret Service has no agent-task or reason field, so the screen explicitly says
-that information was not supplied. Portal application IDs are separately labelled
-as reported by the portal; labels and caller-supplied window strings never identify
-the requester. All dynamic values are plain text, and control/bidirectional format
-characters become visible escapes. Long details scroll while Deny remains visible.
+### What the window says, in order
+
+1. **Headline.** The operation in plain words: "Unlock your keyring", "Create a
+   keyring", "Reveal a saved secret", "Change keyring password" or "Delete a
+   saved item". The importer and portal variants map to unlock or create and
+   keep their own explanatory sentence.
+2. **Why this is appearing**, in a prominent block that is never omitted:
+   - A declared reason is shown in quotation marks, then
+     "— written by `<reason source>`, running under `<agent>`. The system has
+     not verified this explanation." The agent clause appears only when the
+     daemon recognised an agent in the requester's ancestry. The reason is the
+     requester's own words; the helper never presents it as daemon-attested.
+   - No reason but a recognised agent: "`<agent>` asked for your keyring but did
+     not say why. Deny unless you expected this."
+   - Neither: the daemon's operation sentence followed by "No reason was given."
+   - When the daemon will adopt the sign-in password (`adoptsLoginPassword`) and
+     the request is an unlock, an extra line says that after unlocking the
+     keyring password becomes the sign-in password, so signing in unlocks it.
+3. **Who is asking.** Requester, executable, UID and connection, any observed
+   agent, the missing-executable warning, the portal-reported application and the
+   keyring or item label. Labels and caller-supplied window strings never
+   identify the requester.
+4. **What approval allows.** The scope sentence (below).
+5. **Details** (collapsed until opened): the parent-process chain and its caveat.
+
+Reason, source, agent, label and every other dynamic value are plain text, and
+control/bidirectional format characters become visible escapes. A blank reason
+counts as none. Long content scrolls while Deny stays visible.
+
+Standard Secret Service has no agent-task or reason field. A request that uses
+it reaches the window with no declared reason, so the window says exactly that
+instead of implying an explanation; requesters that want one declare it through
+`qindaqt-keyringctl` (see the ADR). Portal application IDs are separately labelled
+as reported by the portal.
 
 Unlock approval discloses that collections become available to other programs
-running as the same user, and ordinary unlock also attempts other collections
-using the same password. It is not a one-program or one-task grant. Reveal,
-password change, deletion and import have their own operation/scope explanations.
+running as the same user and that the keyring stays unlocked until the owner locks
+it from the top bar or Passwords & Keys. It is not a one-program or one-task
+grant. Reveal, password change, deletion and import have their own
+operation/scope explanations.
 The helper allows three minutes for review/input and an outstanding prompt is
 bounded to five minutes including queuing. Client-side deadlines may be shorter.
 
-The private daemon/helper metadata pipe now uses bounded QMP2 (maximum 12 KiB),
-carrying label, bus owner, executable, operation, portal app, PID/UID and parent
-context. Both executables must be deployed together; mixed QMP1/QMP2 versions
-reject instead of silently dropping identity. Password output remains unchanged.
+The private daemon/helper metadata pipe uses bounded QMP3 (maximum 16 KiB),
+carrying label, bus owner, executable, operation, portal app, PID/UID, parent
+context, the declared reason and its source, the observed agent and a flag set
+holding `adoptsLoginPassword`. Both executables must be deployed together; mixed
+QMP2/QMP3 versions reject instead of silently dropping identity or reason.
+Password output remains unchanged.
 Restart/adoption of a newly installed daemon is a separate step from replacing
 its helper on disk; never restart the user's desktop as a test.
 

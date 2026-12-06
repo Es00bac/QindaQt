@@ -20,6 +20,12 @@ class PromptController final : public QObject {
     Q_PROPERTY(QString operation MEMBER operation CONSTANT)
     Q_PROPERTY(QString scope MEMBER scope CONSTANT)
     Q_PROPERTY(QString application MEMBER application CONSTANT)
+    Q_PROPERTY(QString headline MEMBER headline CONSTANT)
+    Q_PROPERTY(QString reason MEMBER reason CONSTANT)
+    Q_PROPERTY(QString reasonSource MEMBER reasonSource CONSTANT)
+    Q_PROPERTY(QString agent MEMBER agent CONSTANT)
+    Q_PROPERTY(bool adoptsLoginPassword MEMBER adoptsLoginPassword CONSTANT)
+    Q_PROPERTY(bool unlocking READ unlocking CONSTANT)
     Q_PROPERTY(bool requesterKnown MEMBER requesterKnown CONSTANT)
     Q_PROPERTY(bool executableKnown MEMBER executableKnown CONSTANT)
     Q_PROPERTY(bool reviewed READ reviewed NOTIFY reviewChanged)
@@ -29,10 +35,20 @@ public:
     QString label;
     QString status;
     QString requester, requesterDetails, parentContext, operation, scope, application;
+    // AGENT-CONTRACT (ADR-0467): headline names the operation in plain words and
+    // is also the window-title suffix. reason/reasonSource/agent come from the
+    // QMP3 frame and are the requester's own unverified words or daemon-observed
+    // context; they are display-escaped here and QML must keep them PlainText.
+    // All three are empty when the daemon had nothing to say.
+    QString headline, reason, reasonSource, agent;
+    // The daemon will rekey the keyring to the sign-in password after this unlock.
+    bool adoptsLoginPassword = false;
     bool requesterKnown = false, executableKnown = false;
     // Set once before QML construction. Reject mixed/unknown action metadata.
     bool setRequest(const QString &action, const protocol::PromptMetadata &);
     bool reviewed() const { return reviewed_; }
+    // True for the plain unlock family (unlock, portal-unlock, import-unlock).
+    bool unlocking() const { return !creation && !changing && !revealing && !confirming; }
     Q_INVOKABLE bool review();
     Q_INVOKABLE bool approve(QString password, QString confirmation, QString oldPassword = {});
     Q_INVOKABLE void cancel();

@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 find_package(Qt6 REQUIRED COMPONENTS Gui Qml Quick QuickControls2 Test)
 find_package(Wayland REQUIRED COMPONENTS Client)
-find_package(LayerShellQt 6.6.6 REQUIRED)
 set(prompt_dir "${PROJECT_SOURCE_DIR}/src/services/keyring/prompt")
 qt_add_executable(qindaqt_keyring_ui_prompt
     "${prompt_dir}/main.cpp" "${prompt_dir}/prompt_controller.cpp"
@@ -11,7 +10,7 @@ qt_add_qml_module(qindaqt_keyring_ui_prompt URI QindaQt.KeyringPrompt VERSION 1.
     RESOURCE_PREFIX /qt/qml OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/prompt-qml"
     QML_FILES "${prompt_dir}/Main.qml")
 target_link_libraries(qindaqt_keyring_ui_prompt PRIVATE qindaqt_keyring_service
-    QindaQt::AuthenticationOverlay QindaTK::qindatk Qt6::Qml Qt6::Quick
+    QindaTK::qindatk Qt6::Qml Qt6::Quick
     Qt6::QuickControls2 Qt6::Test Wayland::Client)
 qindaqt_enable_warnings(qindaqt_keyring_ui_prompt)
 add_test(NAME keyring_request_review_journey COMMAND ${Python3_EXECUTABLE}

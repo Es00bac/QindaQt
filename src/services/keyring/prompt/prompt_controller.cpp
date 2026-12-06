@@ -20,6 +20,20 @@ bool PromptController::setRequest(const QString &action, const protocol::PromptM
     revealing = action == "reveal"; confirming = action == "confirm-delete";
     label = protocol::promptDisplayText(value.label);
     application = protocol::promptDisplayText(value.application);
+    // ADR-0467: plain-words operation name; it is the first line of the window and
+    // the title suffix. Order mirrors the scope branches below.
+    headline = confirming ? tr("Delete a saved item")
+        : changing ? tr("Change keyring password")
+        : revealing ? tr("Reveal a saved secret")
+        : creation ? tr("Create a keyring")
+        : tr("Unlock your keyring");
+    // AGENT-GUARD: a blank declared reason must read as "none given", otherwise the
+    // why-block would quote an empty string and look like an explanation.
+    const auto declared = value.reason.trimmed();
+    reason = declared.isEmpty() ? QString() : protocol::promptDisplayText(declared);
+    reasonSource = protocol::promptDisplayText(value.reasonSource.trimmed());
+    agent = protocol::promptDisplayText(value.agent.trimmed());
+    adoptsLoginPassword = value.adoptsLoginPassword;
     requesterKnown = value.processId > 0;
     executableKnown = value.executable.startsWith('/');
     requester = requesterKnown
@@ -47,7 +61,8 @@ bool PromptController::setRequest(const QString &action, const protocol::PromptM
         scope = tr("Approval allows the importer to decrypt or create this collection and write imported credentials to it.");
     else {
         scope = tr("The unlocked keyring is available to other programs running as you. This is not permission for just this program or agent task.");
-        if (value.operation == "unlock") scope += tr(" Other keyrings using the same password may also unlock.");
+        if (unlocking() || creation)
+            scope += tr(" The keyring stays unlocked until you lock it from the top bar or Passwords & Keys.");
         if (revealing) scope += tr(" The requested secret will be returned to this program.");
         if (changing) scope += tr(" The new password replaces the current keyring password.");
     }

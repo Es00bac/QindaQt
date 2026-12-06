@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Two real ordinary-Wayland prompts; only disposable collections and input."""
+"""Two real ordinary-Wayland prompt windows; only disposable collections and input."""
 import os
 import pathlib
 import subprocess
@@ -59,7 +59,14 @@ class RequestReviewJourney(unittest.TestCase):
             self.compositor.wait(timeout=3)
 
     def test_review_then_password_creates_and_unlocks_on_private_wayland(self):
-        self.assertTrue(self.native("AttachSessionWithDisplay", "s", "qindaqt-7")[0])
+        # The compositor socket appears before its bus name and capture broker are
+        # ready; on a loaded machine the first attach can arrive too early.
+        deadline = time.monotonic() + 15
+        attached = self.native("AttachSessionWithDisplay", "s", "qindaqt-7")[0]
+        while not attached and time.monotonic() < deadline:
+            time.sleep(.25)
+            attached = self.native("AttachSessionWithDisplay", "s", "qindaqt-7")[0]
+        self.assertTrue(attached, "daemon did not attach the private compositor")
         collection = secretstorage.create_collection(self.connection, "Synthetic request review", "default")
         item = collection.create_item("Synthetic value", {}, b"synthetic-only")
         collection.lock()
@@ -68,6 +75,8 @@ class RequestReviewJourney(unittest.TestCase):
         lines = (self.root / "prompt.audit").read_text().splitlines()
         self.assertEqual(len(lines), 2)
         self.assertTrue(all("visible-review visible-approval" in line for line in lines))
+        # ADR-0467: an ordinary decorated window, not a layer-shell overlay.
+        self.assertTrue(all("decorated-toplevel" in line for line in lines))
         self.assertTrue(lines[0].endswith(" create"))
         self.assertTrue(lines[1].endswith(" unlock"))
         self.assertIsNone(self.compositor.poll())

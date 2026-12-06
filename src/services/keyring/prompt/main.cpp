@@ -5,7 +5,6 @@
 #include <poll.h>
 #include <unistd.h>
 #include <cstring>
-#include <qindaqt/authentication_overlay/overlay_surface.h>
 #include <QGuiApplication>
 #include <QCommandLineParser>
 #include <QQmlApplicationEngine>
@@ -17,7 +16,6 @@
 #include <sys/resource.h>
 #include <signal.h>
 
-using QindaQt::AuthenticationOverlay::OverlaySurface;
 using qindaqt::keyring::service::PromptController;
 namespace {
 qindaqt::keyring::protocol::PromptMetadata metadataFromPipe() {
@@ -41,8 +39,18 @@ int main(int argc,char **argv) {
     struct rlimit core{0,0};
     if (setrlimit(RLIMIT_CORE,&core) != 0 || prctl(PR_SET_DUMPABLE,0) != 0) return 2;
     signal(SIGPIPE,SIG_IGN);
-    if (!OverlaySurface::initializePlatform()) return 2;
+    // AGENT-NOTE: ADR-0467 turned this helper into an ordinary, decorated, movable
+    // xdg_toplevel; it is no longer a layer-shell overlay (polkit keeps that role).
+    // An inherited QT_WAYLAND_SHELL_INTEGRATION=layer-shell would make Qt build a
+    // layer surface without anchors/size, so pin the ordinary shell before Qt starts.
+    qputenv("QT_WAYLAND_SHELL_INTEGRATION","xdg-shell");
     QGuiApplication app(argc,argv);
+    // AGENT-GUARD: the daemon hands this process one validated Wayland connection
+    // (WAYLAND_SOCKET). Offscreen, xcb or any other platform must exit 2 so the
+    // request is denied; never fall back to a window on an unvalidated display.
+    if (!QGuiApplication::platformName().startsWith(QLatin1String("wayland"))) return 2;
+    // The compositor matches this app ID to the window rules and the taskbar entry.
+    QGuiApplication::setDesktopFileName(QStringLiteral("qindaqt-keyring-prompt"));
     qInstallMessageHandler([](QtMsgType,const QMessageLogContext &,const QString &) {});
     QCommandLineParser parser;
     parser.addOptions({{"action","Prompt action.","action"},{"collection","Collection identifier.","id"}});
@@ -60,8 +68,11 @@ int main(int argc,char **argv) {
     engine.loadFromModule("QindaQt.KeyringPrompt","Main");
     if (engine.rootObjects().isEmpty()) return 2;
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
-    if (!window || !OverlaySurface::configure(*window,"qindaqt-keyring-prompt")) return 2;
+    if (!window) return 2;
+    // Closing the window (title-bar button, compositor close) is a denial; Main.qml
+    // routes onClosing to PromptController::cancel.
     window->show();
+    window->requestActivate();
     QTimer::singleShot(180000,&controller,&PromptController::cancel);
     return app.exec();
 }
