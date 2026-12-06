@@ -86,3 +86,15 @@ target_link_libraries(qindaqt-keyring-import PRIVATE QindaQt::KeyringImportStore
 target_compile_definitions(qindaqt-keyring-import PRIVATE QINDAQT_KEYRING_PROMPT_PATH="${CMAKE_INSTALL_FULL_BINDIR}/qindaqt-keyring-prompt")
 qindaqt_enable_warnings(qindaqt-keyring-import)
 install(TARGETS qindaqt-keyring-import RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT QindaQtKeyring)
+
+# Declared reasons and agent recognition (ADR-0467). Kept as one additive block.
+target_sources(qindaqt_keyring_service PRIVATE daemon/reason_registry.h daemon/reason_registry.cpp
+    daemon/agent_recognition.h daemon/agent_recognition.cpp daemon/prompt_context.h daemon/prompt_context.cpp
+    daemon/reason_methods.cpp)
+
+# Supported way to declare a reason for keyring requests. Talks to the daemon
+# only through D-Bus; it links no daemon code.
+qt_add_executable(qindaqt-keyringctl ctl/main.cpp ctl/options.cpp ctl/keyring_bus.cpp ctl/run_child.cpp)
+target_link_libraries(qindaqt-keyringctl PRIVATE Qt6::Core Qt6::DBus)
+qindaqt_enable_warnings(qindaqt-keyringctl)
+install(TARGETS qindaqt-keyringctl RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT QindaQtKeyring)

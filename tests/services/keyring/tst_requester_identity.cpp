@@ -22,6 +22,39 @@ private Q_SLOTS:
         QVERIFY(!requesterUnchanged(bus, bus.baseService(), changed));
         QVERIFY(identifyRequester(bus, "org.freedesktop.DBus").executable.isEmpty());
     }
+    void lineageStartsAtTheRequesterAndStaysBounded() {
+        const auto bus = QDBusConnection::sessionBus();
+        const auto identity = identifyRequester(bus, bus.baseService());
+        QVERIFY(!identity.lineage.isEmpty());
+        QCOMPARE(identity.lineage.first().pid, static_cast<quint32>(getpid()));
+        QCOMPARE(identity.lineage.first().started, identity.started);
+        QCOMPARE(identity.lineage.first().executable, identity.executable);
+        QVERIFY(identity.lineage.size() <= 1 + MaxLineageAncestors);
+        QSet<quint32> seen;
+        for (const auto &process : identity.lineage) {
+            QVERIFY(process.started > 0);
+            QVERIFY(!seen.contains(process.pid));
+            seen.insert(process.pid);
+        }
+        // The displayed parents are a separate, shorter observation of the same chain.
+        QVERIFY(identity.parents.size() <= 6);
+        QVERIFY(identity.lineage.size() >= identity.parents.size() + 1);
+    }
+    void busProcessIdentifiesOnlyTheConnectionsOwnProcess() {
+        const auto bus = QDBusConnection::sessionBus();
+        const auto process = identifyBusProcess(bus, bus.baseService());
+        QCOMPARE(process.pid, static_cast<quint32>(getpid()));
+        QVERIFY(process.started > 0);
+        QCOMPARE(process.started, identifyRequester(bus, bus.baseService()).started);
+        QVERIFY(identifyBusProcess(bus, "org.freedesktop.DBus").started == 0);
+        QVERIFY(identifyBusProcess(bus, ":1.999999").started == 0);
+    }
+    void executableBasenameIgnoresDirectoryAndReplacedSuffix() {
+        QCOMPARE(executableBasename("/opt/bin/claude"), QString("claude"));
+        QCOMPARE(executableBasename("/opt/bin/claude (deleted)"), QString("claude"));
+        QCOMPARE(executableBasename("claude"), QString("claude"));
+        QVERIFY(executableBasename("").isEmpty());
+    }
     void disconnectedOwnerCannotApproveCapturedIdentity() {
         const auto bus = QDBusConnection::sessionBus();
         QString owner; RequesterIdentity identity;

@@ -295,7 +295,8 @@ counts as none. Long content scrolls while Deny stays visible.
 Standard Secret Service has no agent-task or reason field. A request that uses
 it reaches the window with no declared reason, so the window says exactly that
 instead of implying an explanation; requesters that want one declare it through
-`qindaqt-keyringctl` (see the ADR). Portal application IDs are separately labelled
+[DeclareReason](#declared-reasons-and-agent-recognition), normally via
+`qindaqt-keyringctl`. Portal application IDs are separately labelled
 as reported by the portal.
 
 Unlock approval discloses that collections become available to other programs
@@ -314,6 +315,87 @@ QMP2/QMP3 versions reject instead of silently dropping identity or reason.
 Password output remains unchanged.
 Restart/adoption of a newly installed daemon is a separate step from replacing
 its helper on disk; never restart the user's desktop as a test.
+
+## Declared reasons and agent recognition
+
+[ADR-0467](../adr/0467-one-always-open-keyring-with-explained-windowed-requests.md)
+lets a same-UID process say, in English, why it needs the keyring. Standard
+Secret Service has no field for that, so the daemon adds one native method and
+carries the result to the dialog in the QMP3 `reason`, `reasonSource` and
+`agent` fields. The text is the requester's own unverified statement; the
+dialog labels it so. Declared reasons and agent names are display context only:
+nothing is revalidated at approval time and they change nothing about what
+approval permits.
+
+`org.qindaqt.Keyring1.DeclareReason(s reason) -> b`:
+
+- Only same-UID callers reach it (the existing admission). The caller must be
+  provable: PID and process start time are read from `/proc` through the same
+  bounded reader as requester identity, otherwise the call returns false.
+- Whitespace is normalised (runs, newlines and tabs become one space) and the
+  text trimmed. It must then be 1 to 600 characters (code points) and at most
+  `MaxPromptReasonBytes` (2048) UTF-8 bytes, else false. Lone surrogates are
+  refused because QMP3 could not encode them.
+- The declaration is keyed by the caller's unique bus name and bound to its PID
+  and start time. A later call from the same connection replaces it. A false
+  return changes nothing, including an earlier declaration.
+- Disconnect removes it: `SecretService::ownerLost` forgets the unique name on
+  `NameOwnerChanged`, next to the existing session and prompt cleanup.
+- At most 64 declarations are live. A 65th connection gets false; a connection
+  that already has one may always replace it.
+
+**Resolution.** When any prompt is admitted (every operation: standard unlock
+and create, native reveal, delete and password change, portal prompts), the
+daemon records the requester's *lineage*: the requester followed through up to
+32 same-UID ancestors, each with PID and start time. The nearest process in that
+chain that has a live declaration supplies `reason` and `reasonSource`
+(`<executable basename> (PID n)`). If one process has several connections that
+declared, the most recent declaration wins. A recycled PID does not match
+because the start time differs. The lineage is deliberately separate from the
+six-entry `parents` list shown to the owner; it is never displayed. The result
+is captured at admission, so a queued request keeps what was true when it was
+made, and is not looked up again when it is approved.
+
+**Agent recognition.** The first executable basename in that same lineage
+(requester first, nearest ancestor next) that matches a small fixed table
+becomes `agent`: `claude` to Claude Code, `codex` to Codex, `gemini` to Gemini
+CLI, `agy` and `antigravity` to Antigravity, `hermes` to Hermes. Names are exact
+and case-sensitive; a trailing ` (deleted)` from a binary replaced while running
+is ignored. A renamed copy of any binary matches, and an agent that runs
+through an interpreter does not; this is observed context, not attestation. When
+an agent is recognised but no reason was declared, the dialog says that the agent
+asked without saying why.
+
+**SSH.** Sshd session processes change credentials, so the kernel marks them
+non-dumpable: their `/proc` entry is root-owned and their executable unreadable,
+which is where the ancestry walk would otherwise stop. At such a parent, and only
+there, the walk reads the world-readable process name; a name starting `sshd`
+records "arrived over SSH". No environment, argv, socket or remote host is read.
+It reaches the dialog without a protocol change: ` (arrived through an SSH login)`
+is appended to `reasonSource` when a reason exists, otherwise `agent` becomes
+`A remote SSH session` unless a local agent was recognised.
+
+`qindaqt-keyringctl` is the supported declarer; see its
+[reference page](../reference/qindaqt-keyringctl.md). Agent instructions require
+keyring consumers to use `qindaqt-keyringctl run --reason`.
+
+Source map (`src/services/keyring/daemon/`):
+
+| File | Responsibility |
+|---|---|
+| `reason_registry.*` | Declarations: normalisation, bounds, binding, replacement, 64 limit, resolution over a lineage |
+| `agent_recognition.*` | The executable-name table and the nearest-match rule |
+| `prompt_context.*` | The reason, source and agent captured per prompt and copied into `PromptMetadata` |
+| `reason_methods.cpp` | The `DeclareReason` wire method |
+| `requester_identity.*` | `/proc` reads: displayed parents, the 32-ancestor lineage, the SSH observation |
+
+Tests: `keyring_reason_registry` (bounds, binding, nearest match, limit, agent table,
+SSH wording) is pure; `keyring_declared_reasons` drives a real daemon on a private
+bus with the scripted prompt helper (a child process and a grandchild get the reason,
+a non-descendant and the declarer's parent do not, disconnect removes it, the 65th
+connection is refused, agents are recognised from ancestry, a simulated sshd
+ancestor is observed). The suite may itself run under SSH; its expectations account
+for that.
 
 ## Verification
 

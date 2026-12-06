@@ -162,6 +162,7 @@ void SecretService::ownerLost(const QString &name, const QString &, const QStrin
     }
     if (name == sessionOwner_ && newOwner.isEmpty()) { QCoreApplication::quit(); return; }
     if (!name.startsWith(':') || !newOwner.isEmpty()) return;
+    reasons_.forget(name);
     for (auto i = sessions_.begin(); i != sessions_.end();) {
         if (i->second->owner == name) i = sessions_.erase(i); else ++i;
     }

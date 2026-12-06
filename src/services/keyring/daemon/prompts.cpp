@@ -7,6 +7,7 @@
 namespace qindaqt::keyring::service {
 QString SecretService::addPrompt(Prompt prompt) {
     prompt.requester = identifyRequester(bus_, prompt.owner);
+    prompt.context = admitPromptContext(reasons_, prompt.requester);
     // A queued portal request has not unlocked anything to restore on cancel.
     if (prompt.action == "portal-unlock") prompt.relockOnCancel = false;
     int owned = 0;
@@ -96,6 +97,7 @@ void SecretService::startPrompt(const QString &path) {
     const auto c = repository_.find(requestedId);
     PromptRequest request{initialPrompt.action=="portal-create"?QString("create"):initialPrompt.action=="portal-unlock"?QString("unlock"):initialPrompt.action,requestedId,(initialPrompt.action == "create" || initialPrompt.action == "portal-create" || initialPrompt.action == "confirm-delete") ? initialPrompt.label : c ? c->label : requestedId,initialPrompt.owner,{}, {}};
     describeRequester(request.metadata, initialPrompt.requester);
+    describePromptContext(request.metadata, initialPrompt.context);
     request.metadata.operation = initialPrompt.action;
     request.metadata.application = initialPrompt.portalApplication;
     // Rate-limit admission globally in the repository; paced prompts avoid
