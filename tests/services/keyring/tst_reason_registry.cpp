@@ -24,8 +24,9 @@ private Q_SLOTS:
         QCOMPARE(*ReasonRegistry::normalise("  Sync the\n mail\tindex \r\n  for Ada  "), QString("Sync the mail index for Ada"));
     }
     void enforcesCharacterAndByteBounds() {
-        QVERIFY(!ReasonRegistry::normalise(""));
-        QVERIFY(!ReasonRegistry::normalise(" \n\t "));
+        // Nothing but whitespace normalises to the empty text that withdraws a declaration.
+        QVERIFY(ReasonRegistry::normalise("") && ReasonRegistry::normalise("")->isEmpty());
+        QVERIFY(ReasonRegistry::normalise(" \n\t ") && ReasonRegistry::normalise(" \n\t ")->isEmpty());
         QVERIFY(ReasonRegistry::normalise(QString(600, 'x')));
         QVERIFY(!ReasonRegistry::normalise(QString(601, 'x')));
         // Whitespace collapses before counting, so padding does not use the budget.
@@ -60,6 +61,29 @@ private Q_SLOTS:
         QVERIFY(!registry.declare(":1.5", process(100, 0), "Why"));
         QVERIFY(!registry.declare("org.example.Name", process(100, 5), "Why"));
         QCOMPARE(registry.size(), qsizetype(0));
+    }
+    void emptyReasonWithdrawsOnlyTheCallersOwnDeclaration() {
+        ReasonRegistry registry;
+        registry.declare(":1.2", process(20, 2), "Older");
+        registry.declare(":1.3", process(20, 2), "Newer");
+        QVERIFY(registry.declare(":1.3", process(20, 2), ""));                 // withdraw
+        QCOMPARE(registry.size(), qsizetype(1));
+        QCOMPARE(registry.resolve({process(20, 2)})->text, QString("Older"));   // the other connection stands
+        QVERIFY(registry.declare(":1.3", process(20, 2), " \n\t "));           // idempotent; whitespace-only counts
+        QVERIFY(registry.declare(":1.9", ProcessRef{}, ""));                    // nothing to withdraw, still true
+        QVERIFY(registry.declare(":1.2", ProcessRef{}, ""));                    // needs no provable process
+        QVERIFY(!registry.resolve({process(20, 2)}));
+        QCOMPARE(registry.size(), qsizetype(0));
+        QVERIFY(!registry.declare("org.example.Name", process(20, 2), ""));     // only unique bus names
+        QVERIFY(registry.declare(":1.3", process(20, 2), "Declared again"));    // and a new one works afterwards
+        QCOMPARE(registry.resolve({process(20, 2)})->text, QString("Declared again"));
+    }
+    void withdrawingFreesALiveSlot() {
+        ReasonRegistry registry;
+        for (quint32 i = 0; i < 64; ++i) QVERIFY(registry.declare(QString(":1.%1").arg(i), process(1000 + i, 7), "Why"));
+        QVERIFY(!registry.declare(":1.64", process(2000, 7), "Why"));
+        QVERIFY(registry.declare(":1.5", process(1005, 7), ""));
+        QVERIFY(registry.declare(":1.64", process(2000, 7), "Room again"));
     }
     void nearestDeclaringProcessInLineageWins() {
         ReasonRegistry registry;

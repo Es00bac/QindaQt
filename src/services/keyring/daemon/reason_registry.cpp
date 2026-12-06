@@ -20,14 +20,16 @@ QString describe(const ProcessRef &process) {
 std::optional<QString> ReasonRegistry::normalise(const QString &reason) {
     const auto text = reason.simplified();
     const auto count = characters(text);
-    if (!count || *count < 1 || *count > MaxReasonCharacters) return std::nullopt;
+    if (!count || *count > MaxReasonCharacters) return std::nullopt;
     if (text.toUtf8().size() > protocol::MaxPromptReasonBytes) return std::nullopt;
     return text;
 }
 bool ReasonRegistry::declare(const QString &owner, const ProcessRef &declarer, const QString &reason) {
-    if (!owner.startsWith(':') || !declarer.pid || !declarer.started) return false;
+    if (!owner.startsWith(':')) return false;
     const auto text = normalise(reason);
     if (!text) return false;
+    if (text->isEmpty()) { live_.erase(owner); return true; }   // Withdrawal.
+    if (!declarer.pid || !declarer.started) return false;
     if (!live_.contains(owner) && size() >= MaxLiveDeclarations) return false;
     live_.insert_or_assign(owner, Declaration{declarer, ResolvedReason{*text, describe(declarer)}, ++sequence_});
     return true;

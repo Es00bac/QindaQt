@@ -162,10 +162,32 @@ class DeclaredReasonTest(unittest.TestCase):
         collection = self.locked_collection()
         self.assertTrue(self.declare("First reason"))
         self.assertTrue(self.declare("Second reason"))
-        self.assertFalse(self.declare(""))
         self.assertFalse(self.declare("x" * 601))
         self.assertFalse(collection.unlock())
         self.assertEqual(self.prompt_metadata()["reason"], "Second reason")
+
+    def test_empty_reason_withdraws_the_callers_declaration(self):
+        collection = self.locked_collection()
+        other = secretstorage.dbus_init()
+        self.addCleanup(other.close)
+        self.assertTrue(self.declare("Held by the second connection", connection=other))
+        self.assertTrue(self.declare("Held by the first connection"))
+        self.assertFalse(collection.unlock())
+        self.assertEqual(self.prompt_metadata()["reason"], "Held by the first connection")   # newest wins
+        collection.lock()
+        self.assertTrue(self.declare(" \n\t "))             # only whitespace: withdraw this connection's
+        self.assertTrue(self.declare(""))                      # idempotent
+        self.assertFalse(collection.unlock())
+        self.assertEqual(self.prompt_metadata()["reason"], "Held by the second connection")  # the other stands
+        collection.lock()
+        self.assertTrue(self.declare("", connection=other))
+        self.assertFalse(collection.unlock())
+        metadata = self.prompt_metadata()
+        self.assertEqual((metadata["reason"], metadata["reasonSource"]), ("", ""))
+        collection.lock()
+        self.assertTrue(self.declare("Declared again after withdrawing"))
+        self.assertFalse(collection.unlock())
+        self.assertEqual(self.prompt_metadata()["reason"], "Declared again after withdrawing")
 
     def test_disconnect_removes_declaration(self):
         collection = self.locked_collection()
@@ -184,7 +206,7 @@ class DeclaredReasonTest(unittest.TestCase):
 
     def test_text_bounds(self):
         emoji = "\U0001F600"
-        for text, accepted in [("", False), (" \n\t ", False), ("x", True), ("x" * 600, True), ("x" * 601, False),
+        for text, accepted in [("", True), (" \n\t ", True), ("x", True), ("x" * 600, True), ("x" * 601, False),
                                (" " * 400 + "x" * 600 + "\n" * 400, True), ("é" * 600, True),
                                (emoji * 512, True), (emoji * 513, False), (emoji * 600, False)]:
             with self.subTest(length=len(text), bytes=len(text.encode())):

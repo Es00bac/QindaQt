@@ -80,13 +80,28 @@ PromptMetadata decodePromptMetadata(QByteArray &frame) {
     return result;
 }
 QString promptDisplayText(const QString &value) {
+    // AGENT-GUARD: classify code points, not UTF-16 units. Format characters
+    // such as the U+E0000 tag block and U+1D173..U+1D17A live outside the BMP,
+    // where a unit-wise walk only sees surrogates (category Cs) and lets them
+    // through unescaped. A lone surrogate cannot come from valid UTF-8 but is
+    // escaped as well.
     QString result;
-    for (const auto ch : value) {
-        const auto category = ch.category();
+    for (qsizetype i = 0; i < value.size(); ++i) {
+        char32_t code = value.at(i).unicode();
+        qsizetype units = 1;
+        if (QChar::isHighSurrogate(code) && i + 1 < value.size() && QChar::isLowSurrogate(value.at(i + 1).unicode())) {
+            code = QChar::surrogateToUcs4(static_cast<char16_t>(code), value.at(i + 1).unicode());
+            units = 2;
+        }
+        const auto category = QChar::category(code);
         if (category == QChar::Other_Control || category == QChar::Other_Format
-            || category == QChar::Separator_Line || category == QChar::Separator_Paragraph)
-            result += QStringLiteral("\\u%1").arg(static_cast<unsigned>(ch.unicode()), 4, 16, QLatin1Char('0'));
-        else result += ch;
+            || category == QChar::Other_Surrogate
+            || category == QChar::Separator_Line || category == QChar::Separator_Paragraph) {
+            // BMP: backslash-u and four hex digits as before; beyond it: backslash-U and eight.
+            result += code > 0xffff ? QStringLiteral("\\U%1").arg(static_cast<quint32>(code), 8, 16, QLatin1Char('0'))
+                                    : QStringLiteral("\\u%1").arg(static_cast<quint32>(code), 4, 16, QLatin1Char('0'));
+        } else result += QStringView(value).mid(i, units);
+        i += units - 1;
     }
     return result;
 }

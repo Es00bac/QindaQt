@@ -20,7 +20,7 @@ qindaqt-keyringctl status
 
 | Command | Behaviour | Exit status |
 |---|---|---|
-| `run --reason TEXT -- COMMAND [ARGS...]` | Declares the reason, starts `COMMAND` (searched in `PATH`) with inherited stdin/stdout/stderr and environment, keeps its bus connection until the command exits, then exits with the command's status. | The command's status; 128 + N when it was killed by signal N; 127 when it cannot be executed (a message names the reason). |
+| `run --reason TEXT -- COMMAND [ARGS...]` | Declares the reason, starts `COMMAND` (searched in `PATH`) with inherited stdin/stdout/stderr and environment, keeps its bus connection until the command exits, then exits with the command's status. | The command's status; 128 + N when it was killed by signal N; 126 when it exists but is not executable (a data file, a directory); 127 when it cannot be found or started (a message names the reason). |
 | `unlock --reason TEXT` | Declares the reason, resolves the `default` alias with `ReadAlias`, calls the standard `Unlock`, and completes the returned prompt with `Prompt("")` and `Completed`. Success is judged by the collection's own `Locked` property, never by the signal alone. Returns at once, asking nothing, when it is already unlocked. | 0 unlocked; 1 denied, timed out (5 minutes), or no default keyring exists yet; 2 service unavailable. |
 | `lock` | Standard `Lock` on every collection the service lists. | 0 all locked; 1 not every collection could be locked; 2 service unavailable. |
 | `status` | Prints `unlocked` or `locked` for the default keyring. A keyring that does not exist yet prints `locked` and a note on stderr. | 0 unlocked; 1 locked; 2 service unavailable. |
@@ -48,20 +48,43 @@ detaches from its parent (a daemonised grandchild reparented to PID 1) is no
 longer a descendant and gets no reason.
 
 `run` starts the command with `posix_spawnp`, not a bare `fork`, because the Qt
-D-Bus worker thread is already running. The command receives default signal
-dispositions and an empty signal mask. `SIGTERM` and `SIGHUP` sent to
-keyringctl are forwarded to the command. `SIGINT` and `SIGQUIT` are held off
-instead, because a terminal already delivers them to the whole foreground
-group, command included; otherwise the wrapper would die first and drop the
-reason while the command is still running.
+D-Bus worker thread is already running.
+
+Signals. `SIGINT`, `SIGQUIT`, `SIGTERM` and `SIGHUP` (and `SIGCHLD`) are blocked
+for the whole process as the very first step of `main`, while it still has one
+thread, so Qt's D-Bus worker thread inherits the mask and can never take one
+while the command is being started. The main thread then receives them with
+`sigwaitinfo`. Each one sent to keyringctl is forwarded to the command **once**;
+the wrapper never dies first, so the declared reason lasts as long as the
+command. A signal that arrives before the command could start (for example
+during the declaration) stops it from starting: keyringctl exits 128 + N.
+
+- With a **controlling terminal** the command stays in the foreground process
+  group, so Ctrl-C and a terminal hang-up reach it directly from the kernel;
+  those kernel-sent copies are recognised and not forwarded again. A signal
+  that another process sends to the whole foreground group (`kill -TERM -PGID`)
+  still reaches the command twice in this mode, once directly and once forwarded.
+- With **no controlling terminal** (`ssh host cmd`, services, agents) the command
+  gets its own process group and keyringctl forwards to that whole group, as
+  Ctrl-C would have. A signal sent to keyringctl's group then reaches the
+  command exactly once.
+- The command's signal state is its caller's: handlers are reset by `exec`, a
+  signal the caller had set to ignore (`nohup`, a background job in a script)
+  stays ignored in the command instead of being reset to its default action, and
+  the signal mask is the one in force before `main` blocked these signals.
+  `SIGCHLD` is the one exception: it is reset to its default action.
 
 ## Environment
 
 Only the session bus is needed. keyringctl uses `DBUS_SESSION_BUS_ADDRESS` when
 set. Otherwise (a process started by `sshd` normally has no bus address, no
-`DISPLAY` and no `WAYLAND_DISPLAY`) it connects to `$XDG_RUNTIME_DIR/bus`, then
-`/run/user/UID/bus`, accepting only a socket owned by the caller. It never
-launches a bus through X11. No display variable is read or required.
+`DISPLAY` and no `WAYLAND_DISPLAY`) it uses exactly one well-known socket:
+`$XDG_RUNTIME_DIR/bus` when `XDG_RUNTIME_DIR` is an absolute path, else
+`/run/user/UID/bus`. The path must be a socket owned by the caller. When it is
+not, the service counts as **unavailable** (exit 2; `run` warns and still runs
+the command): keyringctl never falls back to libdbus's X11 autolaunch, and a
+set `XDG_RUNTIME_DIR` is trusted exclusively so a sandbox pointing it at an empty
+directory cannot reach the live bus. No display variable is read or required.
 
 `status` and `lock` never start the keyring service (they pass no-autostart to
 the bus); `run` and `unlock` may, as any Secret Service client may.
@@ -82,8 +105,10 @@ use `qindaqt-keyringctl run --reason ... -- COMMAND` in its `ssh` command.
 `org.qindaqt.Keyring1.DeclareReason(s reason) -> b` at
 `/org/freedesktop/secrets`. Same-UID callers only. Returns false for an
 unprovable caller, an out-of-bounds reason, or a 65th live declaration; a false
-return changes nothing. See the daemon page for the binding, replacement and
-removal rules.
+return changes nothing. An empty reason (or only whitespace) withdraws the
+caller's own declaration and returns true. `qindaqt-keyringctl` itself needs no
+withdrawal: its declaration ends when it exits, and it rejects an empty
+`--reason`. See the daemon page for the binding, replacement and removal rules.
 
 ## Examples
 
@@ -104,6 +129,10 @@ qindaqt-keyringctl lock
 `tst_keyringctl_options` covers argument parsing. `test_keyringctl.py` runs the
 real executable against a private-bus daemon with the scripted prompt helper:
 status/lock/unlock round trips, denial, `run` status/stdio/environment
-pass-through, exit 127, `SIGTERM` forwarding, a rejected reason, the service
-being absent, and an `sshd`-like environment with only `XDG_RUNTIME_DIR`.
+pass-through, exits 126 and 127, forwarding of `SIGINT`, `SIGQUIT`, `SIGTERM` and
+`SIGHUP` exactly once (to the wrapper alone, to its whole group, and a
+terminal-generated Ctrl-C on a pseudo-terminal), inherited ignored signals, a
+signal arriving during the declaration, a rejected reason, the service being
+absent, a missing or non-socket bus, and an `sshd`-like environment with only
+`XDG_RUNTIME_DIR`.
 Nothing touches the live bus or keyring.

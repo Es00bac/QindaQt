@@ -64,6 +64,9 @@ int main(int argc, char **argv) {
         return Usage;
     }
     if (options.verb == Verb::Help) { std::fputs(usageText().toLocal8Bit().constData(), stdout); return Success; }
+    // Must precede QCoreApplication and every D-Bus call: it is the last moment
+    // the process has one thread, and only then does the mask cover Qt's worker.
+    if (options.verb == Verb::Run) blockForwardedSignals();
     QCoreApplication application(argc, argv);
     switch (options.verb) {
     case Verb::Run: return run(options);
