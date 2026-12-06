@@ -31,6 +31,10 @@ public:
     // Exclusively creates one 0700 child directory and fsyncs this directory.
     // Throws std::runtime_error when the name exists or creation is uncertain.
     void createChild(const QString &name);
+    // Identity of a file's current content as seen by the sole writer: inode, mtime and
+    // size. Every save renames a fresh file over the old one, so any change alters it.
+    // Empty when the file is missing or not a safe regular file.
+    QString fingerprint(const QString &name) const;
     int descriptor() const { return directory_; }
 private:
     int directory_ = -1, lock_ = -1;

@@ -5,8 +5,10 @@
 #include <span>
 
 namespace qindaqt::keyring::service {
-// Holds the sign-in token that the default collection rejected until the next
-// successful interactive unlock re-keys the collection to it (ADR-0467).
+// Holds the sign-in token that the default collection rejected, as a HINT, until the owner
+// types a matching sign-in password into an unlock prompt and the collection is re-keyed to
+// it (ADR-0467). The hint alone never changes a password: any same-UID process can plant
+// one through the control socket, so only text the owner typed that equals it is acted on.
 //
 // Ownership: one move-only SecureBuffer (locked, DONTDUMP, wiped on clear). The
 // token is never copied, logged or written anywhere else. Thread-confined to the
@@ -15,6 +17,11 @@ namespace qindaqt::keyring::service {
 //
 // AGENT-GUARD: wipe() must run on explicit lock, session-owner loss, a rekey of
 // the collection by any other path and rekey failure; the destructor covers exit.
+// Splits the helper's QKP1 answer to an unlock prompt that offered the sign-in field:
+// u16 old length (keyring password, 1..4096), u16 new length (typed sign-in password,
+// 0..4096), then the two UTF-8 byte strings. The frame is wiped on success. False for any
+// malformed or oversized frame; the outputs are then left empty.
+bool splitAdoptionFrame(SecureBuffer &frame, SecureBuffer &keyringPassword, SecureBuffer &signIn);
 class LoginPasswordAdoption final {
 public:
     // Replaces and wipes any earlier token.

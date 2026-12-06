@@ -36,7 +36,9 @@ quint64 ProcessPromptProvider::begin(PromptRequest request, PromptCompletion don
     }
     active->displayFd = displayFd;
     active->process = std::make_unique<QProcess>();
-    active->maximum = request.action == "change-password" ? 8200 : 4096;
+    // A change-password answer, and an unlock answer to the adoption offer (ADR-0467), are
+    // QKP1 frames carrying two passwords.
+    active->maximum = request.action == "change-password" || request.metadata.adoptsLoginPassword ? 8200 : 4096;
     try {
         active->input = SecureBuffer(active->maximum + 1);
         request.metadata.label = request.label;

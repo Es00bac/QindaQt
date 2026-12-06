@@ -5,6 +5,7 @@
 #include <QDir>
 #include <QFile>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QtTest>
 #include <sys/stat.h>
@@ -65,6 +66,7 @@ private Q_SLOTS:
         const auto other = repo->create("Other", "", pw(OtherPassword));
         QVERIFY(repo->put(other, makeItem("moved", "moved", "moved-secret", {{"service", "other"}})));
         const auto sourceFile = slurp(storage() + "/" + other + ".qkr");
+        const auto targetFileBefore = slurp(storage() + "/login.qkr");
         const auto catalogBefore = slurp(storage() + "/catalog.json");
         QVERIFY(!sourceFile.isEmpty());
 
@@ -73,15 +75,18 @@ private Q_SLOTS:
         QCOMPARE(snapshots().size(), 1);
         QVERIFY2(QRegularExpression("^\\d{8}T\\d{6}Z(-\\d+)?$").match(snapshots().first()).hasMatch(), qPrintable(snapshots().first()));
         const auto snapshot = backups() + "/" + snapshots().first();
-        QStringList expectedFiles{"catalog.json", other + ".qkr"};
+        // The snapshot holds the source, the target as it was before the merge, and the catalog.
+        QStringList expectedFiles{"catalog.json", other + ".qkr", "login.qkr"};
         expectedFiles.sort();
         QCOMPARE(QDir(snapshot).entryList(QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot, QDir::Name), expectedFiles);
         QCOMPARE(slurp(snapshot + "/" + other + ".qkr"), sourceFile);
+        QCOMPARE(slurp(snapshot + "/login.qkr"), targetFileBefore);
         QCOMPARE(slurp(snapshot + "/catalog.json"), catalogBefore);
         QCOMPARE(permissions(backups()), 0700u);
         QCOMPARE(permissions(snapshot), 0700u);
         QCOMPARE(permissions(snapshot + "/catalog.json"), 0600u);
         QCOMPARE(permissions(snapshot + "/" + other + ".qkr"), 0600u);
+        QCOMPARE(permissions(snapshot + "/login.qkr"), 0600u);
 
         QVERIFY(!repo->find(other));
         QVERIFY(!QFile::exists(storage() + "/" + other + ".qkr"));
@@ -187,6 +192,56 @@ private Q_SLOTS:
         QVERIFY(repo->unlock("login", pw(DefaultPassword)));
         QCOMPARE(repo->mergeUnlocked(), QStringList{other});
         QCOMPARE(secretOf(*repo, "login", "moved"), std::string("moved-secret"));
+    }
+    void aMergeThatCanNeverFitIsRefusedBeforeAnyBackupAndRemembered() {
+        repo->create("Login", "default", pw(DefaultPassword));
+        kdfGap();
+        const auto other = repo->create("Other", "", pw(OtherPassword));
+        // 600 + 500 items exceed the 1024-item limit. Batches keep the mlocked staging copies small.
+        const auto fill = [&](const QString &id, int count, const char *tag) {
+            for (int first = 0; first < count; first += 250) {
+                std::vector<Item> batch;
+                for (int n = first; n < std::min(count, first + 250); ++n)
+                    batch.push_back(makeItem(std::string(tag) + std::to_string(n), std::string(tag) + std::to_string(n),
+                                             std::string(tag) + "-secret-" + std::to_string(n)));
+                QCOMPARE(repo->find(id)->storage->insertBatchAndSave(std::move(batch)), StoreError::None);
+            }
+        };
+        fill("login", 600, "t");
+        fill(other, 500, "s");
+        QVERIFY_THROWS_EXCEPTION(MergeRefused, repo->mergeUnlocked());
+        QVERIFY(snapshots().isEmpty());                 // Refused before the backup, so nothing was written.
+        QVERIFY(repo->find(other));
+        QCOMPARE(repo->search("login", {}).ids.size(), size_t(600));
+        // The same collections are not planned (or retried) again until a file changes ...
+        QVERIFY(repo->mergeUnlocked().isEmpty());
+        QVERIFY(snapshots().isEmpty());
+        // ... and a change is re-evaluated rather than silently skipped.
+        QVERIFY(repo->put(other, makeItem("one-more", "one-more", "one-more-secret")));
+        QVERIFY_THROWS_EXCEPTION(MergeRefused, repo->mergeUnlocked());
+        QVERIFY(snapshots().isEmpty());
+    }
+    void aRepeatedlyFailingMergeReusesTheNewestIdenticalBackup() {
+        repo->create("Login", "default", pw(DefaultPassword));
+        QVERIFY(repo->put("login", makeItem("keep", "kept", "kept-secret")));
+        kdfGap();
+        const auto other = repo->create("Other", "", pw(OtherPassword));
+        QVERIFY(repo->put(other, makeItem("moved", "moved", "moved-secret", {{"service", "other"}})));
+        // The target cannot be written, so the merge fails after its backup was taken.
+        QVERIFY(QFile::setPermissions(storage(), QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+        const auto restore = qScopeGuard([&] {
+            QFile::setPermissions(storage(), QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+        });
+        QVERIFY_THROWS_EXCEPTION(std::runtime_error, repo->mergeUnlocked());
+        QCOMPARE(snapshots().size(), 1);
+        const auto first = snapshots().first();
+        QVERIFY_THROWS_EXCEPTION(std::runtime_error, repo->mergeUnlocked());
+        QVERIFY_THROWS_EXCEPTION(std::runtime_error, repo->mergeUnlocked());
+        QCOMPARE(snapshots(), QStringList{first});      // Identical content: no pile of duplicate snapshots.
+        QVERIFY(repo->find(other));
+        QFile::setPermissions(storage(), QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+        QCOMPARE(repo->mergeUnlocked(), QStringList{other});
+        QCOMPARE(snapshots(), QStringList{first});      // The successful merge reused that backup too.
     }
     void explicitConsolidationKeepsItsStrictAdr0346Rules() {
         repo->create("Login", "default", pw(DefaultPassword));

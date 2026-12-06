@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "keyring_backup.h"
+#include <QDir>
 #include <stdexcept>
 #include <unistd.h>
 
@@ -13,6 +14,18 @@ void copyInto(PrivateDirectory &destination, const QString &name, const QByteArr
     if (bytes.isEmpty()) fail(); // read() reports a missing file as empty.
     if (destination.replaceForImport(name, bytes, {}) != StoreError::None) fail();
 }
+// True when an existing snapshot already holds exactly these bytes for every file, so a
+// repeated attempt (a merge that keeps being refused or retried) adds nothing new.
+bool snapshotHolds(const QString &directory, const PrivateDirectory &storage, const QStringList &files) {
+    try {
+        const PrivateDirectory snapshot(directory, false);
+        for (const auto &name : files) {
+            const auto current = storage.read(name, name.endsWith(QStringLiteral(".json")) ? MaxCatalog : MaxCollectionFile);
+            if (current.isEmpty() || current != snapshot.read(name, MaxCollectionFile)) return false;
+        }
+        return true;
+    } catch (const std::runtime_error &) { return false; }
+}
 }
 
 QString writeKeyringBackup(const QString &backupRoot, const PrivateDirectory &storage,
@@ -20,6 +33,16 @@ QString writeKeyringBackup(const QString &backupRoot, const PrivateDirectory &st
     if (backupRoot.isEmpty() || collectionIds.isEmpty()) fail();
     try {
         PrivateDirectory root(backupRoot, false);
+        QStringList files;
+        for (const auto &id : collectionIds) files.append(id + ".qkr");
+        files.append(QStringLiteral("catalog.json"));
+        // Timestamps sort lexically (and "-N" collision suffixes follow their stamp), so the
+        // last entry is the newest snapshot.
+        const auto existing = QDir(backupRoot).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
+        if (!existing.isEmpty()) {
+            const auto newest = backupRoot + QLatin1Char('/') + existing.last();
+            if (snapshotHolds(newest, storage, files)) return newest;
+        }
         const auto stamp = utcNow.toUTC().toString(QStringLiteral("yyyyMMdd'T'HHmmss'Z'"));
         QString name = stamp;
         bool created = false;

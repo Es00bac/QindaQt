@@ -44,8 +44,9 @@ public:
     // ADR-0467 one keyring: when the default and another persistent collection are
     // unlocked, write the encrypted backup and merge. Safe to call at any time.
     void mergeUnlockedCollections();
-    // ADR-0467 one password: the trusted control path hands over a sign-in token
-    // the default collection rejected. Ownership moves in; see LoginPasswordAdoption.
+    // ADR-0467 one password: the control path hands over a sign-in token the default
+    // collection rejected. It is only a hint (never trusted, see ControlServer); ownership
+    // moves in; see LoginPasswordAdoption.
     void retainRejectedLoginToken(const QString &collectionId, SecureBuffer token);
     void retireLoginTokenFor(const QString &collectionId);
     void discardLoginToken();
@@ -77,8 +78,11 @@ private:
     bool nativeDisclosureAllowed() const;
     void publishConsolidation(const QString &targetId, const std::set<std::string> &existing,
                               const QStringList &retired);
-    void interactiveUnlockSucceeded(const QString &id, std::span<const unsigned char> password);
+    void interactiveUnlockSucceeded(const QString &id, std::span<const unsigned char> keyringPassword,
+                                    std::span<const unsigned char> typedSignIn);
     void armLoginAdoption(quint64 generation, int attempt);
+    bool answeredByExistingDefault(Prompt &prompt);
+    bool revealTargetGone(const Prompt &prompt) const;
     QString addPrompt(Prompt prompt);
     Session &session(const QString &path, const QString &owner);
     bool exists(const QString &path) const;
@@ -99,7 +103,7 @@ private:
     QString sessionOwner_;
     QPointer<KeyringLockPolicy> lockPolicy_;
     int pendingRekeys_ = 0;
-    bool merging_ = false;
+    bool merging_ = false, mergeSkipLogged_ = false;
     LoginPasswordAdoption adoption_;
     SecureBuffer relatedPassword_;
     QStringList relatedCollections_;

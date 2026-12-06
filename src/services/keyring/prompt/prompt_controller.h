@@ -27,6 +27,7 @@ class PromptController final : public QObject {
     Q_PROPERTY(QString agentContext MEMBER agentContext CONSTANT)
     Q_PROPERTY(bool adoptsLoginPassword MEMBER adoptsLoginPassword CONSTANT)
     Q_PROPERTY(bool unlocking READ unlocking CONSTANT)
+    Q_PROPERTY(bool offersSignInPassword READ offersSignInPassword CONSTANT)
     Q_PROPERTY(bool requesterKnown MEMBER requesterKnown CONSTANT)
     Q_PROPERTY(bool executableKnown MEMBER executableKnown CONSTANT)
     Q_PROPERTY(bool reviewed READ reviewed NOTIFY reviewChanged)
@@ -44,7 +45,9 @@ public:
     QString headline, reason, reasonSource, agent;
     // One "Who is asking" sentence describing the observed agent or SSH origin.
     QString agentContext;
-    // The daemon will rekey the keyring to the sign-in password after this unlock.
+    // The daemon observed a sign-in password it could not use (ADR-0467). The unlock
+    // dialog then offers the optional "Your sign-in password" field; the daemon re-keys
+    // the keyring to what is typed there only if it matches what the sign-in produced.
     bool adoptsLoginPassword = false;
     bool requesterKnown = false, executableKnown = false;
     // Set once before QML construction. Reject mixed/unknown action metadata.
@@ -52,8 +55,13 @@ public:
     bool reviewed() const { return reviewed_; }
     // True for the plain unlock family (unlock, portal-unlock, import-unlock).
     bool unlocking() const { return !creation && !changing && !revealing && !confirming; }
+    // True only on an unlock the daemon flagged: the sign-in field is shown, and the answer is
+    // a QKP1 frame (keyring password, typed sign-in password, possibly empty) instead of the
+    // bare password. Every other prompt keeps its existing answer format.
+    bool offersSignInPassword() const { return adoptsLoginPassword && unlocking(); }
     Q_INVOKABLE bool review();
-    Q_INVOKABLE bool approve(QString password, QString confirmation, QString oldPassword = {});
+    Q_INVOKABLE bool approve(QString password, QString confirmation, QString oldPassword = {},
+                             QString signInPassword = {});
     Q_INVOKABLE void cancel();
 Q_SIGNALS:
     void clearFields();

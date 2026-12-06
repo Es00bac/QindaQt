@@ -10,6 +10,14 @@ bool SecretService::collectionMethod(const QDBusMessage &m, const QString &id) {
     if (m.member() == "SearchItems" && m.signature() == "a{ss}") {
         reply(m,{QVariant::fromValue(paths(id,repository_.search(id,attributes(argument<StringMap>(args[0])))))}); return true;
     }
+    // AGENT-GUARD (ADR-0467): the default keyring and the last persistent collection are never
+    // deleted through the standard Delete. It would destroy every saved secret with no prompt and
+    // no backup, and the merge's backup is the only sanctioned way a collection leaves. A
+    // collection that merged away is retired by the merge, not by a client.
+    if (m.member() == "Delete" && m.signature().isEmpty()
+        && (id == repository_.alias("default") || repository_.persistentCount() <= 1)) {
+        error(m,"org.freedesktop.DBus.Error.AccessDenied"); return true;
+    }
     if (repository_.locked(id)) { error(m,"org.freedesktop.Secret.Error.IsLocked"); return true; }
     if (m.member() == "Delete" && m.signature().isEmpty()) {
         repository_.remove(id);

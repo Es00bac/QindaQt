@@ -115,15 +115,22 @@ The `default`-aliased persistent collection is the only persistent keyring.
 
 ### One password
 
-When the trusted PAM sign-in token is rejected by the default collection, the daemon
-keeps that token in its existing locked, wiped secure pages until the first
-successful interactive unlock of the default collection in the same session. QMP3's
-`adoptsLoginPassword` flag makes the dialog say: "After you unlock, your keyring
-password becomes your sign-in password, so signing in unlocks it automatically."
-After that unlock the daemon rekeys the default collection to the retained token
-(durable save required) and wipes the token. Logout, daemon exit, explicit lock or a
-failed rekey also wipe it. The token is never logged or written anywhere else. No
-other password is changed.
+When the PAM sign-in token is rejected by the default collection, the daemon keeps
+that token in its existing locked, wiped secure pages as a **hint**, never as a
+credential. Nothing about the control socket identifies its sender (any same-UID
+process can write a frame, and the real PAM helper is non-dumpable, so even its
+`/proc/PID/exe` is unreadable and any path check is forgeable), so a hint alone never
+changes a password. While a hint is retained, QMP3's `adoptsLoginPassword` flag makes the
+unlock dialog show an optional second field, "Your sign-in password", with the line:
+"After you unlock, your keyring password becomes your sign-in password, so signing in
+unlocks it automatically." The helper answers with the existing QKP1 frame (old = keyring
+password, new = the typed sign-in password, possibly empty). The daemon unlocks with the
+keyring password. Only if the typed sign-in password constant-time equals the hint does
+it rekey the default collection to it (durable save required) and wipe the hint. An empty
+field just unlocks and keeps the hint; a different typed password changes nothing and
+drops the hint. Logout, daemon exit, explicit lock, a rekey or an explicit password change
+also wipe it. The hint is never logged or written anywhere else. No other password is
+changed, and a planted token is never adopted unless the owner types it.
 
 ### Never times out
 
@@ -159,8 +166,12 @@ shows locked or unlocked. Its popup states the state in a sentence and offers:
 - Automatic merge changes item object paths. Clients must rediscover items by
   attributes, as ADR-0346 already requires. Encrypted backups accumulate under
   `keyring-backups/`, and pruning is manual.
-- Retaining the rejected sign-in token extends its in-memory lifetime from the PAM
-  exchange to the first interactive unlock of that session.
+- Retaining the rejected sign-in hint extends its in-memory lifetime from the PAM
+  exchange to the first interactive unlock of that session. A hostile same-user
+  program can plant a hint and make the unlock dialog show the extra field; it cannot
+  change the keyring password without the owner typing the planted text.
+- A failed password check never locks an unlocked keyring, and the standard
+  `Collection.Delete` refuses the default and the last persistent collection.
 - Mixed QMP2/QMP3 daemon and helper pairs reject each other. Deploy them together
   and sign out and in afterwards.
 

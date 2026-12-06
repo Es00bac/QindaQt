@@ -479,11 +479,14 @@ class SecretServiceTest(unittest.TestCase):
         self.assertEqual(set(self.native("ListCollections")[0]),{"login","session"})
         collection = secretstorage.get_default_collection(self.connection)
         self.assertFalse(collection.unlock())
-        collection.delete()
-        self.assertFalse((self.storage/"login.qkr").exists())
+        # ADR-0467: the standard Delete never removes the default keyring (no prompt, no backup).
+        with self.assertRaises(DBusErrorResponse):
+            collection.delete()
+        self.assertTrue((self.storage/"login.qkr").exists())
         self.stop(); self.start()
-        self.assertEqual(set(self.native("ListCollections")[0]),{"session"})
-        self.assertEqual(self.call("org.freedesktop.Secret.Service","/org/freedesktop/secrets","ReadAlias","s","default"),("/",))
+        self.assertEqual(set(self.native("ListCollections")[0]),{"login","session"})
+        self.assertEqual(self.call("org.freedesktop.Secret.Service","/org/freedesktop/secrets","ReadAlias","s","default"),
+                         (self.path_of("login"),))
 
     def test_native_rekey_and_object_validation(self):
         collection = self.collection()
