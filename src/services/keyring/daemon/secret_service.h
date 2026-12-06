@@ -5,6 +5,7 @@
 #include "prompt_provider.h"
 #include "requester_identity.h"
 #include "lock_policy.h"
+#include "prompt_context.h"
 #include <QPointer>
 #include <QDBusVirtualObject>
 #include <QDBusConnection>
@@ -16,6 +17,7 @@ namespace qindaqt::keyring::service {
 struct Session { QString owner; SessionCrypto crypto; };
 struct Prompt {
     RequesterIdentity requester;
+    PromptContext context;
     QString owner, action, label, alias;
     QStringList collections;
     Paths objects, completed;
@@ -53,6 +55,7 @@ private:
     bool metadataMethod(const QDBusMessage &);
     bool nativeItemMethod(const QDBusMessage &);
     bool consolidationMethod(const QDBusMessage &);
+    bool reasonMethod(const QDBusMessage &);
     bool portalMethod(const QDBusMessage &);
     bool portalCaller(const QString &) const;
     SecureBuffer portalSecret(const QString &app);
@@ -77,6 +80,7 @@ private:
     QDBusConnection bus_;
     std::map<QString, std::unique_ptr<Session>> sessions_;
     std::map<QString, Prompt> prompts_;
+    ReasonRegistry reasons_;
     QString activePrompt_;
     QString sessionOwner_;
     QPointer<KeyringLockPolicy> lockPolicy_;

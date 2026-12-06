@@ -57,6 +57,7 @@
 <method name="AttachSession"><arg type="b" direction="out"/></method>
 <method name="AttachSessionWithDisplay"><arg type="s" direction="in"/><arg type="b" direction="out"/></method>
 <method name="Shutdown"/>
+<method name="DeclareReason"><arg name="reason" type="s" direction="in"/><arg type="b" direction="out"/></method>
 <method name="ChangePassword"><arg type="o" direction="in"/><arg type="(oayays)" direction="in"/><arg type="(oayays)" direction="in"/><arg type="b" direction="out"/></method>
 <signal name="CollectionStateChanged"><arg type="o"/><arg type="b"/><arg type="b"/></signal>
 <method name="DeleteItemWithPrompt"><arg type="o" direction="in"/><arg type="o" direction="out"/></method>

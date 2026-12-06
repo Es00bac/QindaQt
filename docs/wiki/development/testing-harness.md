@@ -4675,6 +4675,16 @@ rearm/refresh and bounded listener-context rotation. Both fixtures run with
 [attachment/idle boundary](../architecture/compositor-attachment.md), not
 consumer rewiring, runtime policy, attestation or live lock/sleep execution.
 
+Declared keyring reasons add four private rows (ADR-0467): `keyring_reason_registry`
+(pure bounds, binding, nearest-match, limit, agent table and SSH wording),
+`keyringctl_options` (argument parsing), `keyring_declared_reasons` (a real daemon on
+a private bus with the scripted prompt helper, child/grandchild/non-descendant,
+disconnect, the 65th connection, agent ancestry and a simulated sshd ancestor) and
+`keyringctl_commands` (the real `qindaqt-keyringctl` against that daemon, including an
+sshd-like environment with only `XDG_RUNTIME_DIR`). The SSH rows compute their
+expectation from the ancestry of the suite itself, so they pass whether or not it runs
+under SSH. See [qindaqt-keyringctl](../reference/qindaqt-keyringctl.md).
+
 The keyring consumer reruns `keyring_prompt_display`, `keyring_native_prompts`,
 `keyring_idle_observer`, `keyring_lock_policy` and `keyring_resident_policy` against
 those public modules. Its legacy activation sentinel belongs only to the daemon

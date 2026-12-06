@@ -161,6 +161,7 @@ nav:
       - "Laptop readiness: qinda-top": reference/laptop-readiness-qinda-top.md
       - Theme schema v2: reference/theme-schema-v2.md
       - "Settings completeness audit": reference/settings-completeness.md
+      - "qindaqt-keyringctl: declared keyring reasons": reference/qindaqt-keyringctl.md
   - Development:
       - Implementation roadmap: development/implementation-roadmap.md
       - Everyday desktop audit: development/everyday-desktop-audit.md
