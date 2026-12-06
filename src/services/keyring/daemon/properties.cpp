@@ -91,12 +91,16 @@ bool SecretService::nativeMethod(const QDBusMessage &m) {
         const bool accepted = (sessionOwner_.isEmpty() || sessionOwner_ == m.service())
             && promptsProvider_.bindSessionDisplay(m.service(),m.arguments()[0].toString());
         if (accepted) sessionOwner_ = m.service();
-        reply(m,{accepted}); return true;
+        reply(m,{accepted});
+        if (accepted) mergeUnlockedCollections(); // ADR-0467: already-unlocked collections merge on attach.
+        return true;
     }
     if (m.member() == "AttachSession" && m.signature().isEmpty()) {
         const bool accepted = sessionOwner_.isEmpty() || sessionOwner_ == m.service();
         if (accepted) sessionOwner_ = m.service();
-        reply(m,{accepted}); return true;
+        reply(m,{accepted});
+        if (accepted) mergeUnlockedCollections();
+        return true;
     }
     if (m.member() == "Shutdown" && m.signature().isEmpty()) {
         reply(m); QCoreApplication::quit(); return true;
@@ -126,6 +130,8 @@ bool SecretService::nativeMethod(const QDBusMessage &m) {
                 const bool authorized = connected.isValid() && connected.value() && sessions_.contains(oldSession) && sessions_.contains(newSession);
                 if (!authorized && wasLocked) repository_.lock(id);
                 const bool saved = authorized && repository_.rekey(id,newPassword->bytes());
+                // An explicit password change supersedes a retained sign-in token (ADR-0467).
+                if (saved) retireLoginTokenFor(id);
                 --pendingRekeys_; newPassword->clear(); notifyCollectionState(id);
                 acknowledgement.setArguments({saved}); bus_.send(acknowledgement);
             });

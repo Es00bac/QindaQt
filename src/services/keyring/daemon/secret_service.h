@@ -5,12 +5,14 @@
 #include "prompt_provider.h"
 #include "requester_identity.h"
 #include "lock_policy.h"
+#include "login_password_adoption.h"
 #include "prompt_context.h"
 #include <QPointer>
 #include <QDBusVirtualObject>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <map>
+#include <set>
 #include <functional>
 
 namespace qindaqt::keyring::service {
@@ -39,6 +41,14 @@ public:
     void unlockRelated(const QString &authenticatedId, SecureBuffer password,
                        std::function<void()> completed = {});
     void cancelRelatedUnlock();
+    // ADR-0467 one keyring: when the default and another persistent collection are
+    // unlocked, write the encrypted backup and merge. Safe to call at any time.
+    void mergeUnlockedCollections();
+    // ADR-0467 one password: the trusted control path hands over a sign-in token
+    // the default collection rejected. Ownership moves in; see LoginPasswordAdoption.
+    void retainRejectedLoginToken(const QString &collectionId, SecureBuffer token);
+    void retireLoginTokenFor(const QString &collectionId);
+    void discardLoginToken();
     QString collectionPath(const QString &id) const;
     QString itemPath(const QString &id, const QString &item) const;
     QString collectionForPath(const QString &path) const;
@@ -65,6 +75,10 @@ private:
     void finishPrompt(const QString &path, bool dismissed);
     void continueRelatedUnlock(quint64 generation);
     bool nativeDisclosureAllowed() const;
+    void publishConsolidation(const QString &targetId, const std::set<std::string> &existing,
+                              const QStringList &retired);
+    void interactiveUnlockSucceeded(const QString &id, std::span<const unsigned char> password);
+    void armLoginAdoption(quint64 generation, int attempt);
     QString addPrompt(Prompt prompt);
     Session &session(const QString &path, const QString &owner);
     bool exists(const QString &path) const;
@@ -85,6 +99,8 @@ private:
     QString sessionOwner_;
     QPointer<KeyringLockPolicy> lockPolicy_;
     int pendingRekeys_ = 0;
+    bool merging_ = false;
+    LoginPasswordAdoption adoption_;
     SecureBuffer relatedPassword_;
     QStringList relatedCollections_;
     std::function<void()> relatedCompleted_;

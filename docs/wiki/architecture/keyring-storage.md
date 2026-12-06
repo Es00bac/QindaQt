@@ -212,3 +212,39 @@ ID conflicts and aliases of source collections. Only a durably saved target
 permits catalog-first source retirement. If interruption leaves identical
 target copies alongside source files, a retry skips those copies and finishes
 retirement. See [ADR-0346](../adr/0346-consolidate-unlocked-keyring-collections.md).
+
+### Automatic merge and keyring backups
+
+[ADR-0467](../adr/0467-one-always-open-keyring-with-explained-windowed-requests.md)
+runs the same routine automatically (`ConsolidationPolicy::Merge`) whenever the
+default and another persistent collection are unlocked. Differences from the
+explicit operation: a source item whose ID is already used for different
+content is copied under a fresh `i<uuid>` ID instead of refusing the merge; an
+item is "already present" when its label, attributes and secret match, whatever
+its ID or timestamps, which makes an interrupted run idempotent; aliases that
+pointed at a source move to the target before the source is retired (the first
+catalog write publishes them); and a backup precedes any change.
+
+The backup lives in `<data>/qindaqt/keyring-backups/` beside the collection
+directory (not inside it, so the catalog scan never sees it):
+
+```text
+keyring-backups/                      0700, euid-owned, no writer lock
+  20261206T174512Z/                   0700, one per merge (-1, -2 on collision)
+    <source id>.qkr                   0600, byte copy of each retired source
+    catalog.json                      0600, byte copy of the public catalog
+```
+
+The copies are the stores' own encrypted bytes, so they need the collection's
+password to read and add no plaintext exposure. Files go through
+`PrivateDirectory::replaceForImport` (no-follow, temp file, fsync, rename,
+directory fsync); the directory is created exclusively and fsynced. Any
+failure, including an unwritable or symlinked tree, refuses the merge before
+the first mutation. Restoring a backup is manual: stop the daemon, copy the
+`.qkr` back beside its catalog entry. Pruning is manual. The default
+collection's own pre-merge file is not copied; its content only grows.
+
+`CollectionRepository::tryUnlock` returns `Unlocked`, `Rejected` (the store's
+authentication tag refused the password) or `Unavailable` (pacing, empty or
+oversized input, unreadable file); `unlock` keeps its boolean form. Only
+`Rejected` can retain a PAM token ([PAM bridge](keyring-pam.md#rejected-sign-in-token-adoption)).

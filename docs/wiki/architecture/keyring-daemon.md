@@ -122,14 +122,104 @@ locked. The move-only secure token is wiped on completion, supersession or
 session loss, and explicit Secret Service locking cancels pending attempts.
 Multi-collection prompts wait for matching attempts before asking again. This
 preserves imported collection identities and item paths while giving a
-one-password login experience. See [ADR-0343](../adr/0343-unlock-matching-keyring-collections-with-one-password.md).
+one-password login experience. Since [ADR-0467](../adr/0467-one-always-open-keyring-with-explained-windowed-requests.md)
+two unlocked persistent collections no longer stay separate: see
+[One keyring and one password](#one-keyring-and-one-password) below. See also
+[ADR-0343](../adr/0343-unlock-matching-keyring-collections-with-one-password.md).
 
 Authentication helpers are serialized across callers. Waiting standard and
 portal unlock requests recheck the shared collection state before showing a
 helper, including after KDF pacing: a collection unlocked by another application
 or PAM needs no second password prompt. Each caller retains its own prompt and
-completion; explicit reveal still requires fresh authentication. A queued portal
+completion; an unlocked collection reveals without fresh authentication
+(ADR-0467), while a locked one still authenticates first. A queued portal
 request cannot relock a collection it did not unlock when cancelled.
+
+## One keyring and one password
+
+[ADR-0467](../adr/0467-one-always-open-keyring-with-explained-windowed-requests.md)
+makes the `default`-aliased persistent collection the only persistent keyring.
+Implementation owners: `CollectionRepository` (merge, backup hook, unlock
+outcomes), `SecretService` (`automatic_merge.cpp`, `login_adoption.cpp`),
+`LoginPasswordAdoption` (the retained token) and `ControlServer` (the trusted
+rejection hook).
+
+**Creation.** Standard `CreateCollection` returns the existing default
+collection, locked or not, without a prompt and without renaming it; the
+caller unlocks it through the ordinary `Unlock` path. The `session` alias still
+yields the volatile collection (`ReadAlias("session")` agrees). Only a daemon
+with no default collection raises the ordinary create prompt, and that prompt
+always makes the new collection the default, whatever alias was requested.
+Other aliases are not created. The native Settings page offers no create
+control and the portal create path is unchanged: it only creates the fixed
+`login` collection when no default exists.
+
+**Automatic merge.** Whenever the default and any other persistent collection
+are all unlocked, `SecretService::mergeUnlockedCollections` merges the others
+into the default. It runs after every successful unlock (standard prompt,
+control socket and each ADR-0343 fan-out step, all through
+`notifyCollectionState`), on session attachment and at startup. Each merge:
+
+1. plans the copy first and refuses before any mutation (locked or
+   unauthenticated store, item limit);
+2. writes the encrypted backup (`keyring_backup.cpp`): the source `.qkr` files
+   and `catalog.json`, byte for byte, into
+   `<data>/qindaqt/keyring-backups/<UTC yyyyMMddTHHmmssZ>/`. The directory is a
+   sibling of the collection directory (`--backup-root` overrides it for
+   fixtures), created 0700; files are 0600, written through
+   `PrivateDirectory` and fsynced with their directories. An existing
+   timestamp gets a `-N` suffix; nothing is overwritten. **Any backup failure
+   aborts the merge with nothing changed**; the next unlock retries it. No
+   plaintext, key or password enters the backup. Backups accumulate and
+   pruning is manual;
+3. commits one durable encrypted batch to the default (the ADR-0346 path). In
+   merge mode a source item whose ID clashes with an existing item and whose
+   label, attributes and secret differ keeps its data under a fresh ID; an
+   item whose label, attributes and secret already exist in the default is
+   skipped, so an interrupted run is retried without duplicates whether or not
+   IDs were preserved. Two *different* secrets with the same label and
+   attributes are both kept: no data is dropped on the owner's behalf;
+4. repoints every alias at a source to the default, then retires each source
+   catalog-first (the first catalog write also publishes the moved aliases);
+5. emits `ItemCreated`, `Items` changes, `CollectionDeleted`, `Collections`
+   and `CollectionStateChanged` for the default. Item object paths of a
+   retired source change; clients rediscover items by attributes.
+
+A separate collection with a different password merges the first time it is
+unlocked (and the default unlocked). A prompt that was waiting for a collection
+that merged away treats it as done.
+
+The explicit native `ConsolidateCollections` keeps its stricter ADR-0346 rules
+(conflicting IDs and aliased sources are refused) through
+`ConsolidationPolicy::Explicit`.
+
+**One password.** The trusted PAM bridge sends the sign-in token through the
+control socket (op 1). When the default collection authenticates and *rejects*
+it (`UnlockResult::Rejected`; pacing, bad input or an unreadable file are
+never a rejection), `ControlServer` hands a move-only copy to
+`LoginPasswordAdoption`, which holds it in the locked, wiped `SecureBuffer`
+pages. The PAM reply is sent immediately and its deadline is unchanged. While a
+token is retained, QMP3 `adoptsLoginPassword` is set on unlock, portal-unlock
+and reveal prompts for that collection. After the next successful
+**interactive** unlock of the default, the daemon waits for the KDF gap and any
+ADR-0343 fan-out, then calls the existing `rekey` path to the retained token
+(durable save required) and wipes it. If the typed password already equals the
+token, nothing is rekeyed. The token is wiped on any explicit lock (Secret
+Service `Lock` or control op 3), loss of the session owner, daemon exit, a
+failed or completed rekey, a successful trusted unlock of the default (the
+sign-in token matches again), and any explicit password change of that
+collection by the owner (their choice always wins). It is never logged, never
+written and never copied outside secure pages.
+
+AGENT-GUARD: the control socket accepts any same-UID peer, so an arbitrary
+local process could otherwise plant a token that the next unlock adopts as the
+keyring password. The daemon therefore retains a rejected token only from a
+peer whose `/proc/PID/exe` is the PAM helper
+(`${libexec}/qindaqt-keyring-pam-helper`, `--pam-helper` overrides it for
+fixtures). A same-UID attacker who can execute that helper with crafted input
+still reaches this path; the retained token only ever lives until the next
+interactive unlock, so the exposure is bounded to a keyring password change by
+a hostile same-user program, which can already read the unlocked keyring.
 
 ## Native control and session lifetime
 
@@ -399,6 +489,14 @@ for that.
 
 ## Verification
 
+The ADR-0467 behavior has its own rows: `keyring_collection_merge` (repository
+backup, ID renaming, alias moves, idempotent retry, backup refusal and unlock
+outcomes on private directories), `keyring_one_keyring` (private-bus creation,
+merge and one-password adoption through a synthetic seed fixture),
+`keyring_resident_policy` (no automatic locking, unlocked reveal without a
+prompt, refusal while the screen is locked) and `keyring_lock_policy` (six-key
+wire shape and the retired schema keys).
+
 Focused CTest rows `keyring_secret_service`, `keyring_prompt_qml`, PK1's four
 storage rows, `qindaqt.session-autostart-catalog`,
 `qindaqt.session-child-startup` and the polkit dialog/QML gate use disposable
@@ -413,33 +511,46 @@ nested/live Wayland qualification boundary; no live bus or unit is used here.
 bounded refusal/replacement admission, delayed replies, transient registry
 lookup recovery without a new owner event, and exact-owner stop races. `qindaqt.session-keyring-owner-replacement` runs the production resident,
 Settings and a software ordinary-compositor fixture with empty private storage:
-replacement restores actual native screen/idle availability and retains enabled
-policy; a non-native display remains unavailable and receives no Shutdown.
+replacement restores actual native screen availability and the fixed policy
+shape (retired stored lock preferences are ignored); a non-native display remains
+unavailable and receives no Shutdown.
 These rows make no prompt, secret or authentication requests.
 
 ## Native Settings prompt methods
 
-[ADR-0302](../adr/0302-native-passwords-keys-client-and-policy.md) adds ListItems authenticated metadata, caller-owned ReadSecretWithPrompt, old-token-authenticated ChangePasswordWithPrompt, and explicit DeleteItemWithPrompt. Reveal performs fresh password authentication even while unlocked. Native mutation completion requires actual durable save. Labels/caller metadata travel through a bounded stdin pipe; passwords and approvals use bounded stdout frames, never process arguments. See the [public client boundary](keyring-client.md).
+[ADR-0302](../adr/0302-native-passwords-keys-client-and-policy.md) adds ListItems authenticated metadata, caller-owned ReadSecretWithPrompt, old-token-authenticated ChangePasswordWithPrompt, and explicit DeleteItemWithPrompt. Since ADR-0467 reveal no longer performs fresh password authentication while the collection is unlocked: `ReadSecretWithPrompt` still returns a prompt object and `Prompt.Completed` still carries the owner-session secret (the wire shape is unchanged), but the daemon completes it at once without starting a helper, provided native disclosure is allowed (screen not locked; otherwise it is dismissed). A locked collection still authenticates with its password first. Delete still confirms and `ChangePasswordWithPrompt` still needs the current and new passwords. Native mutation completion requires actual durable save. Labels/caller metadata travel through a bounded stdin pipe; passwords and approvals use bounded stdout frames, never process arguments. See the [public client boundary](keyring-client.md).
 
-## Resident lock policy source checkpoint
+## Resident disclosure policy (no automatic locking)
 
-The in-progress PK4 composition consumes only confirmed typed Settings1
-`keyring.lockOnScreenLock` and `keyring.lockAfterIdleMinutes` values. It keeps
-last confirmed policy across Settings1 loss. Enabled screen policy locks on any
-state other than admitted native Unlocked. Enabled idle policy locks on actual
-`ext-idle-notify-v1` idle events and on observation uncertainty; resume never
-unlocks a collection. Standard Secret Service sharing still follows the
-collection preference, including the default false screen-lock preference.
+[ADR-0467](../adr/0467-one-always-open-keyring-with-explained-windowed-requests.md)
+retires the resident auto-lock. The daemon never locks a collection by itself:
+there is no idle lock, no screen-lock lock and no Settings1 client. A
+collection locks only through an explicit Secret Service `Lock` (top-bar
+applet, Passwords & Keys, `qindaqt-keyringctl lock` or a client), the control
+socket's lock operation, or when the daemon ends at logout. The settings
+`keyring.lockOnScreenLock` and `keyring.lockAfterIdleMinutes` are gone from the
+schema, and values an older build stored are dropped on load without errors.
 
-`GetPolicyState() -> a{sv}` and `PolicyStateChanged(a{sv})` carry exactly five
-booleans SettingsAvailable, ScreenLockAvailable, IdleAvailable, ScreenLocked,
-LockOnScreenLock, and one signed integer LockAfterIdleMinutes (0–1440). Native
-Settings disclosure requires admitted Unlocked independently of the collection
-preference. The client rechecks pinned-daemon policy before publishing a reveal.
+What remains is the independent native screen-lock **disclosure gate**.
+`ResidentLockPolicy` composes the native lock-state monitor and
+`KeyringLockPolicy` reports it; the names are historical. Native Settings
+reveal/copy and Secret-portal secrets are refused while the screen is locked
+or its state is unknown, even though the collection stays unlocked. The
+ADR-0343 fan-out also stops while the screen is locked.
 
-The daemon consumes the public [ordinary attachment and idle modules](compositor-attachment.md)
-([ADR-0305](../adr/0305-public-ordinary-compositor-attachment.md),
-[ADR-0307](../adr/0307-public-ordinary-fd-idle-observation.md)). Its thin
+`GetPolicyState() -> a{sv}`, `RequestPolicyState` receipts and
+`PolicyStateChanged(a{sv})` keep their wire shape because the client gateway and
+the secret portal validate exactly six keys: booleans `SettingsAvailable`,
+`ScreenLockAvailable`, `IdleAvailable`, `ScreenLocked`, `LockOnScreenLock` and the
+integer `LockAfterIdleMinutes`. Their meaning is now: `SettingsAvailable` is
+always true (nothing consults Settings1), `IdleAvailable` is always false (idle
+is not observed), `LockOnScreenLock` is always false and `LockAfterIdleMinutes`
+is always 0. Only `ScreenLockAvailable` and `ScreenLocked` carry information;
+the daemon also reports unavailable/locked when no native lock port was
+admitted. Consumers must not infer a lock setting from the other keys.
+
+The daemon consumes the public [ordinary attachment module](compositor-attachment.md)
+([ADR-0305](../adr/0305-public-ordinary-compositor-attachment.md)). Its thin
 `SessionDisplayBinding` retains only accepted session selection and permanent
 retirement of legacy inherited-display fallback after a metadata attempt.
 The constructor-visible admission callback names the session owner already
@@ -447,14 +558,11 @@ accepted by SecretService's same-UID/first-owner boundary. Public attachment
 joins that selected owner's retained liveness to exact compositor bus owner/PID
 and actual ordinary socket/PIDFD. It does not attest executables or an independent
 supervisor PID; privileged locker launch trust remains a separate boundary.
-
-Keyring's private idle names alias the public module; no daemon-local Wayland
-implementation remains. Resident policy borrows an ordinary FD opener and
-selected-lineage predicate. It never receives a locker connection or guesses a
-display. Private keyring fixtures cover five resident policy cases, eleven native
-prompt cases, real idle events, owner/peer loss and late reveal privacy even with
-collection screen-lock disabled. Public hostile attachment/idle gates additionally
-cover dynamic ambiguity and reentrant lifetime changes. Native rendered-overlay
+The keyring has no private Wayland implementation and no longer links the idle
+module ([ADR-0307](../adr/0307-public-ordinary-fd-idle-observation.md) still
+serves other consumers). Private fixtures cover the disclosure gate, the six-key
+wire shape, screen-lock, idle-event and display-loss events that leave
+collections unlocked, owner/peer loss and unlocked reveal. Native rendered-overlay
 qualification remains a separate PK4 acceptance boundary.
 
 
@@ -475,7 +583,10 @@ unaliased persistent collections into one unlocked persistent target. The
 resident uses its sole-writer lease and protected storage pages: it commits
 one encrypted target batch before retiring any source catalog entry or file.
 Conflicting IDs, locked stores and aliased sources are refused without source
-deletion. Exact target copies left by an interrupted retirement are recognized
+deletion. The same repository routine also serves the
+[automatic merge](#one-keyring-and-one-password) in `ConsolidationPolicy::Merge`
+mode, which renames clashing IDs, recognises identical items by content and
+moves aliases instead. Exact target copies left by an interrupted retirement are recognized
 on retry. The method returns the number of source items only after the source
 collections are gone; clients then rediscover item paths by attributes. A
 verified encrypted backup is required before live use. See [ADR-0346](../adr/0346-consolidate-unlocked-keyring-collections.md).

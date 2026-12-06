@@ -14,7 +14,10 @@ struct PersistenceError : std::runtime_error {
 // Files opened relative to pinned directory; no environment or actual user paths.
 class PrivateDirectory final {
 public:
-    explicit PrivateDirectory(const QString &absolutePath);
+    // takeWriterLock=false opens a directory that has no sole-writer lease, such
+    // as a backup tree; it still creates missing 0700 components and requires
+    // the final directory to be euid-owned, 0700 and symlink-free.
+    explicit PrivateDirectory(const QString &absolutePath, bool takeWriterLock = true);
     ~PrivateDirectory();
     PrivateDirectory(const PrivateDirectory &) = delete;
     QStringList collections() const;
@@ -25,6 +28,9 @@ public:
     // keep replace(), which maps any uncertainty to PersistenceError.
     StoreError replaceForImport(const QString &name,const QByteArray &bytes,const std::function<bool()> &beforeRename);
     void remove(const QString &name);
+    // Exclusively creates one 0700 child directory and fsyncs this directory.
+    // Throws std::runtime_error when the name exists or creation is uncertain.
+    void createChild(const QString &name);
     int descriptor() const { return directory_; }
 private:
     int directory_ = -1, lock_ = -1;

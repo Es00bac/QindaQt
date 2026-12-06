@@ -35,8 +35,8 @@ StringMap attributes(const Attributes &stored) {
 SecureBuffer copySecret(const SecureBuffer &source) {
     SecureBuffer copy(source.size()); std::copy(source.bytes().begin(), source.bytes().end(), copy.bytes().begin()); return copy;
 }
-CollectionRepository::CollectionRepository(QString directory)
-    : directory_(std::move(directory)), files_(directory_) {
+CollectionRepository::CollectionRepository(QString directory, QString backupRoot)
+    : directory_(std::move(directory)), backupRoot_(std::move(backupRoot)), files_(directory_) {
     loadCatalog();
 }
 void CollectionRepository::loadCatalog() {
@@ -148,11 +148,18 @@ QString CollectionRepository::create(QString label, QString aliasName, std::span
     persistCatalog(); return id;
 }
 bool CollectionRepository::unlock(const QString &id, std::span<const unsigned char> password) {
-    auto c = find(id);
-    if (c && !c->storage) { c->volatileLocked = false; return true; }
-    return c && !password.empty() && password.size() <= 4096 && kdfAllowed()
-        && (!c->storage || c->storage->unlock(password) == StoreError::None);
+    return tryUnlock(id, password) == UnlockResult::Unlocked;
 }
+UnlockResult CollectionRepository::tryUnlock(const QString &id, std::span<const unsigned char> password) {
+    auto c = find(id);
+    if (!c) return UnlockResult::Unavailable;
+    if (!c->storage) { c->volatileLocked = false; return UnlockResult::Unlocked; }
+    if (password.empty() || password.size() > 4096 || !kdfAllowed()) return UnlockResult::Unavailable;
+    const auto result = c->storage->unlock(password);
+    return result == StoreError::None ? UnlockResult::Unlocked
+        : result == StoreError::AuthenticationFailed ? UnlockResult::Rejected : UnlockResult::Unavailable;
+}
+bool CollectionRepository::kdfReady() const { return !kdfClock_.isValid() || kdfClock_.elapsed() >= 500; }
 bool CollectionRepository::rekey(const QString &id, std::span<const unsigned char> password) {
     auto c = find(id);
     if (!c || !c->storage || password.empty() || password.size() > 4096 || !kdfAllowed()) return false;

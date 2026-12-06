@@ -11,6 +11,9 @@ target_include_directories(tst_keyring_storage_decoding PRIVATE "${CMAKE_CURRENT
 
 if(TARGET qindaqt_keyring_service)
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME keyring_one_keyring COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/test_one_keyring.py" "$<TARGET_FILE:qindaqt-keyring>")
+    set_tests_properties(keyring_one_keyring PROPERTIES TIMEOUT 180 LABELS "keyring;dbus;private-fixture")
     if(TARGET QindaQt::SessionSupervisorSupport)
     add_executable(qindaqt_keyring_session_owner_helper session_owner_helper.cpp)
     target_include_directories(qindaqt_keyring_session_owner_helper PRIVATE "${PROJECT_SOURCE_DIR}")
@@ -70,11 +73,9 @@ set(QINDAQT_TEST_IDLE_XML "${QINDAQT_TEST_WAYLAND_PROTOCOL_DATA}/staging/ext-idl
 add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/ext-idle-notify-server.h"
  COMMAND ${QINDAQT_TEST_WAYLAND_SCANNER} server-header ${QINDAQT_TEST_IDLE_XML} "${CMAKE_CURRENT_BINARY_DIR}/ext-idle-notify-server.h"
  DEPENDS ${QINDAQT_TEST_IDLE_XML} VERBATIM)
-qt_add_executable(tst_keyring_idle tst_idle_observer.cpp "${CMAKE_CURRENT_BINARY_DIR}/ext-idle-notify-server.h")
-target_include_directories(tst_keyring_idle PRIVATE "${PROJECT_SOURCE_DIR}/src/services/keyring/daemon" "${CMAKE_CURRENT_BINARY_DIR}")
-target_link_libraries(tst_keyring_idle PRIVATE qindaqt_keyring_service Wayland::Server Qt6::Test)
-add_test(NAME keyring_idle_observer COMMAND tst_keyring_idle)
-set_tests_properties(keyring_idle_observer PROPERTIES ENVIRONMENT "QT_FATAL_WARNINGS=1" TIMEOUT 30)
+# The idle observer test went with the retired idle auto-lock (ADR-0467); the public
+# idle module keeps its own tests. The ext-idle-notify server header stays: the policy
+# compositor fixture below still uses it to prove idle events no longer lock anything.
 
 qt_add_executable(tst_keyring_lock_policy tst_lock_policy.cpp)
 target_include_directories(tst_keyring_lock_policy PRIVATE "${PROJECT_SOURCE_DIR}/src/services/keyring/daemon")
@@ -85,12 +86,27 @@ set_tests_properties(keyring_lock_policy PROPERTIES ENVIRONMENT "QT_FATAL_WARNIN
 
 qt_add_executable(qindaqt_keyring_policy_compositor policy_compositor.cpp "${CMAKE_CURRENT_BINARY_DIR}/ext-idle-notify-server.h")
 target_include_directories(qindaqt_keyring_policy_compositor PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
-target_link_libraries(qindaqt_keyring_policy_compositor PRIVATE qindaqt_keyring_service Wayland::Server QindaQt::CompositorNames Qt6::Core Qt6::DBus)
+# The fixture serves ext-idle-notify-v1; the interface tables come from the public
+# idle module, which the daemon itself no longer links (ADR-0467).
+target_link_libraries(qindaqt_keyring_policy_compositor PRIVATE qindaqt_keyring_service QindaQt::IdleObservation Wayland::Server QindaQt::CompositorNames Qt6::Core Qt6::DBus)
 
 add_test(NAME keyring_resident_policy COMMAND ${Python3_EXECUTABLE}
  "${CMAKE_CURRENT_SOURCE_DIR}/test_resident_policy.py" $<TARGET_FILE:qindaqt-keyring>
  $<TARGET_FILE:qindaqt-settings-service> $<TARGET_FILE:qindaqt_keyring_policy_compositor> "${PROJECT_SOURCE_DIR}/data/settings")
 set_tests_properties(keyring_resident_policy PROPERTIES ENVIRONMENT "QT_FATAL_WARNINGS=1" TIMEOUT 90 LABELS "keyring;dbus;private-fixture")
+
+qt_add_executable(tst_keyring_collection_merge tst_collection_merge.cpp)
+target_include_directories(tst_keyring_collection_merge PRIVATE "${PROJECT_SOURCE_DIR}/src/services/keyring/daemon")
+target_link_libraries(tst_keyring_collection_merge PRIVATE qindaqt_keyring_service Qt6::Test)
+qindaqt_enable_warnings(tst_keyring_collection_merge)
+add_test(NAME keyring_collection_merge COMMAND tst_keyring_collection_merge)
+set_tests_properties(keyring_collection_merge PROPERTIES ENVIRONMENT "QT_FATAL_WARNINGS=1" TIMEOUT 90)
+
+# Writes synthetic collections into an explicit private directory so daemon tests
+# can hold several persistent collections (CreateCollection now returns only the default).
+qt_add_executable(qindaqt_keyring_seed_fixture seed_fixture.cpp)
+target_link_libraries(qindaqt_keyring_seed_fixture PRIVATE QindaQt::KeyringImportStore Qt6::Core)
+qindaqt_enable_warnings(qindaqt_keyring_seed_fixture)
 
 qt_add_executable(tst_keyring_collection_import tst_collection_import.cpp)
 target_link_libraries(tst_keyring_collection_import PRIVATE QindaQt::KeyringImportStore Qt6::Test)

@@ -28,13 +28,18 @@ bool SecretService::serviceMethod(const QDBusMessage &m) {
         const auto label = properties.value(QString(CollectionInterface) + ".Label").toString();
         if (properties.size() > 1 || label.size() > 1024 || label.toUtf8().size() > 1024 || (!alias.isEmpty() && !validName(alias)))
             throw std::runtime_error("Invalid collection");
-        const auto existing = repository_.alias(alias);
-        if (!existing.isEmpty()) {
-            if (repository_.locked(existing)) { error(m,"org.freedesktop.Secret.Error.IsLocked"); return true; }
-            if (!properties.isEmpty()) repository_.setLabel(existing,label);
+        // AGENT-CONTRACT (ADR-0467): there is exactly one persistent keyring, the
+        // default-aliased collection. Creation never prompts for a second one and
+        // never renames the existing keyring; the caller simply receives it (locked
+        // or not) and unlocks it through the ordinary Unlock path. The volatile
+        // `session` alias still yields the volatile collection.
+        if (alias == QLatin1String("session")) { reply(m,{variantPath(collectionPath("session")),variantPath()}); return true; }
+        const auto existing = repository_.alias("default");
+        if (!existing.isEmpty() && repository_.find(existing) && existing != QLatin1String("session")) {
             reply(m,{variantPath(collectionPath(existing)),variantPath()}); return true;
         }
-        Prompt prompt; prompt.owner = m.service(); prompt.action = "create"; prompt.label = label; prompt.alias = alias;
+        // No default keyring yet: the ordinary create prompt makes it, always as the default.
+        Prompt prompt; prompt.owner = m.service(); prompt.action = "create"; prompt.label = label; prompt.alias = "default";
         const auto path = addPrompt(std::move(prompt));
         reply(m,{variantPath(),variantPath(path)}); return true;
     }
@@ -63,6 +68,7 @@ bool SecretService::serviceMethod(const QDBusMessage &m) {
             }
             if (m.member() == "Lock") {
                 cancelRelatedUnlock();
+                discardLoginToken(); // ADR-0467: an explicit lock ends any pending adoption.
                 repository_.lock(id);
                 notifyCollectionState(id);
                 completed.append(path);
@@ -73,7 +79,7 @@ bool SecretService::serviceMethod(const QDBusMessage &m) {
         reply(m,{QVariant::fromValue(completed),variantPath(path)}); return true;
     }
     if (m.member() == "ReadAlias" && m.signature() == "s") {
-        const auto id = repository_.alias(args[0].toString());
+        const auto id = args[0].toString() == QLatin1String("session") ? QString("session") : repository_.alias(args[0].toString());
         reply(m,{variantPath(id.isEmpty() ? "/" : collectionPath(id))}); return true;
     }
     if (m.member() == "SetAlias" && m.signature() == "so") {

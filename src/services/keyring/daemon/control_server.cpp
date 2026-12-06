@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "control_server.h"
+#include <QFileInfo>
 #include <QTimer>
 #include <sys/socket.h>
 #include <sys/un.h>
@@ -19,6 +20,18 @@ unsigned int length(const std::span<const unsigned char> bytes, std::size_t offs
 ControlServer::Client::~Client() { if (fd >= 0) close(fd); }
 void ControlServer::setUnlockObserver(std::function<void(const QString &, SecureBuffer)> observer) {
     unlockObserver_ = std::move(observer);
+}
+void ControlServer::setRejectedTokenObserver(std::function<void(const QString &, SecureBuffer)> observer) {
+    rejectedObserver_ = std::move(observer);
+}
+void ControlServer::setTokenPeerExecutable(const QString &path) {
+    tokenPeerExecutable_ = path.isEmpty() ? QString() : QFileInfo(path).canonicalFilePath();
+}
+bool ControlServer::tokenPeerTrusted(const Client &client) const {
+    if (tokenPeerExecutable_.isEmpty() || client.peerPid <= 0) return false;
+    // The kernel resolves the exe link to the real file; compare canonical paths.
+    const auto executable = QFileInfo(QStringLiteral("/proc/%1/exe").arg(client.peerPid)).symLinkTarget();
+    return !executable.isEmpty() && executable == tokenPeerExecutable_;
 }
 ControlServer::ControlServer(QString directory,CollectionRepository &repository,int activatedFd,QObject *parent)
     : QObject(parent),path_(directory + "/control"),runtime_(directory),repository_(repository) {
@@ -78,7 +91,7 @@ void ControlServer::accept() {
             close(fd); continue;
         }
         const auto id = ++generation_;
-        auto client = std::make_unique<Client>(); client->fd = fd;
+        auto client = std::make_unique<Client>(); client->fd = fd; client->peerPid = peer.pid;
         client->notifier = std::make_unique<QSocketNotifier>(fd,QSocketNotifier::Read,this);
         connect(client->notifier.get(),&QSocketNotifier::activated,this,[this,id] { receive(id); });
         clients_.emplace(id,std::move(client));
@@ -108,8 +121,25 @@ void ControlServer::receive(quint64 id) {
     if (!validName(collection) || collection == "session") { finish(id,false); return; }
     const auto password = bytes.subspan(10+idSize,oldSize);
     try {
-        if (bytes[4] == 3) { repository_.lock(collection); Q_EMIT collectionStateChanged(collection); finish(id,true); }
-        else if (!repository_.unlock(collection,password)) { Q_EMIT collectionStateChanged(collection); finish(id,false); }
+        if (bytes[4] == 3) {
+            repository_.lock(collection); Q_EMIT loginTokenInvalidated();
+            Q_EMIT collectionStateChanged(collection); finish(id,true);
+            return;
+        }
+        const auto outcome = repository_.tryUnlock(collection,password);
+        if (outcome != UnlockResult::Unlocked) {
+            Q_EMIT collectionStateChanged(collection);
+            // AGENT-CONTRACT (ADR-0467): only an authenticated rejection by the
+            // default collection from the trusted helper retains the token. The
+            // reply below is sent immediately, so PAM's 1400 ms deadline is unchanged.
+            if (outcome == UnlockResult::Rejected && bytes[4] == 1 && rejectedObserver_
+                && collection == repository_.alias(QStringLiteral("default")) && tokenPeerTrusted(c)) {
+                SecureBuffer owned(password.size());
+                std::copy(password.begin(), password.end(), owned.bytes().begin());
+                rejectedObserver_(collection,std::move(owned));
+            }
+            finish(id,false);
+        }
         else if (bytes[4] == 1) {
             Q_EMIT collectionStateChanged(collection);
             if (unlockObserver_ && !repository_.locked(collection)) {
@@ -132,6 +162,7 @@ void ControlServer::receive(quint64 id) {
                     }
                     const auto newPassword = pending->second->frame.bytes().subspan(10+idSize+oldSize,newSize);
                     const bool success = repository_.rekey(collection,newPassword);
+                    if (success) Q_EMIT loginTokenInvalidated();
                     Q_EMIT collectionStateChanged(collection); finish(id,success);
                 } catch (const std::exception &) { finish(id,false); }
             });

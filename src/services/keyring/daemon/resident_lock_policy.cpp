@@ -3,11 +3,9 @@
 #include "lock_policy.h"
 #include "session_display_binding.h"
 #include "secret_service.h"
-#include <qindaqt/services/settings_client/qt_settings_transport.h>
 #include <qindaqt/services/session_lock_state/qt_native_lock_transport.h>
 #include <qindaqt/services/session_lock_state/native_lock_state_monitor.h>
 namespace qindaqt::keyring::service {
-namespace sc=QindaQt::Services::SettingsClient;
 namespace sl=QindaQt::Services::SessionLockState;
 namespace {
 class NativeScreenObservation final : public LockObservation {
@@ -28,31 +26,21 @@ private:
     sl::NativeLockStateMonitor monitor;
 };
 }
+// AGENT-NOTE (ADR-0467): this composition only observes the native screen lock
+// for the disclosure gate. There is no Settings1 client, no idle observation and
+// no code path that locks a collection. Do not add one; the owner asked for a
+// keyring that stays unlocked until it is locked by hand.
 class ResidentLockPolicy::Private {
 public:
-    Private(ResidentLockPolicy &context,CollectionRepository &repository,SecretService &service,
-        SessionDisplayBinding &display,QDBusConnection bus)
-        :transport(bus),settings(transport,{"keyring.lockOnScreenLock","keyring.lockAfterIdleMinutes"}),
-         screen(display,bus),idle([&display]{return display.openPromptConnection();},
-            [&display]{return !display.basename().isEmpty() && display.live();}),
-         policy(settings,screen,idle,[&repository,&service]{
-            for(const auto &id:repository.names()) if(!repository.locked(id)) {
-                repository.lock(id);service.notifyCollectionState(id);
-            }
-         }) {
+    Private(SecretService &service,SessionDisplayBinding &display,QDBusConnection bus)
+        :screen(display,std::move(bus)),policy(screen) {
         service.observeLockPolicy(&policy);
-        QObject::connect(&display,&SessionDisplayBinding::attached,&context,[this]{idle.refresh();});
-        QObject::connect(&display,&SessionDisplayBinding::revoked,&context,[this]{idle.revoke();});
-        (void)settings.start();
     }
-    sc::QtSettingsTransport transport;
-    sc::SettingsClient settings;
     NativeScreenObservation screen;
-    WaylandIdleObservation idle;
     KeyringLockPolicy policy;
 };
-ResidentLockPolicy::ResidentLockPolicy(CollectionRepository &repository,SecretService &service,
-    SessionDisplayBinding &display,QDBusConnection bus,QObject *parent)
-    :QObject(parent),d(std::make_unique<Private>(*this,repository,service,display,std::move(bus))) {}
+ResidentLockPolicy::ResidentLockPolicy(SecretService &service,SessionDisplayBinding &display,
+    QDBusConnection bus,QObject *parent)
+    :QObject(parent),d(std::make_unique<Private>(service,display,std::move(bus))) {}
 ResidentLockPolicy::~ResidentLockPolicy()=default;
 }

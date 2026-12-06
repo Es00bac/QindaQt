@@ -11,7 +11,7 @@ T.Page {
     id: root
     required property var keyringSettings
     signal closeRequested()
-    readonly property Item firstFocusTarget: collectionLabel
+    readonly property Item firstFocusTarget: collections
     title: qsTr("Passwords & Keys")
     background: Rectangle { color: Tokens.bg.base }
     Component.onCompleted: keyringSettings.reload()
@@ -46,29 +46,14 @@ T.Page {
             wrapMode: Text.WordWrap
             Accessible.name: text
         }
-        RowLayout {
+        // ADR-0467: one keyring that never times out. State it plainly; there is no
+        // timeout or screen-lock preference and no control to create another collection.
+        Label {
+            objectName: "keyringStaysUnlockedNote"
             Layout.fillWidth: true
-            T.TextField {
-                id: collectionLabel
-                objectName: "keyringNewCollectionLabel"
-                Layout.fillWidth: true
-                placeholderText: qsTr("New collection name")
-                maximumLength: 128
-                Accessible.name: qsTr("New collection name")
-            }
-            T.Button {
-                objectName: "keyringCreateCollection"
-                text: qsTr("Create")
-                enabled: root.keyringSettings.available && !root.keyringSettings.busy && collectionLabel.text.trim().length > 0
-                onClicked: { root.keyringSettings.createCollection(collectionLabel.text.trim()); collectionLabel.clear() }
-            }
-            T.Button {
-                id: reloadButton
-                objectName: "keyringReload"
-                text: qsTr("Reload")
-                enabled: !root.keyringSettings.busy
-                onClicked: root.keyringSettings.reload()
-            }
+            text: qsTr("Your keyring stays unlocked until you lock it here or from the top bar.")
+            wrapMode: Text.WordWrap
+            Accessible.name: text
         }
         RowLayout {
             Layout.fillWidth: true
@@ -80,6 +65,13 @@ T.Page {
                 textRole: "label"
                 onActivated: index => root.keyringSettings.selectCollection(model[index].path)
                 Accessible.name: qsTr("Collections")
+            }
+            T.Button {
+                id: reloadButton
+                objectName: "keyringReload"
+                text: qsTr("Reload")
+                enabled: !root.keyringSettings.busy
+                onClicked: root.keyringSettings.reload()
             }
             T.Button { text: qsTr("Unlock"); enabled: root.keyringSettings.available && !root.keyringSettings.busy && root.keyringSettings.selectedCollectionPath.length > 0; onClicked: root.keyringSettings.unlockCollection() }
             T.Button { text: qsTr("Lock"); enabled: !root.keyringSettings.busy && root.keyringSettings.selectedCollectionPath.length > 0; onClicked: root.keyringSettings.lockCollection() }
@@ -129,24 +121,6 @@ T.Page {
             visible: text.length > 0
             text: root.keyringSettings.status
             wrapMode: Text.WordWrap
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            T.Switch {
-                objectName: "keyringLockOnScreenLock"
-                text: qsTr("Lock collections when the screen locks")
-                checked: root.keyringSettings.preferences.lockOnScreenLock
-                enabled: root.keyringSettings.preferences.available && !root.keyringSettings.preferences.busy
-                onToggled: root.keyringSettings.preferences.setLockOnScreenLock(checked)
-            }
-            T.SpinBox {
-                objectName: "keyringLockAfterIdleMinutes"
-                from: 0; to: 1440; stepSize: 5
-                value: root.keyringSettings.preferences.lockAfterIdleMinutes
-                enabled: root.keyringSettings.preferences.available && !root.keyringSettings.preferences.busy
-                onValueModified: root.keyringSettings.preferences.setLockAfterIdleMinutes(value)
-                Accessible.name: qsTr("Lock after idle minutes; zero disables")
-            }
         }
     }
 }

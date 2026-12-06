@@ -33,6 +33,7 @@ void SecretService::changePromptPassword(const QString &path,SecureBuffer frame)
         const bool saved=repository_.rekey(id,newPassword->bytes());
         newPassword->clear();notifyCollectionState(id);
         if(saved) {
+            retireLoginTokenFor(id); // The owner chose this password; never override it (ADR-0467).
             pending->second.relockOnCancel=false;
             pending->second.completed={objectPath(collectionPath(id))};
         }

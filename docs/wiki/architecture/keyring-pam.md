@@ -32,6 +32,33 @@ same token against other locked persistent collections. Each store verifies
 its own password, and the PAM reply still waits only for `login`. See
 [ADR-0343](../adr/0343-unlock-matching-keyring-collections-with-one-password.md).
 
+## Rejected sign-in token adoption
+
+[ADR-0467](../adr/0467-one-always-open-keyring-with-explained-windowed-requests.md)
+closes the usual cause of a prompt after sign-in: the keyring password differs
+from the sign-in password, so the unlock above is rejected. The daemon then
+keeps the rejected token in its locked, wiped secure pages (a move-only
+`LoginPasswordAdoption`) instead of wiping it, but only when (a) the
+collection named in the frame is the `default`-aliased one, (b) the store
+authentically rejected the password (pacing or unreadable input never counts),
+and (c) the control peer's `/proc/PID/exe` is the installed
+`qindaqt-keyring-pam-helper` (a plain same-UID peer cannot plant a token).
+The reply to PAM is unchanged and still immediate, so the bounded reply
+deadline is untouched and login never fails because of this.
+
+While a token is retained, unlock prompts for that collection set the QMP3
+`adoptsLoginPassword` flag, so the dialog says that unlocking also makes the
+keyring password the sign-in password. After the next successful interactive
+unlock the daemon re-keys the collection to the token through the ordinary
+rekey path (durable save required) and wipes it, so the following sign-in
+unlocks the keyring. The token is wiped on explicit lock, session-owner loss,
+daemon exit, rekey success or failure, a later successful trusted unlock, and
+an explicit password change. See the
+[daemon](keyring-daemon.md#one-keyring-and-one-password) for the full rules.
+The exposure this adds is the token's in-memory lifetime growing from the PAM
+exchange to the first interactive unlock of the session; it is never logged
+and never written.
+
 Password PRELIM_CHECK captures PAM_OLDAUTHTOK; UPDATE_AUTHTOK requires both old
 and new nonempty bounded tokens. The daemon authenticates old before deriving
 new, even when already unlocked. Missing tokens return PAM_AUTHTOK_RECOVERY_ERR;

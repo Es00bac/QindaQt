@@ -41,9 +41,9 @@ invalidation independently clear the same clipboard owner. See the
 [native daemon](keyring-daemon.md), [storage](keyring-storage.md) and
 [trusted PAM boundary](keyring-pam.md).
 
-## Typed lock preferences
+## Lock preferences (retired)
 
-The separately borrowed KeyringPreferences adapter scopes SettingsClient to keyring.lockOnScreenLock (boolean, default false) and keyring.lockAfterIdleMinutes (integer, 0–1440, default 0 means never). SettingDomain::Keyring is appended without changing existing enum ordinals; the schema stays version 2 and enforces the keyring prefix. Only matching-owner confirmed snapshots change effective values. Pending/uncertain writes never claim persistence, and last confirmed policy remains available as read-only state while Settings1 is unavailable. The route exposes this adapter through model.preferences. The resident daemon consumes confirmed values through the independently admitted native lock and true-idle observers.
+The `KeyringPreferences` adapter and the typed `keyring.lockOnScreenLock` / `keyring.lockAfterIdleMinutes` preferences were retired by [ADR-0467](../adr/0467-one-always-open-keyring-with-explained-windowed-requests.md): the keyring never locks by itself. The schema no longer defines them, stored values are ignored without errors, and `SettingDomain::Keyring` keeps its enum ordinal reserved (ordinals stay append-only). The gateway still validates the six-key policy map, whose lock keys are always false and 0, and its `Request::Create` now treats an existing default keyring as success ("Keyring already exists") instead of expecting a prompt.
 
 ## Sensitive clipboard composition
 
@@ -56,11 +56,11 @@ Native policy loss, Locked or Unknown retires a pending reveal even without a
 presentation model. The client rechecks current pinned-daemon policy before
 publishing prompt bytes. Native reveal publication requires the daemon's
 independently admitted exact compositor owner/PID to remain Unlocked; the
-collection screen-lock preference does not relax this disclosure gate. The
+collection's own lock state does not relax this disclosure gate. The
 model exposes `secretsAllowed`, rejects stale/unadmitted replies and clears
 revealed bytes on invalidation. Composition must clear its SensitiveClipboard
 on both authority loss and secret invalidation. Standard Secret Service
-sharing remains the separate collection-lock policy contract.
+sharing is unaffected: the keyring never locks by itself (ADR-0467).
 
 ## Native Secret portal boundary
 

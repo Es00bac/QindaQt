@@ -20,8 +20,15 @@ from secretstorage.util import exec_prompt
 
 DAEMON = pathlib.Path(sys.argv.pop(1)).resolve()
 HELPER = pathlib.Path(__file__).with_name("scripted_prompt.py")
+# Writes several synthetic collections into a private directory: since ADR-0467
+# CreateCollection returns only the default one, so extra collections come from here.
+SEED_FIXTURE = pathlib.Path(os.environ.get("QINDAQT_KEYRING_SEED_FIXTURE",
+    str(DAEMON.parents[3]/"tests"/"services"/"keyring"/"qindaqt_keyring_seed_fixture")))
+PASSWORD = "synthetic-keyring-password"
 
 class SecretServiceTest(unittest.TestCase):
+    extra_daemon_args = ()
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="qindaqt-keyring-protocol-")
         self.root = pathlib.Path(self.temp.name)
@@ -84,7 +91,7 @@ class SecretServiceTest(unittest.TestCase):
     def start(self):
         self.daemon = subprocess.Popen([str(DAEMON),"--storage-root",str(self.storage),
             "--private-bus",self.env["DBUS_SESSION_BUS_ADDRESS"],"--runtime-root",str(self.runtime/"keyring"),
-            "--prompt-program",str(HELPER)],
+            "--prompt-program",str(HELPER),*getattr(self,"extra_daemon_args",())],
             stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,env=self.env)
         deadline = time.monotonic()+8
         while time.monotonic()<deadline:
@@ -106,6 +113,28 @@ class SecretServiceTest(unittest.TestCase):
     def stop(self):
         self.daemon.terminate()
         self.daemon.wait(timeout=5)
+
+    def seed(self,collections,aliases=None):
+        """Restart the daemon over synthetic collections: [{id,label,password,items:[{id,label,attributes,secret}]}]."""
+        self.stop()
+        spec = {"collections":collections,"aliases":{"default":"login"} if aliases is None else aliases}
+        result = subprocess.run([str(SEED_FIXTURE),str(self.storage)],input=json.dumps(spec).encode(),
+                                capture_output=True,timeout=30,env=self.env)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.start()
+
+    def path_of(self,collection_id):
+        return "/org/freedesktop/secrets/collection/"+(collection_id if collection_id in ("login","session") else "c"+collection_id.encode().hex())
+
+    def collection_ids(self):
+        return set(self.native("ListCollections")[0])
+
+    def wait_until(self,predicate,seconds=6):
+        deadline = time.monotonic()+seconds
+        while time.monotonic()<deadline:
+            if predicate(): return
+            time.sleep(0.05)
+        self.fail("private daemon did not reach the expected state")
 
     def collection(self):
         return secretstorage.create_collection(self.connection,"Synthetic login","default")
@@ -223,22 +252,22 @@ class SecretServiceTest(unittest.TestCase):
             pathlib.Path("/proc",str(self.daemon.pid),"mem").open("rb")
         self.assertEqual((self.runtime/"keyring"/"control").stat().st_mode & 0o777,0o600)
 
-    def test_one_authenticated_password_unlocks_matching_collections(self):
-        login = self.collection()
-        time.sleep(0.6)
-        imported = secretstorage.create_collection(self.connection,"Imported wallet","imported")
-        imported.create_item("saved",{"source":"imported"},b"preserved")
-        login.lock()
-        imported.lock()
+    def test_one_authenticated_password_unlocks_matching_collections_and_they_merge(self):
+        # ADR-0343 fan-out unlocks the matching imported collection; ADR-0467 then
+        # merges it into the default as soon as both are unlocked.
+        self.seed([
+            {"id":"login","label":"Login","password":PASSWORD,"items":[]},
+            {"id":"imported","label":"Imported wallet","password":PASSWORD,
+             "items":[{"id":"saved","label":"saved","attributes":{"source":"imported"},"secret":"preserved"}]}],
+            aliases={"default":"login","imported":"imported"})
+        login = secretstorage.get_default_collection(self.connection)
         self.assertTrue(login.is_locked())
-        self.assertTrue(imported.is_locked())
-        time.sleep(0.6)
-        self.assertEqual(self.control(1,old=b"synthetic-keyring-password"),b"QKR1\x00")
-        deadline = time.monotonic()+4
-        while imported.is_locked() and time.monotonic()<deadline:
-            time.sleep(0.05)
-        self.assertFalse(imported.is_locked())
-        self.assertEqual(list(imported.get_all_items())[0].get_secret(),b"preserved")
+        self.assertEqual(self.control(1,old=PASSWORD.encode()),b"QKR1\x00")
+        self.wait_until(lambda: self.collection_ids()=={"login","session"})
+        self.assertEqual({item.get_attributes()["source"]:item.get_secret() for item in login.get_all_items()},
+                         {"imported":b"preserved"})
+        self.assertEqual(self.call("org.freedesktop.Secret.Service","/org/freedesktop/secrets","ReadAlias","s","imported"),
+                         (self.path_of("login"),))
 
     def test_concurrent_unlock_requests_share_one_password_prompt(self):
         collection = secretstorage.create_collection(self.connection,"delayed-fixture","default")
@@ -262,17 +291,31 @@ class SecretServiceTest(unittest.TestCase):
             for connection in connections:
                 connection.close()
 
+    def unmergeable_backup_root(self):
+        # A regular file where the backup tree must be: automatic merges are refused
+        # (no backup, no merge), which leaves collections unlocked for explicit tests.
+        blocker = self.root/"not-a-directory"
+        blocker.write_text("synthetic")
+        return ["--backup-root",str(blocker/"keyring-backups")]
+
     def test_consolidation_copies_before_retiring_and_survives_restart(self):
-        login = self.collection()
-        login.create_item("existing", {"source":"login"}, b"original")
-        time.sleep(0.6)
-        imported = secretstorage.create_collection(self.connection,"Imported wallet","")
-        imported.create_item("first", {"source":"wallet-one"}, b"first-secret")
-        imported.create_item("second", {"source":"wallet-two"}, b"second-secret")
-        time.sleep(0.6)
-        empty = secretstorage.create_collection(self.connection,"Empty wallet","")
+        self.extra_daemon_args = self.unmergeable_backup_root()
+        self.seed([
+            {"id":"login","label":"Login","password":PASSWORD,
+             "items":[{"id":"existing","label":"existing","attributes":{"source":"login"},"secret":"original"}]},
+            {"id":"imported","label":"Imported wallet","password":PASSWORD,
+             "items":[{"id":"first","label":"first","attributes":{"source":"wallet-one"},"secret":"first-secret"},
+                      {"id":"second","label":"second","attributes":{"source":"wallet-two"},"secret":"second-secret"}]},
+            {"id":"empty","label":"Empty wallet","password":PASSWORD,"items":[]}])
+        login = secretstorage.get_default_collection(self.connection)
+        self.assertEqual(self.control(1,old=PASSWORD.encode()),b"QKR1\x00")
+        imported = secretstorage.Collection(self.connection,self.path_of("imported"))
+        empty = secretstorage.Collection(self.connection,self.path_of("empty"))
+        self.wait_until(lambda: not imported.is_locked() and not empty.is_locked())
+        time.sleep(0.3)
+        self.assertEqual(self.collection_ids(),{"login","imported","empty","session"}) # merge refused: no backup
         self.assertEqual(self.native("ConsolidateCollections","oao",
-                         login.collection_path,[imported.collection_path,empty.collection_path])[0],2)
+                         self.path_of("login"),[imported.collection_path,empty.collection_path])[0],2)
         self.assertEqual(set(self.native("ListCollections")[0]),{"login","session"})
         self.assertEqual({item.get_attributes()["source"]:item.get_secret()
                           for item in login.get_all_items()},
@@ -290,14 +333,18 @@ class SecretServiceTest(unittest.TestCase):
                           "wallet-two":b"second-secret"})
 
     def test_consolidation_refuses_locked_source_without_moving_items(self):
-        login = self.collection()
-        time.sleep(0.6)
-        imported = secretstorage.create_collection(self.connection,"Imported wallet","")
-        imported.create_item("source", {"source":"locked"}, b"preserved")
-        imported.lock()
+        self.seed([
+            {"id":"login","label":"Login","password":PASSWORD,"items":[]},
+            {"id":"imported","label":"Imported wallet","password":"another-synthetic-password",
+             "items":[{"id":"source","label":"source","attributes":{"source":"locked"},"secret":"preserved"}]}])
+        login = secretstorage.get_default_collection(self.connection)
+        imported = secretstorage.Collection(self.connection,self.path_of("imported"))
+        self.assertEqual(self.control(1,old=PASSWORD.encode()),b"QKR1\x00")
+        time.sleep(1.5) # the fan-out tries the same password; the store refuses it
+        self.assertTrue(imported.is_locked())
         with self.assertRaises(DBusErrorResponse):
             self.native("ConsolidateCollections","oao",
-                        login.collection_path,[imported.collection_path])
+                        self.path_of("login"),[imported.collection_path])
         self.assertEqual(len(list(login.get_all_items())),0)
         self.assertEqual(len(self.native("ListCollections")[0]),3)
         self.assertTrue(imported.is_locked())

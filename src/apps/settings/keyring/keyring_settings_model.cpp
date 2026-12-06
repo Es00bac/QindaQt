@@ -3,7 +3,7 @@
 #include <QStringDecoder>
 namespace QindaQt::Apps::SettingsKeyring {
 using Services::KeyringClient::Request;
-KeyringSettingsModel::KeyringSettingsModel(Services::KeyringClient::KeyringGateway &gateway,KeyringPreferences *preferences,QObject *parent):QObject(parent),m_gateway(gateway),m_preferences(preferences) {
+KeyringSettingsModel::KeyringSettingsModel(Services::KeyringClient::KeyringGateway &gateway,QObject *parent):QObject(parent),m_gateway(gateway) {
     m_revealTimeout.setSingleShot(true);m_revealTimeout.setInterval(15000);
     connect(&m_revealTimeout,&QTimer::timeout,this,&KeyringSettingsModel::clearSecret);
     connect(&gateway,&Services::KeyringClient::KeyringGateway::authorityChanged,this,[this]{
@@ -18,8 +18,6 @@ KeyringSettingsModel::KeyringSettingsModel(Services::KeyringClient::KeyringGatew
         if(!m_secretsAllowed) invalidateSecrets();
         if(!state.value("ScreenLockAvailable").toBool()) m_policyStatus="Screen lock state unavailable. Reveal and copy are disabled.";
         else if(state.value("ScreenLocked").toBool()) m_policyStatus="Unlock the screen to reveal or copy secrets.";
-        else if(state.value("LockAfterIdleMinutes").toInt()>0 && !state.value("IdleAvailable").toBool()) m_policyStatus="Idle observation unavailable; collections stay locked";
-        else if(!state.value("SettingsAvailable").toBool()) m_policyStatus="Settings1 unavailable; last confirmed policy retained";
         else m_policyStatus.clear();
         emit changed();
     });
@@ -89,7 +87,6 @@ bool KeyringSettingsModel::knownItem(const QString &path) const {
 void KeyringSettingsModel::lockCollection(){if(!m_selected.isEmpty()) begin(Request::Lock,m_selected);}
 void KeyringSettingsModel::unlockCollection(){if(!m_selected.isEmpty()) begin(Request::Unlock,m_selected);}
 void KeyringSettingsModel::changePassword(){if(!m_selected.isEmpty()) begin(Request::ChangePassword,m_selected);}
-void KeyringSettingsModel::createCollection(const QString &label){begin(Request::Create,{},label);}
 void KeyringSettingsModel::revealItem(const QString &path){if(!busy() && available() && m_secretsAllowed && knownItem(path)) {m_copy=false;begin(Request::Reveal,path);}}
 void KeyringSettingsModel::copyItem(const QString &path){if(!busy() && available() && m_secretsAllowed && knownItem(path)) {m_copy=true;begin(Request::Reveal,path);}}
 void KeyringSettingsModel::deleteItem(const QString &path){if(knownItem(path)) begin(Request::Delete,path);}

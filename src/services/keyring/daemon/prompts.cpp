@@ -79,9 +79,19 @@ void SecretService::finishPrompt(const QString &path, bool dismissed) {
 void SecretService::startPrompt(const QString &path) {
     const auto initial = prompts_.find(path); if (initial == prompts_.end()) return;
     auto &initialPrompt = initial->second;
+    // AGENT-CONTRACT (ADR-0467): the keyring never relocks by itself, so revealing an
+    // item of an unlocked collection needs no second password. Native disclosure
+    // policy (screen not locked) is still enforced; the prompt object and its
+    // Completed signal stay so the Keyring1 wire shape is unchanged.
+    if (initialPrompt.action == "reveal" && !initialPrompt.collections.isEmpty()
+        && !repository_.locked(initialPrompt.collections.first()) && nativeDisclosureAllowed()) {
+        finishPrompt(path,false); return;
+    }
     if (initialPrompt.action == "unlock" || initialPrompt.action == "portal-unlock") {
+        // A collection merged into the default while this prompt waited no longer exists.
         while (initialPrompt.next < initialPrompt.collections.size()
-               && !repository_.locked(initialPrompt.collections.at(initialPrompt.next))) {
+               && (!repository_.find(initialPrompt.collections.at(initialPrompt.next))
+                   || !repository_.locked(initialPrompt.collections.at(initialPrompt.next)))) {
             const auto id = initialPrompt.collections.at(initialPrompt.next++);
             for (const auto &object : initialPrompt.objects)
                 if (collectionForPath(object.path()) == id) initialPrompt.completed.append(object);
@@ -110,9 +120,15 @@ void SecretService::startPrompt(const QString &path) {
             && !requesterUnchanged(bus_, pending->second.owner, pending->second.requester)) {finishPrompt(path,true);return;}
         if((pending->second.action=="reveal" || pending->second.action.startsWith("portal-")) && !nativeDisclosureAllowed()) {finishPrompt(path,true);return;}
         if ((pending->second.action == "unlock" || pending->second.action == "portal-unlock")
-            && !repository_.locked(request.collection)) { startPrompt(path); return; }
+            && (!repository_.find(request.collection) || !repository_.locked(request.collection))) { startPrompt(path); return; }
         if (pending->second.action == "portal-unlock") pending->second.relockOnCancel = true;
-        pending->second.ticket = promptsProvider_.begin(request,[this,path](SecureBuffer password,bool cancelled) {
+        // ADR-0467 one password: while a rejected sign-in token is retained, the
+        // dialog says that unlocking also makes it the keyring password.
+        auto shown = request;
+        shown.metadata.adoptsLoginPassword = adoption_.pendingFor(request.collection)
+            && (pending->second.action == "unlock" || pending->second.action == "portal-unlock"
+                || pending->second.action == "reveal");
+        pending->second.ticket = promptsProvider_.begin(shown,[this,path](SecureBuffer password,bool cancelled) {
             const auto found = prompts_.find(path); if (found == prompts_.end()) return;
             auto &p = found->second; p.ticket = 0;
             if (!requesterUnchanged(bus_, p.owner, p.requester)) {finishPrompt(path,true);return;}
@@ -153,6 +169,7 @@ void SecretService::startPrompt(const QString &path) {
                     const auto id = p.collections.value(p.next);
                     if (!repository_.unlock(id,password.bytes())) { finishPrompt(path,true); return; }
                     notifyCollectionState(id);
+                    interactiveUnlockSucceeded(id,password.bytes());
                     for (const auto &object : p.objects)
                         if (collectionForPath(object.path()) == id) p.completed.append(object);
                     ++p.next;
@@ -167,7 +184,8 @@ void SecretService::startPrompt(const QString &path) {
                             if (resumed == prompts_.end()) return;
                             auto &prompt = resumed->second;
                             while (prompt.next < prompt.collections.size()
-                                   && !repository_.locked(prompt.collections.at(prompt.next))) {
+                                   && (!repository_.find(prompt.collections.at(prompt.next))
+                                       || !repository_.locked(prompt.collections.at(prompt.next)))) {
                                 const auto unlocked = prompt.collections.at(prompt.next++);
                                 for (const auto &object : prompt.objects)
                                     if (collectionForPath(object.path()) == unlocked)

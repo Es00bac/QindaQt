@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
-#include "idle_observer.h"
-#include <qindaqt/services/settings_client/settings_client.h>
 #include <qindaqt/services/session_lock_state/session_lock_state.h>
-#include <functional>
+#include <QObject>
+#include <QVariantMap>
 namespace qindaqt::keyring::service {
 class LockObservation : public QObject {
     Q_OBJECT
@@ -13,27 +12,27 @@ public:
 Q_SIGNALS:
     void changed();
 };
-// One thread. All collaborators/callback captures outlive this policy.
-// Uses last confirmed same-owner Settings1 policy; no user-file read, optimistic
-// persistence or unlock action. Enabled policy with uncertain observation locks
-// fail-closed and reports degraded; it never fabricates an idle event.
+// AGENT-NOTE (ADR-0467 "Never times out"): the daemon NEVER locks a collection by
+// itself. Earlier versions locked everything on screen lock or idle according to
+// keyring.lockOnScreenLock / keyring.lockAfterIdleMinutes; both settings are
+// retired and any stored value is ignored. What remains is the independent
+// native screen-lock DISCLOSURE gate: Settings reveal/copy and portal secrets are
+// refused while the screen is locked or its state is unknown. The class keeps its
+// historical name so the Keyring1 GetPolicyState/PolicyStateChanged consumers
+// (client gateway, secret portal) stay wire compatible.
+//
+// One thread. The observation outlives this policy.
 class KeyringLockPolicy final : public QObject {
     Q_OBJECT
 public:
-    KeyringLockPolicy(QindaQt::Services::SettingsClient::SettingsClient &,
-                      LockObservation &,IdleObservation &,std::function<void()> lockAll,
-                      QObject *parent=nullptr);
-    void enforce();
+    explicit KeyringLockPolicy(LockObservation &screen,QObject *parent=nullptr);
+    // AGENT-CONTRACT: exactly six keys, the Keyring1 policy wire shape. Settings1 is no
+    // longer consulted (SettingsAvailable stays true), idle is no longer observed
+    // (IdleAvailable false), and LockOnScreenLock false / LockAfterIdleMinutes 0 always.
     QVariantMap status() const;
 Q_SIGNALS:
     void changed();
 private:
-    void snapshot();
-    QindaQt::Services::SettingsClient::SettingsClient &settings_;
     LockObservation &screen_;
-    IdleObservation &idle_;
-    std::function<void()> lockAll_;
-    bool lockOnScreen_=false,enforcing_=false;
-    int idleMinutes_=0;
 };
 }
