@@ -6,6 +6,8 @@
 #include <qindaqt/services/keyring/collection_import.h>
 #include <QElapsedTimer>
 #include <map>
+#include <set>
+#include <stdexcept>
 namespace qindaqt::keyring::service {
 // Explicit: ADR-0346, conflicting item IDs and aliased sources are refused.
 // Merge: ADR-0467, clashing IDs get fresh IDs, identical items (label,
@@ -14,6 +16,12 @@ enum class ConsolidationPolicy { Explicit, Merge };
 // Rejected means the store authenticated nothing for this password. Pacing,
 // empty/oversized input and unreadable files are Unavailable, never Rejected.
 enum class UnlockResult { Unlocked, Rejected, Unavailable };
+// A merge refused for a reason that cannot change until a collection does (the combined
+// keyring would exceed the item or plaintext limit). Unlike a backup I/O failure, it is
+// remembered for the daemon's lifetime so unlock events do not re-plan it.
+struct MergeRefused final : std::runtime_error {
+    using std::runtime_error::runtime_error;
+};
 struct Collection {
     QString id, label, importKind, importSourceId;
     quint64 created = 0, modified = 0;
@@ -40,6 +48,8 @@ public:
     UnlockResult tryUnlock(const QString &id, std::span<const unsigned char> password);
     // True when a KDF-backed call would not be refused by the 500 ms pacing gap.
     bool kdfReady() const;
+    // Persistent (encrypted, file-backed) collections; the volatile session is not counted.
+    std::size_t persistentCount() const;
     bool rekey(const QString &id, std::span<const unsigned char> password);
     void lock(const QString &id);
     bool put(const QString &id, Item item);
@@ -57,7 +67,8 @@ public:
     // collection are all unlocked, write the encrypted backup and merge the
     // others into the default. Returns the retired source IDs (empty when
     // nothing was eligible). Throws std::runtime_error when the backup or merge
-    // is refused (nothing merged) and PersistenceError when durability is unknown.
+    // is refused (nothing merged; MergeRefused when it can never fit) and PersistenceError
+    // when durability is unknown. The backup holds the sources, the target and the catalog.
     QStringList mergeUnlocked();
     QString alias(const QString &name) const;
     void setAlias(const QString &name, const QString &id);
@@ -74,6 +85,7 @@ private:
     QMap<QString, QString> aliases_;
     QElapsedTimer kdfClock_;
     bool importHealthy_=true;
+    std::set<QString> refusedMerges_; // Content fingerprints of merges that cannot fit.
 };
 Attributes attributes(const StringMap &wire);
 StringMap attributes(const Attributes &stored);

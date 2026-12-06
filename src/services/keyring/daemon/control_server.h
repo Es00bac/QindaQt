@@ -2,7 +2,6 @@
 #pragma once
 #include "collection_repository.h"
 #include <QSocketNotifier>
-#include <sys/types.h>
 #include <QObject>
 #include <functional>
 #include <map>
@@ -23,15 +22,15 @@ public:
     // the moved, locked-page copy and may try it against other collections.
     void setUnlockObserver(std::function<void(const QString &, SecureBuffer)> observer);
     // ADR-0467 one password. Called for an op-1 unlock that the DEFAULT collection
-    // authenticated-rejected, from the executable named by setTokenPeerExecutable.
-    // The receiver owns the moved, locked-page copy of the rejected sign-in token.
-    // AGENT-GUARD: any same-UID process can reach this socket. Without the peer
-    // executable check a hostile process could plant a token that the next
-    // interactive unlock would adopt as the keyring password.
+    // authentically rejected. The receiver owns the moved, locked-page copy of the
+    // rejected sign-in token and may keep it only as a HINT.
+    // AGENT-GUARD: any same-UID process can reach this socket, and there is no sound way to
+    // tell the PAM helper from an impostor (the real helper is non-dumpable, so its
+    // /proc/PID/exe is unreadable, and an exe path can be forged by exec). So nothing here
+    // is trusted: a hint never changes a password by itself. It only makes the unlock prompt
+    // ask the owner to type their sign-in password, and the keyring is re-keyed solely when
+    // that typed text matches the hint (SecretService::interactiveUnlockSucceeded).
     void setRejectedTokenObserver(std::function<void(const QString &, SecureBuffer)> observer);
-    // Canonical path of the PAM helper allowed to supply sign-in tokens. Empty
-    // (the default) retains nothing. Compared with the kernel's /proc/PID/exe.
-    void setTokenPeerExecutable(const QString &path);
 Q_SIGNALS:
     void collectionStateChanged(const QString &id);
     // Explicit lock (op 3) or a successful rekey (op 2): any retained sign-in
@@ -40,7 +39,6 @@ Q_SIGNALS:
 private:
     struct Client {
         int fd = -1;
-        pid_t peerPid = 0;
         std::unique_ptr<QSocketNotifier> notifier;
         SecureBuffer frame{8262};
         std::size_t used = 0;
@@ -49,8 +47,7 @@ private:
     void accept();
     void receive(quint64);
     void finish(quint64,bool);
-    bool tokenPeerTrusted(const Client &) const;
-    QString path_, tokenPeerExecutable_;
+    QString path_;
     PrivateDirectory runtime_;
     CollectionRepository &repository_;
     int listener_ = -1;

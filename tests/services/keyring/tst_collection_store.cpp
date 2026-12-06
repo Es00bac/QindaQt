@@ -61,6 +61,65 @@ private slots:
         QCOMPARE(store.unlock(password()), StoreError::None);
         QVERIFY(store.secret("item-one"));
     }
+    // ADR-0467: a failed check against an already-unlocked collection must not lock it.
+    void verifyChecksThePasswordWithoutChangingAnyState() {
+        QTemporaryDir temporary;
+        CollectionStore store(root(temporary.path()), "login");
+        QCOMPARE(store.create(password(), fastKdf()), StoreError::None);
+        QCOMPARE(store.put(item()), StoreError::None);
+        QCOMPARE(store.save(), StoreError::None);
+        QCOMPARE(store.verify(password()), StoreError::None);
+        QCOMPARE(store.verify(otherPassword()), StoreError::AuthenticationFailed);
+        QVERIFY(!store.locked()); // Unlike unlock(), a wrong password leaves an unlocked store unlocked.
+        QVERIFY(store.secret("item-one"));
+        QVERIFY(store.search({}).authenticated);
+        const auto before = read(path(temporary.path()));
+        store.lock();
+        QCOMPARE(store.verify(otherPassword()), StoreError::AuthenticationFailed);
+        QVERIFY(store.locked()); // ... and a locked store stays locked, even with the right password.
+        QCOMPARE(store.verify(password()), StoreError::None);
+        QVERIFY(store.locked());
+        QVERIFY(!store.secret("item-one"));
+        QCOMPARE(read(path(temporary.path())), before); // Nothing was written.
+        CollectionStore reopened(root(temporary.path()), "login");
+        QCOMPARE(reopened.load(), StoreError::None);
+        QCOMPARE(reopened.verify(password()), StoreError::None);
+        QVERIFY(reopened.locked());
+        CollectionStore missing(root(temporary.path()), "never-saved");
+        QCOMPARE(missing.verify(password()), StoreError::InvalidFormat);
+    }
+    void verifyFollowsARekey() {
+        QTemporaryDir temporary;
+        CollectionStore store(root(temporary.path()), "login");
+        QCOMPARE(store.create(password(), fastKdf()), StoreError::None);
+        QCOMPARE(store.save(), StoreError::None);
+        QCOMPARE(store.rekey(otherPassword(), fastKdf()), StoreError::None);
+        QCOMPARE(store.verify(otherPassword()), StoreError::None);
+        QCOMPARE(store.verify(password()), StoreError::AuthenticationFailed);
+        QVERIFY(!store.locked());
+    }
+    void batchCapacityCheckMatchesWhatInsertionAccepts() {
+        QTemporaryDir temporary;
+        CollectionStore store(root(temporary.path()), "login");
+        QCOMPARE(store.create(password(), fastKdf()), StoreError::None);
+        QCOMPARE(store.put(item("existing")), StoreError::None);
+        QCOMPARE(store.save(), StoreError::None);
+        const auto fresh = item("fresh");
+        QCOMPARE(store.checkInsertBatch({&fresh}, {"fresh"}), StoreError::None);
+        QCOMPARE(store.checkInsertBatch({&fresh}, {"existing"}), StoreError::InvalidInput); // ID already used
+        QCOMPARE(store.checkInsertBatch({&fresh, &fresh}, {"a", "a"}), StoreError::InvalidInput); // duplicate
+        QCOMPARE(store.checkInsertBatch({}, {}), StoreError::InvalidInput);
+        QCOMPARE(store.checkInsertBatch({&fresh}, {"a", "b"}), StoreError::InvalidInput);
+        // The 4 MiB aggregate bound counts the stored items plus the batch.
+        const auto big = item("big", std::string(1000 * 1000, 'x'));
+        std::vector<const Item *> many; std::vector<std::string> ids;
+        for (int n = 0; n < 4; ++n) { many.push_back(&big); ids.push_back("big" + std::to_string(n)); }
+        QCOMPARE(store.checkInsertBatch(many, ids), StoreError::None);   // 4,000,000 bytes plus overhead fit
+        many.push_back(&big); ids.push_back("big4");
+        QCOMPARE(store.checkInsertBatch(many, ids), StoreError::InvalidInput); // 5,000,000 bytes do not
+        store.lock();
+        QCOMPARE(store.checkInsertBatch({&fresh}, {"fresh"}), StoreError::Locked);
+    }
     void emptySecretAndSubsetSearch() {
         QTemporaryDir temporary;
         CollectionStore store(root(temporary.path()), "login");

@@ -19,6 +19,16 @@ struct CollectionStore::State {
     bool authenticated = false;
     bool newCollection = false;
 };
+namespace {
+// Aggregate plaintext accounting shared by put() and checkInsertBatch(); a batch passes
+// exactly when adding its items one by one would.
+std::size_t plainSize(const Item &value) {
+    std::size_t size = 40 + value.id.size() + value.secret.size()
+        + value.metadata.label.size() + value.metadata.contentType.size() + value.metadata.creator.size();
+    for (const auto &[name, valueText] : value.attributes) size += 8 + name.size() + valueText.size();
+    return size;
+}
+}
 CollectionStore::CollectionStore(std::string directory, std::string collection,
                                  std::function<bool()> barrier)
     : state_(std::make_unique<State>()) {
@@ -78,6 +88,17 @@ StoreError CollectionStore::unlock(std::span<const unsigned char> password) {
         return StoreError::None;
     } catch (const std::runtime_error &) { return StoreError::SecureMemoryUnavailable; }
 }
+StoreError CollectionStore::verify(std::span<const unsigned char> password) const {
+    if (!state_->initialized || state_->envelope.cipher.empty()) return StoreError::InvalidFormat;
+    if (password.size() > 4096) return StoreError::InvalidInput;
+    try {
+        SecureBuffer key, plain;
+        const auto &e = state_->envelope;
+        if (!derive(password, e.salt, e.parameters, key)) return StoreError::CryptoUnavailable;
+        return decrypt(key.bytes(), e.nonce, e.aad, e.cipher, e.tag, plain)
+            ? StoreError::None : StoreError::AuthenticationFailed;
+    } catch (const std::runtime_error &) { return StoreError::SecureMemoryUnavailable; }
+}
 StoreError CollectionStore::put(Item item) {
     if (locked()) return StoreError::Locked;
     if (!validItem(item) || (!state_->items.contains(item.id) && state_->items.size() >= MaxItems))
@@ -85,14 +106,8 @@ StoreError CollectionStore::put(Item item) {
     // Bound aggregate plaintext before accepting an item; avoids a collection
     // whose persistence can only fail after expensive work or large allocation.
     std::size_t total = 4;
-    const auto sizeOf = [](const Item &value) {
-        std::size_t size = 40 + value.id.size() + value.secret.size()
-            + value.metadata.label.size() + value.metadata.contentType.size() + value.metadata.creator.size();
-        for (const auto &[name, valueText] : value.attributes) size += 8 + name.size() + valueText.size();
-        return size;
-    };
-    for (const auto &[id, existing] : state_->items) if (id != item.id) total += sizeOf(existing);
-    if (total + sizeOf(item) > MaxPlain) return StoreError::InvalidInput;
+    for (const auto &[id, existing] : state_->items) if (id != item.id) total += plainSize(existing);
+    if (total + plainSize(item) > MaxPlain) return StoreError::InvalidInput;
     try {
         auto id = item.id;
         state_->items.insert_or_assign(std::move(id), std::move(item));
@@ -157,6 +172,20 @@ StoreError CollectionStore::save() {
         }
         return error;
     } catch (const std::runtime_error &) { return StoreError::SecureMemoryUnavailable; }
+}
+StoreError CollectionStore::checkInsertBatch(const std::vector<const Item *> &items,
+                                             const std::vector<std::string> &ids) const {
+    if(locked()) return StoreError::Locked;
+    if(items.empty() || items.size()!=ids.size() || items.size()>MaxItems || state_->items.size()>MaxItems-items.size())
+        return StoreError::InvalidInput;
+    std::set<std::string> seen;
+    std::size_t total=4;
+    for(const auto &[id,existing]:state_->items) total+=plainSize(existing);
+    for(std::size_t i=0;i<items.size();++i) {
+        if(!items[i] || !validId(ids[i]) || state_->items.contains(ids[i]) || !seen.insert(ids[i]).second) return StoreError::InvalidInput;
+        total+=plainSize(*items[i])-items[i]->id.size()+ids[i].size();
+    }
+    return total>MaxPlain ? StoreError::InvalidInput : StoreError::None;
 }
 StoreError CollectionStore::insertBatchAndSave(std::vector<Item> additions) {
     if(locked()) return StoreError::Locked;

@@ -65,6 +65,11 @@ std::vector<Item> planExplicit(CollectionStore &target,
 // content keeps its data under a fresh ID. Items already in the target (a
 // prior run copied them before it was interrupted) are skipped, which makes a
 // retry idempotent whether or not their IDs were preserved.
+//
+// AGENT-GUARD: capacity is judged from the originals BEFORE any secret is copied and
+// before the caller's backup hook runs. A merge that can never fit (item count or the
+// 4 MiB plaintext bound) throws MergeRefused here, so it neither mlocks a second copy of
+// the secrets nor writes a backup for a merge that cannot happen (ADR-0467).
 std::vector<Item> planMerge(CollectionStore &target, const std::vector<const Item *> &incoming) {
     const auto all = target.search({});
     if (!all.authenticated) throw std::runtime_error("Consolidation unavailable");
@@ -76,13 +81,14 @@ std::vector<Item> planMerge(CollectionStore &target, const std::vector<const Ite
         present.emplace(contentKey(*item), item);
         taken.insert(id);
     }
-    std::vector<Item> additions;
-    std::multimap<std::string, std::size_t> staged;
+    std::vector<const Item *> picked;
+    std::vector<std::string> pickedIds;
+    std::multimap<std::string, const Item *> staged;
     const auto known = [&](const std::string &key, const Item &candidate) {
         const auto [first, last] = present.equal_range(key);
         for (auto i = first; i != last; ++i) if (sameContent(*i->second, candidate)) return true;
         const auto [sFirst, sLast] = staged.equal_range(key);
-        for (auto i = sFirst; i != sLast; ++i) if (sameContent(additions[i->second], candidate)) return true;
+        for (auto i = sFirst; i != sLast; ++i) if (sameContent(*i->second, candidate)) return true;
         return false;
     };
     for (const auto *original : incoming) {
@@ -92,9 +98,16 @@ std::vector<Item> planMerge(CollectionStore &target, const std::vector<const Ite
         while (taken.contains(id))
             id = ("i" + QUuid::createUuid().toString(QUuid::Id128)).toStdString();
         taken.insert(id);
-        additions.push_back(copyOf(*original, std::move(id)));
-        staged.emplace(key, additions.size() - 1);
+        picked.push_back(original);
+        pickedIds.push_back(std::move(id));
+        staged.emplace(key, original);
     }
+    std::vector<Item> additions;
+    if (picked.empty()) return additions;
+    if (target.checkInsertBatch(picked, pickedIds) != StoreError::None)
+        throw MergeRefused("Merged keyring would exceed its size limit");
+    additions.reserve(picked.size());
+    for (std::size_t i = 0; i < picked.size(); ++i) additions.push_back(copyOf(*picked[i], std::move(pickedIds[i])));
     return additions;
 }
 }
@@ -179,10 +192,24 @@ QStringList CollectionRepository::mergeUnlocked() {
         if (id != targetId && collection->storage && !locked(id) && sources.size() < 63)
             sources.append(id);
     if (sources.isEmpty()) return {};
-    consolidate(targetId, sources, ConsolidationPolicy::Merge, [this, &sources] {
-        // AGENT-GUARD: no backup, no merge (ADR-0467).
-        writeKeyringBackup(backupRoot_, files_, sources);
-    });
+    // A merge refused for capacity stays refused until one of these files changes, so
+    // repeated unlock events do not re-plan it (or log) for nothing.
+    QString signature = targetId + QLatin1Char('=') + files_.fingerprint(targetId + ".qkr");
+    for (const auto &id : sources) signature += QLatin1Char(';') + id + QLatin1Char('=') + files_.fingerprint(id + ".qkr");
+    const auto key = signature;
+    if (refusedMerges_.contains(key)) return {};
+    try {
+        consolidate(targetId, sources, ConsolidationPolicy::Merge, [this, &sources, &targetId] {
+            // AGENT-GUARD: no backup, no merge (ADR-0467). The snapshot holds every source,
+            // the target as it was before the merge, and the catalog.
+            QStringList backedUp = sources;
+            backedUp.append(targetId);
+            writeKeyringBackup(backupRoot_, files_, backedUp);
+        });
+    } catch (const MergeRefused &) {
+        refusedMerges_.insert(key);
+        throw;
+    }
     return sources;
 }
 }

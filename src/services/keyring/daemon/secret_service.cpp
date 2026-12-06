@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "secret_service.h"
+#include "daemon_log.h"
 #include <QDBusConnectionInterface>
 #include <QFile>
 #include <QTimer>
@@ -96,7 +97,9 @@ void SecretService::cancelRelatedUnlock() {
     relatedPassword_.clear();
     relatedCollections_.clear();
     auto completed = std::move(relatedCompleted_);
-    if (completed) QTimer::singleShot(0,this,std::move(completed));
+    if (completed) QTimer::singleShot(0,this,[completed = std::move(completed)] {
+        guardedCallback("related unlock completion failed",[&] { completed(); });
+    });
 }
 void SecretService::unlockRelated(const QString &authenticatedId, SecureBuffer password,
                                   std::function<void()> completed) {
@@ -117,6 +120,7 @@ void SecretService::continueRelatedUnlock(quint64 generation) {
         return;
     }
     QTimer::singleShot(550,this,[this,generation] {
+      guardedCallback("related unlock failed",[&] {
         if (generation != relatedGeneration_) return;
         if (lockPolicy_ && !sessionOwner_.isEmpty() && !nativeDisclosureAllowed()) {
             cancelRelatedUnlock(); return;
@@ -125,8 +129,9 @@ void SecretService::continueRelatedUnlock(quint64 generation) {
         try {
             if (repository_.locked(id) && repository_.unlock(id,relatedPassword_.bytes()))
                 notifyCollectionState(id);
-        } catch (const std::exception &) { cancelRelatedUnlock(); return; }
+        } catch (const std::exception &) { cancelRelatedUnlock(); throw; }
         continueRelatedUnlock(generation);
+      });
     });
 }
 void SecretService::notifyCollectionState(const QString &id) {

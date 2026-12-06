@@ -166,7 +166,7 @@ Window {
                             }
                             RequestText {
                                 objectName: "keyringWhyAdoption"
-                                visible: prompt.adoptsLoginPassword && prompt.unlocking
+                                visible: prompt.offersSignInPassword
                                 text: qsTr("After you unlock, your keyring password becomes your sign-in password, so signing in unlocks it automatically.")
                             }
                         }
@@ -243,6 +243,7 @@ Window {
                         Accessible.name: qsTr("Keyring password")
                         onAccepted: {
                             if (prompt.creation || prompt.changing) confirmation.forceActiveFocus()
+                            else if (prompt.offersSignInPassword) signInPassword.forceActiveFocus()
                             else prompt.approve(text, "")
                         }
                     }
@@ -254,6 +255,18 @@ Window {
                         placeholderText: qsTr("Confirm password")
                         Accessible.name: qsTr("Confirm keyring password")
                         onAccepted: prompt.approve(password.text, text, oldPassword.text)
+                    }
+                    // ADR-0467: optional. Typed text is acted on only if the daemon finds it equal to
+                    // the sign-in password it observed; leaving it empty just unlocks the keyring.
+                    PasswordField {
+                        id: signInPassword
+                        scrollView: scroll
+                        objectName: "keyringSignInField"
+                        visible: prompt.reviewed && prompt.offersSignInPassword
+                        placeholderText: qsTr("Your sign-in password")
+                        Accessible.name: qsTr("Your sign-in password (optional)")
+                        Accessible.description: qsTr("Optional. Type it to make your keyring unlock when you sign in.")
+                        onAccepted: prompt.approve(password.text, "", "", text)
                     }
                     RequestText { text: prompt.status; visible: text.length > 0 }
                 }
@@ -282,13 +295,13 @@ Window {
                     visible: prompt.reviewed
                     text: prompt.confirming ? qsTr("Delete item") : prompt.changing ? qsTr("Change password") : prompt.revealing ? qsTr("Reveal secret") : prompt.creation ? qsTr("Create keyring") : qsTr("Unlock keyring")
                     enabled: prompt.reviewed && (prompt.confirming || password.length > 0 && (!(prompt.creation || prompt.changing) || confirmation.length > 0) && (!prompt.changing || oldPassword.length > 0))
-                    onClicked: prompt.approve(password.text, confirmation.text, oldPassword.text)
+                    onClicked: prompt.approve(password.text, confirmation.text, oldPassword.text, signInPassword.text)
                 }
             }
         }
     }
     Connections {
         target: prompt
-        function onClearFields() { oldPassword.clear(); password.clear(); confirmation.clear(); root.focusInitialField() }
+        function onClearFields() { oldPassword.clear(); password.clear(); confirmation.clear(); signInPassword.clear(); root.focusInitialField() }
     }
 }

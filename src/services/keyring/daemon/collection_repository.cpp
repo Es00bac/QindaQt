@@ -155,9 +155,17 @@ UnlockResult CollectionRepository::tryUnlock(const QString &id, std::span<const 
     if (!c) return UnlockResult::Unavailable;
     if (!c->storage) { c->volatileLocked = false; return UnlockResult::Unlocked; }
     if (password.empty() || password.size() > 4096 || !kdfAllowed()) return UnlockResult::Unavailable;
-    const auto result = c->storage->unlock(password);
+    // AGENT-GUARD: CollectionStore::unlock() locks before it checks, so a wrong password would
+    // retire an unlocked collection. ADR-0467's keyring never relocks by itself: an already
+    // unlocked collection is only verified, leaving it unlocked whether or not the password fits.
+    const auto result = c->storage->locked() ? c->storage->unlock(password) : c->storage->verify(password);
     return result == StoreError::None ? UnlockResult::Unlocked
         : result == StoreError::AuthenticationFailed ? UnlockResult::Rejected : UnlockResult::Unavailable;
+}
+std::size_t CollectionRepository::persistentCount() const {
+    std::size_t count = 0;
+    for (const auto &[id, collection] : collections_) { (void)id; if (collection->storage) ++count; }
+    return count;
 }
 bool CollectionRepository::kdfReady() const { return !kdfClock_.isValid() || kdfClock_.elapsed() >= 500; }
 bool CollectionRepository::rekey(const QString &id, std::span<const unsigned char> password) {

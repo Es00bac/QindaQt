@@ -141,8 +141,8 @@ request cannot relock a collection it did not unlock when cancelled.
 makes the `default`-aliased persistent collection the only persistent keyring.
 Implementation owners: `CollectionRepository` (merge, backup hook, unlock
 outcomes), `SecretService` (`automatic_merge.cpp`, `login_adoption.cpp`),
-`LoginPasswordAdoption` (the retained token) and `ControlServer` (the trusted
-rejection hook).
+`LoginPasswordAdoption` (the sign-in hint) and `ControlServer` (the rejection
+hook).
 
 **Creation.** Standard `CreateCollection` returns the existing default
 collection, locked or not, without a prompt and without renaming it; the
@@ -160,17 +160,30 @@ into the default. It runs after every successful unlock (standard prompt,
 control socket and each ADR-0343 fan-out step, all through
 `notifyCollectionState`), on session attachment and at startup. Each merge:
 
+0. runs only when the default alias resolves to the `login` collection. The PAM
+   helper and the Secret portal hard-code `login`, so merging into another
+   default would strand them; otherwise the merge is skipped and one line is
+   logged;
 1. plans the copy first and refuses before any mutation (locked or
-   unauthenticated store, item limit);
-2. writes the encrypted backup (`keyring_backup.cpp`): the source `.qkr` files
-   and `catalog.json`, byte for byte, into
+   unauthenticated store, item limit). Capacity (1024 items, the 4 MiB
+   plaintext bound) is judged from the originals before any secret is copied
+   and before the backup, so a merge that can never fit throws `MergeRefused`
+   without writing anything; its content fingerprint (inode, mtime and size of
+   the target and source files) is remembered for the daemon's lifetime and is
+   neither re-planned nor re-logged until one of those files changes;
+2. writes the encrypted backup (`keyring_backup.cpp`): the source `.qkr` files,
+   the **target `.qkr` as it was before the merge** and `catalog.json`, byte for
+   byte, into
    `<data>/qindaqt/keyring-backups/<UTC yyyyMMddTHHmmssZ>/`. The directory is a
    sibling of the collection directory (`--backup-root` overrides it for
    fixtures), created 0700; files are 0600, written through
    `PrivateDirectory` and fsynced with their directories. An existing
-   timestamp gets a `-N` suffix; nothing is overwritten. **Any backup failure
-   aborts the merge with nothing changed**; the next unlock retries it. No
-   plaintext, key or password enters the backup. Backups accumulate and
+   timestamp gets a `-N` suffix; nothing is overwritten. When the newest
+   existing snapshot already holds byte-identical copies of every one of those
+   files, no new snapshot is written and that one is reused, so a merge that
+   keeps failing after its backup does not pile up duplicates. **Any backup
+   failure aborts the merge with nothing changed**; the next unlock retries it.
+   No plaintext, key or password enters the backup. Backups accumulate and
    pruning is manual;
 3. commits one durable encrypted batch to the default (the ADR-0346 path). In
    merge mode a source item whose ID clashes with an existing item and whose
@@ -187,39 +200,75 @@ control socket and each ADR-0343 fan-out step, all through
 
 A separate collection with a different password merges the first time it is
 unlocked (and the default unlocked). A prompt that was waiting for a collection
-that merged away treats it as done.
+that merged away treats it as done; a queued create request that finds a default
+keyring by the time it runs returns that keyring without asking for a password;
+a queued reveal whose collection or item is gone is dismissed before any password
+prompt.
+
+**Delete.** The standard `Collection.Delete` refuses the default collection and
+the last persistent collection with `org.freedesktop.DBus.Error.AccessDenied`.
+Deleting the keyring would destroy every saved secret with no prompt and no
+backup; a collection leaves only through the merge, whose backup precedes it.
+
+**Failed checks never lock.** `CollectionStore::unlock` locks before it checks,
+so a wrong password retires decrypted state. `CollectionStore::verify` derives,
+authenticates and compares without changing any state, and
+`CollectionRepository::tryUnlock` uses it whenever the collection is already
+unlocked. A PAM screen-unlock re-authentication with a different sign-in
+password, a wrong old password for `ChangePassword`/`ChangePasswordWithPrompt`
+and a rejected control-socket rekey therefore leave an unlocked keyring
+unlocked (and notify clients of whatever state the attempt left). A cancelled
+control rekey restores the state it really started from, and a prompt relocks on
+cancel only when its own password is what unlocked the collection and the
+collection still exists.
+
+Delayed callbacks (prompt expiry and start, the ADR-0343 fan-out, adoption and
+password-change timers) run inside `guardedCallback`, so an exception cannot
+unwind into the Qt event loop and end the daemon: persistence uncertainty exits
+deliberately for a catalog reload, anything else is dropped. Decisions that would
+otherwise be invisible log one fixed line to stderr (`keyringLog`; never secrets,
+labels or paths) while the Qt message handler stays a no-op.
 
 The explicit native `ConsolidateCollections` keeps its stricter ADR-0346 rules
 (conflicting IDs and aliased sources are refused) through
 `ConsolidationPolicy::Explicit`.
 
-**One password.** The trusted PAM bridge sends the sign-in token through the
-control socket (op 1). When the default collection authenticates and *rejects*
-it (`UnlockResult::Rejected`; pacing, bad input or an unreadable file are
-never a rejection), `ControlServer` hands a move-only copy to
-`LoginPasswordAdoption`, which holds it in the locked, wiped `SecureBuffer`
-pages. The PAM reply is sent immediately and its deadline is unchanged. While a
-token is retained, QMP3 `adoptsLoginPassword` is set on unlock, portal-unlock
-and reveal prompts for that collection. After the next successful
-**interactive** unlock of the default, the daemon waits for the KDF gap and any
-ADR-0343 fan-out, then calls the existing `rekey` path to the retained token
-(durable save required) and wipes it. If the typed password already equals the
-token, nothing is rekeyed. The token is wiped on any explicit lock (Secret
-Service `Lock` or control op 3), loss of the session owner, daemon exit, a
-failed or completed rekey, a successful trusted unlock of the default (the
-sign-in token matches again), and any explicit password change of that
-collection by the owner (their choice always wins). It is never logged, never
-written and never copied outside secure pages.
+**One password.** The PAM bridge sends the sign-in token through the control
+socket (op 1). When the default collection authenticates and *rejects* it
+(`UnlockResult::Rejected`; pacing, bad input or an unreadable file are never a
+rejection), `ControlServer` hands a move-only copy to `LoginPasswordAdoption`,
+which holds it in the locked, wiped `SecureBuffer` pages **as a hint, never as a
+credential**. The PAM reply is sent immediately and its deadline is unchanged.
 
-AGENT-GUARD: the control socket accepts any same-UID peer, so an arbitrary
-local process could otherwise plant a token that the next unlock adopts as the
-keyring password. The daemon therefore retains a rejected token only from a
-peer whose `/proc/PID/exe` is the PAM helper
-(`${libexec}/qindaqt-keyring-pam-helper`, `--pam-helper` overrides it for
-fixtures). A same-UID attacker who can execute that helper with crafted input
-still reaches this path; the retained token only ever lives until the next
-interactive unlock, so the exposure is bounded to a keyring password change by
-a hostile same-user program, which can already read the unlocked keyring.
+AGENT-GUARD: nothing about the control socket proves who sent a token. Any
+same-UID process can write the frame, and the real PAM helper cannot be told
+from an impostor by `/proc/PID/exe` (it is non-dumpable, so the link is
+unreadable for the same user; and an exe path can be forged by exec). The daemon
+therefore never rekeys from a hint alone: a planted wrong token must not become
+the keyring password at the next unlock. While a hint is retained, unlock and
+portal-unlock prompts for that collection set QMP3 `adoptsLoginPassword`, and the
+prompt window shows an optional second field, "Your sign-in password" (with the
+existing explanation line). The helper then answers with the existing QKP1 frame
+(old = keyring password, new = the typed sign-in password, possibly empty;
+`splitAdoptionFrame` parses it, and the provider allows 8200 bytes for it). The
+daemon unlocks with the keyring password and then:
+
+- field empty: unlock only; the hint is kept;
+- field typed and constant-time equal to the hint (`LoginPasswordAdoption::matches`):
+  after the KDF gap and any ADR-0343 fan-out it calls the existing `rekey` path
+  (durable save required), publishes the resulting state, logs a failure, and
+  wipes the hint;
+- field typed but different: nothing is rekeyed and the hint is wiped (it is stale
+  or forged), so it does not nag again; a real PAM rejection plants a new one;
+- the typed keyring password already equals the hint: the hint is wiped.
+
+The hint is also wiped on any explicit lock (Secret Service `Lock` or control
+op 3), loss of the session owner, daemon exit, a successful trusted unlock of the
+default (the sign-in token matches again), a rekey, and any explicit password
+change of that collection (the owner's choice always wins). It is never logged,
+never written and never copied outside secure pages. A same-UID attacker can
+therefore only make the unlock dialog show the extra field; to change the keyring
+password they would have to make the owner type the planted text.
 
 ## Native control and session lifetime
 
@@ -368,9 +417,11 @@ mechanism or per-agent credential isolation.
    - No reason but a recognised agent: "`<agent>` asked for your keyring but did
      not say why. Deny unless you expected this."
    - Neither: the daemon's operation sentence followed by "No reason was given."
-   - When the daemon will adopt the sign-in password (`adoptsLoginPassword`) and
-     the request is an unlock, an extra line says that after unlocking the
-     keyring password becomes the sign-in password, so signing in unlocks it.
+   - When the daemon offers sign-in adoption (`adoptsLoginPassword`) and the
+     request is an unlock, an extra line says that after unlocking the keyring
+     password becomes the sign-in password, so signing in unlocks it, and the
+     window shows the optional "Your sign-in password" field (see
+     [One keyring and one password](#one-keyring-and-one-password)).
 3. **Who is asking.** Requester, executable, UID and connection, any observed
    agent, the missing-executable warning, the portal-reported application and the
    keyring or item label. Labels and caller-supplied window strings never

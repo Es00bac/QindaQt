@@ -45,8 +45,7 @@ int main(int argc,char **argv) {
                        {"runtime-root","Explicit private runtime directory.","path"},
                        {"private-bus","Explicit isolated bus address for qualification.","address"},
                        {"prompt-program","Explicit trusted prompt helper executable.","path"},
-                       {"backup-root","Explicit directory for automatic-merge backups.","path"},
-                       {"pam-helper","Executable allowed to supply sign-in tokens on the control socket.","path"}});
+                       {"backup-root","Explicit directory for automatic-merge backups.","path"}});
     parser.process(application);
     const auto directory = parser.isSet("storage-root") ? parser.value("storage-root")
         : QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/qindaqt/keyring";
@@ -55,10 +54,6 @@ int main(int argc,char **argv) {
     // ADR-0467: backups sit beside the collections, i.e. $XDG_DATA_HOME/qindaqt/keyring-backups.
     const auto backups = parser.isSet("backup-root") ? parser.value("backup-root")
         : QDir::cleanPath(QFileInfo(directory).absolutePath() + "/keyring-backups");
-    // AGENT-GUARD: the production path equals the one the PAM module executes
-    // (src/services/keyring/pam/CMakeLists.txt KEYRING_HELPER_PATH).
-    const auto pamHelper = parser.isSet("pam-helper") ? parser.value("pam-helper")
-        : QString::fromUtf8(QINDAQT_KEYRING_PAM_HELPER_PATH);
     auto bus = parser.isSet("private-bus")
         ? QDBusConnection::connectToBus(parser.value("private-bus"),"qindaqt-keyring-private")
         : QDBusConnection::sessionBus();
@@ -72,7 +67,6 @@ int main(int argc,char **argv) {
         const bool activated = qEnvironmentVariableIntValue("LISTEN_FDS") == 1
             && qEnvironmentVariable("LISTEN_PID").toLongLong() == getpid();
         ControlServer control(runtime,repository,activated ? 3 : -1);
-        control.setTokenPeerExecutable(pamHelper);
         SessionDisplayBinding display(bus,qEnvironmentVariable("XDG_RUNTIME_DIR"),parser.isSet("require-session-display"));
         ProcessPromptProvider provider(helper,nullptr,&display);
         SecretService service(repository,provider,bus);

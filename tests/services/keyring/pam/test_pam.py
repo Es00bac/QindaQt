@@ -136,7 +136,8 @@ class PamTest(unittest.TestCase):
         self.assertFalse(self.collection.is_locked())
         time.sleep(0.55)
         self.assertNotEqual(self.run_pam("wrong",action="password").returncode,0)
-        self.assertTrue(self.collection.is_locked())
+        # ADR-0467: the wrong old password is verified, not unlock()ed, so an unlocked keyring stays unlocked.
+        self.assertFalse(self.collection.is_locked())
 
     def test_wrong_old_and_missing_password_tokens_never_claim_success(self):
         for mode in ("wrong","no-old","no-new"):

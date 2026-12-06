@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "control_server.h"
-#include <QFileInfo>
 #include <QTimer>
 #include <sys/socket.h>
 #include <sys/un.h>
@@ -23,15 +22,6 @@ void ControlServer::setUnlockObserver(std::function<void(const QString &, Secure
 }
 void ControlServer::setRejectedTokenObserver(std::function<void(const QString &, SecureBuffer)> observer) {
     rejectedObserver_ = std::move(observer);
-}
-void ControlServer::setTokenPeerExecutable(const QString &path) {
-    tokenPeerExecutable_ = path.isEmpty() ? QString() : QFileInfo(path).canonicalFilePath();
-}
-bool ControlServer::tokenPeerTrusted(const Client &client) const {
-    if (tokenPeerExecutable_.isEmpty() || client.peerPid <= 0) return false;
-    // The kernel resolves the exe link to the real file; compare canonical paths.
-    const auto executable = QFileInfo(QStringLiteral("/proc/%1/exe").arg(client.peerPid)).symLinkTarget();
-    return !executable.isEmpty() && executable == tokenPeerExecutable_;
 }
 ControlServer::ControlServer(QString directory,CollectionRepository &repository,int activatedFd,QObject *parent)
     : QObject(parent),path_(directory + "/control"),runtime_(directory),repository_(repository) {
@@ -91,7 +81,7 @@ void ControlServer::accept() {
             close(fd); continue;
         }
         const auto id = ++generation_;
-        auto client = std::make_unique<Client>(); client->fd = fd; client->peerPid = peer.pid;
+        auto client = std::make_unique<Client>(); client->fd = fd;
         client->notifier = std::make_unique<QSocketNotifier>(fd,QSocketNotifier::Read,this);
         connect(client->notifier.get(),&QSocketNotifier::activated,this,[this,id] { receive(id); });
         clients_.emplace(id,std::move(client));
@@ -126,14 +116,19 @@ void ControlServer::receive(quint64 id) {
             Q_EMIT collectionStateChanged(collection); finish(id,true);
             return;
         }
+        // AGENT-GUARD (ADR-0467): the state before the attempt is what a cancellation
+        // restores; tryUnlock only verifies an already-unlocked collection, so a wrong
+        // password (a PAM re-authentication with a different sign-in password) leaves it
+        // unlocked and never relocks it.
+        const bool wasLocked = repository_.locked(collection);
         const auto outcome = repository_.tryUnlock(collection,password);
         if (outcome != UnlockResult::Unlocked) {
             Q_EMIT collectionStateChanged(collection);
-            // AGENT-CONTRACT (ADR-0467): only an authenticated rejection by the
-            // default collection from the trusted helper retains the token. The
-            // reply below is sent immediately, so PAM's 1400 ms deadline is unchanged.
+            // AGENT-CONTRACT (ADR-0467): an authentic rejection by the default collection
+            // is kept as a hint (see setRejectedTokenObserver). The reply below is sent
+            // immediately, so PAM's 1400 ms deadline is unchanged.
             if (outcome == UnlockResult::Rejected && bytes[4] == 1 && rejectedObserver_
-                && collection == repository_.alias(QStringLiteral("default")) && tokenPeerTrusted(c)) {
+                && collection == repository_.alias(QStringLiteral("default"))) {
                 SecureBuffer owned(password.size());
                 std::copy(password.begin(), password.end(), owned.bytes().begin());
                 rejectedObserver_(collection,std::move(owned));
@@ -150,7 +145,7 @@ void ControlServer::receive(quint64 id) {
             finish(id,!repository_.locked(collection));
         }
         else {
-            const bool wasLocked = true; // Authentication may publish unlocked state; cancellation retires it.
+            // Authentication may have unlocked it; cancellation restores the real prior state.
             QTimer::singleShot(550,this,[this,id,collection,idSize,oldSize,newSize,wasLocked] {
                 const auto pending = clients_.find(id); if (pending == clients_.end()) return;
                 try {

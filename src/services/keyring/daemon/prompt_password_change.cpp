@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "secret_service.h"
+#include "daemon_log.h"
 #include <QTimer>
 #include <algorithm>
 namespace qindaqt::keyring::service {
@@ -23,11 +24,17 @@ void SecretService::changePromptPassword(const QString &path,SecureBuffer frame)
     frame.clear();
     auto &prompt=found->second;const auto id=prompt.collections.first();
     const bool wasLocked=repository_.locked(id);
+    // AGENT-GUARD (ADR-0467): an already-unlocked collection is only verified, so a wrong
+    // current password refuses the change and leaves it unlocked.
     if(!repository_.unlock(id,oldPassword.bytes())) {
-        oldPassword.clear();notifyCollectionState(id);finishPrompt(path,true);return;
+        oldPassword.clear();newPassword->clear();notifyCollectionState(id);finishPrompt(path,true);return;
     }
-    oldPassword.clear();prompt.relockOnCancel=wasLocked;
+    oldPassword.clear();
+    // Cancelling restores the lock only when this prompt's own password unlocked it.
+    prompt.relockOnCancel=wasLocked;
+    if(wasLocked) notifyCollectionState(id);
     QTimer::singleShot(550,this,[this,path,id,newPassword] {
+      guardedCallback("password change failed",[&] {
         const auto pending=prompts_.find(path);
         if(pending==prompts_.end()) { newPassword->clear();return; }
         const bool saved=repository_.rekey(id,newPassword->bytes());
@@ -38,6 +45,7 @@ void SecretService::changePromptPassword(const QString &path,SecureBuffer frame)
             pending->second.completed={objectPath(collectionPath(id))};
         }
         finishPrompt(path,!saved);
+      },[&] { finishPrompt(path,true); });
     });
 }
 }

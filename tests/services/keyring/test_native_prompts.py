@@ -120,11 +120,17 @@ class NativeTest(unittest.TestCase):
         time.sleep(.6)
         self.assertEqual(self.control(1,old=b"synthetic-new-password"),b"QKR1\0")
         self.assertEqual(secretstorage.Item(self.connection,item.item_path).get_secret(),b"synthetic-value")
-    def test_wrong_old_password_leaves_locked_original(self):
+    def test_wrong_old_password_leaves_original_and_its_lock_state(self):
         collection=self.collection("wrong-auth-fixture")
         item=collection.create_item("fixture",{},b"synthetic-value")
         before=next(self.storage.glob("*.qkr")).read_bytes()
-        self.assertTrue(self.rekey(collection)[0]);self.assertTrue(collection.is_locked())
+        # ADR-0467: a failed password check never locks an unlocked keyring.
+        self.assertTrue(self.rekey(collection)[0]);self.assertFalse(collection.is_locked())
+        self.assertEqual(item.get_secret(),b"synthetic-value")
+        self.assertEqual(next(self.storage.glob("*.qkr")).read_bytes(),before)
+        self.assertEqual(self.control(3),b"QKR1\0");self.assertTrue(collection.is_locked())
+        time.sleep(.6)
+        self.assertTrue(self.rekey(collection)[0]);self.assertTrue(collection.is_locked()) # a locked one stays locked
         self.assertEqual(next(self.storage.glob("*.qkr")).read_bytes(),before)
     def test_hostile_pair_frame_is_rejected_without_persistence(self):
         collection=self.collection("malformed-frame-fixture")

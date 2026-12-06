@@ -24,9 +24,12 @@ Place optional open-session after pam_systemd has made the user's manager,
 runtime directory and session bus available. Unlock failure, mismatch, missing
 token, unavailable daemon or unsupported trust infrastructure never prevents
 login: open-session returns PAM_SUCCESS and leaves native prompt fallback.
-An existing unlocked collection still requires password authentication; a
-wrong password retires its decrypted state. A rejected KDF admission cannot
-authorize new disclosure and can require a later prompt/retry.
+An existing unlocked collection still requires password authentication, but a
+wrong password only fails the attempt: it is verified without changing state, so a
+screen-unlock re-authentication with a different sign-in password leaves an
+unlocked keyring unlocked (ADR-0467; the earlier behavior of retiring decrypted
+state is gone). A rejected KDF admission cannot authorize new disclosure and can
+require a later prompt/retry.
 After an authenticated `login` unlock, the daemon can asynchronously try the
 same token against other locked persistent collections. Each store verifies
 its own password, and the PAM reply still waits only for `login`. See
@@ -39,23 +42,25 @@ closes the usual cause of a prompt after sign-in: the keyring password differs
 from the sign-in password, so the unlock above is rejected. The daemon then
 keeps the rejected token in its locked, wiped secure pages (a move-only
 `LoginPasswordAdoption`) instead of wiping it, but only when (a) the
-collection named in the frame is the `default`-aliased one, (b) the store
-authentically rejected the password (pacing or unreadable input never counts),
-and (c) the control peer's `/proc/PID/exe` is the installed
-`qindaqt-keyring-pam-helper` (a plain same-UID peer cannot plant a token).
+collection named in the frame is the `default`-aliased one and (b) the store
+authentically rejected the password (pacing or unreadable input never counts).
 The reply to PAM is unchanged and still immediate, so the bounded reply
 deadline is untouched and login never fails because of this.
 
-While a token is retained, unlock prompts for that collection set the QMP3
-`adoptsLoginPassword` flag, so the dialog says that unlocking also makes the
-keyring password the sign-in password. After the next successful interactive
-unlock the daemon re-keys the collection to the token through the ordinary
-rekey path (durable save required) and wipes it, so the following sign-in
-unlocks the keyring. The token is wiped on explicit lock, session-owner loss,
-daemon exit, rekey success or failure, a later successful trusted unlock, and
-an explicit password change. See the
+The retained token is **only a hint**. The control socket is open to every
+same-UID process and the helper's identity cannot be established from it (the
+helper sets `PR_SET_DUMPABLE=0`, so `/proc/PID/exe` is unreadable to the same
+user, and any exe path check can be forged), so a token is never trusted to
+change a password. While a hint is retained, unlock prompts for that collection
+set the QMP3 `adoptsLoginPassword` flag and the dialog offers an optional field,
+"Your sign-in password". The keyring is re-keyed to the sign-in password only if
+the owner types it there and it constant-time equals the hint; otherwise the
+keyring is merely unlocked. A planted token can thus never be adopted unless the
+owner types it. The hint is wiped on explicit lock, session-owner loss, daemon
+exit, a rekey, a later successful trusted unlock, a mismatching typed password
+and an explicit password change. See the
 [daemon](keyring-daemon.md#one-keyring-and-one-password) for the full rules.
-The exposure this adds is the token's in-memory lifetime growing from the PAM
+The exposure this adds is the hint's in-memory lifetime growing from the PAM
 exchange to the first interactive unlock of the session; it is never logged
 and never written.
 

@@ -65,6 +65,66 @@ private Q_SLOTS:
         QVERIFY(restored>=0);QVERIFY(approved);QVERIFY(count>0);frame.resize(count);
         QCOMPARE(frame,QByteArray("QKP1")+QByteArray::fromHex("000d000d")+"synthetic-oldsynthetic-new");
     }
+    // Writes what approve() sends the daemon and returns it ("" if nothing was written).
+    static QByteArray answerOf(PromptController &prompt, const QString &password, const QString &signIn, bool *approved) {
+        int descriptors[2];
+        if (pipe2(descriptors, O_CLOEXEC) != 0) return {};
+        const int previous = dup(STDOUT_FILENO);
+        dup2(descriptors[1], STDOUT_FILENO); close(descriptors[1]);
+        *approved = prompt.approve(password, QString(), QString(), signIn);
+        dup2(previous, STDOUT_FILENO); close(previous);
+        QByteArray frame(8300, Qt::Uninitialized);
+        const auto count = read(descriptors[0], frame.data(), 8300); close(descriptors[0]);
+        frame.resize(count > 0 ? count : 0);
+        return frame;
+    }
+    void flaggedUnlockAnswersWithAFrameCarryingTheTypedSignInPassword() {
+        PromptController prompt;
+        auto request = metadata(); request.adoptsLoginPassword = true;
+        QVERIFY(prompt.setRequest("unlock", request)); QVERIFY(prompt.offersSignInPassword()); QVERIFY(prompt.review());
+        bool approved = false;
+        QCOMPARE(answerOf(prompt, "keyring-pw", "sign-in-pw", &approved), QByteArray("QKP1") + QByteArray::fromHex("000a000a") + "keyring-pwsign-in-pw");
+        QVERIFY(approved);
+    }
+    void leavingTheSignInFieldEmptyStillSendsAFrameWithNoSecondPassword() {
+        PromptController prompt;
+        auto request = metadata(); request.adoptsLoginPassword = true;
+        QVERIFY(prompt.setRequest("unlock", request)); QVERIFY(prompt.review());
+        bool approved = false;
+        QCOMPARE(answerOf(prompt, "keyring-pw", QString(), &approved), QByteArray("QKP1") + QByteArray::fromHex("000a0000") + "keyring-pw");
+        QVERIFY(approved);
+    }
+    void unflaggedPromptsKeepTheirPlainAnswerAndIgnoreAStraySignInText() {
+        for (const QString &action : {QStringLiteral("unlock"), QStringLiteral("reveal")}) {
+            PromptController prompt;
+            QVERIFY(prompt.setRequest(action, metadata(action))); QVERIFY(!prompt.offersSignInPassword()); QVERIFY(prompt.review());
+            bool approved = false;
+            QCOMPARE(answerOf(prompt, "keyring-pw", "stray-text", &approved), QByteArray("keyring-pw"));
+            QVERIFY(approved);
+        }
+        // The offer exists only on the unlock family, even if the daemon set the flag elsewhere.
+        for (const QString &action : {QStringLiteral("reveal"), QStringLiteral("create"), QStringLiteral("change-password"), QStringLiteral("confirm-delete")}) {
+            PromptController prompt; auto request = metadata(action); request.adoptsLoginPassword = true;
+            QVERIFY(prompt.setRequest(action, request)); QVERIFY(!prompt.offersSignInPassword());
+        }
+    }
+    void signInFieldIsAHiddenPasswordFieldShownOnlyWhenOfferedAndReviewed() {
+        for (const bool offered : {true, false}) {
+            PromptController prompt;
+            auto request = metadata(); request.adoptsLoginPassword = offered;
+            QVERIFY(prompt.setRequest("unlock", request));
+            QQmlEngine engine;
+            auto root = load(engine, prompt);
+            auto *field = root->findChild<QObject *>("keyringSignInField");
+            QVERIFY(field);
+            QCOMPARE(field->property("echoMode").toInt(), 2); // TextInput.Password
+            QCOMPARE(field->property("maximumLength").toInt(), 4096);
+            QCOMPARE(field->property("placeholderText").toString(), QStringLiteral("Your sign-in password"));
+            QVERIFY(!field->property("visible").toBool()); // Hidden until the request was reviewed.
+            QVERIFY(prompt.review());
+            QCOMPARE(field->property("visible").toBool(), offered);
+        }
+    }
     void deletionConfirmationWritesNoPasswordPayload() {
         PromptController prompt;
         QVERIFY(prompt.setRequest("confirm-delete", metadata("confirm-delete"))); QVERIFY(prompt.review());

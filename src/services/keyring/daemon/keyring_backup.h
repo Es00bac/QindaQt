@@ -17,7 +17,10 @@ namespace qindaqt::keyring::service {
 // AGENT-GUARD: any failure throws std::runtime_error and the caller MUST NOT
 // merge. A partial directory may remain; it holds only encrypted bytes and is
 // never read back by the daemon. Pruning old backups is a manual operation.
-// Returns the absolute directory that was written.
+// When the newest existing snapshot already holds byte-identical copies of every file,
+// nothing is written and that snapshot is returned, so a refused or repeatedly retried
+// merge does not pile up duplicate backups. Returns the absolute directory that holds
+// the backup (new or reused).
 QString writeKeyringBackup(const QString &backupRoot, const PrivateDirectory &storage,
                            const QStringList &collectionIds,
                            const QDateTime &utcNow = QDateTime::currentDateTimeUtc());

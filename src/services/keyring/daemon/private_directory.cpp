@@ -114,6 +114,14 @@ StoreError PrivateDirectory::replaceForImport(const QString &name,const QByteArr
     if (fsync(directory_) != 0) return StoreError::DurabilityUnknown;
     return StoreError::None;
 }
+QString PrivateDirectory::fingerprint(const QString &name) const {
+    const auto file = filename(name);
+    struct stat s{};
+    if (fstatat(directory_, file.constData(), &s, AT_SYMLINK_NOFOLLOW) != 0 || !safe(s, false)) return {};
+    return QStringLiteral("%1:%2.%3:%4").arg(static_cast<qulonglong>(s.st_ino))
+        .arg(static_cast<qlonglong>(s.st_mtim.tv_sec)).arg(static_cast<qlonglong>(s.st_mtim.tv_nsec))
+        .arg(static_cast<qlonglong>(s.st_size));
+}
 void PrivateDirectory::createChild(const QString &name) {
     const auto child = filename(name);
     struct stat directoryInfo{};

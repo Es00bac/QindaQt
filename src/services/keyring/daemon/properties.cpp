@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "secret_service.h"
+#include "daemon_log.h"
 #include <QDateTime>
 #include <QTimer>
 #include <QUuid>
@@ -120,21 +121,33 @@ bool SecretService::nativeMethod(const QDBusMessage &m) {
         const bool wasLocked = repository_.locked(id);
         auto acknowledgement = m.createReply();
         QTimer::singleShot(550,this,[this,id,owner,oldSession,newSession,wasLocked,oldPassword,newPassword,acknowledgement]() mutable {
+          guardedCallback("change password failed",[&] {
             const auto alive = bus_.interface()->isServiceRegistered(owner);
-            if (!alive.isValid() || !alive.value() || !sessions_.contains(oldSession) || !sessions_.contains(newSession) || !repository_.unlock(id,oldPassword->bytes())) {
-                --pendingRekeys_; acknowledgement.setArguments({false}); bus_.send(acknowledgement); return;
+            // AGENT-GUARD (ADR-0467): the old password is verified, not unlock()ed, when the
+            // collection is already unlocked, so a wrong one leaves it unlocked. Whatever the
+            // outcome, clients are told about the state the attempt left behind.
+            const bool authenticated = alive.isValid() && alive.value() && sessions_.contains(oldSession)
+                && sessions_.contains(newSession) && repository_.unlock(id,oldPassword->bytes());
+            if (!authenticated) {
+                --pendingRekeys_; oldPassword->clear(); newPassword->clear();
+                notifyCollectionState(id);
+                acknowledgement.setArguments({false}); bus_.send(acknowledgement); return;
             }
             oldPassword->clear();
+            if (wasLocked) notifyCollectionState(id); // The old password just unlocked it.
             QTimer::singleShot(550,this,[this,id,owner,oldSession,newSession,wasLocked,newPassword,acknowledgement]() mutable {
+              guardedCallback("change password failed",[&] {
                 const auto connected = bus_.interface()->isServiceRegistered(owner);
                 const bool authorized = connected.isValid() && connected.value() && sessions_.contains(oldSession) && sessions_.contains(newSession);
-                if (!authorized && wasLocked) repository_.lock(id);
+                if (!authorized && wasLocked && repository_.find(id)) repository_.lock(id);
                 const bool saved = authorized && repository_.rekey(id,newPassword->bytes());
                 // An explicit password change supersedes a retained sign-in token (ADR-0467).
                 if (saved) retireLoginTokenFor(id);
                 --pendingRekeys_; newPassword->clear(); notifyCollectionState(id);
                 acknowledgement.setArguments({saved}); bus_.send(acknowledgement);
+              });
             });
+          });
         });
         return true;
     }

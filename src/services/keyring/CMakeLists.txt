@@ -35,8 +35,7 @@ target_include_directories(qindaqt_keyring_service PRIVATE daemon)
 qt_add_resources(qindaqt_keyring_service keyring_api PREFIX "/keyring" BASE data FILES data/api.xml)
 qt_add_executable(qindaqt-keyring app/main.cpp)
 target_link_libraries(qindaqt-keyring PRIVATE qindaqt_keyring_service)
-target_compile_definitions(qindaqt-keyring PRIVATE QINDAQT_KEYRING_PROMPT_PATH="${CMAKE_INSTALL_FULL_BINDIR}/qindaqt-keyring-prompt"
-    QINDAQT_KEYRING_PAM_HELPER_PATH="${KDE_INSTALL_FULL_LIBEXECDIR}/qindaqt-keyring-pam-helper")
+target_compile_definitions(qindaqt-keyring PRIVATE QINDAQT_KEYRING_PROMPT_PATH="${CMAKE_INSTALL_FULL_BINDIR}/qindaqt-keyring-prompt")
 qindaqt_enable_warnings(qindaqt_keyring_service)
 qindaqt_enable_warnings(qindaqt-keyring)
 

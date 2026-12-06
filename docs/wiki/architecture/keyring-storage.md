@@ -232,8 +232,17 @@ directory (not inside it, so the catalog scan never sees it):
 keyring-backups/                      0700, euid-owned, no writer lock
   20261206T174512Z/                   0700, one per merge (-1, -2 on collision)
     <source id>.qkr                   0600, byte copy of each retired source
+    login.qkr                         0600, byte copy of the target before the merge
     catalog.json                      0600, byte copy of the public catalog
 ```
+
+If the newest snapshot already holds byte-identical copies of all of those files,
+nothing is written and it is reused, so a merge that keeps failing after its
+backup does not accumulate duplicates. A merge that can never fit is refused
+before the backup: `CollectionStore::checkInsertBatch` applies the batch
+capacity rules (item count, unused IDs, aggregate plaintext bound) to the
+original items without copying a secret, and the refusal is remembered by file
+fingerprint (`PrivateDirectory::fingerprint`).
 
 The copies are the stores' own encrypted bytes, so they need the collection's
 password to read and add no plaintext exposure. Files go through
@@ -244,7 +253,10 @@ the first mutation. Restoring a backup is manual: stop the daemon, copy the
 `.qkr` back beside its catalog entry. Pruning is manual. The default
 collection's own pre-merge file is not copied; its content only grows.
 
+`CollectionStore::verify` checks a password (derive, authenticate, compare)
+without changing any state; `unlock` locks first, so it is for locked stores only.
 `CollectionRepository::tryUnlock` returns `Unlocked`, `Rejected` (the store's
 authentication tag refused the password) or `Unavailable` (pacing, empty or
-oversized input, unreadable file); `unlock` keeps its boolean form. Only
-`Rejected` can retain a PAM token ([PAM bridge](keyring-pam.md#rejected-sign-in-token-adoption)).
+oversized input, unreadable file); for an already-unlocked collection it only
+verifies, so a wrong password leaves it unlocked. `unlock` keeps its boolean
+form. Only `Rejected` can retain a PAM sign-in hint ([PAM bridge](keyring-pam.md#rejected-sign-in-token-adoption)).

@@ -59,6 +59,13 @@ public:
     StoreError create(std::span<const unsigned char> password, KdfParameters parameters = {});
     StoreError load();
     StoreError unlock(std::span<const unsigned char> password);
+    // Checks a password against the stored encrypted snapshot (derive, authenticate,
+    // compare) WITHOUT changing any state: an unlocked store stays unlocked and a
+    // locked one stays locked, whatever the result. unlock() locks first, so a wrong
+    // password retires decrypted state; use verify() when the store is already unlocked
+    // and the caller only needs to know whether the password is right. Same KDF cost
+    // as unlock; the derived key is wiped before returning.
+    [[nodiscard]] StoreError verify(std::span<const unsigned char> password) const;
     void lock() noexcept;
     [[nodiscard]] bool locked() const noexcept;
     StoreError put(Item item); // Consumes the item even on failure.
@@ -74,6 +81,13 @@ public:
     // invalidates pointers; DurabilityUnknown reloads locked and publishes no
     // decrypted candidate. Empty batches are invalid; no domain/import policy.
     StoreError insertBatchAndSave(std::vector<Item> additions);
+    // Applies insertBatchAndSave's capacity rules (item count, unique and unused IDs,
+    // aggregate plaintext bound) to items[i] stored under ids[i], without copying any
+    // secret or saving, so a caller can refuse a batch before doing work that must not be
+    // repeated. The items are already stored elsewhere and therefore valid; only their
+    // IDs may differ. None means those checks pass; the save can still fail on I/O.
+    [[nodiscard]] StoreError checkInsertBatch(const std::vector<const Item *> &items,
+                                              const std::vector<std::string> &ids) const;
     StoreError rekey(std::span<const unsigned char> password, KdfParameters parameters = {});
 private:
     struct State;
