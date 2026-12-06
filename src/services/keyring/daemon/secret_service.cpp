@@ -130,12 +130,14 @@ void SecretService::continueRelatedUnlock(quint64 generation) {
     });
 }
 void SecretService::notifyCollectionState(const QString &id) {
-    if(lockPolicy_) lockPolicy_->enforce();
     if (!repository_.find(id)) return;
     changed(collectionPath(id),CollectionInterface,{{"Locked",repository_.locked(id)}});
     for (const auto &item : repository_.search(id,{}).ids)
         changed(itemPath(id,QString::fromStdString(item)),ItemInterface,{{"Locked",repository_.locked(id)}});
     signal(Root,NativeInterface,"CollectionStateChanged",{variantPath(collectionPath(id)),repository_.locked(id),repository_.search(id,{}).authenticated});
+    // ADR-0467: every successful unlock, including the ADR-0343 fan-out, is the
+    // moment two persistent collections can first both be unlocked.
+    if (!repository_.locked(id)) mergeUnlockedCollections();
 }
 void SecretService::reply(const QDBusMessage &message, const QVariantList &arguments) {
     bus_.send(message.createReply(arguments));
@@ -160,7 +162,7 @@ void SecretService::ownerLost(const QString &name, const QString &, const QStrin
         for(const auto &[path,prompt]:prompts_) if(prompt.action.startsWith("portal-")) retired.append(path);
         for(const auto &path:retired) finishPrompt(path,true);
     }
-    if (name == sessionOwner_ && newOwner.isEmpty()) { QCoreApplication::quit(); return; }
+    if (name == sessionOwner_ && newOwner.isEmpty()) { discardLoginToken(); QCoreApplication::quit(); return; }
     if (!name.startsWith(':') || !newOwner.isEmpty()) return;
     for (auto i = sessions_.begin(); i != sessions_.end();) {
         if (i->second->owner == name) i = sessions_.erase(i); else ++i;
@@ -178,9 +180,6 @@ bool SecretService::handleMessage(const QDBusMessage &m, const QDBusConnection &
     const auto uid = bus_.interface()->serviceUid(m.service());
     if (!uid.isValid() || uid.value() != geteuid()) { error(m, "org.freedesktop.DBus.Error.AccessDenied"); return true; }
     try {
-        // Authenticated control rekey may temporarily hold decrypted pages.
-        // Every wire disclosure must re-evaluate resident policy first.
-        if(lockPolicy_) lockPolicy_->enforce();
         if (!exists(m.path())) { error(m,"org.freedesktop.Secret.Error.NoSuchObject"); return true; }
         if (m.interface() == "org.freedesktop.DBus.Introspectable"
             && m.member() == "Introspect" && m.signature().isEmpty()) {

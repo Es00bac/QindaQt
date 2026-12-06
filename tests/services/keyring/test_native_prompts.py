@@ -76,15 +76,27 @@ class NativeTest(unittest.TestCase):
         values=self.native("ListItems","o",collection.collection_path)[0]
         row={key:value[1] for key,value in values[0].items()}
         self.assertFalse(row["IndexAuthenticated"])
-    def test_reveal_returns_owner_session_secret_after_actual_authentication(self):
+    def prompts(self):
+        count=self.runtime/"prompt-count"
+        return len(count.read_text().splitlines()) if count.exists() else 0
+    def test_reveal_returns_owner_session_secret_without_a_password_prompt(self):
+        # ADR-0467: an unlocked keyring reveals without asking for the password again.
         collection=self.collection();item=collection.create_item("fixture",{},b"synthetic-value")
+        prompts=self.prompts()
         session=self.session();dismissed,(signature,wire)=self.reveal(item,session)
         self.assertFalse(dismissed);self.assertEqual(signature,"(oayays)")
         self.assertEqual(wire[0],session);self.assertEqual(wire[2],b"synthetic-value")
-    def test_already_unlocked_does_not_bypass_reveal_authentication(self):
+        self.assertEqual(self.prompts(),prompts)
+    def test_unlocked_reveal_never_consults_the_password_helper(self):
         collection=self.collection("wrong-auth-fixture")
         item=collection.create_item("fixture",{},b"synthetic-value")
         self.assertFalse(collection.is_locked())
+        dismissed,(_,wire)=self.reveal(item)
+        self.assertFalse(dismissed);self.assertEqual(wire[2],b"synthetic-value");self.assertFalse(collection.is_locked())
+    def test_locked_collection_reveal_still_authenticates_with_the_real_password(self):
+        collection=self.collection("wrong-auth-fixture")
+        item=collection.create_item("fixture",{},b"synthetic-value")
+        self.assertEqual(self.control(3),b"QKR1\0");self.assertTrue(collection.is_locked())
         dismissed,(_,wire)=self.reveal(item)
         self.assertTrue(dismissed);self.assertEqual(wire[2],b"");self.assertTrue(collection.is_locked())
     def test_cross_caller_session_and_prompt_denied(self):

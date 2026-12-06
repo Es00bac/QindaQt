@@ -82,9 +82,10 @@ class PortalTest(unittest.TestCase):
         peer,frontend=self.prepare();collection=self.collection();self.command(peer,"lock");self.until(lambda:self.state()["ScreenLocked"])
         result,value=self.retrieve(frontend,"org.example.App");self.assertEqual(result,2);self.assertFalse(value);self.assertFalse(collection.is_locked())
     def test_unrelated_default_and_empty_host_id_fail_explicitly(self):
+        # ADR-0467: CreateCollection no longer makes a second keyring, so the default that
+        # is not the fixed login collection is seeded into the private directory.
+        self.seed([{"id":"unrelated","label":"Other","password":"synthetic-keyring-password","items":[]}],aliases={"default":"unrelated"})
         peer,frontend=self.prepare()
-        unrelated=fixture.secretstorage.create_collection(self.connection,"Other","")
-        self.call("org.freedesktop.Secret.Service","/org/freedesktop/secrets","SetAlias","so","default",unrelated.collection_path)
         result,value=self.retrieve(frontend,"org.example.App");self.assertEqual(result,2);self.assertFalse(value)
         result,value=self.retrieve(frontend,"",2);self.assertEqual(result,2);self.assertFalse(value)
     def test_installed_frontend_registered_host_and_empty_id(self):
@@ -136,6 +137,6 @@ class PortalTest(unittest.TestCase):
         with self.assertRaises(DBusErrorResponse): self.native("RequestPortalSecret","ss","org.example.App","12345678-1234-4234-8234-123456789abc")
 # AGENT-CONTRACT: these are private harness utilities, not production private
 # headers/storage access. They preserve all injected roots and synthetic helpers.
-for name in ["setUp","cleanup","start","stop","call","native","control","state","until","compositor","command","collection","unlock"]:
+for name in ["setUp","cleanup","start","stop","call","native","control","state","until","compositor","command","collection","unlock","seed"]:
     setattr(PortalTest,name,getattr(fixture.ResidentTest,name))
 if __name__=="__main__": unittest.main()

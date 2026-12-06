@@ -1,10 +1,15 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Fixed synthetic credentials, never caller-provided password arguments."""
+import os
+import pathlib
 import sys
 import time
 from prompt_metadata_fixture import read_metadata
 metadata = read_metadata()
+# Lets a test prove that no password prompt was shown (ADR-0467 reveal).
+with (pathlib.Path(os.environ["XDG_RUNTIME_DIR"])/"prompt-count").open("a") as count:
+    count.write("prompt\n")
 label = metadata["label"]
 action=sys.argv[sys.argv.index("--action")+1]
 if action=="reveal" and label=="delayed-reveal-fixture": time.sleep(1.0)

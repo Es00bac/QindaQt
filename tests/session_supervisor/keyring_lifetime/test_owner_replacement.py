@@ -71,6 +71,7 @@ class OwnerReplacementTest(unittest.TestCase):
         self.env["WAYLAND_DISPLAY"] = "qindaqt-7"
         config = self.root / "config/qindaqt/settings-v2.json"
         config.parent.mkdir(mode=0o700, parents=True)
+        # Values an older build stored for the retired ADR-0467 lock preferences: ignored.
         config.write_text(json.dumps({"schemaVersion": 2, "layer": "user-overrides", "values": {
             "keyring.lockOnScreenLock": True, "keyring.lockAfterIdleMinutes": 1}}))
         self.spawn([SETTINGS])
@@ -79,8 +80,8 @@ class OwnerReplacementTest(unittest.TestCase):
         self.daemon = self.start_daemon()
         self.until(lambda: self.state().get("SettingsAvailable", False))
         baseline = self.state()
-        self.assertTrue(baseline["LockOnScreenLock"])
-        self.assertEqual(baseline["LockAfterIdleMinutes"], 1)
+        self.assertFalse(baseline["LockOnScreenLock"])
+        self.assertEqual(baseline["LockAfterIdleMinutes"], 0)
         self.assertFalse(baseline["IdleAvailable"])
         self.assertFalse(baseline["ScreenLockAvailable"])
         self.assertTrue(baseline["ScreenLocked"])
@@ -135,7 +136,7 @@ class OwnerReplacementTest(unittest.TestCase):
         return child
     def admitted(self):
         state = self.state()
-        return state.get("IdleAvailable", False) and state.get("ScreenLockAvailable", False) and not state.get("ScreenLocked", True)
+        return state.get("ScreenLockAvailable", False) and not state.get("ScreenLocked", True)
     def command(self, value, expected=b"done\n"):
         self.compositor.stdin.write(value + b"\n")
         self.compositor.stdin.flush()
@@ -151,9 +152,9 @@ class OwnerReplacementTest(unittest.TestCase):
         self.assertNotEqual(self.owner(), original)
         self.until(self.admitted)
         policy = self.state()
-        self.assertTrue(policy["LockOnScreenLock"])
-        self.assertEqual(policy["LockAfterIdleMinutes"], 1)
-        self.command(b"timeout", b"timeout:60000\n")
+        self.assertFalse(policy["LockOnScreenLock"])
+        self.assertEqual(policy["LockAfterIdleMinutes"], 0)
+        self.command(b"timeout", b"timeout:0\n")  # ADR-0467: the daemon no longer asks for idle events.
         self.command(b"lock")
         self.until(lambda: self.state().get("ScreenLocked", False))
         self.command(b"unlock")

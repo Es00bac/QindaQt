@@ -12,8 +12,10 @@ bool SecretService::nativeItemMethod(const QDBusMessage &message) {
         const auto id=collectionForPath(path),itemId=itemForPath(path,id);
         const auto sessionPath=argument<QDBusObjectPath>(args[1]).path();
         session(sessionPath,message.service());
-        // Volatile collection has no password to reauthenticate. Never substitute
-        // an already-unlocked state or unauthenticated index for this gate.
+        // The volatile collection has no password and is never revealed here.
+        // AGENT-CONTRACT (ADR-0467): an unlocked persistent collection answers through
+        // startPrompt without a password prompt; a locked one still authenticates
+        // first. An unauthenticated search index never stands in for either.
         if (id.isEmpty() || id=="session" || itemId.isEmpty()) throw std::runtime_error("Authentication unavailable");
         Prompt prompt;prompt.owner=message.service();prompt.action="reveal";
         prompt.label=repository_.find(id)->label;prompt.collections={id};

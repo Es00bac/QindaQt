@@ -4,6 +4,7 @@
 #include "../daemon/control_server.h"
 #include "../daemon/session_display_binding.h"
 #include "../daemon/resident_lock_policy.h"
+#include <QFileInfo>
 #include <QCoreApplication>
 #include <QCommandLineParser>
 #include <QStandardPaths>
@@ -43,12 +44,21 @@ int main(int argc,char **argv) {
                        {"storage-root","Explicit collection directory.","path"},
                        {"runtime-root","Explicit private runtime directory.","path"},
                        {"private-bus","Explicit isolated bus address for qualification.","address"},
-                       {"prompt-program","Explicit trusted prompt helper executable.","path"}});
+                       {"prompt-program","Explicit trusted prompt helper executable.","path"},
+                       {"backup-root","Explicit directory for automatic-merge backups.","path"},
+                       {"pam-helper","Executable allowed to supply sign-in tokens on the control socket.","path"}});
     parser.process(application);
     const auto directory = parser.isSet("storage-root") ? parser.value("storage-root")
         : QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/qindaqt/keyring";
     const auto helper = parser.isSet("prompt-program") ? parser.value("prompt-program")
         : QString::fromUtf8(QINDAQT_KEYRING_PROMPT_PATH);
+    // ADR-0467: backups sit beside the collections, i.e. $XDG_DATA_HOME/qindaqt/keyring-backups.
+    const auto backups = parser.isSet("backup-root") ? parser.value("backup-root")
+        : QDir::cleanPath(QFileInfo(directory).absolutePath() + "/keyring-backups");
+    // AGENT-GUARD: the production path equals the one the PAM module executes
+    // (src/services/keyring/pam/CMakeLists.txt KEYRING_HELPER_PATH).
+    const auto pamHelper = parser.isSet("pam-helper") ? parser.value("pam-helper")
+        : QString::fromUtf8(QINDAQT_KEYRING_PAM_HELPER_PATH);
     auto bus = parser.isSet("private-bus")
         ? QDBusConnection::connectToBus(parser.value("private-bus"),"qindaqt-keyring-private")
         : QDBusConnection::sessionBus();
@@ -56,12 +66,13 @@ int main(int argc,char **argv) {
     if (!bus.registerService(NativeInterface)) { bus.unregisterService("org.freedesktop.secrets"); return 3; }
     int result = 2;
     try {
-        CollectionRepository repository(directory);
+        CollectionRepository repository(directory,backups);
         const auto runtime = parser.isSet("runtime-root") ? parser.value("runtime-root")
             : QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + "/qindaqt-keyring";
         const bool activated = qEnvironmentVariableIntValue("LISTEN_FDS") == 1
             && qEnvironmentVariable("LISTEN_PID").toLongLong() == getpid();
         ControlServer control(runtime,repository,activated ? 3 : -1);
+        control.setTokenPeerExecutable(pamHelper);
         SessionDisplayBinding display(bus,qEnvironmentVariable("XDG_RUNTIME_DIR"),parser.isSet("require-session-display"));
         ProcessPromptProvider provider(helper,nullptr,&display);
         SecretService service(repository,provider,bus);
@@ -71,14 +82,21 @@ int main(int argc,char **argv) {
                 service.notifyCollectionState(id);
             });
         control.setUnlockObserver([&service](const QString &id, qindaqt::keyring::SecureBuffer password) {
+            service.retireLoginTokenFor(id); // The sign-in token now unlocks the default itself.
             service.unlockRelated(id,std::move(password));
         });
+        control.setRejectedTokenObserver([&service](const QString &id, qindaqt::keyring::SecureBuffer token) {
+            service.retainRejectedLoginToken(id,std::move(token));
+        });
+        QObject::connect(&control,&ControlServer::loginTokenInvalidated,&service,
+            [&service] { service.discardLoginToken(); });
         if (!bus.registerVirtualObject(Root,&service,QDBusConnection::SubPath)) return 2;
         const bool fixture=parser.isSet("policy-fixture");
         if(fixture && (!parser.isSet("private-bus") || !parser.isSet("storage-root") || !parser.isSet("runtime-root"))) return 2;
         std::unique_ptr<ResidentLockPolicy> policy;
         if(fixture || (!parser.isSet("storage-root") && !parser.isSet("runtime-root") && !parser.isSet("private-bus")))
-            policy=std::make_unique<ResidentLockPolicy>(repository,service,display,bus);
+            policy=std::make_unique<ResidentLockPolicy>(service,display,bus);
+        service.mergeUnlockedCollections(); // ADR-0467: a no-op until something is unlocked.
         QSocketNotifier ending(signalFd,QSocketNotifier::Read);
         QObject::connect(&ending,&QSocketNotifier::activated,&application,[&] {
             signalfd_siginfo info{};

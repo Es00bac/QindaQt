@@ -2,6 +2,7 @@
 #pragma once
 #include "collection_repository.h"
 #include <QSocketNotifier>
+#include <sys/types.h>
 #include <QObject>
 #include <functional>
 #include <map>
@@ -21,11 +22,25 @@ public:
     // Called only after a successful authenticated unlock; the receiver owns
     // the moved, locked-page copy and may try it against other collections.
     void setUnlockObserver(std::function<void(const QString &, SecureBuffer)> observer);
+    // ADR-0467 one password. Called for an op-1 unlock that the DEFAULT collection
+    // authenticated-rejected, from the executable named by setTokenPeerExecutable.
+    // The receiver owns the moved, locked-page copy of the rejected sign-in token.
+    // AGENT-GUARD: any same-UID process can reach this socket. Without the peer
+    // executable check a hostile process could plant a token that the next
+    // interactive unlock would adopt as the keyring password.
+    void setRejectedTokenObserver(std::function<void(const QString &, SecureBuffer)> observer);
+    // Canonical path of the PAM helper allowed to supply sign-in tokens. Empty
+    // (the default) retains nothing. Compared with the kernel's /proc/PID/exe.
+    void setTokenPeerExecutable(const QString &path);
 Q_SIGNALS:
     void collectionStateChanged(const QString &id);
+    // Explicit lock (op 3) or a successful rekey (op 2): any retained sign-in
+    // token no longer describes the keyring and must be wiped.
+    void loginTokenInvalidated();
 private:
     struct Client {
         int fd = -1;
+        pid_t peerPid = 0;
         std::unique_ptr<QSocketNotifier> notifier;
         SecureBuffer frame{8262};
         std::size_t used = 0;
@@ -34,7 +49,8 @@ private:
     void accept();
     void receive(quint64);
     void finish(quint64,bool);
-    QString path_;
+    bool tokenPeerTrusted(const Client &) const;
+    QString path_, tokenPeerExecutable_;
     PrivateDirectory runtime_;
     CollectionRepository &repository_;
     int listener_ = -1;
@@ -42,6 +58,6 @@ private:
     std::unique_ptr<QSocketNotifier> notifier_;
     quint64 generation_ = 0;
     std::map<quint64,std::unique_ptr<Client>> clients_;
-    std::function<void(const QString &, SecureBuffer)> unlockObserver_;
+    std::function<void(const QString &, SecureBuffer)> unlockObserver_, rejectedObserver_;
 };
 }

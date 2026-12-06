@@ -22,7 +22,7 @@ QByteArray filename(const QString &name) {
     return name.toUtf8();
 }
 }
-PrivateDirectory::PrivateDirectory(const QString &path) {
+PrivateDirectory::PrivateDirectory(const QString &path, bool takeWriterLock) {
     if (!path.startsWith('/') || path.endsWith('/') || path.contains(QChar(0))) fail();
     int current = open("/", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
     const auto parts = path.mid(1).split('/');
@@ -40,6 +40,7 @@ PrivateDirectory::PrivateDirectory(const QString &path) {
     struct stat s{};
     if (fstat(current, &s) != 0 || !safe(s, true)) { close(current); fail(); }
     directory_ = current;
+    if (!takeWriterLock) return;
     lock_ = openat(directory_, ".writer.lock", O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK, 0600);
     if (lock_ < 0 || fstat(lock_, &s) != 0 || !safe(s, false) || flock(lock_, LOCK_EX | LOCK_NB) != 0) {
         if (lock_ >= 0) close(lock_);
@@ -112,6 +113,14 @@ StoreError PrivateDirectory::replaceForImport(const QString &name,const QByteArr
     }
     if (fsync(directory_) != 0) return StoreError::DurabilityUnknown;
     return StoreError::None;
+}
+void PrivateDirectory::createChild(const QString &name) {
+    const auto child = filename(name);
+    struct stat directoryInfo{};
+    if (fstat(directory_, &directoryInfo) != 0 || !safe(directoryInfo, true)
+        || mkdirat(directory_, child.constData(), 0700) != 0) fail();
+    // The process umask may have narrowed the mode; the private contract is exact.
+    if (fchmodat(directory_, child.constData(), 0700, 0) != 0 || fsync(directory_) != 0) fail();
 }
 void PrivateDirectory::remove(const QString &name) {
     const auto target = filename(name);
